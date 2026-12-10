@@ -1,0 +1,50 @@
+# clang-format configuration for ROL.
+#
+# Use the clang-format version pinned in .github/workflows/clang-format.yml
+# (pip install clang-format==<version>); other versions can format differently
+# and CI checks against the pinned one.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Line length and indentation
+ColumnLimit: 120
+IndentWidth: 2
+UseTab: Never
+NamespaceIndentation: None
+AccessModifierOffset: -2
+
+# Braces stay on the line of the statement that opens them;
+# `else` and `catch` start their own line after the closing brace.
+BreakBeforeBraces: Custom
+BraceWrapping:
+  BeforeElse: true
+  BeforeCatch: true
+
+# One parameter per line when a declaration does not fit on one line.
+PackParameters:
+  BinPack: OnePerLine
+
+# No column alignment of assignments, declarations or trailing comments,
+# so that editing one line does not reformat its neighbors.
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignTrailingComments:
+  Kind: Never
+
+# Keep ROL's existing conventions
+PointerAlignment: Right
+SpaceAfterTemplateKeyword: false
+BreakTemplateDeclarations: Yes
+EmptyLineAfterAccessModifier: Leave
+
+# Change whitespace only: never reorder includes or using-declarations,
+# rewrite or add comments, or split string literals.
+SortIncludes: Never
+SortUsingDeclarations: Never
+ReflowComments: Never
+FixNamespaceComments: false
+BreakStringLiterals: false
+
+InsertNewlineAtEOF: true
+...

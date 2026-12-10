@@ -1,0 +1,5 @@
+# Files clang-format leaves alone: third-party code kept as close to its
+# upstream as possible. Patterns are relative to this directory; `*` does not
+# match `/`.
+src/compatibility/backward_cpp/backward.hpp
+src/compatibility/teuchos-lite/*
