@@ -1,0 +1,46 @@
+name: Check formatting
+
+# Checks that every C++ source file is formatted with the pinned clang-format
+# version. The job is named `clang-format`; that is the status check to
+# require on develop. Do not add a `paths:` filter: a required check that
+# never runs blocks the pull request.
+
+on:
+  pull_request:
+    branches:
+      - develop
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CLANG_FORMAT_VERSION: "23.1.5"  # keep in sync with CONTRIBUTING.md
+
+jobs:
+  clang-format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout ROL
+      uses: actions/checkout@v7
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.x"
+    - name: Install clang-format
+      run: |
+        python3 -m pip install "clang-format==${CLANG_FORMAT_VERSION}"
+        clang-format --version
+    - name: Check formatting
+      run: |
+        git ls-files -z '*.hpp' '*.cpp' '*.h' | xargs -0 clang-format -i
+        if ! git diff --quiet; then
+          echo "::error::Some files are not formatted with clang-format ${CLANG_FORMAT_VERSION}. See CONTRIBUTING.md; the changes needed are below."
+          git diff --stat
+          git diff
+          exit 1
+        fi
