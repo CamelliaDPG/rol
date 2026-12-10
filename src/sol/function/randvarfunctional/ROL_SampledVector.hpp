@@ -12,12 +12,12 @@
 
 namespace ROL {
 
-template <class Real, class Key=std::vector<Real>>
+template<class Real, class Key = std::vector<Real>>
 class SampledVector {
 private:
   // Storage
-  std::map<Key, int>                  indices_;
-  std::vector<bool>                   flags_;
+  std::map<Key, int> indices_;
+  std::vector<bool> flags_;
   std::vector<ROL::Ptr<Vector<Real>>> vectors_;
   int maxIndex_;
 
@@ -25,20 +25,19 @@ private:
   bool updated_;
 
   void reset(const bool flag = true) {
-    if ( flag ) {
-      flags_.assign(flags_.size(),false);
-//      typename std::map<Key, int>::iterator it;
-//      for (it = indices_.begin(); it != indices_.end(); ++it) {
-//        flags_[it->second] = false;
-//      }
+    if (flag) {
+      flags_.assign(flags_.size(), false);
+      //      typename std::map<Key, int>::iterator it;
+      //      for (it = indices_.begin(); it != indices_.end(); ++it) {
+      //        flags_[it->second] = false;
+      //      }
     }
   }
 
 public:
   /** \brief Constructor.
   */
-  SampledVector(void)
-    : maxIndex_(0), updated_(false) { 
+  SampledVector(void) : maxIndex_(0), updated_(false) {
     indices_.clear();
     flags_.clear();
     vectors_.clear();
@@ -60,7 +59,7 @@ public:
     if (count) {
       typename std::map<Key, int>::iterator it = indices_.find(param);
       index = it->second;
-      flag  = flags_[index];
+      flag = flags_[index];
       if (flag) {
         x.set(*vectors_[index]);
       }
@@ -68,7 +67,7 @@ public:
     else {
       indices_.insert(std::pair<Key, int>(param, index));
       flags_.push_back(false);
-      vectors_.push_back(x.clone()); 
+      vectors_.push_back(x.clone());
       maxIndex_++;
     }
     return flag;
@@ -88,7 +87,7 @@ public:
     else {
       indices_.insert(std::pair<Key, int>(param, index));
       flags_.push_back(true);
-      vectors_.push_back(x.clone()); 
+      vectors_.push_back(x.clone());
       vectors_[index]->set(x);
       maxIndex_++;
     }

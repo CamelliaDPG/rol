@@ -40,6 +40,7 @@ template<class Real>
 class IsGreaterThan : public ROL::Elementwise::UnaryFunction<Real> {
 private:
   Real num_;
+
 public:
   IsGreaterThan(const Real &num) : num_(num) {}
   Real apply(const Real &x) const {
@@ -55,13 +56,13 @@ public:
 int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  ROL::Ptr<const Teuchos::Comm<int> > comm = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -70,34 +71,34 @@ int main(int argc, char *argv[]) {
     outStream = ROL::makePtrFromRef(bhs);
   }
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
-    ROL::Ptr<PoissonData<RealT> > data = ROL::makePtr<PoissonData<RealT>>(comm, parlist, outStream);
+    ROL::Ptr<PoissonData<RealT>> data = ROL::makePtr<PoissonData<RealT>>(comm, parlist, outStream);
 
     // Get random weights parameter.
     RealT fnzw = parlist->sublist("Problem").get("Fraction of nonzero weights", 0.5);
-    fnzw = 1.0 - 2.0*fnzw;
+    fnzw = 1.0 - 2.0 * fnzw;
 
     /*** Build vectors and dress them up as ROL vectors. ***/
-    ROL::Ptr<const Tpetra::Map<> > vecmap_u = data->getMatA()->getDomainMap();
-    ROL::Ptr<const Tpetra::Map<> > vecmap_z = data->getMatB()->getDomainMap();
-    ROL::Ptr<const Tpetra::Map<> > vecmap_c = data->getMatA()->getRangeMap();
-    ROL::Ptr<Tpetra::MultiVector<> > u_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > p_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > w_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > z_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > c_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_c, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > du_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > dz_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    ROL::Ptr<const Tpetra::Map<>> vecmap_u = data->getMatA()->getDomainMap();
+    ROL::Ptr<const Tpetra::Map<>> vecmap_z = data->getMatB()->getDomainMap();
+    ROL::Ptr<const Tpetra::Map<>> vecmap_c = data->getMatA()->getRangeMap();
+    ROL::Ptr<Tpetra::MultiVector<>> u_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> p_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> w_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> z_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> c_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_c, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> du_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> dz_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
     // Set all values to 1 in u, z and c.
     u_ptr->putScalar(1.0);
     p_ptr->putScalar(1.0);
@@ -108,36 +109,34 @@ int main(int argc, char *argv[]) {
     du_ptr->randomize();
     dz_ptr->randomize();
     // Create ROL::TpetraMultiVectors.
-    ROL::Ptr<ROL::Vector<RealT> > up = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > pp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(p_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > wp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(w_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > zp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(z_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > cp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(c_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dzp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dz_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> up = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> pp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(p_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> wp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(w_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> zp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(z_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> cp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(c_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dzp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dz_ptr);
     // Create ROL SimOpt vectors.
-    ROL::Vector_SimOpt<RealT> x(up,zp);
-    ROL::Vector_SimOpt<RealT> d(dup,dzp);
+    ROL::Vector_SimOpt<RealT> x(up, zp);
+    ROL::Vector_SimOpt<RealT> d(dup, dzp);
 
     /*** Build objective function, constraint and reduced objective function. ***/
     wp->applyUnary(IsGreaterThan<RealT>(fnzw));
-    ROL::Ptr<ROL::Objective_SimOpt<RealT> > obj =
-      ROL::makePtr<Objective_PDEOPT_Poisson<RealT>>(data, w_ptr, parlist);
-    ROL::Ptr<ROL::Constraint_SimOpt<RealT> > con =
-      ROL::makePtr<EqualityConstraint_PDEOPT_Poisson<RealT>>(data, parlist);
-    ROL::Ptr<ROL::Objective<RealT> > objReduced =
-      ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, pp);
+    ROL::Ptr<ROL::Objective_SimOpt<RealT>> obj = ROL::makePtr<Objective_PDEOPT_Poisson<RealT>>(data, w_ptr, parlist);
+    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con = ROL::makePtr<EqualityConstraint_PDEOPT_Poisson<RealT>>(data, parlist);
+    ROL::Ptr<ROL::Objective<RealT>> objReduced =
+        ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, pp);
 
     /*** Check functional interface. ***/
-    obj->checkGradient(x,d,true,*outStream);
-    obj->checkHessVec(x,d,true,*outStream);
-    con->checkApplyJacobian(x,d,*up,true,*outStream);
-    con->checkApplyAdjointHessian(x,*dup,d,x,true,*outStream);
-    con->checkAdjointConsistencyJacobian(*dup,d,x,true,*outStream);
-    con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    objReduced->checkGradient(*zp,*dzp,true,*outStream);
-    objReduced->checkHessVec(*zp,*dzp,true,*outStream);
+    obj->checkGradient(x, d, true, *outStream);
+    obj->checkHessVec(x, d, true, *outStream);
+    con->checkApplyJacobian(x, d, *up, true, *outStream);
+    con->checkApplyAdjointHessian(x, *dup, d, x, true, *outStream);
+    con->checkAdjointConsistencyJacobian(*dup, d, x, true, *outStream);
+    con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    objReduced->checkGradient(*zp, *dzp, true, *outStream);
+    objReduced->checkHessVec(*zp, *dzp, true, *outStream);
 
     RealT tol = 1e-8;
     zp->zero();
@@ -151,7 +150,7 @@ int main(int argc, char *argv[]) {
     /*** Solve optimization problem. ***/
     ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::TrustRegionStep<RealT>>(*parlist);
     ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-    ROL::Algorithm<RealT> algo_tr(step,status,false);
+    ROL::Algorithm<RealT> algo_tr(step, status, false);
     zp->zero(); // set zero initial guess
     algo_tr.run(*zp, *objReduced, true, *outStream);
     con->solve(*cp, *up, *zp, tol);
@@ -168,9 +167,8 @@ int main(int argc, char *argv[]) {
     //data->outputTpetraVector(data->getVecWeights(), "weights.txt");
     //data->outputTpetraVector(data->getVecF(), "control.txt");
     //data->outputTpetraData();
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

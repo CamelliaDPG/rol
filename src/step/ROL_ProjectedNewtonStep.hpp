@@ -21,15 +21,15 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class ProjectedNewtonStep : public Step<Real> {
 private:
 
-  ROL::Ptr<Vector<Real> > gp_; ///< Additional vector storage
-  ROL::Ptr<Vector<Real> > d_;  ///< Additional vector storage
-  int verbosity_;                  ///< Verbosity level
+  ROL::Ptr<Vector<Real>> gp_; ///< Additional vector storage
+  ROL::Ptr<Vector<Real>> d_; ///< Additional vector storage
+  int verbosity_; ///< Verbosity level
   const bool computeObj_;
-  bool useProjectedGrad_;          ///< Whether or not to use to the projected gradient criticality measure
+  bool useProjectedGrad_; ///< Whether or not to use to the projected gradient criticality measure
 
 public:
 
@@ -44,47 +44,54 @@ public:
 
       @param[in]     parlist    is a parameter list containing algorithmic specifications
   */
-  ProjectedNewtonStep( ROL::ParameterList &parlist, const bool computeObj = true )
-    : Step<Real>(), gp_(ROL::nullPtr), d_(ROL::nullPtr),
-      verbosity_(0), computeObj_(computeObj), useProjectedGrad_(false) {
+  ProjectedNewtonStep(ROL::ParameterList &parlist, const bool computeObj = true)
+      : Step<Real>(), gp_(ROL::nullPtr), d_(ROL::nullPtr), verbosity_(0), computeObj_(computeObj),
+        useProjectedGrad_(false) {
     // Parse ParameterList
-    ROL::ParameterList& Glist = parlist.sublist("General");
+    ROL::ParameterList &Glist = parlist.sublist("General");
     useProjectedGrad_ = Glist.get("Projected Gradient Criticality Measure", false);
-    verbosity_ = parlist.sublist("General").get("Print Verbosity",0);
+    verbosity_ = parlist.sublist("General").get("Print Verbosity", 0);
   }
 
-  void initialize( Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g, 
-                   Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                   AlgorithmState<Real> &algo_state ) {
-    Step<Real>::initialize(x,s,g,obj,bnd,algo_state);
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &s,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &bnd,
+                  AlgorithmState<Real> &algo_state) {
+    Step<Real>::initialize(x, s, g, obj, bnd, algo_state);
     gp_ = g.clone();
-    d_  = s.clone();
+    d_ = s.clone();
   }
 
-  void compute( Vector<Real> &s, const Vector<Real> &x,
-                Objective<Real> &obj, BoundConstraint<Real> &bnd,
-                AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     Real tol = std::sqrt(ROL_EPSILON<Real>()), one(1);
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
 
     // Compute projected Newton step
     // ---> Apply inactive-inactive block of inverse hessian to gradient
     gp_->set(*(step_state->gradientVec));
-    bnd.pruneActive(*gp_,*(step_state->gradientVec),x,algo_state.gnorm);
-    obj.invHessVec(s,*gp_,x,tol);
-    bnd.pruneActive(s,*(step_state->gradientVec),x,algo_state.gnorm);
+    bnd.pruneActive(*gp_, *(step_state->gradientVec), x, algo_state.gnorm);
+    obj.invHessVec(s, *gp_, x, tol);
+    bnd.pruneActive(s, *(step_state->gradientVec), x, algo_state.gnorm);
     // ---> Add in active gradient components
     gp_->set(*(step_state->gradientVec));
-    bnd.pruneInactive(*gp_,*(step_state->gradientVec),x,algo_state.gnorm);
+    bnd.pruneInactive(*gp_, *(step_state->gradientVec), x, algo_state.gnorm);
     s.plus(gp_->dual());
     s.scale(-one);
   }
 
-  void update( Vector<Real> &x, const Vector<Real> &s,
-               Objective<Real> &obj, BoundConstraint<Real> &bnd,
-               AlgorithmState<Real> &algo_state ) {
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &bnd,
+              AlgorithmState<Real> &algo_state) {
     Real tol = std::sqrt(ROL_EPSILON<Real>()), one(1);
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
 
     // Update iterate and store previous step
     algo_state.iter++;
@@ -92,39 +99,39 @@ public:
     x.plus(s);
     bnd.project(x);
     (step_state->descentVec)->set(x);
-    (step_state->descentVec)->axpy(-one,*d_);
+    (step_state->descentVec)->axpy(-one, *d_);
     algo_state.snorm = s.norm();
 
     // Compute new gradient
-    obj.update(x,true,algo_state.iter);
-    if ( computeObj_ ) {
-      algo_state.value = obj.value(x,tol);
+    obj.update(x, true, algo_state.iter);
+    if (computeObj_) {
+      algo_state.value = obj.value(x, tol);
       algo_state.nfval++;
     }
-    obj.gradient(*(step_state->gradientVec),x,tol);
+    obj.gradient(*(step_state->gradientVec), x, tol);
     algo_state.ngrad++;
 
     // Update algorithm state
     (algo_state.iterateVec)->set(x);
-    if ( useProjectedGrad_ ) {
+    if (useProjectedGrad_) {
       gp_->set(*(step_state->gradientVec));
-      bnd.computeProjectedGradient( *gp_, x );
+      bnd.computeProjectedGradient(*gp_, x);
       algo_state.gnorm = gp_->norm();
     }
     else {
       d_->set(x);
-      d_->axpy(-one,(step_state->gradientVec)->dual());
+      d_->axpy(-one, (step_state->gradientVec)->dual());
       bnd.project(*d_);
-      d_->axpy(-one,x);
+      d_->axpy(-one, x);
       algo_state.gnorm = d_->norm();
     }
   }
 
-  std::string printHeader( void ) const {
+  std::string printHeader(void) const {
     std::stringstream hist;
 
-    if( verbosity_>0 ) {
-      hist << std::string(109,'-') <<  "\n";
+    if (verbosity_ > 0) {
+      hist << std::string(109, '-') << "\n";
       hist << EDescentToString(DESCENT_NEWTON);
       hist << " status output definitions\n\n";
       hist << "  iter     - Number of iterates (steps taken) \n";
@@ -133,11 +140,11 @@ public:
       hist << "  snorm    - Norm of the step (update to optimization vector)\n";
       hist << "  #fval    - Cumulative number of times the objective function was evaluated\n";
       hist << "  #grad    - Number of times the gradient was computed\n";
-      hist << std::string(109,'-') << "\n";
+      hist << std::string(109, '-') << "\n";
     }
 
     hist << "  ";
-    hist << std::setw(6)  << std::left << "iter";
+    hist << std::setw(6) << std::left << "iter";
     hist << std::setw(15) << std::left << "value";
     hist << std::setw(15) << std::left << "gnorm";
     hist << std::setw(15) << std::left << "snorm";
@@ -146,21 +153,21 @@ public:
     hist << "\n";
     return hist.str();
   }
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::stringstream hist;
     hist << "\n" << EDescentToString(DESCENT_NEWTON) << "\n";
     return hist.str();
   }
-  std::string print( AlgorithmState<Real> &algo_state, bool print_header = false ) const {
+  std::string print(AlgorithmState<Real> &algo_state, bool print_header = false) const {
     std::stringstream hist;
     hist << std::scientific << std::setprecision(6);
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( print_header ) {
+    if (print_header) {
       hist << printHeader();
     }
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "  ";
       hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
@@ -169,7 +176,7 @@ public:
     }
     else {
       hist << "  ";
-      hist << std::setw(6)  << std::left << algo_state.iter;
+      hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
       hist << std::setw(15) << std::left << algo_state.gnorm;
       hist << std::setw(15) << std::left << algo_state.snorm;

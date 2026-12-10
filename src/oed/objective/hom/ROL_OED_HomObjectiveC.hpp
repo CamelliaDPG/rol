@@ -27,27 +27,22 @@ private:
   const bool storage_;
   bool isStateComputed_, isStateCached_;
 
-  void solveState(Vector<Real>& u, const Vector<Real>& z);
+  void solveState(Vector<Real> &u, const Vector<Real> &z);
 
 public:
-  ObjectiveC( const Ptr<MomentOperator<Real>>& M,
-               const Ptr<const Vector<Real>>& c,
-               bool storage = true);
+  ObjectiveC(const Ptr<MomentOperator<Real>> &M, const Ptr<const Vector<Real>> &c, bool storage = true);
 
-  void update( const Vector<Real>& z, UpdateType type, int iter=-1 ) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+  void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
     if (M_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      M_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      M_->summarize(stream, bman);
     }
   }
-  void reset() override {
-    M_->reset();
-  }
+  void reset() override { M_->reset(); }
 };
 
 } // END ROL::OED::Hom Namespace

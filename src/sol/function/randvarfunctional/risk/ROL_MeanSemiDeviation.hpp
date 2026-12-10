@@ -36,7 +36,7 @@ namespace ROL {
 template<class Real>
 class MeanSemiDeviation : public RandVarFunctional<Real> {
 private:
-  Ptr<PlusFunction<Real> > plusFunction_;
+  Ptr<PlusFunction<Real>> plusFunction_;
   Real coeff_;
 
   Ptr<ScalarController<Real>> values_;
@@ -59,13 +59,13 @@ private:
   using RandVarFunctional<Real>::computeHessVec;
 
   void initializeStorage(void) {
-    values_    = makePtr<ScalarController<Real>>();
-    gradvecs_  = makePtr<ScalarController<Real>>();
+    values_ = makePtr<ScalarController<Real>>();
+    gradvecs_ = makePtr<ScalarController<Real>>();
     gradients_ = makePtr<VectorController<Real>>();
-    hessvecs_  = makePtr<VectorController<Real>>();
+    hessvecs_ = makePtr<VectorController<Real>>();
 
-    RandVarFunctional<Real>::setStorage(values_,gradients_);
-    RandVarFunctional<Real>::setHessVecStorage(gradvecs_,hessvecs_);
+    RandVarFunctional<Real>::setStorage(values_, gradients_);
+    RandVarFunctional<Real>::setHessVecStorage(gradvecs_, hessvecs_);
   }
 
   void clear(void) {
@@ -76,9 +76,9 @@ private:
   void checkInputs(void) {
     const Real zero(0);
     ROL_TEST_FOR_EXCEPTION((coeff_ < zero), std::invalid_argument,
-      ">>> ERROR (ROL::MeanSemiDeviation): Coefficient must be positive!");
+                           ">>> ERROR (ROL::MeanSemiDeviation): Coefficient must be positive!");
     ROL_TEST_FOR_EXCEPTION(plusFunction_ == nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::MeanSemiDeviation): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::MeanSemiDeviation): PlusFunction pointer is null!");
     initializeStorage();
   }
 
@@ -89,8 +89,8 @@ public:
       @param[in]     coeff   is the coefficient scaling the semideviation
       @param[in]     pf      is the plus function or an approximation
   */
-  MeanSemiDeviation( const Real coeff, const Ptr<PlusFunction<Real> > &pf )
-    : RandVarFunctional<Real>(), plusFunction_(pf), coeff_(coeff) {
+  MeanSemiDeviation(const Real coeff, const Ptr<PlusFunction<Real>> &pf)
+      : RandVarFunctional<Real>(), plusFunction_(pf), coeff_(coeff) {
     checkInputs();
   }
 
@@ -103,10 +103,8 @@ public:
       \li "Coefficient" (between 0 and 1)
       \li A sublist for plus function information.
   */
-  MeanSemiDeviation( ROL::ParameterList &parlist )
-    : RandVarFunctional<Real>() {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("Mean Plus Semi-Deviation");
+  MeanSemiDeviation(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("Mean Plus Semi-Deviation");
     // Check CVaR inputs
     coeff_ = list.get<Real>("Coefficient");
     // Build (approximate) plus function
@@ -117,140 +115,134 @@ public:
 
   void setStorage(const Ptr<ScalarController<Real>> &value_storage,
                   const Ptr<VectorController<Real>> &gradient_storage) {
-    values_    = value_storage;
+    values_ = value_storage;
     gradients_ = gradient_storage;
-    RandVarFunctional<Real>::setStorage(values_,gradients_);
+    RandVarFunctional<Real>::setStorage(values_, gradients_);
   }
 
   void setHessVecStorage(const Ptr<ScalarController<Real>> &gradvec_storage,
                          const Ptr<VectorController<Real>> &hessvec_storage) {
     gradvecs_ = gradvec_storage;
     hessvecs_ = hessvec_storage;
-    RandVarFunctional<Real>::setHessVecStorage(gradvecs_,hessvecs_);
+    RandVarFunctional<Real>::setHessVecStorage(gradvecs_, hessvecs_);
   }
- 
+
   void initialize(const Vector<Real> &x) {
     RandVarFunctional<Real>::initialize(x);
     clear();
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    val_    += weight_ * val;
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * val;
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     // Compute expected value
     Real ev(0);
-    sampler.sumAll(&val_,&ev,1);
+    sampler.sumAll(&val_, &ev, 1);
     // Compute deviation
     Real diff(0), pf(0), dev(0), weight(0);
     for (int i = sampler.start(); i < sampler.numMySamples(); ++i) {
-      values_->get(diff,sampler.getMyPoint(i));
+      values_->get(diff, sampler.getMyPoint(i));
       weight = sampler.getMyWeight(i);
-      diff  -= ev;
-      pf    += weight * plusFunction_->evaluate(diff,0);
+      diff -= ev;
+      pf += weight * plusFunction_->evaluate(diff, 0);
     }
-    sampler.sumAll(&pf,&dev,1);
+    sampler.sumAll(&pf, &dev, 1);
     // Return mean plus deviation
     return ev + coeff_ * dev;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    val_    += weight_ * val;
-    computeGradient(*dualVector_,obj,x,tol);
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * val;
+    computeGradient(*dualVector_, obj, x, tol);
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     // Compute expected value
     Real ev(0);
-    sampler.sumAll(&val_,&ev,1);
+    sampler.sumAll(&val_, &ev, 1);
     // Compute deviation
-    Real diff(0), dev(0), pf (0), c(0), one(1), weight(0);
+    Real diff(0), dev(0), pf(0), c(0), one(1), weight(0);
     for (int i = sampler.start(); i < sampler.numMySamples(); ++i) {
-      values_->get(diff,sampler.getMyPoint(i));
+      values_->get(diff, sampler.getMyPoint(i));
       weight = sampler.getMyWeight(i);
-      diff  -= ev;
-      pf    += weight * plusFunction_->evaluate(diff,1);
+      diff -= ev;
+      pf += weight * plusFunction_->evaluate(diff, 1);
     }
-    sampler.sumAll(&pf,&dev,1);
+    sampler.sumAll(&pf, &dev, 1);
     // Compute derivative
-    g_->zero(); dualVector_->zero();
+    g_->zero();
+    dualVector_->zero();
     for (int i = sampler.start(); i < sampler.numMySamples(); ++i) {
-      values_->get(diff,sampler.getMyPoint(i));
+      values_->get(diff, sampler.getMyPoint(i));
       weight = sampler.getMyWeight(i);
-      diff  -= ev;
-      pf     = plusFunction_->evaluate(diff,1);
-      c      = one + coeff_ * (pf - dev);
+      diff -= ev;
+      pf = plusFunction_->evaluate(diff, 1);
+      c = one + coeff_ * (pf - dev);
       gradients_->get(*dualVector_, sampler.getMyPoint(i));
       g_->axpy(weight * c, *dualVector_);
     }
     sampler.sumAll(*g_, g);
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    val_    += weight_ * val;
-    Real gv  = computeGradVec(*dualVector_,obj,v,x,tol);
-    gv_     += weight_ * gv;
-    computeHessVec(*dualVector_,obj,v,x,tol);
+                     Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * val;
+    Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+    gv_ += weight_ * gv;
+    computeHessVec(*dualVector_, obj, v, x, tol);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     const Real one(1);
     // Compute expected value
     std::vector<Real> mval = {val_, gv_};
-    std::vector<Real> gval(2,0);
-    sampler.sumAll(&mval[0],&gval[0],2);
+    std::vector<Real> gval(2, 0);
+    sampler.sumAll(&mval[0], &gval[0], 2);
     Real ev = gval[0], egv = gval[1];
     // Compute deviation
     Real diff(0), pf1(0), pf2(0), weight(0), gv(0), c(0);
-    std::vector<Real> pf(2,0), dev(2,0);
+    std::vector<Real> pf(2, 0), dev(2, 0);
     for (int i = sampler.start(); i < sampler.numMySamples(); ++i) {
       values_->get(diff, sampler.getMyPoint(i));
       gradvecs_->get(gv, sampler.getMyPoint(i));
       weight = sampler.getMyWeight(i);
-      diff  -= ev;
-      pf[0] += weight * plusFunction_->evaluate(diff,1);
-      pf[1] += weight * plusFunction_->evaluate(diff,2) * (gv - egv);
+      diff -= ev;
+      pf[0] += weight * plusFunction_->evaluate(diff, 1);
+      pf[1] += weight * plusFunction_->evaluate(diff, 2) * (gv - egv);
     }
-    sampler.sumAll(&pf[0],&dev[0],2);
-    hv_->zero(); dualVector_->zero();
+    sampler.sumAll(&pf[0], &dev[0], 2);
+    hv_->zero();
+    dualVector_->zero();
     for (int i = sampler.start(); i < sampler.numMySamples(); ++i) {
       values_->get(diff, sampler.getMyPoint(i));
       gradvecs_->get(gv, sampler.getMyPoint(i));
       weight = sampler.getMyWeight(i);
-      diff  -= ev;
-      pf1    = plusFunction_->evaluate(diff,1);
-      c      = one + coeff_ * (pf1 - dev[0]);
+      diff -= ev;
+      pf1 = plusFunction_->evaluate(diff, 1);
+      c = one + coeff_ * (pf1 - dev[0]);
       hessvecs_->get(*dualVector_, sampler.getMyPoint(i));
       hv_->axpy(weight * c, *dualVector_);
-      pf2    = plusFunction_->evaluate(diff,2) * (gv - egv);
-      c      = coeff_ * (pf2 - dev[1]);
+      pf2 = plusFunction_->evaluate(diff, 2) * (gv - egv);
+      c = coeff_ * (pf2 - dev[1]);
       gradients_->get(*dualVector_, sampler.getMyPoint(i));
       hv_->axpy(weight * c, *dualVector_);
     }

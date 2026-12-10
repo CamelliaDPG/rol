@@ -22,7 +22,7 @@ namespace TypeE {
 /** \enum   ROL::TypeE::AlgorithmFactory
     \brief  Enumeration of equality constrained algorithm types.
  */
-enum EAlgorithmE{
+enum EAlgorithmE {
   ALGORITHM_E_AUGMENTEDLAGRANGIAN = 0,
   ALGORITHM_E_FLETCHER,
   ALGORITHM_E_COMPOSITESTEP,
@@ -32,13 +32,24 @@ enum EAlgorithmE{
 
 inline std::string EAlgorithmEToString(EAlgorithmE alg) {
   std::string retString;
-  switch(alg) {
-    case ALGORITHM_E_AUGMENTEDLAGRANGIAN: retString = "Augmented Lagrangian"; break;
-    case ALGORITHM_E_FLETCHER:            retString = "Fletcher";             break;
-    case ALGORITHM_E_COMPOSITESTEP:       retString = "Composite Step";       break;
-    case ALGORITHM_E_STABILIZEDLCL:       retString = "Stabilized LCL";       break;
-    case ALGORITHM_E_LAST:                retString = "Last Type (Dummy)";    break;
-    default:                              retString = "INVALID EAlgorithmE";
+  switch (alg) {
+  case ALGORITHM_E_AUGMENTEDLAGRANGIAN:
+    retString = "Augmented Lagrangian";
+    break;
+  case ALGORITHM_E_FLETCHER:
+    retString = "Fletcher";
+    break;
+  case ALGORITHM_E_COMPOSITESTEP:
+    retString = "Composite Step";
+    break;
+  case ALGORITHM_E_STABILIZEDLCL:
+    retString = "Stabilized LCL";
+    break;
+  case ALGORITHM_E_LAST:
+    retString = "Last Type (Dummy)";
+    break;
+  default:
+    retString = "INVALID EAlgorithmE";
   }
   return retString;
 }
@@ -48,18 +59,12 @@ inline std::string EAlgorithmEToString(EAlgorithmE alg) {
     \param  ls  [in]  - enum of the AlgorithmE
     \return 1 if the argument is a valid AlgorithmE; 0 otherwise.
   */
-inline int isValidAlgorithmE(EAlgorithmE alg){
-  return( (alg == ALGORITHM_E_AUGMENTEDLAGRANGIAN) ||
-          (alg == ALGORITHM_E_FLETCHER)            ||
-          (alg == ALGORITHM_E_COMPOSITESTEP)       ||
-          (alg == ALGORITHM_E_STABILIZEDLCL)       ||
-          (alg == ALGORITHM_E_LAST)
-        );
+inline int isValidAlgorithmE(EAlgorithmE alg) {
+  return ((alg == ALGORITHM_E_AUGMENTEDLAGRANGIAN) || (alg == ALGORITHM_E_FLETCHER) ||
+          (alg == ALGORITHM_E_COMPOSITESTEP) || (alg == ALGORITHM_E_STABILIZEDLCL) || (alg == ALGORITHM_E_LAST));
 }
 
-inline EAlgorithmE & operator++(EAlgorithmE &type) {
-  return type = static_cast<EAlgorithmE>(type+1);
-}
+inline EAlgorithmE &operator++(EAlgorithmE &type) { return type = static_cast<EAlgorithmE>(type + 1); }
 
 inline EAlgorithmE operator++(EAlgorithmE &type, int) {
   EAlgorithmE oldval = type;
@@ -67,9 +72,7 @@ inline EAlgorithmE operator++(EAlgorithmE &type, int) {
   return oldval;
 }
 
-inline EAlgorithmE & operator--(EAlgorithmE &type) {
-  return type = static_cast<EAlgorithmE>(type-1);
-}
+inline EAlgorithmE &operator--(EAlgorithmE &type) { return type = static_cast<EAlgorithmE>(type - 1); }
 
 inline EAlgorithmE operator--(EAlgorithmE &type, int) {
   EAlgorithmE oldval = type;
@@ -79,8 +82,8 @@ inline EAlgorithmE operator--(EAlgorithmE &type, int) {
 
 inline EAlgorithmE StringToEAlgorithmE(std::string s) {
   s = removeStringFormat(s);
-  for ( EAlgorithmE alg = ALGORITHM_E_AUGMENTEDLAGRANGIAN; alg < ALGORITHM_E_LAST; alg++ ) {
-    if ( !s.compare(removeStringFormat(EAlgorithmEToString(alg))) ) {
+  for (EAlgorithmE alg = ALGORITHM_E_AUGMENTEDLAGRANGIAN; alg < ALGORITHM_E_LAST; alg++) {
+    if (!s.compare(removeStringFormat(EAlgorithmEToString(alg)))) {
       return alg;
     }
   }
@@ -89,14 +92,19 @@ inline EAlgorithmE StringToEAlgorithmE(std::string s) {
 
 template<typename Real>
 inline Ptr<TypeE::Algorithm<Real>> AlgorithmFactory(ParameterList &parlist, const Ptr<Secant<Real>> &secant = nullPtr) {
-  std::string stepType = parlist.sublist("Step").get("Type","Augmented Lagrangian");
+  std::string stepType = parlist.sublist("Step").get("Type", "Augmented Lagrangian");
   EAlgorithmE ealg = StringToEAlgorithmE(stepType);
-  switch(ealg) {
-    case ALGORITHM_E_AUGMENTEDLAGRANGIAN: return makePtr<TypeE::AugmentedLagrangianAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_E_FLETCHER:            return makePtr<TypeE::FletcherAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_E_COMPOSITESTEP:       return makePtr<TypeE::CompositeStepAlgorithm<Real>>(parlist);
-    case ALGORITHM_E_STABILIZEDLCL:       return makePtr<TypeE::StabilizedLCLAlgorithm<Real>>(parlist,secant);
-    default:                              return nullPtr;
+  switch (ealg) {
+  case ALGORITHM_E_AUGMENTEDLAGRANGIAN:
+    return makePtr<TypeE::AugmentedLagrangianAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_E_FLETCHER:
+    return makePtr<TypeE::FletcherAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_E_COMPOSITESTEP:
+    return makePtr<TypeE::CompositeStepAlgorithm<Real>>(parlist);
+  case ALGORITHM_E_STABILIZEDLCL:
+    return makePtr<TypeE::StabilizedLCLAlgorithm<Real>>(parlist, secant);
+  default:
+    return nullPtr;
   }
 }
 

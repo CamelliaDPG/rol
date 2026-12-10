@@ -32,74 +32,74 @@ public:
       stochDim_ = probDim;
       // Magnitude distribution.
       ROL::ParameterList magList;
-      magList.sublist("Distribution").set("Name","Uniform");
-      magList.sublist("Distribution").sublist("Uniform").set("Lower Bound",-0.5);
+      magList.sublist("Distribution").set("Name", "Uniform");
+      magList.sublist("Distribution").sublist("Uniform").set("Lower Bound", -0.5);
       magList.sublist("Distribution").sublist("Uniform").set("Upper Bound", 0.5);
       distVec_.push_back(ROL::DistributionFactory<Real>(magList));
       // Polar angle distribution.
       ROL::ParameterList polList;
-      polList.sublist("Distribution").set("Name","Truncated Gaussian");
-      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Mean",                0.0);
+      polList.sublist("Distribution").set("Name", "Truncated Gaussian");
+      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Mean", 0.0);
       polList.sublist("Distribution").sublist("Truncated Gaussian").set("Standard Deviation", 17.0);
-      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Lower Bound",       -90.0);
-      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Upper Bound",        90.0);
+      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Lower Bound", -90.0);
+      polList.sublist("Distribution").sublist("Truncated Gaussian").set("Upper Bound", 90.0);
       distVec_.push_back(ROL::DistributionFactory<Real>(polList));
     }
     else if (ex == "2D Truss" || ex == "3D Cantilever") {
       stochDim_ = probDim;
       // Magnitude distribution.
       ROL::ParameterList magList;
-      magList.sublist("Distribution").set("Name","Uniform");
-      magList.sublist("Distribution").sublist("Uniform").set("Lower Bound",-0.5);
+      magList.sublist("Distribution").set("Name", "Uniform");
+      magList.sublist("Distribution").sublist("Uniform").set("Lower Bound", -0.5);
       magList.sublist("Distribution").sublist("Uniform").set("Upper Bound", 0.5);
       distVec_.push_back(ROL::DistributionFactory<Real>(magList));
       // Polar angle distribution.
       ROL::ParameterList polList;
-      polList.sublist("Distribution").set("Name","Uniform");
-      polList.sublist("Distribution").sublist("Uniform").set("Lower Bound",-45.0);
+      polList.sublist("Distribution").set("Name", "Uniform");
+      polList.sublist("Distribution").sublist("Uniform").set("Lower Bound", -45.0);
       polList.sublist("Distribution").sublist("Uniform").set("Upper Bound", 45.0);
       distVec_.push_back(ROL::DistributionFactory<Real>(polList));
       if (probDim == 3) {
         ROL::ParameterList aziList;
-        aziList.sublist("Distribution").set("Name","Uniform");
-        aziList.sublist("Distribution").sublist("Uniform").set("Lower Bound",-45.0);
+        aziList.sublist("Distribution").set("Name", "Uniform");
+        aziList.sublist("Distribution").sublist("Uniform").set("Lower Bound", -45.0);
         aziList.sublist("Distribution").sublist("Uniform").set("Upper Bound", 45.0);
         distVec_.push_back(ROL::DistributionFactory<Real>(aziList));
       }
     }
     else if (ex == "2D Beams") {
-      stochDim_ = 2*probDim;
+      stochDim_ = 2 * probDim;
       // Load 1: Magnitude distribution.
       ROL::ParameterList magList1;
-      magList1.sublist("Distribution").set("Name","Uniform");
-      magList1.sublist("Distribution").sublist("Uniform").set("Lower Bound",-0.25);
+      magList1.sublist("Distribution").set("Name", "Uniform");
+      magList1.sublist("Distribution").sublist("Uniform").set("Lower Bound", -0.25);
       magList1.sublist("Distribution").sublist("Uniform").set("Upper Bound", 0.25);
       distVec_.push_back(ROL::DistributionFactory<Real>(magList1));
       // Load 1: Polar angle distribution.
       ROL::ParameterList polList1;
-      polList1.sublist("Distribution").set("Name","Uniform");
-      polList1.sublist("Distribution").sublist("Uniform").set("Lower Bound",-25.0);
+      polList1.sublist("Distribution").set("Name", "Uniform");
+      polList1.sublist("Distribution").sublist("Uniform").set("Lower Bound", -25.0);
       polList1.sublist("Distribution").sublist("Uniform").set("Upper Bound", 25.0);
       distVec_.push_back(ROL::DistributionFactory<Real>(polList1));
       // Load 2: Magnitude distribution.
       ROL::ParameterList magList2;
-      magList2.sublist("Distribution").set("Name","Uniform");
-      magList2.sublist("Distribution").sublist("Uniform").set("Lower Bound",-0.75);
+      magList2.sublist("Distribution").set("Name", "Uniform");
+      magList2.sublist("Distribution").sublist("Uniform").set("Lower Bound", -0.75);
       magList2.sublist("Distribution").sublist("Uniform").set("Upper Bound", 0.75);
       distVec_.push_back(ROL::DistributionFactory<Real>(magList2));
       // Load 2: Polar angle distribution.
       ROL::ParameterList polList2;
-      polList2.sublist("Distribution").set("Name","Uniform");
-      polList2.sublist("Distribution").sublist("Uniform").set("Lower Bound",-45.0);
+      polList2.sublist("Distribution").set("Name", "Uniform");
+      polList2.sublist("Distribution").sublist("Uniform").set("Lower Bound", -45.0);
       polList2.sublist("Distribution").sublist("Uniform").set("Upper Bound", 45.0);
       distVec_.push_back(ROL::DistributionFactory<Real>(polList2));
     }
     else {
       if (parlist.isSublist("Load")) {
-        Teuchos::Array<Real> loadMag
-          = Teuchos::getArrayFromStringParameter<double>(parlist.sublist("Load"), "Magnitude");
+        Teuchos::Array<Real> loadMag =
+            Teuchos::getArrayFromStringParameter<double>(parlist.sublist("Load"), "Magnitude");
         int nLoads = loadMag.size();
-        stochDim_  = probDim*nLoads;
+        stochDim_ = probDim * nLoads;
         for (int i = 0; i < nLoads; ++i) {
           std::stringstream sli;
           sli << "Stochastic Load " << i;
@@ -120,10 +120,10 @@ public:
         }
       }
       if (parlist.isSublist("Traction")) {
-        Teuchos::Array<Real> tractionMag
-          = Teuchos::getArrayFromStringParameter<double>(parlist.sublist("Traction"), "Magnitude");
+        Teuchos::Array<Real> tractionMag =
+            Teuchos::getArrayFromStringParameter<double>(parlist.sublist("Traction"), "Magnitude");
         int nTractions = tractionMag.size();
-        stochDim_     += probDim*nTractions;
+        stochDim_ += probDim * nTractions;
         for (int i = 0; i < nTractions; ++i) {
           std::stringstream sli;
           sli << "Stochastic Traction " << i;
@@ -146,15 +146,11 @@ public:
     }
   }
 
-  ROL::Ptr<ROL::SampleGenerator<Real>> get(const int nsamp,
-                                           const ROL::Ptr<ROL::BatchManager<Real>> &bman) const {
-    return ROL::makePtr<ROL::MonteCarloGenerator<Real>>(nsamp,distVec_,bman);
+  ROL::Ptr<ROL::SampleGenerator<Real>> get(const int nsamp, const ROL::Ptr<ROL::BatchManager<Real>> &bman) const {
+    return ROL::makePtr<ROL::MonteCarloGenerator<Real>>(nsamp, distVec_, bman);
   }
 
-  int getDimension(void) const {
-    return stochDim_;
-  }
-
+  int getDimension(void) const { return stochDim_; }
 };
 
 #endif

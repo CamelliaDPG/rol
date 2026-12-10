@@ -15,8 +15,8 @@
 
 namespace ROL {
 
-template <class Real, class Key=std::vector<Real>>
-class ScalarController : public VectorController<Real,Key> {
+template<class Real, class Key = std::vector<Real>>
+class ScalarController : public VectorController<Real, Key> {
 public:
   ScalarController(void);
 

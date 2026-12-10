@@ -30,38 +30,40 @@ private:
   Real eps_;
 
   class UpperBinding : public Elementwise::BinaryFunction<Real> {
-    public:
+  public:
     UpperBinding(Real offset) : offset_(offset) {}
-    Real apply( const Real &x, const Real &y ) const {
-      const Real one(1), tol(1e2*ROL_EPSILON<Real>());
+    Real apply(const Real &x, const Real &y) const {
+      const Real one(1), tol(1e2 * ROL_EPSILON<Real>());
       return ((y <= -offset_ && x <= tol) ? -one : one);
     }
-    private:
+
+  private:
     Real offset_;
   };
 
   class LowerBinding : public Elementwise::BinaryFunction<Real> {
-    public:
+  public:
     LowerBinding(Real offset) : offset_(offset) {}
-    Real apply( const Real &x, const Real &y ) const {
-      const Real one(1), tol(1e2*ROL_EPSILON<Real>());
+    Real apply(const Real &x, const Real &y) const {
+      const Real one(1), tol(1e2 * ROL_EPSILON<Real>());
       return ((y >= offset_ && x <= tol) ? -one : one);
     }
-    private:
+
+  private:
     Real offset_;
   };
 
   class PruneBinding : public Elementwise::BinaryFunction<Real> {
-    public:
-    Real apply( const Real &x, const Real &y ) const {
+  public:
+    Real apply(const Real &x, const Real &y) const {
       const Real zero(0), one(1);
       return ((y == one) ? x : zero);
     }
   } binding_;
 
   class PruneNonbinding : public Elementwise::BinaryFunction<Real> {
-    public:
-    Real apply( const Real &x, const Real &y ) const {
+  public:
+    Real apply(const Real &x, const Real &y) const {
       const Real zero(0), one(1);
       return ((y == -one) ? x : zero);
     }
@@ -85,7 +87,7 @@ private:
     //  prim2_->applyBinary(op,*gc);
     //  v.applyBinary(binding_,*prim2_);
     //}
-    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(v,*gc,*xc,eps_);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(v, *gc, *xc, eps_);
   }
 
   void pruneNonbindingConstraints(Vector<Real> &v) {
@@ -106,31 +108,31 @@ private:
     //  prim2_->applyBinary(op,*gc);
     //  v.applyBinary(nonbinding_,*prim2_);
     //}
-    TrustRegionModel<Real>::getBoundConstraint()->pruneInactive(v,*gc,*xc,eps_);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneInactive(v, *gc, *xc, eps_);
   }
 
 public:
 
-  KelleySachsModel(Objective<Real> &obj, BoundConstraint<Real> &bnd,
-                   const Vector<Real> &x, const Vector<Real> &g,
+  KelleySachsModel(Objective<Real> &obj,
+                   BoundConstraint<Real> &bnd,
+                   const Vector<Real> &x,
+                   const Vector<Real> &g,
                    const Ptr<Secant<Real>> &secant = nullPtr,
-                   const bool useSecantPrecond = false, const bool useSecantHessVec = false)
-    : TrustRegionModel<Real>::TrustRegionModel(obj,bnd,x,g,secant,useSecantPrecond,useSecantHessVec),
-      eps_(1) {
+                   const bool useSecantPrecond = false,
+                   const bool useSecantHessVec = false)
+      : TrustRegionModel<Real>::TrustRegionModel(obj, bnd, x, g, secant, useSecantPrecond, useSecantHessVec), eps_(1) {
     prim_ = x.clone();
     dual_ = g.clone();
     prim2_ = x.clone();
   }
 
-  void setEpsilon(const Real eps) {
-    eps_ = eps;
-  }
+  void setEpsilon(const Real eps) { eps_ = eps; }
 
   /***************************************************************************/
   /*********  BEGIN OBJECTIVE FUNCTION DEFINITIONS  **************************/
   /***************************************************************************/
-  Real value( const Vector<Real> &s, Real &tol ) {
-    hessVec(*dual_,s,s,tol);
+  Real value(const Vector<Real> &s, Real &tol) {
+    hessVec(*dual_, s, s, tol);
     dual_->scale(static_cast<Real>(0.5));
     // Remove active components of gradient
     prim_->set(TrustRegionModel<Real>::getGradient()->dual());
@@ -140,9 +142,9 @@ public:
     return dual_->dot(s.dual());
   }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &s, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &s, Real &tol) {
     // Apply (reduced) hessian to direction s
-    hessVec(g,s,s,tol);
+    hessVec(g, s, s, tol);
     // Remove active components of gradient
     prim_->set(TrustRegionModel<Real>::getGradient()->dual());
     pruneBindingConstraints(*prim_);
@@ -150,13 +152,13 @@ public:
     g.plus(prim_->dual());
   }
 
-  void hessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) {
+  void hessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) {
     // Set vnew to v
     prim_->set(v);
     // Remove elements of vnew corresponding to binding set
     pruneBindingConstraints(*prim_);
     // Apply full Hessian to reduced vector
-    TrustRegionModel<Real>::applyHessian(Hv,*prim_,tol);
+    TrustRegionModel<Real>::applyHessian(Hv, *prim_, tol);
     // Remove elements of Hv corresponding to binding set
     pruneBindingConstraints(Hv);
     // Set vnew to v
@@ -169,13 +171,13 @@ public:
     Hv.plus(*dual_);
   }
 
-  void invHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) {
+  void invHessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) {
     // Set vnew to v
     dual_->set(v);
     // Remove elements of vnew corresponding to binding set
     pruneBindingConstraints(*dual_);
     // Apply full Hessian to reduced vector
-    TrustRegionModel<Real>::applyInvHessian(Hv,*dual_,tol);
+    TrustRegionModel<Real>::applyInvHessian(Hv, *dual_, tol);
     // Remove elements of Hv corresponding to binding set
     pruneBindingConstraints(Hv);
     // Set vnew to v
@@ -188,13 +190,13 @@ public:
     Hv.plus(*prim_);
   }
 
-  void precond( Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  void precond(Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     // Set vnew to v
     dual_->set(v);
     // Remove elements of vnew corresponding to binding set
     pruneBindingConstraints(*dual_);
     // Apply full Hessian to reduced vector
-    TrustRegionModel<Real>::applyPrecond(Mv,*dual_,tol);
+    TrustRegionModel<Real>::applyPrecond(Mv, *dual_, tol);
     // Remove elements of Mv corresponding to binding set
     pruneBindingConstraints(Mv);
     // Set vnew to v
@@ -210,23 +212,22 @@ public:
   /*********  END OBJECTIVE FUNCTION DEFINITIONS  ****************************/
   /***************************************************************************/
 
-  void dualTransform( Vector<Real> &tv, const Vector<Real> &v ) {
+  void dualTransform(Vector<Real> &tv, const Vector<Real> &v) {
     // Compute T(v) = P_I(v) where P_I is the projection onto the inactive indices
     tv.set(v);
     pruneBindingConstraints(tv);
   }
 
-  void primalTransform( Vector<Real> &tv, const Vector<Real> &v ) {
+  void primalTransform(Vector<Real> &tv, const Vector<Real> &v) {
     // Compute T(v) = P( x + v ) - x where P is the projection onto the feasible set
     const Ptr<const Vector<Real>> xc = TrustRegionModel<Real>::getIterate();
     tv.set(*xc);
     tv.plus(v);
     TrustRegionModel<Real>::getBoundConstraint()->project(tv);
-    tv.axpy(static_cast<Real>(-1),*xc);
+    tv.axpy(static_cast<Real>(-1), *xc);
   }
-
-}; 
+};
 
 } // namespace ROL
 
-#endif 
+#endif

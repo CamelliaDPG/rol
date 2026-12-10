@@ -39,59 +39,108 @@
 //// Global Timers.
 #ifdef ROL_TIMERS
 namespace ROL {
-  namespace PDEOPT {
-    ROL::Ptr<Teuchos::Time> AssemblePDEResidual         = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Residual");
-    ROL::Ptr<Teuchos::Time> AssemblePDEJacobian1        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian1");
-    ROL::Ptr<Teuchos::Time> AssemblePDEJacobian2        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian2");
-    ROL::Ptr<Teuchos::Time> AssemblePDEJacobian3        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian3");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian11        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian11");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian12        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian12");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian13        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian13");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian21        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian21");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian22        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian22");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian23        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian23");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian31        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian31");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian32        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian32");
-    ROL::Ptr<Teuchos::Time> AssemblePDEHessian33        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian33");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEResidual      = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Residual");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_uo   = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_uo");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_un   = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_un");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_zf   = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_zf");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_zp   = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_zp");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_uo = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_uo");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_un = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_un");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_zf = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_zf");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_zp = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_zp");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_uo = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_uo");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_un = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_un");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_zf = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_zf");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_zp = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_zp");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_uo = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_uo");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_un = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_un");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_zf = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_zf");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_zp = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_zp");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_uo = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_uo");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_un = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_un");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_zf = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_zf");
-    ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_zp = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_zp");
-    ROL::Ptr<Teuchos::Time> AssembleQOIValue            = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Value");
-    ROL::Ptr<Teuchos::Time> AssembleQOIGradient1        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient1");
-    ROL::Ptr<Teuchos::Time> AssembleQOIGradient2        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient2");
-    ROL::Ptr<Teuchos::Time> AssembleQOIGradient3        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient3");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec11        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec11");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec12        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec12");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec13        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec13");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec21        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec21");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec22        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec22");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec23        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec23");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec31        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec31");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec32        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec32");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessVec33        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec33");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessian11        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian11");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessian12        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian12");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessian21        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian21");
-    ROL::Ptr<Teuchos::Time> AssembleQOIHessian22        = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian22");
-  }
+namespace PDEOPT {
+ROL::Ptr<Teuchos::Time> AssemblePDEResidual = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Residual");
+ROL::Ptr<Teuchos::Time> AssemblePDEJacobian1 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian1");
+ROL::Ptr<Teuchos::Time> AssemblePDEJacobian2 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian2");
+ROL::Ptr<Teuchos::Time> AssemblePDEJacobian3 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Jacobian3");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian11 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian11");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian12 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian12");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian13 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian13");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian21 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian21");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian22 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian22");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian23 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian23");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian31 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian31");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian32 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian32");
+ROL::Ptr<Teuchos::Time> AssemblePDEHessian33 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble PDE Hessian33");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEResidual =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Residual");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_uo =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_uo");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_un =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_un");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_zf =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_zf");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEJacobian_zp =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Jacobian_zp");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_uo =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_uo");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_un =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_un");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_zf =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_zf");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_uo_zp =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_uo_zp");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_uo =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_uo");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_un =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_un");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_zf =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_zf");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_un_zp =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_un_zp");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_uo =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_uo");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_un =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_un");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_zf =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_zf");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zf_zp =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zf_zp");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_uo =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_uo");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_un =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_un");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_zf =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_zf");
+ROL::Ptr<Teuchos::Time> AssembleDynPDEHessian_zp_zp =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble DynamicPDE Hessian_zp_zp");
+ROL::Ptr<Teuchos::Time> AssembleQOIValue = Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Value");
+ROL::Ptr<Teuchos::Time> AssembleQOIGradient1 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient1");
+ROL::Ptr<Teuchos::Time> AssembleQOIGradient2 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient2");
+ROL::Ptr<Teuchos::Time> AssembleQOIGradient3 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Gradient3");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec11 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec11");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec12 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec12");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec13 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec13");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec21 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec21");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec22 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec22");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec23 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec23");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec31 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec31");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec32 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec32");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessVec33 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI HessVec33");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessian11 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian11");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessian12 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian12");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessian21 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian21");
+ROL::Ptr<Teuchos::Time> AssembleQOIHessian22 =
+    Teuchos::TimeMonitor::getNewCounter("ROL::PDEOPT: Assemble QOI Hessian22");
+}
 }
 #endif
 
@@ -124,19 +173,18 @@ public:
   using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
   using ct = Intrepid2::CellTools<DeviceType>;
 
-
   typedef Tpetra::Map<>::local_ordinal_type LO;
   typedef Tpetra::Map<>::global_ordinal_type GO;
   typedef Tpetra::Map<>::node_type NO;
-  typedef Tpetra::MultiVector<Real,LO,GO,NO> MV;
-  typedef Tpetra::Operator<Real,LO,GO,NO> OP;
+  typedef Tpetra::MultiVector<Real, LO, GO, NO> MV;
+  typedef Tpetra::Operator<Real, LO, GO, NO> OP;
 
 private:
   // Timers
-//  ROL::Ptr<Teuchos::Time::Time> timerSolverFactorization_;
-//  ROL::Ptr<Teuchos::Time::Time> timerSolverSubstitution_;
-//  ROL::Ptr<Teuchos::Time::Time> timerAssemblyNonlinear_;
-//  ROL::Ptr<Teuchos::Time::Time> timerSolverUpdate_;
+  //  ROL::Ptr<Teuchos::Time::Time> timerSolverFactorization_;
+  //  ROL::Ptr<Teuchos::Time::Time> timerSolverSubstitution_;
+  //  ROL::Ptr<Teuchos::Time::Time> timerAssemblyNonlinear_;
+  //  ROL::Ptr<Teuchos::Time::Time> timerSolverUpdate_;
 
   // Set in Constructor.
   bool verbose_;
@@ -151,7 +199,7 @@ private:
 
   // Set in SetDiscretization.
   ROL::Ptr<MeshManager_type> meshMgr_;
-  ROL::Ptr<DofManager_type>  dofMgr1_, dofMgr2_;
+  ROL::Ptr<DofManager_type> dofMgr1_, dofMgr2_;
 
   // Set in SetParallelStructure.
   int numCells_;
@@ -163,19 +211,19 @@ private:
   ROL::Ptr<const Tpetra::Map<>> myUniqueControlMap_;
   ROL::Ptr<const Tpetra::Map<>> myOverlapResidualMap_;
   ROL::Ptr<const Tpetra::Map<>> myUniqueResidualMap_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matJ1Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matJ2Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matR1Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matR2Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matH11Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matH12Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matH21Graph_;
-  ROL::Ptr<Tpetra::CrsGraph<>>  matH22Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matJ1Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matJ2Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matR1Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matR2Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matH11Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matH12Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matH21Graph_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matH22Graph_;
 
   // Set in SetCellNodes.
   scalar_view volCellNodes_;
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>>  bdryCellIds_;
-  std::vector<std::vector<std::vector<int>>>  bdryCellLocIds_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> bdryCellIds_;
+  std::vector<std::vector<std::vector<int>>> bdryCellLocIds_;
   std::vector<std::vector<scalar_view>> bdryCellNodes_;
 
   // Finite element vectors and matrices for PDE.
@@ -202,22 +250,18 @@ private:
   void setCommunicator(const ROL::Ptr<const Teuchos::Comm<int>> &comm,
                        Teuchos::ParameterList &parlist,
                        std::ostream &outStream = std::cout);
-  void setBasis(
-         const std::vector<basis_ptr>& basisPtrs1,
-         const std::vector<basis_ptr>& basisPtrs2,
-         Teuchos::ParameterList &parlist,
-         std::ostream &outStream = std::cout);
+  void setBasis(const std::vector<basis_ptr> &basisPtrs1,
+                const std::vector<basis_ptr> &basisPtrs2,
+                Teuchos::ParameterList &parlist,
+                std::ostream &outStream = std::cout);
   void setDiscretization(Teuchos::ParameterList &parlist,
                          const ROL::Ptr<MeshManager_type> &meshMgr = ROL::nullPtr,
                          std::ostream &outStream = std::cout);
-  void setParallelStructure(Teuchos::ParameterList &parlist,
-                            std::ostream &outStream = std::cout);
+  void setParallelStructure(Teuchos::ParameterList &parlist, std::ostream &outStream = std::cout);
   void setCellNodes(std::ostream &outStream = std::cout);
-  int mapGlobalToLocalCellId(const int & gid);
-  void getCoeffFromStateVector(scalar_view& xcoeff,
-                               const ROL::Ptr<const Tpetra::MultiVector<>> &x) const;
-  void getCoeffFromControlVector(scalar_view& xcoeff,
-                                 const ROL::Ptr<const Tpetra::MultiVector<>> &x) const;
+  int mapGlobalToLocalCellId(const int &gid);
+  void getCoeffFromStateVector(scalar_view &xcoeff, const ROL::Ptr<const Tpetra::MultiVector<>> &x) const;
+  void getCoeffFromControlVector(scalar_view &xcoeff, const ROL::Ptr<const Tpetra::MultiVector<>> &x) const;
 
   /***************************************************************************/
   /****** GENERIC ASSEMBLY ROUTINES ******************************************/
@@ -227,8 +271,7 @@ private:
                            scalar_view val,
                            ROL::Ptr<Tpetra::MultiVector<>> &vecOverlap,
                            const ROL::Ptr<DofManager_type> &dofMgr);
-  void assembleParamVector(ROL::Ptr<std::vector<Real>> &v,
-                           std::vector<scalar_view> &val);
+  void assembleParamVector(ROL::Ptr<std::vector<Real>> &v, std::vector<scalar_view> &val);
   void assembleFieldMatrix(ROL::Ptr<Tpetra::CrsMatrix<>> &M,
                            scalar_view val,
                            const ROL::Ptr<DofManager_type> &dofMgr1,
@@ -249,28 +292,28 @@ public:
   virtual ~Assembler() {}
   // Constuctor: Discretization set from ParameterList
   Assembler(const std::vector<basis_ptr> &basisPtrs,
-          const ROL::Ptr<const Teuchos::Comm<int>> &comm,
-          Teuchos::ParameterList &parlist,
-          std::ostream &outStream = std::cout);
+            const ROL::Ptr<const Teuchos::Comm<int>> &comm,
+            Teuchos::ParameterList &parlist,
+            std::ostream &outStream = std::cout);
   // Constructor: Discretization set from MeshManager input
   Assembler(const std::vector<basis_ptr> &basisPtrs,
-          const ROL::Ptr<MeshManager_type> &meshMgr,
-          const ROL::Ptr<const Teuchos::Comm<int>> &comm,
-          Teuchos::ParameterList &parlist,
-          std::ostream &outStream = std::cout);
+            const ROL::Ptr<MeshManager_type> &meshMgr,
+            const ROL::Ptr<const Teuchos::Comm<int>> &comm,
+            Teuchos::ParameterList &parlist,
+            std::ostream &outStream = std::cout);
   // Constuctor: Discretization set from ParameterList
   Assembler(const std::vector<basis_ptr> &basisPtrs1,
-          const std::vector<basis_ptr> &basisPtrs2,
-          const ROL::Ptr<const Teuchos::Comm<int>> &comm,
-          Teuchos::ParameterList &parlist,
-          std::ostream &outStream = std::cout);
+            const std::vector<basis_ptr> &basisPtrs2,
+            const ROL::Ptr<const Teuchos::Comm<int>> &comm,
+            Teuchos::ParameterList &parlist,
+            std::ostream &outStream = std::cout);
   // Constructor: Discretization set from MeshManager input
   Assembler(const std::vector<basis_ptr> &basisPtrs1,
-          const std::vector<basis_ptr> &basisPtrs2,
-          const ROL::Ptr<MeshManager_type> &meshMgr,
-          const ROL::Ptr<const Teuchos::Comm<int>> &comm,
-          Teuchos::ParameterList &parlist,
-          std::ostream &outStream = std::cout);
+            const std::vector<basis_ptr> &basisPtrs2,
+            const ROL::Ptr<MeshManager_type> &meshMgr,
+            const ROL::Ptr<const Teuchos::Comm<int>> &comm,
+            Teuchos::ParameterList &parlist,
+            std::ostream &outStream = std::cout);
   void setCellNodes(PDE_type &pde) const;
   void setCellNodes(DynPDE_type &pde) const;
 
@@ -281,128 +324,128 @@ public:
                            const ROL::Ptr<PDE_type> &pde,
                            const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                            const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                           const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                           const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEJacobian1(ROL::Ptr<Tpetra::CrsMatrix<>> &J1,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEJacobian2(ROL::Ptr<Tpetra::CrsMatrix<>> &J2,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEJacobian3(ROL::Ptr<Tpetra::MultiVector<>> &J3,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyJacobian1(ROL::Ptr<Tpetra::MultiVector<>> &Jv1,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyAdjointJacobian1(ROL::Ptr<Tpetra::MultiVector<>> &Jv1,
                                         const ROL::Ptr<PDE_type> &pde,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                        const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                        const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyJacobian2(ROL::Ptr<Tpetra::MultiVector<>> &Jv2,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyAdjointJacobian2(ROL::Ptr<Tpetra::MultiVector<>> &Jv2,
                                         const ROL::Ptr<PDE_type> &pde,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                         const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                        const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                        const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian11(ROL::Ptr<Tpetra::CrsMatrix<>> &H11,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian12(ROL::Ptr<Tpetra::CrsMatrix<>> &H12,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian13(ROL::Ptr<Tpetra::MultiVector<>> &H13,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian21(ROL::Ptr<Tpetra::CrsMatrix<>> &H21,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian22(ROL::Ptr<Tpetra::CrsMatrix<>> &H22,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian23(ROL::Ptr<Tpetra::MultiVector<>> &H23,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian31(ROL::Ptr<Tpetra::MultiVector<>> &H31,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian32(ROL::Ptr<Tpetra::MultiVector<>> &H32,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEHessian33(ROL::Ptr<std::vector<std::vector<Real>>> &H33,
                             const ROL::Ptr<PDE_type> &pde,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyHessian11(ROL::Ptr<Tpetra::MultiVector<>> &Hv,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyHessian12(ROL::Ptr<Tpetra::MultiVector<>> &Hv,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyHessian21(ROL::Ptr<Tpetra::MultiVector<>> &Hv,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assemblePDEapplyHessian22(ROL::Ptr<Tpetra::MultiVector<>> &Hv,
                                  const ROL::Ptr<PDE_type> &pde,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &l,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                                  const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                                 const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                                 const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   /***************************************************************************/
   /* End of PDE assembly routines.                                           */
   /***************************************************************************/
@@ -583,34 +626,34 @@ public:
   Real assembleQoIValue(const ROL::Ptr<QoI_type> &qoi,
                         const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                         const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                        const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                        const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIGradient1(ROL::Ptr<Tpetra::MultiVector<>> &g1,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIGradient2(ROL::Ptr<Tpetra::MultiVector<>> &g2,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIGradient3(ROL::Ptr<std::vector<Real>> &g3,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec11(ROL::Ptr<Tpetra::MultiVector<>> &H11,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec12(ROL::Ptr<Tpetra::MultiVector<>> &H12,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec13(ROL::Ptr<Tpetra::MultiVector<>> &H13,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const std::vector<Real>> &v,
@@ -622,31 +665,31 @@ public:
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec22(ROL::Ptr<Tpetra::MultiVector<>> &H22,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec23(ROL::Ptr<Tpetra::MultiVector<>> &H23,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const std::vector<Real>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec31(ROL::Ptr<std::vector<Real>> &H31,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec32(ROL::Ptr<std::vector<Real>> &H32,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &v,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessVec33(ROL::Ptr<std::vector<Real>> &H33,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const std::vector<Real>> &v,
@@ -657,22 +700,22 @@ public:
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessian12(ROL::Ptr<Tpetra::CrsMatrix<>> &H12,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessian21(ROL::Ptr<Tpetra::CrsMatrix<>> &H21,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   void assembleQoIHessian22(ROL::Ptr<Tpetra::CrsMatrix<>> &H22,
                             const ROL::Ptr<QoI_type> &qoi,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                             const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,
-                            const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr);
+                            const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr);
   /***************************************************************************/
   /* End QoI assembly routines                                               */
   /***************************************************************************/
@@ -680,10 +723,8 @@ public:
   /***************************************************************************/
   /* Assemble and apply Riesz operator corresponding to simulation variables */
   /***************************************************************************/
-  void assemblePDERieszMap1(ROL::Ptr<Tpetra::CrsMatrix<>> &R1,
-                            const ROL::Ptr<PDE_type> &pde);
-  void assembleDynPDERieszMap1(ROL::Ptr<Tpetra::CrsMatrix<>> &R1,
-                               const ROL::Ptr<DynPDE_type> &pde);
+  void assemblePDERieszMap1(ROL::Ptr<Tpetra::CrsMatrix<>> &R1, const ROL::Ptr<PDE_type> &pde);
+  void assembleDynPDERieszMap1(ROL::Ptr<Tpetra::CrsMatrix<>> &R1, const ROL::Ptr<DynPDE_type> &pde);
   /***************************************************************************/
   /* End of functions for Riesz operator of simulation variables.            */
   /***************************************************************************/
@@ -692,10 +733,8 @@ public:
   /* Assemble and apply Riesz operator corresponding to optimization         */
   /* variables                                                               */
   /***************************************************************************/
-  void assemblePDERieszMap2(ROL::Ptr<Tpetra::CrsMatrix<>> &R2,
-                            const ROL::Ptr<PDE_type> &pde);
-  void assembleDynPDERieszMap2(ROL::Ptr<Tpetra::CrsMatrix<>> &R2,
-                               const ROL::Ptr<DynPDE_type> &pde);
+  void assemblePDERieszMap2(ROL::Ptr<Tpetra::CrsMatrix<>> &R2, const ROL::Ptr<PDE_type> &pde);
+  void assembleDynPDERieszMap2(ROL::Ptr<Tpetra::CrsMatrix<>> &R2, const ROL::Ptr<DynPDE_type> &pde);
   /***************************************************************************/
   /* End of functions for Riesz operator of optimization variables.          */
   /***************************************************************************/
@@ -719,10 +758,8 @@ public:
   /* Output routines.                                                        */
   /***************************************************************************/
   void printMeshData(std::ostream &outStream) const;
-  void outputTpetraVector(const ROL::Ptr<const Tpetra::MultiVector<>> &vec,
-                          const std::string &filename) const;
-  void inputTpetraVector(ROL::Ptr<Tpetra::MultiVector<>> &vec,
-                         const std::string &filename) const;
+  void outputTpetraVector(const ROL::Ptr<const Tpetra::MultiVector<>> &vec, const std::string &filename) const;
+  void inputTpetraVector(ROL::Ptr<Tpetra::MultiVector<>> &vec, const std::string &filename) const;
   void printDataPDE(const ROL::Ptr<PDE_type> &pde,
                     const ROL::Ptr<const Tpetra::MultiVector<>> &u,
                     const ROL::Ptr<const Tpetra::MultiVector<>> &z = ROL::nullPtr,

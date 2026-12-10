@@ -28,57 +28,50 @@
 #include <iostream>
 #include <algorithm>
 
-
-
-template <class Real>
+template<class Real>
 class StatusTest_PDAS : public ROL::StatusTest<Real> {
 private:
 
   Real gtol_;
   Real stol_;
-  int  max_iter_;
+  int max_iter_;
 
 public:
 
   virtual ~StatusTest_PDAS() {}
 
-  StatusTest_PDAS( Real gtol = 1.e-6, Real stol = 1.e-12, int max_iter = 100 ) :
-    gtol_(gtol), stol_(stol), max_iter_(max_iter) {}
+  StatusTest_PDAS(Real gtol = 1.e-6, Real stol = 1.e-12, int max_iter = 100)
+      : gtol_(gtol), stol_(stol), max_iter_(max_iter) {}
 
   /** \brief Check algorithm status.
   */
-  virtual bool check( ROL::AlgorithmState<Real> &state ) {
-     if ( (state.gnorm > this->gtol_) &&
-          (state.snorm > this->stol_) &&
-          (state.iter  < this->max_iter_) ) {
-       return true;
-     }
-     else {
-       if ( state.iter < 2 ) {
-         return true;
-       }
-       return false;
-     }
+  virtual bool check(ROL::AlgorithmState<Real> &state) {
+    if ((state.gnorm > this->gtol_) && (state.snorm > this->stol_) && (state.iter < this->max_iter_)) {
+      return true;
+    }
+    else {
+      if (state.iter < 2) {
+        return true;
+      }
+      return false;
+    }
   }
-
 };
 
 typedef double RealT;
 
 int main(int argc, char *argv[]) {
 
-  typedef std::vector<RealT>     vector;
-  typedef ROL::Vector<RealT>     V;
-  typedef ROL::StdVector<RealT>  SV;
+  typedef std::vector<RealT> vector;
+  typedef ROL::Vector<RealT> V;
+  typedef ROL::StdVector<RealT> SV;
 
   typedef typename vector::size_type luint;
-
-
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -86,7 +79,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
 
@@ -101,8 +94,8 @@ int main(int argc, char *argv[]) {
     ROL::Ptr<V> lo = ROL::makePtr<SV>(l_ptr);
     ROL::Ptr<V> up = ROL::makePtr<SV>(u_ptr);
 
-    for ( luint i = 0; i < dim; i++ ) {
-      if ( i < dim/3.0  ||  i > 2*dim/3.0 ) {
+    for (luint i = 0; i < dim; i++) {
+      if (i < dim / 3.0 || i > 2 * dim / 3.0) {
         (*l_ptr)[i] = 0.0;
         (*u_ptr)[i] = 0.25;
       }
@@ -111,32 +104,32 @@ int main(int argc, char *argv[]) {
         (*u_ptr)[i] = 1.0;
       }
     }
-    ROL::Bounds<RealT> icon(lo,up);
+    ROL::Bounds<RealT> icon(lo, up);
 
     // Primal dual active set.
     std::string filename = "input.xml";
-    auto parlist = ROL::getParametersFromXmlFile( filename );
+    auto parlist = ROL::getParametersFromXmlFile(filename);
 
     // Krylov parameters.
-    parlist->sublist("General").sublist("Krylov").set("Absolute Tolerance",1.e-4);
-    parlist->sublist("General").sublist("Krylov").set("Relative Tolerance",1.e-2);
-    parlist->sublist("General").sublist("Krylov").set("Iteration Limit",50);
+    parlist->sublist("General").sublist("Krylov").set("Absolute Tolerance", 1.e-4);
+    parlist->sublist("General").sublist("Krylov").set("Relative Tolerance", 1.e-2);
+    parlist->sublist("General").sublist("Krylov").set("Iteration Limit", 50);
 
     // PDAS parameters.
-    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Relative Step Tolerance",1.e-8);
-    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Relative Gradient Tolerance",1.e-6);
+    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Relative Step Tolerance", 1.e-8);
+    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Relative Gradient Tolerance", 1.e-6);
     parlist->sublist("Step").sublist("Primal Dual Active Set").set("Iteration Limit", 1);
-    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Dual Scaling",(alpha>0.0)?alpha:1.e-4);
+    parlist->sublist("Step").sublist("Primal Dual Active Set").set("Dual Scaling", (alpha > 0.0) ? alpha : 1.e-4);
 
     // Status test parameters.
-    parlist->sublist("Status Test").set("Gradient Tolerance",1.e-12);
-    parlist->sublist("Status Test").set("Step Tolerance",1.e-14);
-    parlist->sublist("Status Test").set("Iteration Limit",100);
+    parlist->sublist("Status Test").set("Gradient Tolerance", 1.e-12);
+    parlist->sublist("Status Test").set("Step Tolerance", 1.e-14);
+    parlist->sublist("Status Test").set("Iteration Limit", 100);
 
     // Define algorithm.
-    ROL::Ptr<ROL::Step<RealT>>       step   = ROL::makePtr<ROL::PrimalDualActiveSetStep<RealT>>(*parlist);
+    ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::PrimalDualActiveSetStep<RealT>>(*parlist);
     ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-    ROL::Ptr<ROL::Algorithm<RealT>>  algo   = ROL::makePtr<ROL::Algorithm<RealT>>(step,status,false);
+    ROL::Ptr<ROL::Algorithm<RealT>> algo = ROL::makePtr<ROL::Algorithm<RealT>>(step, status, false);
 
     // Iteration vector.
     ROL::Ptr<vector> x_ptr = ROL::makePtr<vector>(dim, 0.0);
@@ -148,18 +141,18 @@ int main(int argc, char *argv[]) {
     std::ofstream file;
     file.open("control_PDAS.txt");
 
-    for ( luint i = 0; i < dim; i++ ) {
+    for (luint i = 0; i < dim; i++) {
       file << (*x_ptr)[i] << "\n";
     }
     file.close();
 
     // Projected Newton.
     // re-load parameters
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
     // Set algorithm.
-    step   = ROL::makePtr<ROL::TrustRegionStep<RealT>>(*parlist);
+    step = ROL::makePtr<ROL::TrustRegionStep<RealT>>(*parlist);
     status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-    algo   = ROL::makePtr<ROL::Algorithm<RealT>>(step,status,false);
+    algo = ROL::makePtr<ROL::Algorithm<RealT>>(step, status, false);
     // Iteration vector.
     ROL::Ptr<vector> y_ptr = ROL::makePtr<vector>(dim, 0.0);
     SV y(y_ptr);
@@ -170,18 +163,18 @@ int main(int argc, char *argv[]) {
 
     std::ofstream file_tr;
     file_tr.open("control_TR.txt");
-    for ( luint i = 0; i < dim; i++ ) {
+    for (luint i = 0; i < dim; i++) {
       file_tr << (*y_ptr)[i] << "\n";
     }
     file_tr.close();
 
     ROL::Ptr<V> error = x.clone();
     error->set(x);
-    error->axpy(-1.0,y);
+    error->axpy(-1.0, y);
     *outStream << "\nError between PDAS solution and TR solution is " << error->norm() << "\n";
-    errorFlag = ((error->norm() > 1e2*std::sqrt(ROL::ROL_EPSILON<RealT>())) ? 1 : 0);
+    errorFlag = ((error->norm() > 1e2 * std::sqrt(ROL::ROL_EPSILON<RealT>())) ? 1 : 0);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -192,6 +185,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

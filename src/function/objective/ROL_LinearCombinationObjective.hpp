@@ -27,14 +27,13 @@ private:
 
 public:
   LinearCombinationObjective(const std::vector<Ptr<Objective<Real>>> &obj);
-  LinearCombinationObjective(const std::vector<Real> &weights,
-                             const std::vector<Ptr<Objective<Real>>> &obj);
+  LinearCombinationObjective(const std::vector<Real> &weights, const std::vector<Ptr<Objective<Real>>> &obj);
 
   void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
   void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
   void setParameter(const std::vector<Real> &param) override;
 
 }; // class LinearCombinationObjective

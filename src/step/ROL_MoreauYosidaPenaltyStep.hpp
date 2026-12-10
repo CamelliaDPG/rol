@@ -84,21 +84,20 @@
     Convex, Optimization in Hilbert Space." Nonlinear Analysis, 2000.
 */
 
-
 namespace ROL {
 
 template<class Real>
 class AugmentedLagrangianStep;
 
-template <class Real>
+template<class Real>
 class MoreauYosidaPenaltyStep : public Step<Real> {
 private:
-  ROL::Ptr<StatusTest<Real>>      status_;
-  ROL::Ptr<Step<Real>>            step_;
-  ROL::Ptr<Algorithm<Real>>       algo_;
-  ROL::Ptr<Vector<Real>>          x_; 
-  ROL::Ptr<Vector<Real>>          g_; 
-  ROL::Ptr<Vector<Real>>          l_; 
+  ROL::Ptr<StatusTest<Real>> status_;
+  ROL::Ptr<Step<Real>> step_;
+  ROL::Ptr<Algorithm<Real>> algo_;
+  ROL::Ptr<Vector<Real>> x_;
+  ROL::Ptr<Vector<Real>> g_;
+  ROL::Ptr<Vector<Real>> l_;
   ROL::Ptr<BoundConstraint<Real>> bnd_;
 
   Real compViolation_;
@@ -114,28 +113,29 @@ private:
   EStep stepType_;
   std::string stepname_;
 
-  void updateState(const Vector<Real> &x, const Vector<Real> &l,
+  void updateState(const Vector<Real> &x,
+                   const Vector<Real> &l,
                    Objective<Real> &obj,
-                   Constraint<Real> &con, BoundConstraint<Real> &bnd,
+                   Constraint<Real> &con,
+                   BoundConstraint<Real> &bnd,
                    AlgorithmState<Real> &algo_state) {
-    MoreauYosidaPenalty<Real> &myPen
-      = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
+    MoreauYosidaPenalty<Real> &myPen = dynamic_cast<MoreauYosidaPenalty<Real> &>(obj);
     Real zerotol = std::sqrt(ROL_EPSILON<Real>());
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
     // Update objective and constraint.
-    myPen.update(x,true,algo_state.iter);
-    con.update(x,true,algo_state.iter);
+    myPen.update(x, true, algo_state.iter);
+    con.update(x, true, algo_state.iter);
     // Compute norm of the gradient of the Lagrangian
     algo_state.value = myPen.value(x, zerotol);
     myPen.gradient(*(state->gradientVec), x, zerotol);
-    con.applyAdjointJacobian(*g_,l,x,zerotol);
+    con.applyAdjointJacobian(*g_, l, x, zerotol);
     state->gradientVec->plus(*g_);
     gLnorm_ = (state->gradientVec)->norm();
     // Compute constraint violation
-    con.value(*(state->constraintVec),x, zerotol);
+    con.value(*(state->constraintVec), x, zerotol);
     algo_state.cnorm = (state->constraintVec)->norm();
     compViolation_ = myPen.testComplementarity(x);
-    algo_state.gnorm = std::max(gLnorm_,compViolation_);
+    algo_state.gnorm = std::max(gLnorm_, compViolation_);
     // Update state
     algo_state.nfval++;
     algo_state.ngrad++;
@@ -146,12 +146,11 @@ private:
                    Objective<Real> &obj,
                    BoundConstraint<Real> &bnd,
                    AlgorithmState<Real> &algo_state) {
-    MoreauYosidaPenalty<Real> &myPen
-      = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
+    MoreauYosidaPenalty<Real> &myPen = dynamic_cast<MoreauYosidaPenalty<Real> &>(obj);
     Real zerotol = std::sqrt(ROL_EPSILON<Real>());
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
     // Update objective and constraint.
-    myPen.update(x,true,algo_state.iter);
+    myPen.update(x, true, algo_state.iter);
     // Compute norm of the gradient of the Lagrangian
     algo_state.value = myPen.value(x, zerotol);
     myPen.gradient(*(state->gradientVec), x, zerotol);
@@ -159,7 +158,7 @@ private:
     // Compute constraint violation
     algo_state.cnorm = static_cast<Real>(0);
     compViolation_ = myPen.testComplementarity(x);
-    algo_state.gnorm = std::max(gLnorm_,compViolation_);
+    algo_state.gnorm = std::max(gLnorm_, compViolation_);
     // Update state
     algo_state.nfval++;
     algo_state.ngrad++;
@@ -174,78 +173,83 @@ public:
   ~MoreauYosidaPenaltyStep() {}
 
   MoreauYosidaPenaltyStep(ROL::ParameterList &parlist)
-    : Step<Real>(), algo_(ROL::nullPtr),
-      x_(ROL::nullPtr), g_(ROL::nullPtr), l_(ROL::nullPtr),
-      tau_(10), print_(false), parlist_(parlist), subproblemIter_(0),
-      hasEquality_(false) {
+      : Step<Real>(), algo_(ROL::nullPtr), x_(ROL::nullPtr), g_(ROL::nullPtr), l_(ROL::nullPtr), tau_(10),
+        print_(false), parlist_(parlist), subproblemIter_(0), hasEquality_(false) {
     // Parse parameters
     Real ten(10), oem6(1.e-6), oem8(1.e-8);
-    ROL::ParameterList& steplist = parlist.sublist("Step").sublist("Moreau-Yosida Penalty");
-    Step<Real>::getState()->searchSize = steplist.get("Initial Penalty Parameter",ten);
-    tau_ = steplist.get("Penalty Parameter Growth Factor",ten);
-    updatePenalty_ = steplist.get("Update Penalty",true);
-    print_ = steplist.sublist("Subproblem").get("Print History",false);
+    ROL::ParameterList &steplist = parlist.sublist("Step").sublist("Moreau-Yosida Penalty");
+    Step<Real>::getState()->searchSize = steplist.get("Initial Penalty Parameter", ten);
+    tau_ = steplist.get("Penalty Parameter Growth Factor", ten);
+    updatePenalty_ = steplist.get("Update Penalty", true);
+    print_ = steplist.sublist("Subproblem").get("Print History", false);
     // Set parameters for step subproblem
-    Real gtol = steplist.sublist("Subproblem").get("Optimality Tolerance",oem8);
-    Real ctol = steplist.sublist("Subproblem").get("Feasibility Tolerance",oem8);
-    Real stol = oem6*std::min(gtol,ctol);
-    int maxit = steplist.sublist("Subproblem").get("Iteration Limit",1000);
-    parlist_.sublist("Status Test").set("Gradient Tolerance",   gtol);
+    Real gtol = steplist.sublist("Subproblem").get("Optimality Tolerance", oem8);
+    Real ctol = steplist.sublist("Subproblem").get("Feasibility Tolerance", oem8);
+    Real stol = oem6 * std::min(gtol, ctol);
+    int maxit = steplist.sublist("Subproblem").get("Iteration Limit", 1000);
+    parlist_.sublist("Status Test").set("Gradient Tolerance", gtol);
     parlist_.sublist("Status Test").set("Constraint Tolerance", ctol);
-    parlist_.sublist("Status Test").set("Step Tolerance",       stol);
-    parlist_.sublist("Status Test").set("Iteration Limit",      maxit);
+    parlist_.sublist("Status Test").set("Step Tolerance", stol);
+    parlist_.sublist("Status Test").set("Iteration Limit", maxit);
     // Get step name from parameterlist
-    stepname_ = steplist.sublist("Subproblem").get("Step Type","Composite Step");
+    stepname_ = steplist.sublist("Subproblem").get("Step Type", "Composite Step");
     stepType_ = StringToEStep(stepname_);
   }
 
   /** \brief Initialize step with equality constraint.
   */
-  void initialize( Vector<Real> &x, const Vector<Real> &g, Vector<Real> &l, const Vector<Real> &c,
-                   Objective<Real> &obj, Constraint<Real> &con, BoundConstraint<Real> &bnd,
-                   AlgorithmState<Real> &algo_state ) {
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Vector<Real> &l,
+                  const Vector<Real> &c,
+                  Objective<Real> &obj,
+                  Constraint<Real> &con,
+                  BoundConstraint<Real> &bnd,
+                  AlgorithmState<Real> &algo_state) {
     hasEquality_ = true;
     // Initialize step state
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
-    state->descentVec    = x.clone();
-    state->gradientVec   = g.clone();
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
+    state->descentVec = x.clone();
+    state->gradientVec = g.clone();
     state->constraintVec = c.clone();
     // Initialize additional storage
     x_ = x.clone();
     g_ = g.clone();
     l_ = l.clone();
     // Project x onto the feasible set
-    if ( bnd.isActivated() ) {
+    if (bnd.isActivated()) {
       bnd.project(x);
     }
     // Initialize the algorithm state
     algo_state.nfval = 0;
     algo_state.ncval = 0;
     algo_state.ngrad = 0;
-    updateState(x,l,obj,con,bnd,algo_state);
+    updateState(x, l, obj, con, bnd, algo_state);
   }
 
   /** \brief Initialize step without equality constraint.
   */
-  void initialize( Vector<Real> &x, const Vector<Real> &g,
-                   Objective<Real> &obj, BoundConstraint<Real> &bnd,
-                   AlgorithmState<Real> &algo_state ) {
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &bnd,
+                  AlgorithmState<Real> &algo_state) {
     // Initialize step state
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
-    state->descentVec    = x.clone();
-    state->gradientVec   = g.clone();
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
+    state->descentVec = x.clone();
+    state->gradientVec = g.clone();
     // Initialize additional storage
     x_ = x.clone();
     g_ = g.clone();
     // Project x onto the feasible set
-    if ( bnd.isActivated() ) {
+    if (bnd.isActivated()) {
       bnd.project(x);
     }
     // Initialize the algorithm state
     algo_state.nfval = 0;
     algo_state.ncval = 0;
     algo_state.ngrad = 0;
-    updateState(x,obj,bnd,algo_state);
+    updateState(x, obj, bnd, algo_state);
 
     bnd_ = ROL::makePtr<BoundConstraint<Real>>();
     bnd_->deactivate();
@@ -253,79 +257,87 @@ public:
 
   /** \brief Compute step (equality and bound constraints).
   */
-  void compute( Vector<Real> &s, const Vector<Real> &x, const Vector<Real> &l,
-                Objective<Real> &obj, Constraint<Real> &con, 
-                BoundConstraint<Real> &bnd, 
-                AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               const Vector<Real> &l,
+               Objective<Real> &obj,
+               Constraint<Real> &con,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     //MoreauYosidaPenalty<Real> &myPen
     //  = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
     Real one(1);
     Ptr<Objective<Real>> penObj;
     if (stepType_ == STEP_AUGMENTEDLAGRANGIAN) {
-      Ptr<Objective<Real>>  raw_obj = makePtrFromRef(obj);
+      Ptr<Objective<Real>> raw_obj = makePtrFromRef(obj);
       Ptr<Constraint<Real>> raw_con = makePtrFromRef(con);
-      Ptr<StepState<Real>>  state   = Step<Real>::getState();
-      penObj = makePtr<AugmentedLagrangian<Real>>(raw_obj,raw_con,l,one,x,*(state->constraintVec),parlist_);
-      step_  = makePtr<AugmentedLagrangianStep<Real>>(parlist_);
+      Ptr<StepState<Real>> state = Step<Real>::getState();
+      penObj = makePtr<AugmentedLagrangian<Real>>(raw_obj, raw_con, l, one, x, *(state->constraintVec), parlist_);
+      step_ = makePtr<AugmentedLagrangianStep<Real>>(parlist_);
     }
     else if (stepType_ == STEP_FLETCHER) {
-      Ptr<Objective<Real>>  raw_obj = makePtrFromRef(obj);
+      Ptr<Objective<Real>> raw_obj = makePtrFromRef(obj);
       Ptr<Constraint<Real>> raw_con = makePtrFromRef(con);
-      Ptr<StepState<Real>>  state   = Step<Real>::getState();
-      penObj = makePtr<Fletcher<Real>>(raw_obj,raw_con,x,*(state->constraintVec),parlist_);
-      step_  = makePtr<FletcherStep<Real>>(parlist_);
+      Ptr<StepState<Real>> state = Step<Real>::getState();
+      penObj = makePtr<Fletcher<Real>>(raw_obj, raw_con, x, *(state->constraintVec), parlist_);
+      step_ = makePtr<FletcherStep<Real>>(parlist_);
     }
     else {
-      penObj    = makePtrFromRef(obj);
+      penObj = makePtrFromRef(obj);
       stepname_ = "Composite Step";
       stepType_ = STEP_COMPOSITESTEP;
-      step_     = makePtr<CompositeStep<Real>>(parlist_);
+      step_ = makePtr<CompositeStep<Real>>(parlist_);
     }
     status_ = makePtr<ConstraintStatusTest<Real>>(parlist_);
-    algo_   = ROL::makePtr<Algorithm<Real>>(step_,status_,false);
-    x_->set(x); l_->set(l);
-    algo_->run(*x_,*l_,*penObj,con,print_);
-    s.set(*x_); s.axpy(-one,x);
+    algo_ = ROL::makePtr<Algorithm<Real>>(step_, status_, false);
+    x_->set(x);
+    l_->set(l);
+    algo_->run(*x_, *l_, *penObj, con, print_);
+    s.set(*x_);
+    s.axpy(-one, x);
     subproblemIter_ = (algo_->getState())->iter;
   }
 
   /** \brief Compute step for bound constraints.
   */
-  void compute( Vector<Real> &s, const Vector<Real> &x, Objective<Real> &obj,
-                        BoundConstraint<Real> &bnd,
-                        AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     Real one(1);
-    MoreauYosidaPenalty<Real> &myPen
-      = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
+    MoreauYosidaPenalty<Real> &myPen = dynamic_cast<MoreauYosidaPenalty<Real> &>(obj);
     if (stepType_ == STEP_BUNDLE) {
       status_ = makePtr<BundleStatusTest<Real>>(parlist_);
-      step_   = makePtr<BundleStep<Real>>(parlist_);
+      step_ = makePtr<BundleStep<Real>>(parlist_);
     }
     else if (stepType_ == STEP_LINESEARCH) {
       status_ = makePtr<StatusTest<Real>>(parlist_);
-      step_   = makePtr<LineSearchStep<Real>>(parlist_);
+      step_ = makePtr<LineSearchStep<Real>>(parlist_);
     }
     else {
       status_ = makePtr<StatusTest<Real>>(parlist_);
-      step_   = makePtr<TrustRegionStep<Real>>(parlist_);
+      step_ = makePtr<TrustRegionStep<Real>>(parlist_);
     }
-    algo_ = ROL::makePtr<Algorithm<Real>>(step_,status_,false);
+    algo_ = ROL::makePtr<Algorithm<Real>>(step_, status_, false);
     x_->set(x);
-    algo_->run(*x_,myPen,*bnd_,print_);
-    s.set(*x_); s.axpy(-one,x);
+    algo_->run(*x_, myPen, *bnd_, print_);
+    s.set(*x_);
+    s.axpy(-one, x);
     subproblemIter_ = (algo_->getState())->iter;
   }
 
-
   /** \brief Update step, if successful (equality and bound constraints).
   */
-  void update( Vector<Real> &x, Vector<Real> &l, const Vector<Real> &s,
-               Objective<Real> &obj, Constraint<Real> &con,
-               BoundConstraint<Real> &bnd,
-               AlgorithmState<Real> &algo_state ) {
-    MoreauYosidaPenalty<Real> &myPen
-      = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
+  void update(Vector<Real> &x,
+              Vector<Real> &l,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              Constraint<Real> &con,
+              BoundConstraint<Real> &bnd,
+              AlgorithmState<Real> &algo_state) {
+    MoreauYosidaPenalty<Real> &myPen = dynamic_cast<MoreauYosidaPenalty<Real> &>(obj);
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
     state->SPiter = subproblemIter_;
     state->descentVec->set(s);
     // Update iterate and Lagrange multiplier
@@ -333,15 +345,15 @@ public:
     l.set(*l_);
     // Update objective and constraint
     algo_state.iter++;
-    con.update(x,true,algo_state.iter);
-    myPen.update(x,true,algo_state.iter);
+    con.update(x, true, algo_state.iter);
+    myPen.update(x, true, algo_state.iter);
     // Update state
-    updateState(x,l,obj,con,bnd,algo_state);
+    updateState(x, l, obj, con, bnd, algo_state);
     // Update multipliers
     if (updatePenalty_) {
       state->searchSize *= tau_;
     }
-    myPen.updateMultipliers(state->searchSize,x);
+    myPen.updateMultipliers(state->searchSize, x);
     algo_state.nfval += myPen.getNumberFunctionEvaluations() + ((algo_->getState())->nfval);
     algo_state.ngrad += myPen.getNumberGradientEvaluations() + ((algo_->getState())->ngrad);
     algo_state.ncval += (algo_->getState())->ncval;
@@ -352,25 +364,26 @@ public:
 
   /** \brief Update step, for bound constraints.
   */
-  void update( Vector<Real> &x, const Vector<Real> &s,
-               Objective<Real> &obj, BoundConstraint<Real> &bnd,
-               AlgorithmState<Real> &algo_state ) {
-    MoreauYosidaPenalty<Real> &myPen
-      = dynamic_cast<MoreauYosidaPenalty<Real>&>(obj);
-    ROL::Ptr<StepState<Real> > state = Step<Real>::getState();
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &bnd,
+              AlgorithmState<Real> &algo_state) {
+    MoreauYosidaPenalty<Real> &myPen = dynamic_cast<MoreauYosidaPenalty<Real> &>(obj);
+    ROL::Ptr<StepState<Real>> state = Step<Real>::getState();
     state->descentVec->set(s);
     // Update iterate and Lagrange multiplier
     x.plus(s);
     // Update objective and constraint
     algo_state.iter++;
-    myPen.update(x,true,algo_state.iter);
+    myPen.update(x, true, algo_state.iter);
     // Update state
-    updateState(x,obj,bnd,algo_state);
+    updateState(x, obj, bnd, algo_state);
     // Update multipliers
     if (updatePenalty_) {
       state->searchSize *= tau_;
     }
-    myPen.updateMultipliers(state->searchSize,x);
+    myPen.updateMultipliers(state->searchSize, x);
     algo_state.nfval += myPen.getNumberFunctionEvaluations() + ((algo_->getState())->nfval);
     algo_state.ngrad += myPen.getNumberGradientEvaluations() + ((algo_->getState())->ngrad);
     algo_state.snorm = s.norm();
@@ -379,10 +392,10 @@ public:
 
   /** \brief Print iterate header.
   */
-  std::string printHeader( void ) const {
+  std::string printHeader(void) const {
     std::stringstream hist;
     hist << "  ";
-    hist << std::setw(6)  << std::left << "iter";
+    hist << std::setw(6) << std::left << "iter";
     hist << std::setw(15) << std::left << "fval";
     if (hasEquality_) {
       hist << std::setw(15) << std::left << "cnorm";
@@ -403,7 +416,7 @@ public:
 
   /** \brief Print step name.
   */
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::stringstream hist;
     hist << "\n" << " Moreau-Yosida Penalty solver";
     hist << "\n";
@@ -412,18 +425,18 @@ public:
 
   /** \brief Print iterate status.
   */
-  std::string print( AlgorithmState<Real> &algo_state, bool pHeader = false ) const {
+  std::string print(AlgorithmState<Real> &algo_state, bool pHeader = false) const {
     std::stringstream hist;
     hist << std::scientific << std::setprecision(6);
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( pHeader ) {
+    if (pHeader) {
       hist << printHeader();
     }
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "  ";
-      hist << std::setw(6)  << std::left << algo_state.iter;
+      hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
       if (hasEquality_) {
         hist << std::setw(15) << std::left << algo_state.cnorm;
@@ -437,7 +450,7 @@ public:
     }
     else {
       hist << "  ";
-      hist << std::setw(6)  << std::left << algo_state.iter;
+      hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
       if (hasEquality_) {
         hist << std::setw(15) << std::left << algo_state.cnorm;

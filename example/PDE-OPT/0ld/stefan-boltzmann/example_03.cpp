@@ -39,14 +39,13 @@ typedef double RealT;
 int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  ROL::Ptr<const Teuchos::Comm<int> > comm
-    = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -55,35 +54,33 @@ int main(int argc, char *argv[]) {
     outStream = ROL::makePtrFromRef(bhs);
   }
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
-    ROL::Ptr<const Teuchos::Comm<int> > FEMcomm
-      = ROL::makePtr<Teuchos::SerialComm<int>>();
-    ROL::Ptr<StefanBoltzmannData<RealT> > data
-      = ROL::makePtr<StefanBoltzmannData<RealT>>(FEMcomm, parlist, outStream);
+    ROL::Ptr<const Teuchos::Comm<int>> FEMcomm = ROL::makePtr<Teuchos::SerialComm<int>>();
+    ROL::Ptr<StefanBoltzmannData<RealT>> data = ROL::makePtr<StefanBoltzmannData<RealT>>(FEMcomm, parlist, outStream);
 
     /*** Build vectors and dress them up as ROL vectors. ***/
-    ROL::Ptr<const Tpetra::Map<> > vecmap_u = data->getMatA()->getDomainMap();
-    ROL::Ptr<const Tpetra::Map<> > vecmap_z = data->getMatB()->getDomainMap();
-    ROL::Ptr<const Tpetra::Map<> > vecmap_c = data->getMatA()->getRangeMap();
-    ROL::Ptr<Tpetra::MultiVector<> > u_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > z_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > c_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_c, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > du_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > dz_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > pEu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > pVu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > Eu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > Vu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<const Tpetra::Map<>> vecmap_u = data->getMatA()->getDomainMap();
+    ROL::Ptr<const Tpetra::Map<>> vecmap_z = data->getMatB()->getDomainMap();
+    ROL::Ptr<const Tpetra::Map<>> vecmap_c = data->getMatA()->getRangeMap();
+    ROL::Ptr<Tpetra::MultiVector<>> u_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> z_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> c_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_c, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> du_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> dz_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> pEu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> pVu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> Eu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> Vu_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
     // Set all values to 1 in u, z and c.
     u_ptr->putScalar(1.0);
     z_ptr->putScalar(1.0);
@@ -92,44 +89,44 @@ int main(int argc, char *argv[]) {
     du_ptr->randomize();
     dz_ptr->randomize();
     // Create ROL::TpetraMultiVectors.
-    ROL::Ptr<ROL::Vector<RealT> > up = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > zp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(z_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > cp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(c_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dzp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dz_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > pEup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(pEu_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > pVup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(pVu_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > Eup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(Eu_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > Vup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(Vu_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> up = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> zp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(z_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> cp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(c_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dzp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dz_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> pEup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(pEu_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> pVup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(pVu_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> Eup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(Eu_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> Vup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(Vu_ptr);
     // Create ROL SimOpt vectors.
-    ROL::Vector_SimOpt<RealT> x(up,zp);
-    ROL::Vector_SimOpt<RealT> d(dup,dzp);
+    ROL::Vector_SimOpt<RealT> x(up, zp);
+    ROL::Vector_SimOpt<RealT> d(dup, dzp);
 
     /*** Build objective function, constraint and reduced objective function. ***/
-    ROL::Ptr<ROL::Objective_SimOpt<RealT> > obj =
-      ROL::makePtr<Objective_PDEOPT_StefanBoltzmann<RealT>>(data, parlist);
-    ROL::Ptr<ROL::Constraint_SimOpt<RealT> > con =
-      ROL::makePtr<EqualityConstraint_PDEOPT_StefanBoltzmann<RealT>>(data, parlist);
-    ROL::Ptr<ROL::Reduced_Objective_SimOpt<RealT> > objReduced =
-      ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, up);
+    ROL::Ptr<ROL::Objective_SimOpt<RealT>> obj = ROL::makePtr<Objective_PDEOPT_StefanBoltzmann<RealT>>(data, parlist);
+    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con =
+        ROL::makePtr<EqualityConstraint_PDEOPT_StefanBoltzmann<RealT>>(data, parlist);
+    ROL::Ptr<ROL::Reduced_Objective_SimOpt<RealT>> objReduced =
+        ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, up);
 
     /*** Build stochastic functionality. ***/
-    int sdim = parlist->sublist("Problem").get("Stochastic Dimension",4);
+    int sdim = parlist->sublist("Problem").get("Stochastic Dimension", 4);
     // Build sampler
-    int nsamp = parlist->sublist("Problem").get("Number of Monte Carlo Samples",100);
-    std::vector<RealT> tmp(2,0.0); tmp[0] = -1.0; tmp[1] = 1.0;
-    std::vector<std::vector<RealT> > bounds(sdim,tmp);
-    ROL::Ptr<ROL::BatchManager<RealT> > bman
-      = ROL::makePtr<ROL::TpetraTeuchosBatchManager<RealT>>(comm);
-    ROL::Ptr<ROL::SampleGenerator<RealT> > sampler
-      = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp,bounds,bman,false,false,100);
+    int nsamp = parlist->sublist("Problem").get("Number of Monte Carlo Samples", 100);
+    std::vector<RealT> tmp(2, 0.0);
+    tmp[0] = -1.0;
+    tmp[1] = 1.0;
+    std::vector<std::vector<RealT>> bounds(sdim, tmp);
+    ROL::Ptr<ROL::BatchManager<RealT>> bman = ROL::makePtr<ROL::TpetraTeuchosBatchManager<RealT>>(comm);
+    ROL::Ptr<ROL::SampleGenerator<RealT>> sampler =
+        ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp, bounds, bman, false, false, 100);
     // Build stochastic problem
-    ROL::OptimizationProblem<RealT> opt(objReduced,zp);
-    opt.setStochasticObjective(*parlist,sampler);
+    ROL::OptimizationProblem<RealT> opt(objReduced, zp);
+    opt.setStochasticObjective(*parlist, sampler);
 
     /*** Check functional interface. ***/
-    std::vector<RealT> par(sdim,1.0);
-/*
+    std::vector<RealT> par(sdim, 1.0);
+    /*
     obj->setParameter(par);
     con->setParameter(par);
     objReduced->setParameter(par);
@@ -147,8 +144,8 @@ int main(int argc, char *argv[]) {
 */
 
     /*** Solve optimization problem. ***/
-    parlist->sublist("Step").set("Type","Trust Region");
-    ROL::OptimizationSolver<RealT> solver(opt,*parlist);
+    parlist->sublist("Step").set("Type", "Trust Region");
+    ROL::OptimizationSolver<RealT> solver(opt, *parlist);
     zp->zero(); // set zero initial guess
     solver.solve(*outStream);
 
@@ -158,28 +155,31 @@ int main(int argc, char *argv[]) {
 
     RealT w = 0.0, tol = 1.e-8;
     ROL::Elementwise::Power<RealT> sqr(2.0);
-    pEup->zero(); pVup->zero();
-    ROL::Ptr<ROL::Vector<RealT> > up2 = up->clone();
+    pEup->zero();
+    pVup->zero();
+    ROL::Ptr<ROL::Vector<RealT>> up2 = up->clone();
     for (int i = 0; i < sampler->numMySamples(); i++) {
       // Get samples and weights
       par = sampler->getMyPoint(i);
-      w   = sampler->getMyWeight(i);
+      w = sampler->getMyWeight(i);
       // Solve state equation at current sample
       con->setParameter(par);
-      con->solve(*cp,*up,*zp,tol);
+      con->solve(*cp, *up, *zp, tol);
       // Accumulate expected value
-      pEup->axpy(w,*up);
+      pEup->axpy(w, *up);
       // Accumulate variance
-      up2->set(*up); up2->applyUnary(sqr);
-      pVup->axpy(w,*up2);
+      up2->set(*up);
+      up2->applyUnary(sqr);
+      pVup->axpy(w, *up2);
     }
-    sampler->sumAll(*pEup,*Eup);
-    sampler->sumAll(*pVup,*Vup);
+    sampler->sumAll(*pEup, *Eup);
+    sampler->sumAll(*pVup, *Vup);
 
-    up2->set(*Eup); up2->applyUnary(sqr);
-    Vup->axpy(-1.0,*up2);
+    up2->set(*Eup);
+    up2->applyUnary(sqr);
+    Vup->axpy(-1.0, *up2);
     if (sampler->numMySamples() > 1) {
-      Vup->scale((RealT)nsamp/(RealT)(nsamp-1));
+      Vup->scale((RealT)nsamp / (RealT)(nsamp - 1));
     }
     data->outputTpetraVector(Eu_ptr, "expected_value_state.txt");
     data->outputTpetraVector(Vu_ptr, "variance_state.txt");
@@ -188,38 +188,36 @@ int main(int argc, char *argv[]) {
     //int nsampCDF = parlist->sublist("Problem").get("Number of Samples for CDF Computation",10*nsamp);
     //ROL::Ptr<ROL::SampleGenerator<RealT> > samplerCDF
     //  = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsampCDF,bounds,bman,false,false,100);
-    ROL::Ptr<ROL::SampleGenerator<RealT> > samplerCDF = sampler;
+    ROL::Ptr<ROL::SampleGenerator<RealT>> samplerCDF = sampler;
     // Temporary vector storage to evaluate objective
-    ROL::Ptr<Tpetra::MultiVector<> > diff_ptr
-      = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > Mdiff_ptr
-      = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> diff_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> Mdiff_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_u, 1, true);
     // Open file
     std::stringstream name;
     name << "objective_samples." << comm->getRank() << ".txt";
     std::ofstream file;
     file.open(name.str().c_str());
     // Sample objective
-    std::vector<RealT> fval(1,0.0);
+    std::vector<RealT> fval(1, 0.0);
     for (int i = 0; i < samplerCDF->numMySamples(); i++) {
       // Get sample and weight
       par = samplerCDF->getMyPoint(i);
-      w   = samplerCDF->getMyWeight(i);
+      w = samplerCDF->getMyWeight(i);
       // Solve PDE at sample
       con->setParameter(par);
-      con->solve(*cp,*up,*zp,tol);
+      con->solve(*cp, *up, *zp, tol);
       // Compute tracking term
-      diff_ptr->scale(1.0,*u_ptr);
-      diff_ptr->update(-1.0,*(data->getVecUd()),1.0);
-      data->getMatM()->apply(*diff_ptr,*Mdiff_ptr);
-      diff_ptr->dot(*Mdiff_ptr,fval);
+      diff_ptr->scale(1.0, *u_ptr);
+      diff_ptr->update(-1.0, *(data->getVecUd()), 1.0);
+      data->getMatM()->apply(*diff_ptr, *Mdiff_ptr);
+      diff_ptr->dot(*Mdiff_ptr, fval);
       fval[0] *= 0.5;
       // Print to file
-      file << w << "  " << fval[0] << "\n"; 
+      file << w << "  " << fval[0] << "\n";
     }
     file.close();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

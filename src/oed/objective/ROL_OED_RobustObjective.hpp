@@ -19,22 +19,19 @@ namespace OED {
 template<typename Real>
 class RobustObjective : public Objective<Real> {
 private:
-
 public:
   RobustObjective() {}
 
-  Real value( const Vector<Real> &x, Real &tol ) override {
-    const DesignVector<Real> &xs = static_cast<const DesignVector<Real>&>(x);
+  Real value(const Vector<Real> &x, Real &tol) override {
+    const DesignVector<Real> &xs = static_cast<const DesignVector<Real> &>(x);
     return xs.getValue();
   }
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override {
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override {
     g.zero();
-    DesignVector<Real> &gs = static_cast<DesignVector<Real>&>(g);
+    DesignVector<Real> &gs = static_cast<DesignVector<Real> &>(g);
     gs.setValue(static_cast<Real>(1));
   }
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override {
-    hv.zero();
-  }
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override { hv.zero(); }
 
 }; // class RobustObjective
 

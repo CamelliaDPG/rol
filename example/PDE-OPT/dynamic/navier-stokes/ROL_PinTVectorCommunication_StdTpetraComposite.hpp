@@ -21,7 +21,7 @@
 
 namespace ROL {
 
-template <class Real> 
+template<class Real>
 class PinTVectorCommunication_StdTpetraComposite : public PinTVectorCommunication<Real> {
 
   PinTVectorCommunication_StdVector<Real> stdComm_;
@@ -30,37 +30,18 @@ class PinTVectorCommunication_StdTpetraComposite : public PinTVectorCommunicatio
 public:
 
   virtual ~PinTVectorCommunication_StdTpetraComposite() {}
- 
+
   /**
    * \brief Send a vector to a neighboring processor.
    */
-  void send(MPI_Comm comm,int rank,Vector<Real> & source,int tag=0) const override
-  {
-    if(isTpetra(source)) {
-      tpetraComm_.send(comm,rank,source,tag);
+  void send(MPI_Comm comm, int rank, Vector<Real> &source, int tag = 0) const override {
+    if (isTpetra(source)) {
+      tpetraComm_.send(comm, rank, source, tag);
       return;
     }
 
-    if(isStd(source)) {
-      stdComm_.send(comm,rank,source,tag);
-      return;
-    }
-
-    assert(false);
-  }
-
-  /**
-   * \brief Recieve a vector from a neighboring processor. Uses blocking communication. 
-   */
-  void recv(MPI_Comm comm,int rank,Vector<Real> & dest,int tag=0) const override
-  {
-    if(isTpetra(dest)) {
-      tpetraComm_.recv(comm,rank,dest,tag);
-      return;
-    }
-
-    if(isStd(dest)) {
-      stdComm_.recv(comm,rank,dest,tag);
+    if (isStd(source)) {
+      stdComm_.send(comm, rank, source, tag);
       return;
     }
 
@@ -70,33 +51,47 @@ public:
   /**
    * \brief Recieve a vector from a neighboring processor. Uses blocking communication. 
    */
-  void recvSumInto(MPI_Comm comm,int rank,Vector<Real> & dest,int tag=0) const override
-  {
-    if(isTpetra(dest)) {
-      tpetraComm_.recvSumInto(comm,rank,dest,tag);
+  void recv(MPI_Comm comm, int rank, Vector<Real> &dest, int tag = 0) const override {
+    if (isTpetra(dest)) {
+      tpetraComm_.recv(comm, rank, dest, tag);
       return;
     }
 
-    if(isStd(dest)) {
-      stdComm_.recvSumInto(comm,rank,dest,tag);
+    if (isStd(dest)) {
+      stdComm_.recv(comm, rank, dest, tag);
       return;
     }
 
     assert(false);
   }
 
-  bool isTpetra(const Vector<Real> & vec) const
-  {
+  /**
+   * \brief Recieve a vector from a neighboring processor. Uses blocking communication. 
+   */
+  void recvSumInto(MPI_Comm comm, int rank, Vector<Real> &dest, int tag = 0) const override {
+    if (isTpetra(dest)) {
+      tpetraComm_.recvSumInto(comm, rank, dest, tag);
+      return;
+    }
+
+    if (isStd(dest)) {
+      stdComm_.recvSumInto(comm, rank, dest, tag);
+      return;
+    }
+
+    assert(false);
+  }
+
+  bool isTpetra(const Vector<Real> &vec) const {
     auto tpetraVec = dynamicPtrCast<const TpetraMultiVector<Real>>(makePtrFromRef(vec));
 
-    return tpetraVec!=ROL::nullPtr;
+    return tpetraVec != ROL::nullPtr;
   }
 
-  bool isStd(const Vector<Real> & vec) const
-  {
+  bool isStd(const Vector<Real> &vec) const {
     auto stdVec = dynamicPtrCast<const StdVector<Real>>(makePtrFromRef(vec));
 
-    return stdVec!=ROL::nullPtr;
+    return stdVec != ROL::nullPtr;
   }
 };
 

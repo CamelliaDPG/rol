@@ -26,8 +26,7 @@
 
 #include "ROL_Ptr.hpp"
 
-
-template <class Real, class DeviceType>
+template<class Real, class DeviceType>
 class PDE_Helmholtz : public PDE<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
@@ -57,11 +56,11 @@ private:
   // Indexing:  [sideset number][local side id](cell number, value at dof)
   std::vector<std::vector<scalar_view>> bdryCellDofValues_;
   // Field pattern, offsets, etc.
-  std::vector<std::vector<int>> fieldPattern_;   // local Field/DOF pattern; set from DOF manager 
-  int numFields_;                                // number of fields (equations in the PDE)
-  int numDofs_;                                  // total number of degrees of freedom for all (local) fields
-  std::vector<int> offset_;                      // for each field, a counting offset
-  std::vector<int> numFieldDofs_;                // for each field, number of degrees of freedom
+  std::vector<std::vector<int>> fieldPattern_; // local Field/DOF pattern; set from DOF manager
+  int numFields_; // number of fields (equations in the PDE)
+  int numDofs_; // total number of degrees of freedom for all (local) fields
+  std::vector<int> offset_; // for each field, a counting offset
+  std::vector<int> numFieldDofs_; // for each field, number of degrees of freedom
 
   Real waveNumber_;
   Real RoiWaveNumber_;
@@ -74,7 +73,7 @@ private:
 
   ROL::Ptr<FieldHelper<Real, DeviceType>> fieldHelper_;
 
-  void computeRefractiveIndex(scalar_view & kappa) const {
+  void computeRefractiveIndex(scalar_view &kappa) const {
     int c = fe_->gradN().extent_int(0);
     int p = fe_->gradN().extent_int(2);
     int d = fe_->gradN().extent_int(3);
@@ -90,7 +89,7 @@ private:
     }
   }
 
-  void computeForce(scalar_view & F, const int component) const {
+  void computeForce(scalar_view &F, const int component) const {
     int c = fe_->gradN().extent_int(0);
     int p = fe_->gradN().extent_int(2);
     int d = fe_->gradN().extent_int(3);
@@ -101,7 +100,7 @@ private:
         for (int k = 0; k < d; ++k) {
           x[k] = fe_->cubPts()(i, j, k);
         }
-        F(i,j) = evaluateForce(x, component);
+        F(i, j) = evaluateForce(x, component);
       }
     }
   }
@@ -122,13 +121,13 @@ private:
         for (int k = 0; k < d; ++k) {
           x[k] = fe_->cubPts()(i, j, k);
         }
-        if ( insideControlDomain(x) ) {
+        if (insideControlDomain(x)) {
           inside = true;
           break;
         }
       }
       for (int j = 0; j < p; ++j) {
-        ctrlWeight_(i,j) = (inside ? one : zero);
+        ctrlWeight_(i, j) = (inside ? one : zero);
       }
     }
   }
@@ -164,42 +163,42 @@ public:
     // Finite element fields.
     basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType, Real, Real>>();
     // Quadrature rules.
-    shards::CellTopology cellType = basisPtr_->getBaseCellTopology();            // get the cell type from the basis
-    Intrepid2::DefaultCubatureFactory cubFactory;                          // create cubature factory
-    int cubDegree = parlist.sublist("Problem").get("Cubature Degree", 2);        // set cubature degree, e.g., 2
-    cellCub_ = cubFactory.create<DeviceType, Real, Real>(cellType, cubDegree);                           // create default cubature
+    shards::CellTopology cellType = basisPtr_->getBaseCellTopology(); // get the cell type from the basis
+    Intrepid2::DefaultCubatureFactory cubFactory; // create cubature factory
+    int cubDegree = parlist.sublist("Problem").get("Cubature Degree", 2); // set cubature degree, e.g., 2
+    cellCub_ = cubFactory.create<DeviceType, Real, Real>(cellType, cubDegree); // create default cubature
     int d = cellType.getDimension();
 
     basisPtrs_.clear();
-    for (int i=0; i<2; ++i) {
-      basisPtrs_.push_back(basisPtr_);  // Displacement component
+    for (int i = 0; i < 2; ++i) {
+      basisPtrs_.push_back(basisPtr_); // Displacement component
     }
 
-    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d-1, 0);
-    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree",2); // set cubature degree, e.g., 2
+    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d - 1, 0);
+    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree", 2); // set cubature degree, e.g., 2
     bdryCub_ = cubFactory.create<DeviceType, Real, Real>(bdryCellType, bdryCubDegree);
 
     numDofs_ = 0;
     numFields_ = basisPtrs_.size();
     offset_.resize(numFields_);
     numFieldDofs_.resize(numFields_);
-    for (int i=0; i<numFields_; ++i) {
-      if (i==0) {
-        offset_[i]  = 0;
+    for (int i = 0; i < numFields_; ++i) {
+      if (i == 0) {
+        offset_[i] = 0;
       }
       else {
-        offset_[i]  = offset_[i-1] + basisPtrs_[i-1]->getCardinality();
+        offset_[i] = offset_[i - 1] + basisPtrs_[i - 1]->getCardinality();
       }
       numFieldDofs_[i] = basisPtrs_[i]->getCardinality();
       numDofs_ += numFieldDofs_[i];
     }
 
-    waveNumber_         = parlist.sublist("Problem").get("Wave Number",10.0);
-    RoiWaveNumber_      = parlist.sublist("Problem").get("ROI Wave Number",10.0);
+    waveNumber_ = parlist.sublist("Problem").get("Wave Number", 10.0);
+    RoiWaveNumber_ = parlist.sublist("Problem").get("ROI Wave Number", 10.0);
 
-    Real dist2annulus   = parlist.sublist("Problem").get("Distance to Control Annulus",0.5);
-    Real annulusWidth   = parlist.sublist("Problem").get("Control Annulus Width",0.1);
-    RoiRadius_          = parlist.sublist("Problem").get("ROI Radius",2.0);
+    Real dist2annulus = parlist.sublist("Problem").get("Distance to Control Annulus", 0.5);
+    Real annulusWidth = parlist.sublist("Problem").get("Control Annulus Width", 0.1);
+    RoiRadius_ = parlist.sublist("Problem").get("ROI Radius", 2.0);
     innerAnnulusRadius_ = RoiRadius_ + dist2annulus;
     outerAnnulusRadius_ = innerAnnulusRadius_ + annulusWidth;
   }
@@ -208,10 +207,10 @@ public:
     Real xnorm(0), val(0);
     const int d = x.size();
     for (int i = 0; i < d; ++i) {
-      xnorm += x[i]*x[i];
+      xnorm += x[i] * x[i];
     }
     xnorm = std::sqrt(xnorm);
-    val   = (xnorm <= RoiRadius_) ? RoiWaveNumber_ : waveNumber_;
+    val = (xnorm <= RoiRadius_) ? RoiWaveNumber_ : waveNumber_;
     return val;
   }
 
@@ -219,7 +218,7 @@ public:
     Real xnorm(0);
     const int d = x.size();
     for (int i = 0; i < d; ++i) {
-      xnorm += x[i]*x[i];
+      xnorm += x[i] * x[i];
     }
     xnorm = std::sqrt(xnorm);
     return (xnorm <= outerAnnulusRadius_ && xnorm >= innerAnnulusRadius_);
@@ -230,10 +229,10 @@ public:
     return val;
   }
 
-  void residual(scalar_view & res,
+  void residual(scalar_view &res,
                 const scalar_view u_coeff,
                 const scalar_view z_coeff = scalar_view(),
-                const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // Retrieve dimensions.
     int c = fe_->gradN().extent_int(0);
     int f = fe_->gradN().extent_int(1);
@@ -242,7 +241,7 @@ public:
 
     // Initialize residuals.
     std::vector<scalar_view> R(2);
-    for (int i=0; i<2; ++i) {
+    for (int i = 0; i < 2; ++i) {
       R[i] = scalar_view("R", c, f);
     }
 
@@ -256,10 +255,10 @@ public:
     std::vector<scalar_view> valZ_eval(2);
     std::vector<scalar_view> valU_eval(2);
     std::vector<scalar_view> gradU_eval(2);
-    for (int i=0; i<2; ++i) {
-      valZ_eval[i]  = scalar_view("valZ_eval", c, p);
+    for (int i = 0; i < 2; ++i) {
+      valZ_eval[i] = scalar_view("valZ_eval", c, p);
       fe_->evaluateValue(valZ_eval[i], Z[i]);
-      valU_eval[i]  = scalar_view("valU_eval", c, p);
+      valU_eval[i] = scalar_view("valU_eval", c, p);
       fe_->evaluateValue(valU_eval[i], U[i]);
       gradU_eval[i] = scalar_view("gradU_eval", c, p, d);
       fe_->evaluateGradient(gradU_eval[i], U[i]);
@@ -267,7 +266,7 @@ public:
 
     // Build force/control term
     std::vector<scalar_view> F(2);
-    for (int i=0; i<2; ++i) {
+    for (int i = 0; i < 2; ++i) {
       F[i] = scalar_view("F", c, p);
       computeForce(F[i], i);
       scalar_view wZ("wZ", c, p);
@@ -279,7 +278,7 @@ public:
     scalar_view kappa("kappa", c, p);
     computeRefractiveIndex(kappa);
     std::vector<scalar_view> kappaU(2);
-    for (int i=0; i<2; ++i) {
+    for (int i = 0; i < 2; ++i) {
       kappaU[i] = scalar_view("kappaU", c, p);
       fst::scalarMultiplyDataData(kappaU[i], kappa, valU_eval[i]);
     }
@@ -292,22 +291,22 @@ public:
     std::vector<scalar_view> stiff(2);
     std::vector<scalar_view> mass(2);
     std::vector<scalar_view> load(2);
-    for (int i=0; i<2; ++i) {
+    for (int i = 0; i < 2; ++i) {
       stiff[i] = scalar_view("stiff", c, f);
-      mass[i]  = scalar_view("mass", c, f);
-      load[i]  = scalar_view("load", c, f);
+      mass[i] = scalar_view("mass", c, f);
+      load[i] = scalar_view("load", c, f);
 
       fst::integrate(stiff[i],
-                     gradU_eval[i],     // grad U
-                     fe_->gradNdetJ(),  // grad N
+                     gradU_eval[i], // grad U
+                     fe_->gradNdetJ(), // grad N
                      false);
       fst::integrate(mass[i],
-                     kappaU[i],         // -kappa2 U
-                     fe_->NdetJ(),      // N
+                     kappaU[i], // -kappa2 U
+                     fe_->NdetJ(), // N
                      false);
       fst::integrate(load[i],
-                     F[i],              // F
-                     fe_->NdetJ(),      // N
+                     F[i], // F
+                     fe_->NdetJ(), // N
                      false);
     }
 
@@ -358,10 +357,10 @@ public:
     fieldHelper_->combineFieldCoeff(res, R);
   }
 
-  void Jacobian_1(scalar_view & jac,
+  void Jacobian_1(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // Retrieve dimensions.
     int c = fe_->gradN().extent_int(0);
     int f = fe_->gradN().extent_int(1);
@@ -369,8 +368,8 @@ public:
 
     // Initialize Jacobians.
     std::vector<std::vector<scalar_view>> J(2);
-    for (int i=0; i<2; ++i) {
-      for (int j=0; j<2; ++j) {
+    for (int i = 0; i < 2; ++i) {
+      for (int j = 0; j < 2; ++j) {
         J[i].push_back(scalar_view("J1", c, f, f));
       }
     }
@@ -423,19 +422,18 @@ public:
     fieldHelper_->combineFieldCoeff(jac, J);
   }
 
-
-  void Jacobian_2(scalar_view & jac,
+  void Jacobian_2(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // Retrieve dimensions.
     int c = fe_->gradN().extent_int(0);
     int f = fe_->gradN().extent_int(1);
 
     // Initialize Jacobians.
     std::vector<std::vector<scalar_view>> J(2);
-    for (int i=0; i<2; ++i) {
-      for (int j=0; j<2; ++j) {
+    for (int i = 0; i < 2; ++i) {
+      for (int j = 0; j < 2; ++j) {
         J[i].push_back(scalar_view("J2", c, f, f));
       }
     }
@@ -456,39 +454,39 @@ public:
     fieldHelper_->combineFieldCoeff(jac, J);
   }
 
-  void Hessian_11(scalar_view & hess,
+  void Hessian_11(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Helmholtz::Hessian_11): Hessian is zero.");
   }
 
-  void Hessian_12(scalar_view & hess,
+  void Hessian_12(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Helmholtz::Hessian_12): Hessian is zero.");
   }
 
-  void Hessian_21(scalar_view & hess,
+  void Hessian_21(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Helmholtz::Hessian_21): Hessian is zero.");
   }
 
-  void Hessian_22(scalar_view & hess,
+  void Hessian_22(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Helmholtz::Hessian_22): Hessian is zero.");
   }
 
-  void RieszMap_1(scalar_view & riesz) override {
+  void RieszMap_1(scalar_view &riesz) override {
     //throw Exception::NotImplemented(">>> (PDE_TopoOpt::RieszMap_1): Not implemented.");
 
     // Retrieve dimensions.
@@ -498,13 +496,13 @@ public:
 
     // Initialize Jacobians.
     std::vector<std::vector<scalar_view>> J(d);
-    for (int i=0; i<d; ++i) {
-      for (int j=0; j<d; ++j) {
+    for (int i = 0; i < d; ++i) {
+      for (int j = 0; j < d; ++j) {
         J[i].push_back(scalar_view("JRM1", c, f, f));
       }
     }
 
-    for (int i=0; i<d; ++i) {
+    for (int i = 0; i < d; ++i) {
       Kokkos::deep_copy(J[i][i], fe_->stiffMat());
       rst::add(J[i][i], fe_->massMat());
     }
@@ -513,23 +511,23 @@ public:
     fieldHelper_->combineFieldCoeff(riesz, J);
   }
 
-  void RieszMap_2(scalar_view & riesz) override {
+  void RieszMap_2(scalar_view &riesz) override {
     //throw Exception::NotImplemented(">>> (PDE_TopoOpt::RieszMap_2): Not implemented.");
 
     // Retrieve dimensions.
     int c = fe_->gradN().extent_int(0);
     int f = fe_->gradN().extent_int(1);
     int d = fe_->gradN().extent_int(3);
- 
+
     // Initialize Jacobians.
     std::vector<std::vector<scalar_view>> J(d);
-    for (int i=0; i<d; ++i) {
-      for (int j=0; j<d; ++j) {
+    for (int i = 0; i < d; ++i) {
+      for (int j = 0; j < d; ++j) {
         J[i].push_back(scalar_view("JRM2", c, f, f));
       }
     }
 
-    for (int i=0; i<d; ++i) {
+    for (int i = 0; i < d; ++i) {
       Kokkos::deep_copy(J[i][i], fe_->massMat());
     }
 
@@ -537,13 +535,11 @@ public:
     fieldHelper_->combineFieldCoeff(riesz, J);
   }
 
-  std::vector<basis_ptr> getFields() override {
-    return basisPtrs_;
-  }
+  std::vector<basis_ptr> getFields() override { return basisPtrs_; }
 
-  void setCellNodes(const scalar_view & volCellNodes,
-                    const std::vector<std::vector<scalar_view>> & bdryCellNodes,
-                    const std::vector<std::vector<std::vector<int>>> & bdryCellLocIds) override {
+  void setCellNodes(const scalar_view &volCellNodes,
+                    const std::vector<std::vector<scalar_view>> &bdryCellNodes,
+                    const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds) override {
     volCellNodes_ = volCellNodes;
     bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
@@ -564,28 +560,21 @@ public:
     buildControlJacobian();
   }
 
-  void setFieldPattern(const std::vector<std::vector<int>> & fieldPattern) override {
+  void setFieldPattern(const std::vector<std::vector<int>> &fieldPattern) override {
     fieldPattern_ = fieldPattern;
     fieldHelper_ = ROL::makePtr<FieldHelper<Real, DeviceType>>(numFields_, numDofs_, numFieldDofs_, fieldPattern_);
   }
 
-  const ROL::Ptr<fe_type> getFE(void) const {
-    return fe_;
-  }
+  const ROL::Ptr<fe_type> getFE(void) const { return fe_; }
 
-  const std::vector<fe_type> getBdryFE(void) const {
-    return feBdry_;
-  }
+  const std::vector<fe_type> getBdryFE(void) const { return feBdry_; }
 
   const std::vector<std::vector<int>> getBdryCellLocIds(const int sideset = 0) const {
     return bdryCellLocIds_[sideset];
   }
 
-  const ROL::Ptr<FieldHelper<Real, DeviceType>> getFieldHelper(void) const {
-    return fieldHelper_;
-  }
+  const ROL::Ptr<FieldHelper<Real, DeviceType>> getFieldHelper(void) const { return fieldHelper_; }
 
 }; // PDE_Helmholtz
-
 
 #endif

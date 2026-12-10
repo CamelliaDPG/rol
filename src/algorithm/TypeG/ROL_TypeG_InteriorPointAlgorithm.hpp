@@ -54,44 +54,45 @@ private:
   using TypeG::Algorithm<Real>::state_;
   using TypeG::Algorithm<Real>::proj_;
 
-  void initialize(Vector<Real>                 &x,
-                  const Vector<Real>           &g,
-                  const Vector<Real>           &l,
-                  const Vector<Real>           &c,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  const Vector<Real> &l,
+                  const Vector<Real> &c,
                   InteriorPointObjective<Real> &ipobj,
-                  BoundConstraint<Real>        &bnd,
-                  Constraint<Real>             &con,
-                  Vector<Real>                 &pwa,
-                  Vector<Real>                 &dwa,
-                  std::ostream &outStream = std::cout); 
+                  BoundConstraint<Real> &bnd,
+                  Constraint<Real> &con,
+                  Vector<Real> &pwa,
+                  Vector<Real> &dwa,
+                  std::ostream &outStream = std::cout);
 
-  void updateState(const Vector<Real>           &x,
-                   const Vector<Real>           &l,
+  void updateState(const Vector<Real> &x,
+                   const Vector<Real> &l,
                    InteriorPointObjective<Real> &ipobj,
-                   BoundConstraint<Real>        &bnd,
-                   Constraint<Real>             &con,
-                   Vector<Real>                 &pwa,
-                   Vector<Real>                 &dwa,
-                   std::ostream                 &outStream = std::cout);
+                   BoundConstraint<Real> &bnd,
+                   Constraint<Real> &con,
+                   Vector<Real> &pwa,
+                   Vector<Real> &dwa,
+                   std::ostream &outStream = std::cout);
+
 public:
 
   InteriorPointAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant_ = nullPtr);
 
   using TypeG::Algorithm<Real>::run;
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g, 
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            Constraint<Real>      &econ,
-            Vector<Real>          &emul,
-            const Vector<Real>    &eres,
-            std::ostream          &outStream = std::cout) override;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           Constraint<Real> &econ,
+           Vector<Real> &emul,
+           const Vector<Real> &eres,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeG::InteriorPointAlgorithm
 

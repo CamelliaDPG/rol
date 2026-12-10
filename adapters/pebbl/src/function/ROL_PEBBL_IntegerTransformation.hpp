@@ -24,16 +24,15 @@
     ---
 */
 
-
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class IntegerTransformation : public Constraint<Real> {
 private:
-  Ptr<Vector<Real>> getOptVector( Vector<Real> &xs ) const {
+  Ptr<Vector<Real>> getOptVector(Vector<Real> &xs) const {
     try {
-      return dynamic_cast<PartitionedVector<Real>&>(xs).get(0);
+      return dynamic_cast<PartitionedVector<Real> &>(xs).get(0);
     }
     catch (std::exception &e) {
       return makePtrFromRef(xs);
@@ -42,7 +41,7 @@ private:
 
   Ptr<Vector<Real>> getIntegerVector(Vector<Real> &xs) const {
     try {
-      return dynamic_cast<MixedVector<Real>&>(*getOptVector(xs)).getIntegerVariables();
+      return dynamic_cast<MixedVector<Real> &>(*getOptVector(xs)).getIntegerVariables();
     }
     catch (std::exception &e) {
       return getOptVector(xs);
@@ -50,7 +49,7 @@ private:
   }
 
 protected:
-  std::map<int,Real> map_;
+  std::map<int, Real> map_;
 
 public:
   IntegerTransformation(void) {}
@@ -61,50 +60,33 @@ public:
   void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
     c.set(x);
     Ptr<Vector<Real>> cp = getIntegerVector(c);
-    fixValues(*cp,false);
+    fixValues(*cp, false);
   }
 
-  void applyJacobian(Vector<Real> &jv,
-               const Vector<Real> &v,
-               const Vector<Real> &x,
-                     Real &tol) {
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     jv.set(v);
     Ptr<Vector<Real>> jvp = getIntegerVector(jv);
-    fixValues(*jvp,true);
+    fixValues(*jvp, true);
   }
 
-  void applyAdjointJacobian(Vector<Real> &ajv,
-                      const Vector<Real> &v,
-                      const Vector<Real> &x,
-                            Real &tol) {
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     ajv.set(v);
     Ptr<Vector<Real>> ajvp = getIntegerVector(ajv);
-    fixValues(*ajvp,true);
+    fixValues(*ajvp, true);
   }
 
-  void applyAdjointHessian(Vector<Real> &ahuv,
-                     const Vector<Real> &u,
-                     const Vector<Real> &v,
-                     const Vector<Real> &x,
-                           Real &tol) {
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     ahuv.zero();
   }
 
-  bool isEmpty(void) const {
-    return map_.empty();
-  }
+  bool isEmpty(void) const { return map_.empty(); }
 
-  void reset(void) {
-    map_.clear();
-  }
+  void reset(void) { map_.clear(); }
 
-  void add(const std::map<int,Real> &in) {
-    map_.insert(in.begin(),in.end());
-  }
+  void add(const std::map<int, Real> &in) { map_.insert(in.begin(), in.end()); }
 
-  void add(const std::pair<int,Real> &in) {
-    map_.insert(in);
-  }
+  void add(const std::pair<int, Real> &in) { map_.insert(in); }
 
 }; // class IntegerTransformation
 

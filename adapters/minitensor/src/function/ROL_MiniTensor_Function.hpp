@@ -22,39 +22,26 @@ using Index = minitensor::Index;
 /// Function base class that defines the interface to Mini Solvers.
 ///
 template<typename MSFN, typename S, Index M>
-class MiniTensor_Objective : public Objective<S>
-{
+class MiniTensor_Objective : public Objective<S> {
 public:
 
-  MiniTensor_Objective(MSFN & msfn);
+  MiniTensor_Objective(MSFN &msfn);
 
   MiniTensor_Objective() = delete;
 
-  virtual
-  ~MiniTensor_Objective();
+  virtual ~MiniTensor_Objective();
 
   // ROL interface
-  virtual
-  S
-  value(Vector<S> const & x, S & tol) final;
+  virtual S value(Vector<S> const &x, S &tol) final;
 
-  virtual
-  void
-  gradient(Vector<S> & g, Vector<S> const & x, S & tol) final;
+  virtual void gradient(Vector<S> &g, Vector<S> const &x, S &tol) final;
 
-  virtual
-  void
-  hessVec(Vector<S> & hv, Vector<S> const & v,
-      Vector<S> const & x, S & tol) final;
+  virtual void hessVec(Vector<S> &hv, Vector<S> const &v, Vector<S> const &x, S &tol) final;
 
-  virtual
-  void
-  invHessVec(Vector<S> & hv, Vector<S> const & v,
-      Vector<S> const & x, S & tol) final;
+  virtual void invHessVec(Vector<S> &hv, Vector<S> const &v, Vector<S> const &x, S &tol) final;
 
 private:
-  MSFN
-  minisolver_fn_;
+  MSFN minisolver_fn_;
 };
 
 } // namespace ROL

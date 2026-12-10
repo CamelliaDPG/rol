@@ -43,14 +43,13 @@ typedef double RealT;
 
 int main(int argc, char *argv[]) {
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  ROL::Ptr<const Teuchos::Comm<int>> comm
-    = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -58,7 +57,7 @@ int main(int argc, char *argv[]) {
   else {
     outStream = ROL::makePtrFromRef(bhs);
   }
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -66,98 +65,97 @@ int main(int argc, char *argv[]) {
 
     /*** Read in XML input ***/
     std::string filename = "input_ex01.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     // Retrieve parameters.
-    int probDim                = 3;
-    const RealT volFraction    = parlist->sublist("Problem").get("Volume Fraction", 0.4);
-    const RealT initDens       = volFraction;
-    const std::string minType  = "Compliance";
+    int probDim = 3;
+    const RealT volFraction = parlist->sublist("Problem").get("Volume Fraction", 0.4);
+    const RealT initDens = volFraction;
+    const std::string minType = "Compliance";
     const std::string hessAppr = "None";
-    parlist->sublist("Problem").set("Problem Dimension",probDim);
-    parlist->sublist("Mesh").set("File Name","meshfiles/truss3d.txt");
-    parlist->sublist("Problem").set("Use Inexact Linear Solves",true);
-    parlist->sublist("General").set("Inexact Objective Function",true);
-    parlist->sublist("General").set("Inexact Gradient",true);
+    parlist->sublist("Problem").set("Problem Dimension", probDim);
+    parlist->sublist("Mesh").set("File Name", "meshfiles/truss3d.txt");
+    parlist->sublist("Problem").set("Use Inexact Linear Solves", true);
+    parlist->sublist("General").set("Inexact Objective Function", true);
+    parlist->sublist("General").set("Inexact Gradient", true);
 
     /*** Initialize main data structure. ***/
     int nProcs = comm->getSize();
-    if (nProcs == 1) nProcs = 0;
-    ROL::Ptr<MeshManager<RealT>>
-      meshMgr = ROL::makePtr<MeshReader<RealT>>(*parlist,nProcs);
+    if (nProcs == 1)
+      nProcs = 0;
+    ROL::Ptr<MeshManager<RealT>> meshMgr = ROL::makePtr<MeshReader<RealT>>(*parlist, nProcs);
     // Initialize PDE describing elasticity equations.
-    ROL::Ptr<PDE_Elasticity<RealT>>
-      pde = ROL::makePtr<PDE_Elasticity<RealT>>(*parlist);
+    ROL::Ptr<PDE_Elasticity<RealT>> pde = ROL::makePtr<PDE_Elasticity<RealT>>(*parlist);
 
     // Initialize the filter PDE.
-    ROL::Ptr<PDE_Filter<RealT>> 
-      pdeFilter = ROL::makePtr<PDE_Filter<RealT>>(*parlist);
+    ROL::Ptr<PDE_Filter<RealT>> pdeFilter = ROL::makePtr<PDE_Filter<RealT>>(*parlist);
     pde->setDensityFields(pdeFilter->getFields());
 
     // Initialize reduced compliance objective function.
-    ROL::Ptr<TopOptFilteredComplianceObjective<RealT>>
-      robj_com = ROL::makePtr<TopOptFilteredComplianceObjective<RealT>>(
-                 pde,pdeFilter,meshMgr,comm,*parlist,*outStream);
+    ROL::Ptr<TopOptFilteredComplianceObjective<RealT>> robj_com =
+        ROL::makePtr<TopOptFilteredComplianceObjective<RealT>>(pde, pdeFilter, meshMgr, comm, *parlist, *outStream);
     ROL::Ptr<Assembler<RealT>> assembler, assemblerFilter;
     assembler = robj_com->getAssembler();
     assemblerFilter = robj_com->getFilterAssembler();
 
     // Create vectors.
     ROL::Ptr<Tpetra::MultiVector<>> u_ptr, p_ptr, r_ptr, z_ptr;
-    u_ptr = assembler->createStateVector();         u_ptr->putScalar(0.0);
-    p_ptr = assembler->createStateVector();         p_ptr->putScalar(0.0);
-    r_ptr = assembler->createResidualVector();      r_ptr->putScalar(0.0);
-    z_ptr = assemblerFilter->createControlVector(); z_ptr->putScalar(1.0);
+    u_ptr = assembler->createStateVector();
+    u_ptr->putScalar(0.0);
+    p_ptr = assembler->createStateVector();
+    p_ptr->putScalar(0.0);
+    r_ptr = assembler->createResidualVector();
+    r_ptr->putScalar(0.0);
+    z_ptr = assemblerFilter->createControlVector();
+    z_ptr->putScalar(1.0);
     ROL::Ptr<ROL::Vector<RealT>> up, pp, rp, zp, imul;
-    up = ROL::makePtr<PDE_PrimalSimVector<RealT>>(u_ptr,pde,assembler,*parlist);
-    pp = ROL::makePtr<PDE_PrimalSimVector<RealT>>(p_ptr,pde,assembler,*parlist);
-    rp = ROL::makePtr<PDE_DualSimVector<RealT>>(r_ptr,pde,assembler,*parlist);
-    zp = ROL::makePtr<PDE_PrimalOptVector<RealT>>(z_ptr,pdeFilter,assemblerFilter,*parlist);
+    up = ROL::makePtr<PDE_PrimalSimVector<RealT>>(u_ptr, pde, assembler, *parlist);
+    pp = ROL::makePtr<PDE_PrimalSimVector<RealT>>(p_ptr, pde, assembler, *parlist);
+    rp = ROL::makePtr<PDE_DualSimVector<RealT>>(r_ptr, pde, assembler, *parlist);
+    zp = ROL::makePtr<PDE_PrimalOptVector<RealT>>(z_ptr, pdeFilter, assemblerFilter, *parlist);
     imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
 
     // Build volume objective function.
-    ROL::Ptr<QoI<RealT>>
-      qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT>>(pdeFilter->getDensityFE(),
-                                                        volFraction);
-    ROL::Ptr<TopOptVolumeConstraint<RealT>>
-      con_vol = ROL::makePtr<TopOptVolumeConstraint<RealT>>(qoi_vol,assemblerFilter,zp);
+    ROL::Ptr<QoI<RealT>> qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT>>(pdeFilter->getDensityFE(), volFraction);
+    ROL::Ptr<TopOptVolumeConstraint<RealT>> con_vol =
+        ROL::makePtr<TopOptVolumeConstraint<RealT>>(qoi_vol, assemblerFilter, zp);
 
     // Normalize compliance objective function
     zp->setScalar(initDens);
-    RealT cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT>>(robj_com)->normalize(*zp,tol);
+    RealT cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT>>(robj_com)->normalize(*zp, tol);
 
     // Output problem details
     *outStream << std::endl;
-    *outStream << "Problem Data"          << std::endl;
+    *outStream << "Problem Data" << std::endl;
     *outStream << "  Dimension:         " << probDim << std::endl;
-    *outStream << "  SIMP Power:        "
-               << parlist->sublist("Problem").get("SIMP Power",3.0) << std::endl;
+    *outStream << "  SIMP Power:        " << parlist->sublist("Problem").get("SIMP Power", 3.0) << std::endl;
     *outStream << "  Volume Fraction:   " << volFraction << std::endl;
-    *outStream << "  Initial Density:   " << initDens    << std::endl;
-    *outStream << "  Compliance Scale:  " << cs  << std::endl;
+    *outStream << "  Initial Density:   " << initDens << std::endl;
+    *outStream << "  Compliance Scale:  " << cs << std::endl;
     *outStream << std::endl;
 
     // Create objective, constraint, multiplier and bounds
 
     // Initialize bound constraints.
     RealT lval = 0.0, uval = 1.0;
-    ROL::Ptr<ROL::Vector<RealT>> lop = zp->clone(); lop->setScalar(lval);
-    ROL::Ptr<ROL::Vector<RealT>> hip = zp->clone(); hip->setScalar(uval);
-    ROL::Ptr<ROL::BoundConstraint<RealT>>
-      bnd = ROL::makePtr<ROL::Bounds<RealT>>(lop,hip);
+    ROL::Ptr<ROL::Vector<RealT>> lop = zp->clone();
+    lop->setScalar(lval);
+    ROL::Ptr<ROL::Vector<RealT>> hip = zp->clone();
+    hip->setScalar(uval);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd = ROL::makePtr<ROL::Bounds<RealT>>(lop, hip);
 
     // Set up optimization problem.
-    ROL::Ptr<ROL::Problem<RealT>>
-      prob = ROL::makePtr<ROL::Problem<RealT>>(robj_com,zp);
+    ROL::Ptr<ROL::Problem<RealT>> prob = ROL::makePtr<ROL::Problem<RealT>>(robj_com, zp);
     prob->addBoundConstraint(bnd);
-    prob->addLinearConstraint("Volume",con_vol,imul);
+    prob->addLinearConstraint("Volume", con_vol, imul);
     prob->setProjectionAlgorithm(*parlist);
-    prob->finalize(false,true,*outStream);
+    prob->finalize(false, true, *outStream);
 
     // Check derivatives.
-    bool derivCheck = parlist->sublist("Problem").get("Check derivatives",false);
-    if (derivCheck) prob->check(true,*outStream);
+    bool derivCheck = parlist->sublist("Problem").get("Check derivatives", false);
+    if (derivCheck)
+      prob->check(true, *outStream);
 
     // Solve optimization problem.
     ROL::Ptr<ROL::Solver<RealT>> solver;
@@ -167,22 +165,22 @@ int main(int argc, char *argv[]) {
     imul->zero();
     robj_com->reset();
     con_vol->reset();
-    parlist->sublist("Step").set("Type","Trust Region");
-    parlist->sublist("Step").sublist("Trust Region").set("Subproblem Model","SPG");
+    parlist->sublist("Step").set("Type", "Trust Region");
+    parlist->sublist("Step").sublist("Trust Region").set("Subproblem Model", "SPG");
     Teuchos::Time trspgTimer("TRSPG Time", true);
-    solver = ROL::makePtr<ROL::Solver<RealT>>(prob,*parlist);
+    solver = ROL::makePtr<ROL::Solver<RealT>>(prob, *parlist);
     solver->solve(*outStream);
     trspgTimer.stop();
     *outStream << "Total optimization time = " << trspgTimer.totalElapsedTime() << " seconds.\n";
     // Output.
     robj_com->summarize(*outStream);
     con_vol->summarize(*outStream);
-    robj_com->printToFile(*zp,*outStream);
+    robj_com->printToFile(*zp, *outStream);
 
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

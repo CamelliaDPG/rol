@@ -32,22 +32,22 @@ namespace ROL {
 template<typename Real>
 class StochasticProblem : public Problem<Real> {
 private:
-  Ptr<Objective<Real>>                                 ORIGINAL_obj_;
-  Ptr<Objective<Real>>                                 ORIGINAL_nobj_;  
-  Ptr<Vector<Real>>                                    ORIGINAL_xprim_;
-  Ptr<Vector<Real>>                                    ORIGINAL_xdual_;
-  Ptr<BoundConstraint<Real>>                           ORIGINAL_bnd_;
-  std::unordered_map<std::string,ConstraintData<Real>> ORIGINAL_con_;
-  std::unordered_map<std::string,ConstraintData<Real>> ORIGINAL_linear_con_;
+  Ptr<Objective<Real>> ORIGINAL_obj_;
+  Ptr<Objective<Real>> ORIGINAL_nobj_;
+  Ptr<Vector<Real>> ORIGINAL_xprim_;
+  Ptr<Vector<Real>> ORIGINAL_xdual_;
+  Ptr<BoundConstraint<Real>> ORIGINAL_bnd_;
+  std::unordered_map<std::string, ConstraintData<Real>> ORIGINAL_con_;
+  std::unordered_map<std::string, ConstraintData<Real>> ORIGINAL_linear_con_;
 
   bool needRiskLessObj_, risk_;
   std::vector<bool> needRiskLessCon_;
-  Ptr<ParameterList>                                                 objList_;
-  std::unordered_map<std::string,std::pair<Ptr<ParameterList>,bool>> conList_;
-  std::unordered_map<std::string,size_t> statMap_;
+  Ptr<ParameterList> objList_;
+  std::unordered_map<std::string, std::pair<Ptr<ParameterList>, bool>> conList_;
+  std::unordered_map<std::string, size_t> statMap_;
 
   using Problem<Real>::INPUT_obj_;
-  using Problem<Real>::INPUT_nobj_; 
+  using Problem<Real>::INPUT_nobj_;
   using Problem<Real>::INPUT_xprim_;
   using Problem<Real>::INPUT_xdual_;
   using Problem<Real>::INPUT_bnd_;
@@ -62,9 +62,7 @@ public:
       @param[in] x    primal optimization space vector
       @param[in] g    dual optimization space vector
   */
-  StochasticProblem(const Ptr<Objective<Real>> &obj,
-                    const Ptr<Vector<Real>>    &x,
-                    const Ptr<Vector<Real>>    &g = nullPtr);
+  StochasticProblem(const Ptr<Objective<Real>> &obj, const Ptr<Vector<Real>> &x, const Ptr<Vector<Real>> &g = nullPtr);
 
   StochasticProblem(const Problem<Real> &problem) : Problem<Real>(problem) {}
 
@@ -72,23 +70,23 @@ public:
   /*** Set and remove methods for constraints ********************************/
   /***************************************************************************/
 
-  void makeObjectiveStochastic(ParameterList                    &list,
+  void makeObjectiveStochastic(ParameterList &list,
                                const Ptr<SampleGenerator<Real>> &fsampler,
                                const Ptr<SampleGenerator<Real>> &gsampler = nullPtr,
                                const Ptr<SampleGenerator<Real>> &hsampler = nullPtr);
   void makeObjectiveStochastic(const Ptr<RandVarFunctional<Real>> &rvf,
-                               ParameterList                      &list,
-                               const Ptr<SampleGenerator<Real>>   &fsampler,
-                               const Ptr<SampleGenerator<Real>>   &gsampler = nullPtr,
-                               const Ptr<SampleGenerator<Real>>   &hsampler = nullPtr);
-  void makeConstraintStochastic(std::string                       name,
-                                ParameterList                    &list,
+                               ParameterList &list,
+                               const Ptr<SampleGenerator<Real>> &fsampler,
+                               const Ptr<SampleGenerator<Real>> &gsampler = nullPtr,
+                               const Ptr<SampleGenerator<Real>> &hsampler = nullPtr);
+  void makeConstraintStochastic(std::string name,
+                                ParameterList &list,
                                 const Ptr<SampleGenerator<Real>> &sampler,
-                                const Ptr<BatchManager<Real>>    &bman = nullPtr);
-  void makeLinearConstraintStochastic(std::string                       name,
-                                      ParameterList                    &list,
+                                const Ptr<BatchManager<Real>> &bman = nullPtr);
+  void makeLinearConstraintStochastic(std::string name,
+                                      ParameterList &list,
                                       const Ptr<SampleGenerator<Real>> &sampler,
-                                      const Ptr<BatchManager<Real>>    &bman = nullPtr);
+                                      const Ptr<BatchManager<Real>> &bman = nullPtr);
   void resetStochasticObjective(void);
   void resetStochasticConstraint(std::string name);
   void resetStochasticLinearConstraint(std::string name);
@@ -102,14 +100,16 @@ public:
   /*** Finalize and edit methods *********************************************/
   /***************************************************************************/
 
-  void finalize(bool lumpConstraints = false, bool printToStream = false,
-                std::ostream &outStream = std::cout, bool useSlackVariables=true) override;
+  void finalize(bool lumpConstraints = false,
+                bool printToStream = false,
+                std::ostream &outStream = std::cout,
+                bool useSlackVariables = true) override;
 
   void edit(void) override;
 
 }; // class StochasticProblem
 
-}  // namespace ROL
+} // namespace ROL
 
 #include "ROL_StochasticProblem_Def.hpp"
 

@@ -25,21 +25,25 @@ namespace TypeU {
     \arg    ALGORITHM_U_LINESEARCH     describe
     \arg    ALGORITHM_U_TRUSTREGION    describe
  */
-enum EAlgorithmU{
-  ALGORITHM_U_BUNDLE = 0,
-  ALGORITHM_U_LINESEARCH,
-  ALGORITHM_U_TRUSTREGION,
-  ALGORITHM_U_LAST
-};
+enum EAlgorithmU { ALGORITHM_U_BUNDLE = 0, ALGORITHM_U_LINESEARCH, ALGORITHM_U_TRUSTREGION, ALGORITHM_U_LAST };
 
 inline std::string EAlgorithmUToString(EAlgorithmU alg) {
   std::string retString;
-  switch(alg) {
-    case ALGORITHM_U_BUNDLE:      retString = "Bundle";            break;
-    case ALGORITHM_U_LINESEARCH:  retString = "Line Search";       break;
-    case ALGORITHM_U_TRUSTREGION: retString = "Trust Region";      break;
-    case ALGORITHM_U_LAST:        retString = "Last Type (Dummy)"; break;
-    default:                      retString = "INVALID EAlgorithmU";
+  switch (alg) {
+  case ALGORITHM_U_BUNDLE:
+    retString = "Bundle";
+    break;
+  case ALGORITHM_U_LINESEARCH:
+    retString = "Line Search";
+    break;
+  case ALGORITHM_U_TRUSTREGION:
+    retString = "Trust Region";
+    break;
+  case ALGORITHM_U_LAST:
+    retString = "Last Type (Dummy)";
+    break;
+  default:
+    retString = "INVALID EAlgorithmU";
   }
   return retString;
 }
@@ -49,17 +53,12 @@ inline std::string EAlgorithmUToString(EAlgorithmU alg) {
     \param  ls  [in]  - enum of the AlgorithmU
     \return 1 if the argument is a valid AlgorithmU; 0 otherwise.
   */
-inline int isValidAlgorithmU(EAlgorithmU alg){
-  return( (alg == ALGORITHM_U_BUNDLE)      ||
-          (alg == ALGORITHM_U_LINESEARCH)  ||
-          (alg == ALGORITHM_U_TRUSTREGION) ||
-          (alg == ALGORITHM_U_LAST)
-        );
+inline int isValidAlgorithmU(EAlgorithmU alg) {
+  return ((alg == ALGORITHM_U_BUNDLE) || (alg == ALGORITHM_U_LINESEARCH) || (alg == ALGORITHM_U_TRUSTREGION) ||
+          (alg == ALGORITHM_U_LAST));
 }
 
-inline EAlgorithmU & operator++(EAlgorithmU &type) {
-  return type = static_cast<EAlgorithmU>(type+1);
-}
+inline EAlgorithmU &operator++(EAlgorithmU &type) { return type = static_cast<EAlgorithmU>(type + 1); }
 
 inline EAlgorithmU operator++(EAlgorithmU &type, int) {
   EAlgorithmU oldval = type;
@@ -67,9 +66,7 @@ inline EAlgorithmU operator++(EAlgorithmU &type, int) {
   return oldval;
 }
 
-inline EAlgorithmU & operator--(EAlgorithmU &type) {
-  return type = static_cast<EAlgorithmU>(type-1);
-}
+inline EAlgorithmU &operator--(EAlgorithmU &type) { return type = static_cast<EAlgorithmU>(type - 1); }
 
 inline EAlgorithmU operator--(EAlgorithmU &type, int) {
   EAlgorithmU oldval = type;
@@ -79,8 +76,8 @@ inline EAlgorithmU operator--(EAlgorithmU &type, int) {
 
 inline EAlgorithmU StringToEAlgorithmU(std::string s) {
   s = removeStringFormat(s);
-  for ( EAlgorithmU alg = ALGORITHM_U_BUNDLE; alg < ALGORITHM_U_LAST; alg++ ) {
-    if ( !s.compare(removeStringFormat(EAlgorithmUToString(alg))) ) {
+  for (EAlgorithmU alg = ALGORITHM_U_BUNDLE; alg < ALGORITHM_U_LAST; alg++) {
+    if (!s.compare(removeStringFormat(EAlgorithmUToString(alg)))) {
       return alg;
     }
   }
@@ -89,13 +86,17 @@ inline EAlgorithmU StringToEAlgorithmU(std::string s) {
 
 template<typename Real>
 inline Ptr<Algorithm<Real>> AlgorithmFactory(ParameterList &parlist, const Ptr<Secant<Real>> &secant = nullPtr) {
-  std::string stepType = parlist.sublist("Step").get("Type","Trust Region");
+  std::string stepType = parlist.sublist("Step").get("Type", "Trust Region");
   EAlgorithmU ealg = StringToEAlgorithmU(stepType);
-  switch(ealg) {
-    case ALGORITHM_U_BUNDLE:      return makePtr<BundleAlgorithm<Real>>(parlist);
-    case ALGORITHM_U_LINESEARCH:  return makePtr<LineSearchAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_U_TRUSTREGION: return makePtr<TrustRegionAlgorithm<Real>>(parlist,secant);
-    default:                      return nullPtr;
+  switch (ealg) {
+  case ALGORITHM_U_BUNDLE:
+    return makePtr<BundleAlgorithm<Real>>(parlist);
+  case ALGORITHM_U_LINESEARCH:
+    return makePtr<LineSearchAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_U_TRUSTREGION:
+    return makePtr<TrustRegionAlgorithm<Real>>(parlist, secant);
+  default:
+    return nullPtr;
   }
 }
 

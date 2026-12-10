@@ -56,25 +56,24 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class AugmentedLagrangian_SimOpt : public Objective_SimOpt<Real> {
 private:
   // Required for Augmented Lagrangian definition
-  const ROL::Ptr<Objective_SimOpt<Real> > obj_;
-  ROL::Ptr<QuadraticPenalty_SimOpt<Real> > pen_;
+  const ROL::Ptr<Objective_SimOpt<Real>> obj_;
+  ROL::Ptr<QuadraticPenalty_SimOpt<Real>> pen_;
   Real penaltyParameter_;
 
   // Auxiliary storage
-  ROL::Ptr<Vector<Real> > dualSimVector_;
-  ROL::Ptr<Vector<Real> > dualOptVector_;
+  ROL::Ptr<Vector<Real>> dualSimVector_;
+  ROL::Ptr<Vector<Real>> dualOptVector_;
 
   // Objective and constraint evaluations
   Real fval_;
-  ROL::Ptr<Vector<Real> > gradient1_;
-  ROL::Ptr<Vector<Real> > gradient2_;
+  ROL::Ptr<Vector<Real>> gradient1_;
+  ROL::Ptr<Vector<Real>> gradient2_;
 
   // Evaluation counters
   int nfval_;
@@ -89,46 +88,47 @@ private:
   bool isGradient2Computed_;
 
 public:
-  AugmentedLagrangian_SimOpt(const ROL::Ptr<Objective_SimOpt<Real> > &obj,
-                             const ROL::Ptr<Constraint_SimOpt<Real> > &con,
+  AugmentedLagrangian_SimOpt(const ROL::Ptr<Objective_SimOpt<Real>> &obj,
+                             const ROL::Ptr<Constraint_SimOpt<Real>> &con,
                              const Vector<Real> &multiplier,
                              const Real penaltyParameter,
                              const Vector<Real> &simVec,
                              const Vector<Real> &optVec,
                              const Vector<Real> &conVec,
                              ROL::ParameterList &parlist)
-    : obj_(obj), penaltyParameter_(penaltyParameter),
-      fval_(0), nfval_(0), ngval_(0), isValueComputed_(false),
-      isGradient1Computed_(false), isGradient2Computed_(false) {
+      : obj_(obj), penaltyParameter_(penaltyParameter), fval_(0), nfval_(0), ngval_(0), isValueComputed_(false),
+        isGradient1Computed_(false), isGradient2Computed_(false) {
 
-    gradient1_      = simVec.dual().clone();
-    gradient2_      = optVec.dual().clone();
-    dualSimVector_  = simVec.dual().clone();
-    dualOptVector_  = optVec.dual().clone();
+    gradient1_ = simVec.dual().clone();
+    gradient2_ = optVec.dual().clone();
+    dualSimVector_ = simVec.dual().clone();
+    dualOptVector_ = optVec.dual().clone();
 
-    ROL::ParameterList& sublist = parlist.sublist("Step").sublist("Augmented Lagrangian");
-    scaleLagrangian_  = sublist.get("Use Scaled Augmented Lagrangian", false);
-    int HessianApprox = sublist.get("Level of Hessian Approximation",  0);
+    ROL::ParameterList &sublist = parlist.sublist("Step").sublist("Augmented Lagrangian");
+    scaleLagrangian_ = sublist.get("Use Scaled Augmented Lagrangian", false);
+    int HessianApprox = sublist.get("Level of Hessian Approximation", 0);
 
-    pen_ = ROL::makePtr<QuadraticPenalty_SimOpt<Real>>(con,multiplier,penaltyParameter,simVec,optVec,conVec,scaleLagrangian_,HessianApprox);
+    pen_ = ROL::makePtr<QuadraticPenalty_SimOpt<Real>>(con, multiplier, penaltyParameter, simVec, optVec, conVec,
+                                                       scaleLagrangian_, HessianApprox);
   }
 
-  virtual void update( const Vector<Real> &u, const Vector<Real> &z, bool flag = true, int iter = -1 ) {
-    obj_->update(u,z,flag,iter);
-    pen_->update(u,z,flag,iter);
+  virtual void update(const Vector<Real> &u, const Vector<Real> &z, bool flag = true, int iter = -1) {
+    obj_->update(u, z, flag, iter);
+    pen_->update(u, z, flag, iter);
     isValueComputed_ = (flag ? false : isValueComputed_);
     isGradient1Computed_ = (flag ? false : isGradient1Computed_);
     isGradient2Computed_ = (flag ? false : isGradient2Computed_);
   }
 
-  virtual Real value( const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual Real value(const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Compute objective function value
-    if ( !isValueComputed_ ) {
-      fval_ = obj_->value(u,z,tol); nfval_++;
+    if (!isValueComputed_) {
+      fval_ = obj_->value(u, z, tol);
+      nfval_++;
       isValueComputed_ = true;
     }
     // Compute penalty term
-    Real pval = pen_->value(u,z,tol);
+    Real pval = pen_->value(u, z, tol);
     // Compute augmented Lagrangian
     Real val = fval_;
     if (scaleLagrangian_) {
@@ -137,86 +137,88 @@ public:
     return val + pval;
   }
 
-  virtual void gradient_1( Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual void gradient_1(Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Compute objective function gradient
-    if ( !isGradient1Computed_ ) {
-      obj_->gradient_1(*gradient1_,u,z,tol); ngval_++;
+    if (!isGradient1Computed_) {
+      obj_->gradient_1(*gradient1_, u, z, tol);
+      ngval_++;
       isGradient1Computed_ = true;
     }
     g.set(*gradient1_);
     // Compute gradient of penalty
-    pen_->gradient_1(*dualSimVector_,u,z,tol);
+    pen_->gradient_1(*dualSimVector_, u, z, tol);
     // Compute gradient of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      g.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      g.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     g.plus(*dualSimVector_);
   }
 
-  virtual void gradient_2( Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual void gradient_2(Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Compute objective function gradient
-    if ( !isGradient2Computed_ ) {
-      obj_->gradient_2(*gradient2_,u,z,tol); ngval_++;
+    if (!isGradient2Computed_) {
+      obj_->gradient_2(*gradient2_, u, z, tol);
+      ngval_++;
       isGradient2Computed_ = true;
     }
     g.set(*gradient2_);
     // Compute gradient of penalty
-    pen_->gradient_2(*dualOptVector_,u,z,tol);
+    pen_->gradient_2(*dualOptVector_, u, z, tol);
     // Compute gradient of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      g.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      g.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     g.plus(*dualOptVector_);
   }
 
-  virtual void hessVec_11( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_11(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
-    obj_->hessVec_11(hv,v,u,z,tol);
+    obj_->hessVec_11(hv, v, u, z, tol);
     // Apply penalty Hessian to a vector
-    pen_->hessVec_11(*dualSimVector_,v,u,z,tol);
+    pen_->hessVec_11(*dualSimVector_, v, u, z, tol);
     // Build hessVec of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      hv.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      hv.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     hv.plus(*dualSimVector_);
   }
 
-  virtual void hessVec_12( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_12(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
-    obj_->hessVec_12(hv,v,u,z,tol);
+    obj_->hessVec_12(hv, v, u, z, tol);
     // Apply penalty Hessian to a vector
-    pen_->hessVec_12(*dualSimVector_,v,u,z,tol);
+    pen_->hessVec_12(*dualSimVector_, v, u, z, tol);
     // Build hessVec of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      hv.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      hv.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     hv.plus(*dualSimVector_);
   }
 
-  virtual void hessVec_21( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_21(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
-    obj_->hessVec_21(hv,v,u,z,tol);
+    obj_->hessVec_21(hv, v, u, z, tol);
     // Apply penalty Hessian to a vector
-    pen_->hessVec_21(*dualOptVector_,v,u,z,tol);
+    pen_->hessVec_21(*dualOptVector_, v, u, z, tol);
     // Build hessVec of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      hv.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      hv.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     hv.plus(*dualOptVector_);
   }
 
-  virtual void hessVec_22( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_22(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
-    obj_->hessVec_22(hv,v,u,z,tol);
+    obj_->hessVec_22(hv, v, u, z, tol);
     // Apply penalty Hessian to a vector
-    pen_->hessVec_22(*dualOptVector_,v,u,z,tol);
+    pen_->hessVec_22(*dualOptVector_, v, u, z, tol);
     // Build hessVec of Augmented Lagrangian
-    if ( scaleLagrangian_ ) {
-      hv.scale(static_cast<Real>(1)/penaltyParameter_);
+    if (scaleLagrangian_) {
+      hv.scale(static_cast<Real>(1) / penaltyParameter_);
     }
     hv.plus(*dualOptVector_);
   }
@@ -225,8 +227,9 @@ public:
   virtual Real getObjectiveValue(const Vector<Real> &u, const Vector<Real> &z) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
     // Evaluate objective function value
-    if ( !isValueComputed_ ) {
-      fval_ = obj_->value(u,z,tol); nfval_++;
+    if (!isValueComputed_) {
+      fval_ = obj_->value(u, z, tol);
+      nfval_++;
       isValueComputed_ = true;
     }
     return fval_;
@@ -234,28 +237,23 @@ public:
 
   // Return constraint value
   virtual void getConstraintVec(Vector<Real> &c, const Vector<Real> &u, const Vector<Real> &z) {
-    pen_->getConstraintVec(c,u,z);
+    pen_->getConstraintVec(c, u, z);
   }
 
   // Return total number of constraint evaluations
-  virtual int getNumberConstraintEvaluations(void) const {
-    return pen_->getNumberConstraintEvaluations();
-  }
+  virtual int getNumberConstraintEvaluations(void) const { return pen_->getNumberConstraintEvaluations(); }
 
   // Return total number of objective evaluations
-  virtual int getNumberFunctionEvaluations(void) const {
-    return nfval_;
-  }
+  virtual int getNumberFunctionEvaluations(void) const { return nfval_; }
 
   // Return total number of gradient evaluations
-  virtual int getNumberGradientEvaluations(void) const {
-    return ngval_;
-  }
+  virtual int getNumberGradientEvaluations(void) const { return ngval_; }
 
   // Reset with upated penalty parameter
   virtual void reset(const Vector<Real> &multiplier, const Real penaltyParameter) {
-    nfval_ = 0; ngval_ = 0;
-    pen_->reset(multiplier,penaltyParameter);
+    nfval_ = 0;
+    ngval_ = 0;
+    pen_->reset(multiplier, penaltyParameter);
   }
 }; // class AugmentedLagrangian
 

@@ -11,7 +11,6 @@
     \brief Test sketching QR.
 */
 
-
 #include "ROL_StdVector.hpp"
 #include "ROL_Stream.hpp"
 #include "ROL_Sketch.hpp"
@@ -26,7 +25,7 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -38,26 +37,26 @@ int main(int argc, char *argv[]) {
   ROL::nullstream oldFormatState;
   oldFormatState.copyfmt(std::cout);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Test body.
   try {
 
     int nrow = 128, ncol = 100, rank = 1, testrank = 6;
-    ROL::Ptr<std::vector<RealT> > x_ptr = ROL::makePtr<std::vector<RealT>>(nrow, 0.0);
+    ROL::Ptr<std::vector<RealT>> x_ptr = ROL::makePtr<std::vector<RealT>>(nrow, 0.0);
     ROL::StdVector<RealT> x(x_ptr);
 
-    ROL::Sketch<RealT> sketch(x,ncol,rank,ROL::ROL_EPSILON<RealT>());
+    ROL::Sketch<RealT> sketch(x, ncol, rank, ROL::ROL_EPSILON<RealT>());
     bool flag = true;
     *outStream << std::endl;
     for (int i = 0; i < testrank; ++i) {
-      *outStream << "Rank = " << i+1 << "  Test Rank = " << testrank << std::endl;
-      sketch.setRank(i+1);
-      flag = sketch.test(testrank,*outStream,1);
+      *outStream << "Rank = " << i + 1 << "  Test Rank = " << testrank << std::endl;
+      sketch.setRank(i + 1);
+      flag = sketch.test(testrank, *outStream, 1);
     }
     errorFlag += (flag ? 0 : 1);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -71,6 +70,4 @@ int main(int argc, char *argv[]) {
   std::cout.copyfmt(oldFormatState);
 
   return 0;
-
 }
-

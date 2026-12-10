@@ -57,82 +57,63 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class Reduced_AugmentedLagrangian_SimOpt : public AugmentedLagrangian<Real> {
 private:
-  ROL::Ptr<AugmentedLagrangian_SimOpt<Real> > augLagSimOpt_;
-  ROL::Ptr<Reduced_Objective_SimOpt<Real> > rAugLagSimOpt_;
-  ROL::Ptr<Vector<Real> > state_;
+  ROL::Ptr<AugmentedLagrangian_SimOpt<Real>> augLagSimOpt_;
+  ROL::Ptr<Reduced_Objective_SimOpt<Real>> rAugLagSimOpt_;
+  ROL::Ptr<Vector<Real>> state_;
 
   // Evaluation counters
   int ngval_;
 
 public:
-  Reduced_AugmentedLagrangian_SimOpt(const ROL::Ptr<Objective_SimOpt<Real> > &obj,
-                                     const ROL::Ptr<Constraint_SimOpt<Real> > &redCon,
-                                     const ROL::Ptr<Constraint_SimOpt<Real> > &augCon,
-                                     const ROL::Ptr<Vector<Real> > &state,
-                                     const ROL::Ptr<Vector<Real> > &control,
-                                     const ROL::Ptr<Vector<Real> > &adjoint,
-                                     const ROL::Ptr<Vector<Real> > &augConVec,
-                                     const ROL::Ptr<Vector<Real> > &multiplier,
+  Reduced_AugmentedLagrangian_SimOpt(const ROL::Ptr<Objective_SimOpt<Real>> &obj,
+                                     const ROL::Ptr<Constraint_SimOpt<Real>> &redCon,
+                                     const ROL::Ptr<Constraint_SimOpt<Real>> &augCon,
+                                     const ROL::Ptr<Vector<Real>> &state,
+                                     const ROL::Ptr<Vector<Real>> &control,
+                                     const ROL::Ptr<Vector<Real>> &adjoint,
+                                     const ROL::Ptr<Vector<Real>> &augConVec,
+                                     const ROL::Ptr<Vector<Real>> &multiplier,
                                      const Real penaltyParameter,
-                                     ROL::ParameterList &parlist) : state_(state),
-                                     ngval_(0) {
+                                     ROL::ParameterList &parlist)
+      : state_(state), ngval_(0) {
 
-    augLagSimOpt_ = ROL::makePtr<AugmentedLagrangian_SimOpt<Real>>(obj,
-                                                                      augCon,
-                                                                      *multiplier,
-                                                                      penaltyParameter,
-                                                                      *state,
-                                                                      *control,
-                                                                      *augConVec,
-                                                                      parlist);
-    rAugLagSimOpt_ = ROL::makePtr<Reduced_Objective_SimOpt<Real>>(augLagSimOpt_,redCon,state,control,adjoint);
+    augLagSimOpt_ = ROL::makePtr<AugmentedLagrangian_SimOpt<Real>>(obj, augCon, *multiplier, penaltyParameter, *state,
+                                                                   *control, *augConVec, parlist);
+    rAugLagSimOpt_ = ROL::makePtr<Reduced_Objective_SimOpt<Real>>(augLagSimOpt_, redCon, state, control, adjoint);
     rAugLagSimOpt_->update(*control);
     Real tol = 1e-8;
-    rAugLagSimOpt_->value(*control,tol);
+    rAugLagSimOpt_->value(*control, tol);
   }
 
-  void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {
-    rAugLagSimOpt_->update(x,flag,iter);
-  }
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) { rAugLagSimOpt_->update(x, flag, iter); }
 
-  Real value( const Vector<Real> &x, Real &tol ) {
-    return rAugLagSimOpt_->value(x,tol);
-  }
+  Real value(const Vector<Real> &x, Real &tol) { return rAugLagSimOpt_->value(x, tol); }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
     ngval_++;
-    rAugLagSimOpt_->gradient(g,x,tol);
+    rAugLagSimOpt_->gradient(g, x, tol);
   }
 
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-    rAugLagSimOpt_->hessVec(hv,v,x,tol);
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+    rAugLagSimOpt_->hessVec(hv, v, x, tol);
   }
 
   // Return objective function value
-  Real getObjectiveValue(const Vector<Real> &x) {
-    return augLagSimOpt_->getObjectiveValue(*state_,x);
-  }
+  Real getObjectiveValue(const Vector<Real> &x) { return augLagSimOpt_->getObjectiveValue(*state_, x); }
 
   // Return constraint value
-  void getConstraintVec(Vector<Real> &c, const Vector<Real> &x) {
-    augLagSimOpt_->getConstraintVec(c,*state_,x);
-  }
+  void getConstraintVec(Vector<Real> &c, const Vector<Real> &x) { augLagSimOpt_->getConstraintVec(c, *state_, x); }
 
   // Return total number of constraint evaluations
-  int getNumberConstraintEvaluations(void) const {
-    return augLagSimOpt_->getNumberConstraintEvaluations();
-  }
+  int getNumberConstraintEvaluations(void) const { return augLagSimOpt_->getNumberConstraintEvaluations(); }
 
   // Return total number of objective evaluations
-  int getNumberFunctionEvaluations(void) const {
-    return augLagSimOpt_->getNumberFunctionEvaluations();
-  }
+  int getNumberFunctionEvaluations(void) const { return augLagSimOpt_->getNumberFunctionEvaluations(); }
 
   // Return total number of gradient evaluations
   int getNumberGradientEvaluations(void) const {
@@ -143,10 +124,10 @@ public:
   // Reset with upated penalty parameter
   void reset(const Vector<Real> &multiplier, const Real penaltyParameter) {
     ngval_ = 0;
-    augLagSimOpt_->reset(multiplier,penaltyParameter);
+    augLagSimOpt_->reset(multiplier, penaltyParameter);
   }
 
-// For parametrized (stochastic) objective functions and constraints
+  // For parametrized (stochastic) objective functions and constraints
 public:
   void setParameter(const std::vector<Real> &param) {
     AugmentedLagrangian<Real>::setParameter(param);

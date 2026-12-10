@@ -27,10 +27,10 @@ private:
   ParameterList list_;
 
   // Vectors used for cloning.
-  ROL::Ptr<Vector<Real> > xvec_;
-  ROL::Ptr<Vector<Real> > gvec_;
-  ROL::Ptr<Vector<Real> > cvec_;
-  ROL::Ptr<Vector<Real> > lvec_;
+  ROL::Ptr<Vector<Real>> xvec_;
+  ROL::Ptr<Vector<Real>> gvec_;
+  ROL::Ptr<Vector<Real>> cvec_;
+  ROL::Ptr<Vector<Real>> lvec_;
 
   // Diagnostic return flags for subalgorithms.
   int flagCG_;
@@ -90,31 +90,31 @@ private:
 
   /** \brief Initialize algorithm by computing a few quantities.
   */
-  void initialize(Vector<Real>        &x,
-                  const Vector<Real>  &g,
-                  Vector<Real>        &l,
-                  const Vector<Real>  &c,
-                  Objective<Real>     &obj,
-                  Constraint<Real>    &con,
-                  std::ostream        &outStream = std::cout);
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Vector<Real> &l,
+                  const Vector<Real> &c,
+                  Objective<Real> &obj,
+                  Constraint<Real> &con,
+                  std::ostream &outStream = std::cout);
 
   /** \brief Compute trial step.
   */
   void computeTrial(Vector<Real> &s,
                     const Vector<Real> &x,
                     const Vector<Real> &l,
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &con,
-                    std::ostream       &os);
+                    Objective<Real> &obj,
+                    Constraint<Real> &con,
+                    std::ostream &os);
 
   /** \brief Update trust-region radius, take step, etc.
   */
-  void updateRadius(Vector<Real>       &x,
-                    Vector<Real>       &l,
+  void updateRadius(Vector<Real> &x,
+                    Vector<Real> &l,
                     const Vector<Real> &s,
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &con,
-                    std::ostream       &os);
+                    Objective<Real> &obj,
+                    Constraint<Real> &con,
+                    std::ostream &os);
 
   /** \brief Compute Lagrange multipliers by solving the least-squares
              problem minimizing the gradient of the Lagrangian, via the
@@ -125,11 +125,8 @@ private:
              @param[in]       gf  is the gradient of the objective function; a dual optimization-space vector
              @param[in]       con is the equality constraint object
   */
-  void computeLagrangeMultiplier(Vector<Real>       &l,
-                                 const Vector<Real> &x,
-                                 const Vector<Real> &gf,
-                                 Constraint<Real>   &con,
-                                 std::ostream       &os);
+  void computeLagrangeMultiplier(
+      Vector<Real> &l, const Vector<Real> &x, const Vector<Real> &gf, Constraint<Real> &con, std::ostream &os);
 
   /** \brief Compute quasi-normal step by minimizing the norm of
              the linearized constraint.
@@ -153,12 +150,12 @@ private:
              @param[in]       con   is the equality constraint object
 
   */
-  void computeQuasinormalStep(Vector<Real>       &n,
+  void computeQuasinormalStep(Vector<Real> &n,
                               const Vector<Real> &c,
                               const Vector<Real> &x,
-                              Real               delta,
-                              Constraint<Real>   &con,
-                              std::ostream       &os);
+                              Real delta,
+                              Constraint<Real> &con,
+                              std::ostream &os);
 
   /** \brief Solve tangential subproblem.
 
@@ -174,51 +171,65 @@ private:
              @param[in]       con   is the equality constraint object
 
   */
-  void solveTangentialSubproblem(Vector<Real>       &t,
-                                 Vector<Real>       &tCP,
-                                 Vector<Real>       &Wg,
+  void solveTangentialSubproblem(Vector<Real> &t,
+                                 Vector<Real> &tCP,
+                                 Vector<Real> &Wg,
                                  const Vector<Real> &x,
                                  const Vector<Real> &g,
                                  const Vector<Real> &n,
                                  const Vector<Real> &l,
-                                 Real               delta,
-                                 Objective<Real>    &obj,
-                                 Constraint<Real>   &con,
-                                 std::ostream       &os);
+                                 Real delta,
+                                 Objective<Real> &obj,
+                                 Constraint<Real> &con,
+                                 std::ostream &os);
 
   /** \brief Check acceptance of subproblem solutions, adjust merit function penalty parameter, ensure global convergence.
   */
-  void accept(Vector<Real> &s, Vector<Real> &n, Vector<Real> &t, Real f_new, Vector<Real> &c_new,
-              Vector<Real> &gf_new, Vector<Real> &l_new, Vector<Real> &g_new,
-              const Vector<Real> &x, const Vector<Real> &l, Real f, const Vector<Real> &gf, const Vector<Real> &c,
-              const Vector<Real> &g, Vector<Real> &tCP, Vector<Real> &Wg,
-              Objective<Real> &obj, Constraint<Real> &con, std::ostream &os);
+  void accept(Vector<Real> &s,
+              Vector<Real> &n,
+              Vector<Real> &t,
+              Real f_new,
+              Vector<Real> &c_new,
+              Vector<Real> &gf_new,
+              Vector<Real> &l_new,
+              Vector<Real> &g_new,
+              const Vector<Real> &x,
+              const Vector<Real> &l,
+              Real f,
+              const Vector<Real> &gf,
+              const Vector<Real> &c,
+              const Vector<Real> &g,
+              Vector<Real> &tCP,
+              Vector<Real> &Wg,
+              Objective<Real> &obj,
+              Constraint<Real> &con,
+              std::ostream &os);
 
-  template<typename T> int sgn(T val) const;
+  template<typename T>
+  int sgn(T val) const;
 
-  void printInfoLS(const std::vector<Real> &res, std::ostream& os) const;
+  void printInfoLS(const std::vector<Real> &res, std::ostream &os) const;
 
   Real setTolOSS(const Real intol) const;
-
 
 public:
 
   CompositeStepAlgorithm(ParameterList &list);
 
   using TypeE::Algorithm<Real>::run;
-  virtual void run(Vector<Real>       &x,
+  virtual void run(Vector<Real> &x,
                    const Vector<Real> &g,
-                   Objective<Real>    &obj,
-                   Constraint<Real>   &econ,
-                   Vector<Real>       &emul,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
                    const Vector<Real> &eres,
-                   std::ostream       &outStream = std::cout) override;
+                   std::ostream &outStream = std::cout) override;
 
-  virtual void writeHeader(std::ostream& os) const override;
+  virtual void writeHeader(std::ostream &os) const override;
 
-  virtual void writeName(std::ostream& os) const override;
+  virtual void writeName(std::ostream &os) const override;
 
-  virtual void writeOutput(std::ostream& os, const bool print_header = false) const override;
+  virtual void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeE::CompositeStepAlgorithm
 

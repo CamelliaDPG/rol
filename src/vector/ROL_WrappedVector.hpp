@@ -11,7 +11,6 @@
 #ifndef ROL_WRAPPEDVECTOR_HPP
 #define ROL_WRAPPEDVECTOR_HPP
 
-
 namespace ROL {
 
 /** @ingroup la_group 
@@ -31,80 +30,60 @@ namespace ROL {
 template<typename Real>
 class PrimalScaledVector {
 
-  using V     = Vector<Real>;
+  using V = Vector<Real>;
   using VPrim = PrimalScaledVector<Real>;
   using VDual = DualScaledVector<Real>;
 
 private:
 
-  mutable Ptr<V>   vec_;
+  mutable Ptr<V> vec_;
 
+public:
 
-public: 
-
-  WrappedVector( const Ptr<V>& vec ) : vec_(vec) {}
+  WrappedVector(const Ptr<V> &vec) : vec_(vec) {}
 
   virtual ~WrappedVector() {}
 
-  virtual void plus( const V& x ) override { vec_->plus(x); }
-  virtual void scale( const Real alpha ) override { vec_->scale(alpha); }
-  
-  virtual Real dot( const V& x ) const override {  return vec_->dot(x); }
+  virtual void plus(const V &x) override { vec_->plus(x); }
+  virtual void scale(const Real alpha) override { vec_->scale(alpha); }
 
-  virtual Real norm() const override { return std::sqrt( this->dot(*this) ); }
+  virtual Real dot(const V &x) const override { return vec_->dot(x); }
 
-  virtual Ptr<V> clone() const override { 
-    return makePtr<WrappedVector>( vec_->clone() );
-  }
+  virtual Real norm() const override { return std::sqrt(this->dot(*this)); }
 
-  virtual void axpy( const Real alpha, const V& x ) override {
-    vec_->axpy( alpha, x );
-  }
+  virtual Ptr<V> clone() const override { return makePtr<WrappedVector>(vec_->clone()); }
 
-  virtual Ptr<V> basis( const int i ) const override {
-    return makePtr<VPrim>( vec_->basis(i) );
-  }
+  virtual void axpy(const Real alpha, const V &x) override { vec_->axpy(alpha, x); }
+
+  virtual Ptr<V> basis(const int i) const override { return makePtr<VPrim>(vec_->basis(i)); }
 
   virtual int dimension() const override { return vec_->dimension(); }
 
-  virtual void set( const V& x ) override { vec_->set(x); }
+  virtual void set(const V &x) override { vec_->set(x); }
 
-  virtual void const V& dual() const override { return vec_->dual(); }
+  virtual void const V &dual() const override { return vec_->dual(); }
 
-  virtual Real apply( const V& x ) const override { return vec_->apply(x); }
-  
-  virtual void applyUnary( const Elementwise::UnaryFunction<Real>& f ) override {
-    vec_->applyUnary(f);
-  }
+  virtual Real apply(const V &x) const override { return vec_->apply(x); }
 
-  virtual void applyBinary( const Elementwise::BinaryFunction<Real>& f, 
-                            const V& x ) override {
-    vec_->applyBinary(f,x);
-  }
-  
-  virtual Real reduce( const Elementwise::ReductionOp<Real>& r ) const override {
-    return vec_->reduce(r);
-  }
+  virtual void applyUnary(const Elementwise::UnaryFunction<Real> &f) override { vec_->applyUnary(f); }
 
-  virtual void setScalar( const Real C ) override { vec_->setScalar(C); }
+  virtual void applyBinary(const Elementwise::BinaryFunction<Real> &f, const V &x) override { vec_->applyBinary(f, x); }
 
-  virtual void randomize( const Real l=0.0, const Real u=1.0 ) override {
-    vec_->randomize(l,u);
-  }
+  virtual Real reduce(const Elementwise::ReductionOp<Real> &r) const override { return vec_->reduce(r); }
 
-  virtual void print( std::ostream& os ) override { vec_->print(os); }
+  virtual void setScalar(const Real C) override { vec_->setScalar(C); }
 
-  const Ptr<V>& getVector() { return vec_; }
-  const Ptr<const V>& getVector() const { return vec_; }
+  virtual void randomize(const Real l = 0.0, const Real u = 1.0) override { vec_->randomize(l, u); }
 
-  virtual void setVector( const Ptr<const V>& vec ) const { vec_ = vec; }
+  virtual void print(std::ostream &os) override { vec_->print(os); }
+
+  const Ptr<V> &getVector() { return vec_; }
+  const Ptr<const V> &getVector() const { return vec_; }
+
+  virtual void setVector(const Ptr<const V> &vec) const { vec_ = vec; }
 
 }; // class PrimalScaledVector
 
-
-
-
 } // namespace ROL
 
-
-#endif 
+#endif

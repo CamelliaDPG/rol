@@ -26,11 +26,17 @@ class Newton_U : public DescentDirection_U<Real> {
 public:
   Newton_U() {}
 
-  void compute( Vector<Real> &s, Real &snorm, Real &sdotg, int &iter, int &flag,
-          const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj) override {
+  void compute(Vector<Real> &s,
+               Real &snorm,
+               Real &sdotg,
+               int &iter,
+               int &flag,
+               const Vector<Real> &x,
+               const Vector<Real> &g,
+               Objective<Real> &obj) override {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
     // Compute unconstrained step
-    obj.invHessVec(s,g,x,tol);
+    obj.invHessVec(s, g, x, tol);
     //sdotg = -s.dot(g.dual());
     sdotg = -s.apply(g);
     if (sdotg >= static_cast<Real>(0)) {
@@ -40,8 +46,8 @@ public:
     }
     s.scale(static_cast<Real>(-1));
     snorm = s.norm();
-    iter  = 0;
-    flag  = 0;
+    iter = 0;
+    flag = 0;
   }
 
   std::string printName(void) const override {

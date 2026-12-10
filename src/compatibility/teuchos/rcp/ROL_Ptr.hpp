@@ -25,7 +25,8 @@
 
 namespace ROL {
 
-template<class T> using Ptr = Teuchos::RCP<T>;
+template<class T>
+using Ptr = Teuchos::RCP<T>;
 
 static const Teuchos::ENull nullPtr = Teuchos::null;
 
@@ -34,78 +35,65 @@ static const Teuchos::ENull nullPtr = Teuchos::null;
 namespace ROL {
 
 // Special case handling until C++14 (auto type deduction) is required
-// because template type deduction does not work for initializer_list here. 
+// because template type deduction does not work for initializer_list here.
 
 template<class T, class U>
-inline
-Ptr<T> makePtr( std::initializer_list<U>&& u ) {
-  return Teuchos::rcp( new T(std::forward<std::initializer_list<U>>(u)) );
+inline Ptr<T> makePtr(std::initializer_list<U> &&u) {
+  return Teuchos::rcp(new T(std::forward<std::initializer_list<U>>(u)));
 }
 
-
 template<class T, class... Args>
-inline 
-Ptr<T> makePtr( Args&&... args ) {
-  return Teuchos::rcp( new T(std::forward<Args>(args)...) );
+inline Ptr<T> makePtr(Args &&...args) {
+  return Teuchos::rcp(new T(std::forward<Args>(args)...));
 }
 
 template<class T>
-inline
-Ptr<T> makePtrFromRef( T& obj ) {
+inline Ptr<T> makePtrFromRef(T &obj) {
   return Teuchos::rcpFromRef(obj);
 }
 
-template<class T, class U> 
-inline
-Ptr<T> staticPtrCast( const Ptr<U>& r ) noexcept {
+template<class T, class U>
+inline Ptr<T> staticPtrCast(const Ptr<U> &r) noexcept {
   return Teuchos::rcp_static_cast<T>(r);
 }
 
-template< class T, class U > 
-inline
-Ptr<T> constPtrCast( const Ptr<U>& r ) noexcept {
+template<class T, class U>
+inline Ptr<T> constPtrCast(const Ptr<U> &r) noexcept {
   return Teuchos::rcp_const_cast<T>(r);
 }
 
-template< class T, class U > 
-inline
-Ptr<T> dynamicPtrCast( const Ptr<U>& r ) noexcept {
+template<class T, class U>
+inline Ptr<T> dynamicPtrCast(const Ptr<U> &r) noexcept {
   return Teuchos::rcp_dynamic_cast<T>(r);
 }
 
 template<class T>
-inline
-const T* getRawPtr( const Ptr<const T>& x ) {
+inline const T *getRawPtr(const Ptr<const T> &x) {
   return x.get();
 }
 
 template<class T>
-inline
-T* getRawPtr( const Ptr<T>& x ) {
+inline T *getRawPtr(const Ptr<T> &x) {
   return x.get();
 }
 
 template<class T>
-inline
-int getCount( const Ptr<T>& x ) {
+inline int getCount(const Ptr<T> &x) {
   return x.strong_count();
 }
 
 template<class T>
-inline
-bool is_nullPtr( const Ptr<T>& x ) {
+inline bool is_nullPtr(const Ptr<T> &x) {
   return x.is_null();
 }
 
 template<typename T>
-inline 
-Ptr<T> toPtr( const Ptr<T>& ptr ) { 
+inline Ptr<T> toPtr(const Ptr<T> &ptr) {
   return ptr;
 }
 
 template<typename T>
-inline 
-Ptr<const T> toPtr( const Ptr<const T>& ptr ) { 
+inline Ptr<const T> toPtr(const Ptr<const T> &ptr) {
   return ptr;
 }
 
@@ -116,4 +104,3 @@ template<class T>
 struct IsSharedPtr<std::shared_ptr<T>> : public std::true_type {};
 
 } // namespace ROL
-

@@ -37,7 +37,6 @@
     ---
 */
 
-
 namespace ROL {
 
 template<typename Real>
@@ -59,7 +58,7 @@ public:
       @param[in]          type   is the type of update requested.
       @param[in]          iter   is the outer algorithm iterations count.
   */
-  virtual void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) {
+  virtual void update(const Vector<Real> &x, UpdateType type, int iter = -1) {
     ROL_UNUSED(x);
     ROL_UNUSED(type);
     ROL_UNUSED(iter);
@@ -72,7 +71,7 @@ public:
       @param[in]          flag   is true if the iterate has changed.
       @param[in]          iter   is the outer algorithm iterations count.
   */
-  virtual void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {
+  virtual void update(const Vector<Real> &x, bool flag = true, int iter = -1) {
     ROL_UNUSED(x);
     ROL_UNUSED(flag);
     ROL_UNUSED(iter);
@@ -84,7 +83,7 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual Real value( const Vector<Real> &x, Real &tol ) = 0;
+  virtual Real value(const Vector<Real> &x, Real &tol) = 0;
 
   /** \brief Compute gradient.
 
@@ -99,7 +98,7 @@ public:
       The bases must be related through the Riesz map, i.e., \f$ R \{\phi_i\} = \{\psi_j\}\f$,
       and this must be reflected in the implementation of the ROL::Vector::dual() method.
   */
-  virtual void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) ;
+  virtual void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol);
 
   /** \brief Compute directional derivative.
 
@@ -108,7 +107,7 @@ public:
       @param[in]          d   is the direction.
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual Real dirDeriv( const Vector<Real> &x, const Vector<Real> &d, Real &tol ) ;
+  virtual Real dirDeriv(const Vector<Real> &x, const Vector<Real> &d, Real &tol);
 
   /** \brief Apply Hessian approximation to vector.
 
@@ -118,7 +117,7 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol );
+  virtual void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol);
 
   /** \brief Apply inverse Hessian approximation to vector.
 
@@ -128,13 +127,12 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual void invHessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  virtual void invHessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     ROL_UNUSED(hv);
     ROL_UNUSED(v);
     ROL_UNUSED(x);
     ROL_UNUSED(tol);
-    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
-      ">>> ERROR (ROL::Objective): invHessVec not implemented!"); 
+    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument, ">>> ERROR (ROL::Objective): invHessVec not implemented!");
     //hv.set(v.dual());
   }
 
@@ -146,7 +144,7 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual void precond( Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  virtual void precond(Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     ROL_UNUSED(x);
     ROL_UNUSED(tol);
     Pv.set(v.dual());
@@ -160,15 +158,13 @@ public:
       @param[in]          t   is the proximity operator parameter (positive scalar).
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual void prox( Vector<Real> &Pv, const Vector<Real> &v, Real t, Real &tol){
+  virtual void prox(Vector<Real> &Pv, const Vector<Real> &v, Real t, Real &tol) {
     ROL_UNUSED(Pv);
     ROL_UNUSED(v);
     ROL_UNUSED(t);
     ROL_UNUSED(tol);
-    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
-      ">>> ERROR (ROL::Objective): prox not implemented!"); 
+    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument, ">>> ERROR (ROL::Objective): prox not implemented!");
   }
-
 
   /** \brief Apply the Jacobian of the proximity operator.
 
@@ -179,7 +175,7 @@ public:
       @param[in]          t   is the proximity operator parameter (positive scalar).
       @param[in]          tol is a tolerance for inexact objective function computation.
   */
-  virtual void proxJacVec( Vector<Real> &Jv, const Vector<Real> &v, const Vector<Real> &x, Real t, Real &tol);
+  virtual void proxJacVec(Vector<Real> &Jv, const Vector<Real> &v, const Vector<Real> &x, Real t, Real &tol);
 
   /** \brief Finite-difference gradient check.
 
@@ -201,12 +197,12 @@ public:
       @param[in]      numSteps      is a parameter which dictates the number of finite difference steps.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkGradient( const Vector<Real> &x,
-                                                        const Vector<Real> &d,
-                                                        const bool printToStream = true,
-                                                        std::ostream & outStream = std::cout,
-                                                        const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                        const int order = 1 ) {
+  virtual std::vector<std::vector<Real>> checkGradient(const Vector<Real> &x,
+                                                       const Vector<Real> &d,
+                                                       const bool printToStream = true,
+                                                       std::ostream &outStream = std::cout,
+                                                       const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                       const int order = 1) {
     return checkGradient(x, x.dual(), d, printToStream, outStream, numSteps, order);
   }
 
@@ -232,14 +228,13 @@ public:
       @param[in]      numSteps      is a parameter which dictates the number of finite difference steps.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkGradient( const Vector<Real> &x,
-                                                        const Vector<Real> &g,
-                                                        const Vector<Real> &d,
-                                                        const bool printToStream = true,
-                                                        std::ostream & outStream = std::cout,
-                                                        const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                        const int order = 1 );
-
+  virtual std::vector<std::vector<Real>> checkGradient(const Vector<Real> &x,
+                                                       const Vector<Real> &g,
+                                                       const Vector<Real> &d,
+                                                       const bool printToStream = true,
+                                                       std::ostream &outStream = std::cout,
+                                                       const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                       const int order = 1);
 
   /** \brief Finite-difference gradient check with specified step sizes.
 
@@ -261,17 +256,15 @@ public:
       @param[out]     outStream     is the output stream.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkGradient( const Vector<Real> &x,
-                                                        const Vector<Real> &d,
-                                                        const std::vector<Real> &steps,
-                                                        const bool printToStream = true,
-                                                        std::ostream & outStream = std::cout,
-                                                        const int order = 1 ) {
+  virtual std::vector<std::vector<Real>> checkGradient(const Vector<Real> &x,
+                                                       const Vector<Real> &d,
+                                                       const std::vector<Real> &steps,
+                                                       const bool printToStream = true,
+                                                       std::ostream &outStream = std::cout,
+                                                       const int order = 1) {
 
     return checkGradient(x, x.dual(), d, steps, printToStream, outStream, order);
-
   }
-
 
   /** \brief Finite-difference gradient check with specified step sizes.
 
@@ -295,13 +288,13 @@ public:
       @param[out]     outStream     is the output stream.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkGradient( const Vector<Real> &x,
-                                                        const Vector<Real> &g,
-                                                        const Vector<Real> &d,
-                                                        const std::vector<Real> &steps,
-                                                        const bool printToStream = true,
-                                                        std::ostream & outStream = std::cout,
-                                                        const int order = 1 );
+  virtual std::vector<std::vector<Real>> checkGradient(const Vector<Real> &x,
+                                                       const Vector<Real> &g,
+                                                       const Vector<Real> &d,
+                                                       const std::vector<Real> &steps,
+                                                       const bool printToStream = true,
+                                                       std::ostream &outStream = std::cout,
+                                                       const int order = 1);
 
   /** \brief Finite-difference Hessian-applied-to-vector check.
 
@@ -323,15 +316,14 @@ public:
       @param[in]      numSteps      is a parameter which dictates the number of finite difference steps.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkHessVec( const Vector<Real> &x,
-                                                       const Vector<Real> &v,
-                                                       const bool printToStream = true,
-                                                       std::ostream & outStream = std::cout,
-                                                       const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                       const int order = 1 ) {
+  virtual std::vector<std::vector<Real>> checkHessVec(const Vector<Real> &x,
+                                                      const Vector<Real> &v,
+                                                      const bool printToStream = true,
+                                                      std::ostream &outStream = std::cout,
+                                                      const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                      const int order = 1) {
 
     return checkHessVec(x, x.dual(), v, printToStream, outStream, numSteps, order);
-
   }
 
   /** \brief Finite-difference Hessian-applied-to-vector check.
@@ -355,14 +347,13 @@ public:
       @param[in]      numSteps      is a parameter which dictates the number of finite difference steps.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkHessVec( const Vector<Real> &x,
-                                                       const Vector<Real> &hv,
-                                                       const Vector<Real> &v,
-                                                       const bool printToStream = true,
-                                                       std::ostream & outStream = std::cout,
-                                                       const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                       const int order = 1) ;
-
+  virtual std::vector<std::vector<Real>> checkHessVec(const Vector<Real> &x,
+                                                      const Vector<Real> &hv,
+                                                      const Vector<Real> &v,
+                                                      const bool printToStream = true,
+                                                      std::ostream &outStream = std::cout,
+                                                      const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                      const int order = 1);
 
   /** \brief Finite-difference Hessian-applied-to-vector check with specified step sizes.
 
@@ -384,15 +375,14 @@ public:
       @param[out]     outStream     is the output stream.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkHessVec( const Vector<Real> &x,
-                                                       const Vector<Real> &v,
-                                                       const std::vector<Real> &steps,
-                                                       const bool printToStream = true,
-                                                       std::ostream & outStream = std::cout,
-                                                       const int order = 1 ) {
+  virtual std::vector<std::vector<Real>> checkHessVec(const Vector<Real> &x,
+                                                      const Vector<Real> &v,
+                                                      const std::vector<Real> &steps,
+                                                      const bool printToStream = true,
+                                                      std::ostream &outStream = std::cout,
+                                                      const int order = 1) {
 
     return checkHessVec(x, x.dual(), v, steps, printToStream, outStream, order);
-
   }
 
   /** \brief Finite-difference Hessian-applied-to-vector check with specified step sizes.
@@ -416,14 +406,13 @@ public:
       @param[out]     outStream     is the output stream.
       @param[in]      order         is the order of the finite difference approximation (1,2,3,4)
   */
-  virtual std::vector<std::vector<Real>> checkHessVec( const Vector<Real> &x,
-                                                       const Vector<Real> &hv,
-                                                       const Vector<Real> &v,
-                                                       const std::vector<Real> &steps,
-                                                       const bool printToStream = true,
-                                                       std::ostream & outStream = std::cout,
-                                                       const int order = 1) ;
-
+  virtual std::vector<std::vector<Real>> checkHessVec(const Vector<Real> &x,
+                                                      const Vector<Real> &hv,
+                                                      const Vector<Real> &v,
+                                                      const std::vector<Real> &steps,
+                                                      const bool printToStream = true,
+                                                      std::ostream &outStream = std::cout,
+                                                      const int order = 1);
 
   /** \brief Hessian symmetry check.
 
@@ -439,14 +428,13 @@ public:
       @param[in]      printToStream is a flag that turns on/off output.
       @param[out]     outStream     is the output stream.
   */
-  virtual std::vector<Real> checkHessSym( const Vector<Real> &x,
-                                          const Vector<Real> &v,
-                                          const Vector<Real> &w,
-                                          const bool printToStream = true,
-                                          std::ostream & outStream = std::cout ) {
+  virtual std::vector<Real> checkHessSym(const Vector<Real> &x,
+                                         const Vector<Real> &v,
+                                         const Vector<Real> &w,
+                                         const bool printToStream = true,
+                                         std::ostream &outStream = std::cout) {
 
     return checkHessSym(x, x.dual(), v, w, printToStream, outStream);
-
   }
 
   /** \brief Hessian symmetry check.
@@ -464,12 +452,12 @@ public:
       @param[in]      printToStream is a flag that turns on/off output.
       @param[out]     outStream     is the output stream.
   */
-  virtual std::vector<Real> checkHessSym( const Vector<Real> &x,
-                                          const Vector<Real> &hv,
-                                          const Vector<Real> &v,
-                                          const Vector<Real> &w,
-                                          const bool printToStream = true,
-                                          std::ostream & outStream = std::cout );
+  virtual std::vector<Real> checkHessSym(const Vector<Real> &x,
+                                         const Vector<Real> &hv,
+                                         const Vector<Real> &v,
+                                         const Vector<Real> &w,
+                                         const bool printToStream = true,
+                                         std::ostream &outStream = std::cout);
 
   /** \brief Finite-difference proximity operator Jacobian-applied-to-vector check.
 
@@ -489,26 +477,22 @@ public:
       @param[out]     outStream     is the output stream.
       @param[in]      numSteps      is a parameter which dictates the number of finite difference steps.
   */
-  virtual std::vector<std::vector<Real>> checkProxJacVec( const Vector<Real> &x,
-                                                          const Vector<Real> &v,
-                                                          Real t = Real(1),
-                                                          bool printToStream = true,
-                                                          std::ostream &outStream = std::cout,
-                                                          int numSteps = ROL_NUM_CHECKDERIV_STEPS);
+  virtual std::vector<std::vector<Real>> checkProxJacVec(const Vector<Real> &x,
+                                                         const Vector<Real> &v,
+                                                         Real t = Real(1),
+                                                         bool printToStream = true,
+                                                         std::ostream &outStream = std::cout,
+                                                         int numSteps = ROL_NUM_CHECKDERIV_STEPS);
 
-// Definitions for parametrized (stochastic) objective functions
+  // Definitions for parametrized (stochastic) objective functions
 private:
   std::vector<Real> param_;
 
 protected:
-  const std::vector<Real> getParameter(void) const {
-    return param_;
-  }
+  const std::vector<Real> getParameter(void) const { return param_; }
 
 public:
-  virtual void setParameter(const std::vector<Real> &param) {
-    param_.assign(param.begin(),param.end());
-  }
+  virtual void setParameter(const std::vector<Real> &param) { param_.assign(param.begin(), param.end()); }
 
 }; // class Objective
 

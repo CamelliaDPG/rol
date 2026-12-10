@@ -21,7 +21,6 @@
 namespace ROL {
 namespace TypeG {
 
-
 template<typename Real>
 class AugmentedLagrangianAlgorithm2 : public TypeG::Algorithm<Real> {
 private:
@@ -73,10 +72,10 @@ private:
   using TypeG::Algorithm<Real>::status_;
   using TypeG::Algorithm<Real>::proj_;
 
-  void initialize(Vector<Real>                        &x,
-                  const Vector<Real>                  &g,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
                   AugmentedLagrangianObjective2<Real> &alobj,
-                  std::ostream                        &outStream = std::cout);
+                  std::ostream &outStream = std::cout);
 
 public:
 
@@ -84,23 +83,22 @@ public:
 
   using TypeG::Algorithm<Real>::run;
 
-  void run( Problem<Real> &problem,
-            std::ostream  &outStream = std::cout ) override;
+  void run(Problem<Real> &problem, std::ostream &outStream = std::cout) override;
 
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g,
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            Constraint<Real>      &econ,
-            Vector<Real>          &emul,
-            const Vector<Real>    &eres,
-            std::ostream          &outStream = std::cout ) override ;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           Constraint<Real> &econ,
+           Vector<Real> &emul,
+           const Vector<Real> &eres,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeG::AugmentedLagrangianAlgorithm2
 

@@ -28,48 +28,42 @@ private:
   const Real budget_;
 
   ROL::Ptr<std::vector<Real>> getVector(ROL::Vector<Real> &x) const {
-    return dynamic_cast<ROL::StdVector<Real>&>(x).getVector();
+    return dynamic_cast<ROL::StdVector<Real> &>(x).getVector();
   }
 
   ROL::Ptr<const std::vector<Real>> getConstVector(const ROL::Vector<Real> &x) const {
-    return dynamic_cast<const ROL::StdVector<Real>&>(x).getVector();
+    return dynamic_cast<const ROL::StdVector<Real> &>(x).getVector();
   }
 
 public:
   Constraint_SimpleBinary(int budget = 4) : budget_(budget) {}
 
-  void value(ROL::Vector<Real> &c,
-       const ROL::Vector<Real> &x, 
-             Real &tol) {
-    ROL::Ptr<std::vector<Real>>       cp = getVector(c);
+  void value(ROL::Vector<Real> &c, const ROL::Vector<Real> &x, Real &tol) {
+    ROL::Ptr<std::vector<Real>> cp = getVector(c);
     ROL::Ptr<const std::vector<Real>> xp = getConstVector(x);
     (*cp)[0] = -static_cast<Real>(budget_);
-    for (const auto & y : *xp) (*cp)[0] += y;
+    for (const auto &y : *xp)
+      (*cp)[0] += y;
   }
 
-  void applyJacobian(ROL::Vector<Real> &jv,
-               const ROL::Vector<Real> &v,
-               const ROL::Vector<Real> &x, 
-                     Real &tol) {
-    ROL::Ptr<std::vector<Real>>      jvp = getVector(jv);
+  void applyJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &x, Real &tol) {
+    ROL::Ptr<std::vector<Real>> jvp = getVector(jv);
     ROL::Ptr<const std::vector<Real>> vp = getConstVector(v);
     (*jvp)[0] = static_cast<Real>(0);
-    for (const auto & y : *vp) (*jvp)[0] += y;
+    for (const auto &y : *vp)
+      (*jvp)[0] += y;
   }
 
-  void applyAdjointJacobian(ROL::Vector<Real> &ajv,
-                      const ROL::Vector<Real> &v,
-                      const ROL::Vector<Real> &x, 
-                            Real &tol) {
-    ROL::Ptr<std::vector<Real>>      jvp = getVector(ajv);
+  void applyAdjointJacobian(ROL::Vector<Real> &ajv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &x, Real &tol) {
+    ROL::Ptr<std::vector<Real>> jvp = getVector(ajv);
     ROL::Ptr<const std::vector<Real>> vp = getConstVector(v);
-    jvp->assign(jvp->size(),(*vp)[0]);
+    jvp->assign(jvp->size(), (*vp)[0]);
   }
 
   void applyAdjointHessian(ROL::Vector<Real> &ahwv,
-                     const ROL::Vector<Real> &w,
-                     const ROL::Vector<Real> &v,
-                     const ROL::Vector<Real> &x,
+                           const ROL::Vector<Real> &w,
+                           const ROL::Vector<Real> &v,
+                           const ROL::Vector<Real> &x,
                            Real &tol) {
     ahwv.zero();
   }
@@ -81,18 +75,16 @@ private:
   const std::vector<Real> alpha_, beta_;
 
   ROL::Ptr<std::vector<Real>> getVector(ROL::Vector<Real> &x) const {
-    return dynamic_cast<ROL::StdVector<Real>&>(x).getVector();
+    return dynamic_cast<ROL::StdVector<Real> &>(x).getVector();
   }
 
   ROL::Ptr<const std::vector<Real>> getConstVector(const ROL::Vector<Real> &x) const {
-    return dynamic_cast<const ROL::StdVector<Real>&>(x).getVector();
+    return dynamic_cast<const ROL::StdVector<Real> &>(x).getVector();
   }
 
 public:
-  Objective_SimpleBinary(const std::vector<Real> &alpha)
-    : alpha_(alpha), beta_(std::vector<Real>(alpha.size(),0)) {}
-  Objective_SimpleBinary(const std::vector<Real> &alpha, const std::vector<Real> &beta)
-    : alpha_(alpha), beta_(beta) {}
+  Objective_SimpleBinary(const std::vector<Real> &alpha) : alpha_(alpha), beta_(std::vector<Real>(alpha.size(), 0)) {}
+  Objective_SimpleBinary(const std::vector<Real> &alpha, const std::vector<Real> &beta) : alpha_(alpha), beta_(beta) {}
 
   Real value(const ROL::Vector<Real> &x, Real &tol) {
     ROL::Ptr<const std::vector<Real>> xp = getConstVector(x);
@@ -104,21 +96,16 @@ public:
     return val;
   }
 
-  void gradient(ROL::Vector<Real> &g,
-          const ROL::Vector<Real> &x,
-                Real &tol) {
-    ROL::Ptr<std::vector<Real>>       gp = getVector(g);
+  void gradient(ROL::Vector<Real> &g, const ROL::Vector<Real> &x, Real &tol) {
+    ROL::Ptr<std::vector<Real>> gp = getVector(g);
     ROL::Ptr<const std::vector<Real>> xp = getConstVector(x);
     const int dim(xp->size());
     for (int i = 0; i < dim; ++i)
       (*gp)[i] = alpha_[i] * (*xp)[i] - beta_[i];
   }
 
-  void hessVec(ROL::Vector<Real> &hv,
-         const ROL::Vector<Real> &v,
-         const ROL::Vector<Real> &x,
-               Real &tol ) {
-    ROL::Ptr<std::vector<Real>>      hvp = getVector(hv);
+  void hessVec(ROL::Vector<Real> &hv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &x, Real &tol) {
+    ROL::Ptr<std::vector<Real>> hvp = getVector(hv);
     ROL::Ptr<const std::vector<Real>> vp = getConstVector(v);
     const int dim(vp->size());
     for (int i = 0; i < dim; ++i)

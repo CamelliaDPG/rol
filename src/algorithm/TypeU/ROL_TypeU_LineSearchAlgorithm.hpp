@@ -63,18 +63,18 @@
 namespace ROL {
 namespace TypeU {
 
-template <class Real>
+template<class Real>
 class LineSearchAlgorithm : public Algorithm<Real> {
 private:
 
-  Ptr<DescentDirection_U<Real>> desc_;       ///< Unglobalized step object
-  Ptr<LineSearch_U<Real>>       lineSearch_; ///< Line-search object
+  Ptr<DescentDirection_U<Real>> desc_; ///< Unglobalized step object
+  Ptr<LineSearch_U<Real>> lineSearch_; ///< Line-search object
 
-  EDescentU            edesc_; ///< enum determines type of descent direction
-  ELineSearchU         els_;   ///< enum determines type of line search
+  EDescentU edesc_; ///< enum determines type of descent direction
+  ELineSearchU els_; ///< enum determines type of line search
   ECurvatureConditionU econd_; ///< enum determines type of curvature condition
 
-  bool acceptLastAlpha_;  ///< For backwards compatibility. When max function evaluations are reached take last step
+  bool acceptLastAlpha_; ///< For backwards compatibility. When max function evaluations are reached take last step
 
   bool usePreviousAlpha_; ///< If true, use the previously accepted step length (if any) as the new initial step length
 
@@ -101,25 +101,22 @@ public:
       @param[in]     lineSearch is a user-defined descent direction object
       @param[in]     lineSearch is a user-defined line search object
   */
-  LineSearchAlgorithm( ParameterList &parlist,
-                       const Ptr<Secant<Real>> &secant = nullPtr,
-                       const Ptr<DescentDirection_U<Real>> &descent = nullPtr,
-                       const Ptr<LineSearch_U<Real>> &lineSearch = nullPtr );
+  LineSearchAlgorithm(ParameterList &parlist,
+                      const Ptr<Secant<Real>> &secant = nullPtr,
+                      const Ptr<DescentDirection_U<Real>> &descent = nullPtr,
+                      const Ptr<LineSearch_U<Real>> &lineSearch = nullPtr);
 
-  void initialize(const Vector<Real> &x, const Vector<Real> &g,
-                  Objective<Real> &obj, std::ostream &outStream = std::cout);
+  void
+  initialize(const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj, std::ostream &outStream = std::cout);
 
   using TypeU::Algorithm<Real>::run;
-  void run( Vector<Real>       &x,
-            const Vector<Real> &g, 
-            Objective<Real>    &obj,
-            std::ostream       &outStream = std::cout) override;
+  void run(Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj, std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
-  
-  void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  void writeName(std::ostream &os) const override;
+
+  void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeU::LineSearchAlgorithm
 

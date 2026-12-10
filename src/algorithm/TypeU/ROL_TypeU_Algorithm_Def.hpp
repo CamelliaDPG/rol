@@ -18,9 +18,7 @@ namespace ROL {
 namespace TypeU {
 
 template<typename Real>
-Algorithm<Real>::Algorithm()
-  : status_(makePtr<CombinedStatusTest<Real>>()),
-    state_(makePtr<AlgorithmState<Real>>()) {
+Algorithm<Real>::Algorithm() : status_(makePtr<CombinedStatusTest<Real>>()), state_(makePtr<AlgorithmState<Real>>()) {
   status_->reset();
   status_->add(makePtr<StatusTest<Real>>());
 }
@@ -48,8 +46,7 @@ void Algorithm<Real>::initialize(const Vector<Real> &x, const Vector<Real> &g) {
 }
 
 template<typename Real>
-void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status,
-                                      bool combineStatus) {
+void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status, bool combineStatus) {
   if (!combineStatus) { // Do not combine status tests
     status_->reset();
   }
@@ -57,12 +54,9 @@ void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Problem<Real> &problem,
-                           std::ostream  &outStream ) {
+void Algorithm<Real>::run(Problem<Real> &problem, std::ostream &outStream) {
   if (problem.getProblemType() == TYPE_U) {
-    run(*problem.getPrimalOptimizationVector(),
-        *problem.getDualOptimizationVector(),
-        *problem.getObjective(),
+    run(*problem.getPrimalOptimizationVector(), *problem.getDualOptimizationVector(), *problem.getObjective(),
         outStream);
     problem.finalizeIteration();
   }
@@ -72,43 +66,43 @@ void Algorithm<Real>::run( Problem<Real> &problem,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>    &x,
-                           Objective<Real> &obj,
-                           std::ostream    &outStream ) {
-  run(x,x.dual(),obj,outStream);
+void Algorithm<Real>::run(Vector<Real> &x, Objective<Real> &obj, std::ostream &outStream) {
+  run(x, x.dual(), obj, outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>     &x,
-                           Objective<Real>  &obj,
-                           Constraint<Real> &linear_con,
-                           Vector<Real>     &linear_mul,
-                           std::ostream     &outStream ) {
-  run(x,x.dual(),obj,linear_con,linear_mul,linear_mul.dual(),outStream);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &linear_con,
+                          Vector<Real> &linear_mul,
+                          std::ostream &outStream) {
+  run(x, x.dual(), obj, linear_con, linear_mul, linear_mul.dual(), outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>       &x,
-                           const Vector<Real> &g,
-                           Objective<Real>    &obj,
-                           Constraint<Real>   &linear_con,
-                           Vector<Real>       &linear_mul,
-                           const Vector<Real> &linear_c,
-                           std::ostream       &outStream ) {
-  Ptr<Vector<Real>> xfeas = x.clone(); xfeas->set(x);
-  ReduceLinearConstraint<Real> rlc(makePtrFromRef(linear_con),xfeas,makePtrFromRef(linear_c));
-  Ptr<Vector<Real>> s = x.clone(); s->zero();
-  
-  run(*s,g,*rlc.transform(makePtrFromRef(obj)),outStream);
-  rlc.project(x,*s);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &linear_con,
+                          Vector<Real> &linear_mul,
+                          const Vector<Real> &linear_c,
+                          std::ostream &outStream) {
+  Ptr<Vector<Real>> xfeas = x.clone();
+  xfeas->set(x);
+  ReduceLinearConstraint<Real> rlc(makePtrFromRef(linear_con), xfeas, makePtrFromRef(linear_c));
+  Ptr<Vector<Real>> s = x.clone();
+  s->zero();
+
+  run(*s, g, *rlc.transform(makePtrFromRef(obj)), outStream);
+  rlc.project(x, *s);
   x.plus(*rlc.getFeasibleVector());
 }
 
 template<typename Real>
-void Algorithm<Real>::writeHeader( std::ostream& os ) const {
+void Algorithm<Real>::writeHeader(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "  ";
-  os << std::setw(6)  << std::left << "iter";
+  os << std::setw(6) << std::left << "iter";
   os << std::setw(15) << std::left << "value";
   os << std::setw(15) << std::left << "gnorm";
   os << std::setw(15) << std::left << "snorm";
@@ -119,37 +113,38 @@ void Algorithm<Real>::writeHeader( std::ostream& os ) const {
 }
 
 template<typename Real>
-void Algorithm<Real>::writeName( std::ostream& os ) const {
+void Algorithm<Real>::writeName(std::ostream &os) const {
   throw Exception::NotImplemented(">>> ROL::TypeU::Algorithm::writeName() is not implemented!");
 }
 
 template<typename Real>
-void Algorithm<Real>::writeOutput( std::ostream& os, bool write_header ) const {
+void Algorithm<Real>::writeOutput(std::ostream &os, bool write_header) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << std::scientific << std::setprecision(6);
-  if ( write_header ) writeHeader(os);
-  if ( state_->iter == 0 ) {
+  if (write_header)
+    writeHeader(os);
+  if (state_->iter == 0) {
     os << "  ";
-    os << std::setw(6)  << std::left << state_->iter;
+    os << std::setw(6) << std::left << state_->iter;
     os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->gnorm;
     os << std::endl;
   }
   else {
-    os << "  "; 
-    os << std::setw(6)  << std::left << state_->iter;  
-    os << std::setw(15) << std::left << state_->value; 
-    os << std::setw(15) << std::left << state_->gnorm; 
-    os << std::setw(15) << std::left << state_->snorm; 
-    os << std::setw(10) << std::left << state_->nfval;              
-    os << std::setw(10) << std::left << state_->ngrad;              
+    os << "  ";
+    os << std::setw(6) << std::left << state_->iter;
+    os << std::setw(15) << std::left << state_->value;
+    os << std::setw(15) << std::left << state_->gnorm;
+    os << std::setw(15) << std::left << state_->snorm;
+    os << std::setw(10) << std::left << state_->nfval;
+    os << std::setw(10) << std::left << state_->ngrad;
     os << std::endl;
   }
   os.flags(osFlags);
 }
 
 template<typename Real>
-void Algorithm<Real>::writeExitStatus( std::ostream& os ) const {
+void Algorithm<Real>::writeExitStatus(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "Optimization Terminated with Status: ";
   os << EExitStatusToString(state_->statusFlag);

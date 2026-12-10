@@ -29,32 +29,30 @@ namespace OED {
 namespace Hom {
 
 template<typename Real>
-class D_Objective : public ObjectiveBase<Real,std::vector<Real>> {
+class D_Objective : public ObjectiveBase<Real, std::vector<Real>> {
 private:
   const int dim_;
   Ptr<Vector<Real>> p_;
   Real det_;
   bool isDetComputed_;
 
-  using ObjectiveBase<Real,std::vector<Real>>::setConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::setStorage;
-  using ObjectiveBase<Real,std::vector<Real>>::setUpdate;
-  using ObjectiveBase<Real,std::vector<Real>>::initialize;
-  using ObjectiveBase<Real,std::vector<Real>>::getConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::getState;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_equation;
-  using ObjectiveBase<Real,std::vector<Real>>::getStateSens;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_sensitivity;
+  using ObjectiveBase<Real, std::vector<Real>>::setConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::setStorage;
+  using ObjectiveBase<Real, std::vector<Real>>::setUpdate;
+  using ObjectiveBase<Real, std::vector<Real>>::initialize;
+  using ObjectiveBase<Real, std::vector<Real>>::getConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::getState;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_equation;
+  using ObjectiveBase<Real, std::vector<Real>>::getStateSens;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_sensitivity;
 
 public:
-  D_Objective( const Ptr<BilinearConstraint<Real>> &con,
-               const Ptr<Vector<Real>>      &state,
-               bool storage = true);
+  D_Objective(const Ptr<BilinearConstraint<Real>> &con, const Ptr<Vector<Real>> &state, bool storage = true);
 
   void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
 };
 
 } // END Hom Namespace

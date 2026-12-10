@@ -30,14 +30,14 @@ typedef double ElementT;
 int main(int argc, char *argv[]) {
 
 #ifdef HAVE_MPI
-  ROL::GlobalMPISession mpiSession(&argc, &argv,0);
+  ROL::GlobalMPISession mpiSession(&argc, &argv, 0);
   Epetra_MpiComm Comm(MPI_COMM_WORLD);
 #else
   Epetra_SerialComm Comm;
 #endif
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -45,7 +45,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   RealT errtol = ROL::ROL_THRESHOLD<RealT>();
 
@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
     ROL::EpetraMultiVector<RealT> y(y_ptr);
 
     // set x,y
-    for (int i=0; i<dim; i++) {
+    for (int i = 0; i < dim; i++) {
       x_ptr->Random();
       y_ptr->PutScalar(2.0);
     }
@@ -79,17 +79,17 @@ int main(int argc, char *argv[]) {
     x.scale(0.5);
     RealT xnorm2 = x.norm();
     *outStream << "\nNorm of half of x: " << xnorm2 << "\n";
-    if ( std::abs(xnorm/xnorm2 - 2.0) > errtol ) {
+    if (std::abs(xnorm / xnorm2 - 2.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
 
     // clone z from x, deep copy x into z, norm of z
-    ROL::Ptr<ROL::Vector<RealT> > z = x.clone();
+    ROL::Ptr<ROL::Vector<RealT>> z = x.clone();
     z->set(x);
     RealT znorm = z->norm();
     *outStream << "\nNorm of ROL::Vector z (clone of x): " << znorm << "\n";
-    if ( std::abs(xnorm2 - znorm) > errtol ) {
+    if (std::abs(xnorm2 - znorm) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
@@ -102,7 +102,7 @@ int main(int argc, char *argv[]) {
     z->axpy(-1.0, y);
     znorm = z->norm();
     *outStream << "\nNorm of (x - x) - 0: " << znorm << "\n";
-    if ( std::abs(znorm) > errtol ) {
+    if (std::abs(znorm) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
@@ -111,29 +111,28 @@ int main(int argc, char *argv[]) {
     z = x.basis(0);
     znorm = z->norm();
     *outStream << "\nNorm of ROL::Vector z (first basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
     // set x to middle basis vector
-    z = x.basis(dim/2);
+    z = x.basis(dim / 2);
     znorm = z->norm();
     *outStream << "\nNorm of ROL::Vector z ('middle' basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
     // set x to last basis vector
-    z = x.basis(dim-1);
+    z = x.basis(dim - 1);
     znorm = z->norm();
     *outStream << "\nNorm of ROL::Vector z (last basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -144,6 +143,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

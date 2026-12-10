@@ -24,12 +24,12 @@
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class BranchHelper {
 protected:
-  Ptr<const Vector<Real>> getOptVector(const Vector<Real> &xs ) const {
+  Ptr<const Vector<Real>> getOptVector(const Vector<Real> &xs) const {
     try {
-      return dynamic_cast<const PartitionedVector<Real>&>(xs).get(0);
+      return dynamic_cast<const PartitionedVector<Real> &>(xs).get(0);
     }
     catch (std::exception &e) {
       return makePtrFromRef(xs);
@@ -38,7 +38,7 @@ protected:
 
   Ptr<const Vector<Real>> getIntegerVector(const Vector<Real> &xs) const {
     try {
-      return dynamic_cast<const MixedVector<Real>&>(*getOptVector(xs)).getIntegerVariables();
+      return dynamic_cast<const MixedVector<Real> &>(*getOptVector(xs)).getIntegerVariables();
     }
     catch (std::exception &e) {
       return getOptVector(xs);

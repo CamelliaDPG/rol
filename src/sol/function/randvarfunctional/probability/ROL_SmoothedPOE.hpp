@@ -52,100 +52,89 @@ private:
     const Real one(1), two(2);
     Real val(0);
     if (deriv == 0) {
-      Real ex = std::exp(-two*x/eps_);
-      val = one/(one+ex);
+      Real ex = std::exp(-two * x / eps_);
+      val = one / (one + ex);
     }
     else if (deriv == 1) {
-      Real ex = std::exp(-two*x/eps_);
-      val = (two/eps_)*ex/std::pow(one+ex,2);
+      Real ex = std::exp(-two * x / eps_);
+      val = (two / eps_) * ex / std::pow(one + ex, 2);
     }
     else if (deriv == 2) {
-      Real ex = std::exp(two*x/eps_);
-      val = std::pow(two/eps_,2)*ex*(one-ex)/std::pow(one+ex,3);
+      Real ex = std::exp(two * x / eps_);
+      val = std::pow(two / eps_, 2) * ex * (one - ex) / std::pow(one + ex, 3);
     }
     return val;
   }
 
 public:
-  SmoothedPOE(const Real threshold, const Real eps)
-    : RandVarFunctional<Real>(),
-      threshold_(threshold), eps_(eps) {}
+  SmoothedPOE(const Real threshold, const Real eps) : RandVarFunctional<Real>(), threshold_(threshold), eps_(eps) {}
 
-  SmoothedPOE(ROL::ParameterList &parlist)
-    : RandVarFunctional<Real>() {
+  SmoothedPOE(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
     ROL::ParameterList &list = parlist.sublist("SOL").sublist("Probability").sublist("Smoothed POE");
     threshold_ = list.get<Real>("Threshold");
-    eps_       = list.get<Real>("Smoothing Parameter");
+    eps_ = list.get<Real>("Smoothing Parameter");
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real sp  = smoothHeaviside(val-threshold_,0);
-    if ( std::abs(sp) > ROL_EPSILON<Real>() ) {
-      val_ += weight_*sp;
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real sp = smoothHeaviside(val - threshold_, 0);
+    if (std::abs(sp) > ROL_EPSILON<Real>()) {
+      val_ += weight_ * sp;
     }
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real spoe(0);
-    sampler.sumAll(&val_,&spoe,1);
+    sampler.sumAll(&val_, &spoe, 1);
     return spoe;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real sp  = smoothHeaviside(val-threshold_,1);
-    if ( std::abs(sp) > ROL_EPSILON<Real>() ) {
-      computeGradient(*dualVector_,obj,x,tol);
-      g_->axpy(weight_*sp,*dualVector_);
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real sp = smoothHeaviside(val - threshold_, 1);
+    if (std::abs(sp) > ROL_EPSILON<Real>()) {
+      computeGradient(*dualVector_, obj, x, tol);
+      g_->axpy(weight_ * sp, *dualVector_);
     }
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*g_,g);
+                   SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*g_, g);
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real sp1 = smoothHeaviside(val-threshold_,1);
-    Real sp2 = smoothHeaviside(val-threshold_,2);
-    if ( std::abs(sp1) > ROL_EPSILON<Real>() ) {
+                     Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real sp1 = smoothHeaviside(val - threshold_, 1);
+    Real sp2 = smoothHeaviside(val - threshold_, 2);
+    if (std::abs(sp1) > ROL_EPSILON<Real>()) {
       // Hessian only
-      computeHessVec(*dualVector_,obj,v,x,tol);
-      hv_->axpy(weight_*sp1,*dualVector_);
+      computeHessVec(*dualVector_, obj, v, x, tol);
+      hv_->axpy(weight_ * sp1, *dualVector_);
     }
-    if ( std::abs(sp2) > ROL_EPSILON<Real>() ) {
+    if (std::abs(sp2) > ROL_EPSILON<Real>()) {
       // Gradient only
-      Real gv = computeGradVec(*dualVector_,obj,v,x,tol);
-      hv_->axpy(weight_*sp2*gv,*dualVector_);
+      Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+      hv_->axpy(weight_ * sp2 * gv, *dualVector_);
     }
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*hv_,hv);
+                  SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*hv_, hv);
   }
 };
 

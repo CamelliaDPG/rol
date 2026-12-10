@@ -46,7 +46,7 @@
 
 typedef double RealT;
 
-ROL::Ptr<Tpetra::MultiVector<> > createTpetraVector(const ROL::Ptr<const Tpetra::Map<> > &map) {
+ROL::Ptr<Tpetra::MultiVector<>> createTpetraVector(const ROL::Ptr<const Tpetra::Map<>> &map) {
   return ROL::makePtr<Tpetra::MultiVector<>>(map, 1, true);
 }
 
@@ -59,8 +59,8 @@ int main(int argc, char *argv[]) {
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  ROL::Ptr<const Teuchos::Comm<int> > comm = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -69,34 +69,33 @@ int main(int argc, char *argv[]) {
     outStream = ROL::makePtrFromRef(bhs);
   }
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
-    ROL::Ptr<ElasticitySIMPOperators<RealT> > data
-      = ROL::makePtr<ElasticitySIMPOperators<RealT>>(comm, parlist, outStream);
+    ROL::Ptr<ElasticitySIMPOperators<RealT>> data =
+        ROL::makePtr<ElasticitySIMPOperators<RealT>>(comm, parlist, outStream);
     /*** Initialize density filter. ***/
-    ROL::Ptr<DensityFilter<RealT> > filter
-      = ROL::makePtr<DensityFilter<RealT>>(comm, parlist, outStream);
+    ROL::Ptr<DensityFilter<RealT>> filter = ROL::makePtr<DensityFilter<RealT>>(comm, parlist, outStream);
     /*** Build vectors and dress them up as ROL vectors. ***/
-    ROL::Ptr<const Tpetra::Map<> > vecmap_u = data->getDomainMapA();
-    ROL::Ptr<const Tpetra::Map<> > vecmap_z = data->getCellMap();
-    ROL::Ptr<Tpetra::MultiVector<> > u_ptr      = createTpetraVector(vecmap_u);
-    ROL::Ptr<Tpetra::MultiVector<> > z_ptr      = createTpetraVector(vecmap_z);
-    ROL::Ptr<Tpetra::MultiVector<> > du_ptr     = createTpetraVector(vecmap_u);
-    ROL::Ptr<Tpetra::MultiVector<> > dw_ptr     = createTpetraVector(vecmap_u);
-    ROL::Ptr<Tpetra::MultiVector<> > dz_ptr     = createTpetraVector(vecmap_z);
-    ROL::Ptr<Tpetra::MultiVector<> > dz2_ptr    = createTpetraVector(vecmap_z);
-    ROL::Ptr<std::vector<RealT> >    vc_ptr     = ROL::makePtr<std::vector<RealT>>(1, 0);
-    ROL::Ptr<std::vector<RealT> >    vc_lam_ptr = ROL::makePtr<std::vector<RealT>>(1, 0);
-    ROL::Ptr<std::vector<RealT> >    vscale_ptr = ROL::makePtr<std::vector<RealT>>(1, 0);
+    ROL::Ptr<const Tpetra::Map<>> vecmap_u = data->getDomainMapA();
+    ROL::Ptr<const Tpetra::Map<>> vecmap_z = data->getCellMap();
+    ROL::Ptr<Tpetra::MultiVector<>> u_ptr = createTpetraVector(vecmap_u);
+    ROL::Ptr<Tpetra::MultiVector<>> z_ptr = createTpetraVector(vecmap_z);
+    ROL::Ptr<Tpetra::MultiVector<>> du_ptr = createTpetraVector(vecmap_u);
+    ROL::Ptr<Tpetra::MultiVector<>> dw_ptr = createTpetraVector(vecmap_u);
+    ROL::Ptr<Tpetra::MultiVector<>> dz_ptr = createTpetraVector(vecmap_z);
+    ROL::Ptr<Tpetra::MultiVector<>> dz2_ptr = createTpetraVector(vecmap_z);
+    ROL::Ptr<std::vector<RealT>> vc_ptr = ROL::makePtr<std::vector<RealT>>(1, 0);
+    ROL::Ptr<std::vector<RealT>> vc_lam_ptr = ROL::makePtr<std::vector<RealT>>(1, 0);
+    ROL::Ptr<std::vector<RealT>> vscale_ptr = ROL::makePtr<std::vector<RealT>>(1, 0);
     // Set all values to 1 in u, z.
     u_ptr->putScalar(1.0);
     // Set z to gray solution.
@@ -106,19 +105,19 @@ int main(int argc, char *argv[]) {
     RealT W = parlist->sublist("Geometry").get<RealT>("Width");
     RealT H = parlist->sublist("Geometry").get<RealT>("Height");
     RealT one(1), two(2);
-    (*vscale_ptr)[0] = one/std::pow(W*H*(one-volFrac),two);
+    (*vscale_ptr)[0] = one / std::pow(W * H * (one - volFrac), two);
     // Set Scaling vector for density
-    bool  useZscale = parlist->sublist("Problem").get<bool>("Use Scaled Density Vectors");
+    bool useZscale = parlist->sublist("Problem").get<bool>("Use Scaled Density Vectors");
     RealT densityScaling = parlist->sublist("Problem").get<RealT>("Density Scaling");
-    ROL::Ptr<Tpetra::MultiVector<> > scaleVec = createTpetraVector(vecmap_z);
+    ROL::Ptr<Tpetra::MultiVector<>> scaleVec = createTpetraVector(vecmap_z);
     scaleVec->putScalar(densityScaling);
-    if ( !useZscale ) {
+    if (!useZscale) {
       scaleVec->putScalar(one);
     }
-    ROL::Ptr<const Tpetra::Vector<> > zscale_ptr = scaleVec->getVector(0);
+    ROL::Ptr<const Tpetra::Vector<>> zscale_ptr = scaleVec->getVector(0);
 
-   //test     
-   /*data->updateMaterialDensity (z_ptr);
+    //test
+    /*data->updateMaterialDensity (z_ptr);
     ROL::Ptr<Tpetra::MultiVector<RealT> > rhs
       = ROL::makePtr<Tpetra::MultiVector<>> (data->getVecF()->getMap(), 1, true);
     data->ApplyMatAToVec(rhs, u_ptr);
@@ -139,73 +138,65 @@ int main(int argc, char *argv[]) {
     dz_ptr->randomize(); //dz_ptr->scale(0);
     dz2_ptr->randomize();
     // Create ROL::TpetraMultiVectors.
-    ROL::Ptr<ROL::Vector<RealT> > up   = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dup  = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dwp  = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dw_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > zp 
-      = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(z_ptr,zscale_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dzp
-      = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(dz_ptr,zscale_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > dz2p
-      = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(dz2_ptr,zscale_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > vcp
-      = ROL::makePtr<ROL::PrimalScaledStdVector<RealT>>(vc_ptr,vscale_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > vc_lamp
-      = ROL::makePtr<ROL::DualScaledStdVector<RealT>>(vc_lam_ptr,vscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> up = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(u_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dup = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(du_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dwp = ROL::makePtr<ROL::TpetraMultiVector<RealT>>(dw_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> zp = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(z_ptr, zscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dzp = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(dz_ptr, zscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> dz2p = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(dz2_ptr, zscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> vcp = ROL::makePtr<ROL::PrimalScaledStdVector<RealT>>(vc_ptr, vscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> vc_lamp = ROL::makePtr<ROL::DualScaledStdVector<RealT>>(vc_lam_ptr, vscale_ptr);
     // Create ROL SimOpt vectors.
-    ROL::Vector_SimOpt<RealT> x(up,zp);
-    ROL::Vector_SimOpt<RealT> d(dup,dzp);
-    ROL::Vector_SimOpt<RealT> d2(dwp,dz2p);
+    ROL::Vector_SimOpt<RealT> x(up, zp);
+    ROL::Vector_SimOpt<RealT> d(dup, dzp);
+    ROL::Vector_SimOpt<RealT> d2(dwp, dz2p);
 
     /*** Build objective function, constraint and reduced objective function. ***/
-    ROL::Ptr<ROL::Objective_SimOpt<RealT> > obj
-       = ROL::makePtr<Objective_PDEOPT_ElasticitySIMP<RealT>>(data, filter, parlist);
-    ROL::Ptr<ROL::Constraint_SimOpt<RealT> > con
-       = ROL::makePtr<EqualityConstraint_PDEOPT_ElasticitySIMP<RealT>>(data, filter, parlist);
-    ROL::Ptr<ROL::Reduced_Objective_SimOpt<RealT> > objReduced
-       = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, dwp);
-    ROL::Ptr<ROL::Constraint<RealT> > volcon
-       = ROL::makePtr<EqualityConstraint_PDEOPT_ElasticitySIMP_Volume<RealT>>(data, parlist);
+    ROL::Ptr<ROL::Objective_SimOpt<RealT>> obj =
+        ROL::makePtr<Objective_PDEOPT_ElasticitySIMP<RealT>>(data, filter, parlist);
+    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con =
+        ROL::makePtr<EqualityConstraint_PDEOPT_ElasticitySIMP<RealT>>(data, filter, parlist);
+    ROL::Ptr<ROL::Reduced_Objective_SimOpt<RealT>> objReduced =
+        ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, dwp);
+    ROL::Ptr<ROL::Constraint<RealT>> volcon =
+        ROL::makePtr<EqualityConstraint_PDEOPT_ElasticitySIMP_Volume<RealT>>(data, parlist);
 
     /*** Build bound constraint ***/
-    ROL::Ptr<Tpetra::MultiVector<> > lo_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
-    ROL::Ptr<Tpetra::MultiVector<> > hi_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
-    lo_ptr->putScalar(0.0); hi_ptr->putScalar(1.0);
-    ROL::Ptr<ROL::Vector<RealT> > lop
-      = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(lo_ptr, zscale_ptr);
-    ROL::Ptr<ROL::Vector<RealT> > hip
-      = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(hi_ptr, zscale_ptr);
-    ROL::Ptr<ROL::BoundConstraint<RealT> > bnd = ROL::makePtr<ROL::Bounds<RealT>>(lop,hip);
+    ROL::Ptr<Tpetra::MultiVector<>> lo_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    ROL::Ptr<Tpetra::MultiVector<>> hi_ptr = ROL::makePtr<Tpetra::MultiVector<>>(vecmap_z, 1, true);
+    lo_ptr->putScalar(0.0);
+    hi_ptr->putScalar(1.0);
+    ROL::Ptr<ROL::Vector<RealT>> lop = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(lo_ptr, zscale_ptr);
+    ROL::Ptr<ROL::Vector<RealT>> hip = ROL::makePtr<ROL::PrimalScaledTpetraMultiVector<RealT>>(hi_ptr, zscale_ptr);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd = ROL::makePtr<ROL::Bounds<RealT>>(lop, hip);
 
     /*** Check functional interface. ***/
     *outStream << "Checking Objective:" << "\n";
-    obj->checkGradient(x,d,true,*outStream);
-    obj->checkHessVec(x,d,true,*outStream);
-    obj->checkHessSym(x,d,d2,true,*outStream);
+    obj->checkGradient(x, d, true, *outStream);
+    obj->checkHessVec(x, d, true, *outStream);
+    obj->checkHessSym(x, d, d2, true, *outStream);
     *outStream << "Checking Constraint:" << "\n";
-    con->checkAdjointConsistencyJacobian(*dup,d,x,true,*outStream);
+    con->checkAdjointConsistencyJacobian(*dup, d, x, true, *outStream);
     con->checkAdjointConsistencyJacobian_1(*dwp, *dup, *up, *zp, true, *outStream);
     con->checkAdjointConsistencyJacobian_2(*dwp, *dzp, *up, *zp, true, *outStream);
-    con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    con->checkApplyJacobian(x,d,*up,true,*outStream);
-    con->checkApplyAdjointHessian(x,*dup,d,x,true,*outStream);
+    con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    con->checkApplyJacobian(x, d, *up, true, *outStream);
+    con->checkApplyAdjointHessian(x, *dup, d, x, true, *outStream);
     *outStream << "Checking Reduced Objective:" << "\n";
-    objReduced->checkGradient(*zp,*dzp,true,*outStream);
-    objReduced->checkHessVec(*zp,*dzp,true,*outStream);
+    objReduced->checkGradient(*zp, *dzp, true, *outStream);
+    objReduced->checkHessVec(*zp, *dzp, true, *outStream);
     *outStream << "Checking Volume Constraint:" << "\n";
-    volcon->checkAdjointConsistencyJacobian(*vcp,*dzp,*zp,true,*outStream);
-    volcon->checkApplyJacobian(*zp,*dzp,*vcp,true,*outStream);
-    volcon->checkApplyAdjointHessian(*zp,*vcp,*dzp,*zp,true,*outStream);
+    volcon->checkAdjointConsistencyJacobian(*vcp, *dzp, *zp, true, *outStream);
+    volcon->checkApplyJacobian(*zp, *dzp, *vcp, true, *outStream);
+    volcon->checkApplyAdjointHessian(*zp, *vcp, *dzp, *zp, true, *outStream);
 
     /*** Run optimization ***/
-    ROL::Ptr<ROL::Step<RealT>>
-      step = ROL::makePtr<ROL::AugmentedLagrangianStep<RealT>>(*parlist);
-    ROL::Ptr<ROL::StatusTest<RealT>>
-      status = ROL::makePtr<ROL::ConstraintStatusTest<RealT>>(*parlist);
-    ROL::Algorithm<RealT> algo(step,status,false);
-    ROL::AugmentedLagrangian<RealT> augLag(objReduced,volcon,*vc_lamp,1.0,*zp,*vcp,*parlist);
-    algo.run(*zp,*vc_lamp,augLag,*volcon,*bnd,true,*outStream);
+    ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::AugmentedLagrangianStep<RealT>>(*parlist);
+    ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::ConstraintStatusTest<RealT>>(*parlist);
+    ROL::Algorithm<RealT> algo(step, status, false);
+    ROL::AugmentedLagrangian<RealT> augLag(objReduced, volcon, *vc_lamp, 1.0, *zp, *vcp, *parlist);
+    algo.run(*zp, *vc_lamp, augLag, *volcon, *bnd, true, *outStream);
     //ROL::Ptr<ROL::Step<RealT>>
     //  step = ROL::makePtr<ROL::MoreauYosidaPenaltyStep<RealT>>(*parlist);
     //ROL::Ptr<ROL::StatusTest<RealT>>
@@ -227,7 +218,7 @@ int main(int argc, char *argv[]) {
     zf_scaled_ptr->elementWiseMultiply(1.0, *(icm_ptr->getVector(0)), *z_filtered_ptr, 0.0);
     data->outputTpetraVector(zf_scaled_ptr, "density_filtered_scaled.txt");
     data->outputTpetraVector(z_filtered_ptr, "density_filtered.txt");*/
-    
+
     data->outputTpetraVector(z_ptr, "density.txt");
     data->outputTpetraVector(u_ptr, "state.txt");
     data->outputTpetraVector(zscale_ptr, "weights.txt");
@@ -235,7 +226,7 @@ int main(int argc, char *argv[]) {
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

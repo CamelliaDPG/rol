@@ -22,33 +22,25 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class LinearOperatorFromConstraint : public LinearOperator<Real> {
 private:
-  const ROL::Ptr<const Vector<Real> > x_;
-  ROL::Ptr<Constraint<Real> > con_;
- 
+  const ROL::Ptr<const Vector<Real>> x_;
+  ROL::Ptr<Constraint<Real>> con_;
 
 public:
 
-  LinearOperatorFromConstraint( const ROL::Ptr<const Vector<Real> > &x, 
-                                        const ROL::Ptr<Constraint<Real> > &con ) : 
-                                        x_(x), con_(con) {
-  }
+  LinearOperatorFromConstraint(const ROL::Ptr<const Vector<Real>> &x, const ROL::Ptr<Constraint<Real>> &con)
+      : x_(x), con_(con) {}
 
   virtual ~LinearOperatorFromConstraint() {}
 
-  virtual void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    con_->applyJacobian(Hv,v,*x_,tol);
-  }
+  virtual void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { con_->applyJacobian(Hv, v, *x_, tol); }
 
   // Not implemented for generic equality constraint
-  virtual void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    Hv.set(v);
-  }
+  virtual void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { Hv.set(v); }
 
 }; // class LinearOperator
 

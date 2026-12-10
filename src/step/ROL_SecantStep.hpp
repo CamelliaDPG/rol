@@ -22,14 +22,14 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class SecantStep : public Step<Real> {
 private:
 
-  ROL::Ptr<Secant<Real> > secant_; ///< Secant object (used for quasi-Newton)
+  ROL::Ptr<Secant<Real>> secant_; ///< Secant object (used for quasi-Newton)
   ESecant esec_;
-  ROL::Ptr<Vector<Real> > gp_;     ///< Additional vector storage
-  int verbosity_;                      ///< Verbosity setting
+  ROL::Ptr<Vector<Real>> gp_; ///< Additional vector storage
+  int verbosity_; ///< Verbosity setting
   bool computeObj_;
 
   std::string secantName_;
@@ -49,47 +49,55 @@ public:
       @param[in]     parlist    is a parameter list containing algorithmic specifications
       @param[in]     secant     is a user-defined secant object
   */
-  SecantStep( ROL::ParameterList &parlist,
-              const ROL::Ptr<Secant<Real> > &secant = ROL::nullPtr,
-              const bool computeObj = true )
-    : Step<Real>(), secant_(secant), esec_(SECANT_USERDEFINED),
-      gp_(ROL::nullPtr), verbosity_(0), computeObj_(computeObj) {
+  SecantStep(ROL::ParameterList &parlist,
+             const ROL::Ptr<Secant<Real>> &secant = ROL::nullPtr,
+             const bool computeObj = true)
+      : Step<Real>(), secant_(secant), esec_(SECANT_USERDEFINED), gp_(ROL::nullPtr), verbosity_(0),
+        computeObj_(computeObj) {
     // Parse ParameterList
-    verbosity_ = parlist.sublist("General").get("Print Verbosity",0);
+    verbosity_ = parlist.sublist("General").get("Print Verbosity", 0);
     // Initialize secant object
-    if ( secant == ROL::nullPtr ) {
-      secantName_ = parlist.sublist("General").sublist("Secant").get("Type","Limited-Memory BFGS");
+    if (secant == ROL::nullPtr) {
+      secantName_ = parlist.sublist("General").sublist("Secant").get("Type", "Limited-Memory BFGS");
       esec_ = StringToESecant(secantName_);
       secant_ = SecantFactory<Real>(parlist);
     }
     else {
       secantName_ = parlist.sublist("General").sublist("Secant").get("User Defined Secant Name",
-                                                                     "Unspecified User Defined Secant Method"); 
+                                                                     "Unspecified User Defined Secant Method");
     }
   }
 
-  void initialize( Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g, 
-                   Objective<Real> &obj, BoundConstraint<Real> &con, 
-                   AlgorithmState<Real> &algo_state ) {
-    Step<Real>::initialize(x,s,g,obj,con,algo_state);
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &s,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &con,
+                  AlgorithmState<Real> &algo_state) {
+    Step<Real>::initialize(x, s, g, obj, con, algo_state);
     gp_ = g.clone();
   }
 
-  void compute( Vector<Real> &s, const Vector<Real> &x,
-                Objective<Real> &obj, BoundConstraint<Real> &bnd,
-                AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     Real one(1);
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
 
     // Compute search direction
-    secant_->applyH(s,*(step_state->gradientVec));
+    secant_->applyH(s, *(step_state->gradientVec));
     s.scale(-one);
   }
 
-  void update( Vector<Real> &x, const Vector<Real> &s, Objective<Real> &obj, BoundConstraint<Real> &con,
-               AlgorithmState<Real> &algo_state ) {
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &con,
+              AlgorithmState<Real> &algo_state) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
 
     // Update iterate
     algo_state.iter++;
@@ -99,27 +107,27 @@ public:
 
     // Compute new gradient
     gp_->set(*(step_state->gradientVec));
-    obj.update(x,true,algo_state.iter);
-    if ( computeObj_ ) {
-      algo_state.value = obj.value(x,tol);
+    obj.update(x, true, algo_state.iter);
+    if (computeObj_) {
+      algo_state.value = obj.value(x, tol);
       algo_state.nfval++;
     }
-    obj.gradient(*(step_state->gradientVec),x,tol);
+    obj.gradient(*(step_state->gradientVec), x, tol);
     algo_state.ngrad++;
 
     // Update Secant Information
-    secant_->updateStorage(x,*(step_state->gradientVec),*gp_,s,algo_state.snorm,algo_state.iter+1);
+    secant_->updateStorage(x, *(step_state->gradientVec), *gp_, s, algo_state.snorm, algo_state.iter + 1);
 
     // Update algorithm state
     (algo_state.iterateVec)->set(x);
     algo_state.gnorm = (step_state->gradientVec)->norm();
   }
 
-  std::string printHeader( void ) const {
+  std::string printHeader(void) const {
     std::stringstream hist;
 
-    if( verbosity_>0 ) {
-      hist << std::string(109,'-') <<  "\n";
+    if (verbosity_ > 0) {
+      hist << std::string(109, '-') << "\n";
       hist << EDescentToString(DESCENT_SECANT);
       hist << " status output definitions\n\n";
       hist << "  iter     - Number of iterates (steps taken) \n";
@@ -128,11 +136,11 @@ public:
       hist << "  snorm    - Norm of the step (update to optimization vector)\n";
       hist << "  #fval    - Cumulative number of times the objective function was evaluated\n";
       hist << "  #grad    - Number of times the gradient was computed\n";
-      hist << std::string(109,'-') << "\n";
+      hist << std::string(109, '-') << "\n";
     }
 
     hist << "  ";
-    hist << std::setw(6)  << std::left << "iter";
+    hist << std::setw(6) << std::left << "iter";
     hist << std::setw(15) << std::left << "value";
     hist << std::setw(15) << std::left << "gnorm";
     hist << std::setw(15) << std::left << "snorm";
@@ -141,22 +149,22 @@ public:
     hist << "\n";
     return hist.str();
   }
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::stringstream hist;
     hist << "\n" << EDescentToString(DESCENT_SECANT);
     hist << " with " << secantName_ << "\n";
     return hist.str();
   }
-  std::string print( AlgorithmState<Real> &algo_state, bool print_header = false ) const {
+  std::string print(AlgorithmState<Real> &algo_state, bool print_header = false) const {
     std::stringstream hist;
     hist << std::scientific << std::setprecision(6);
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( print_header ) {
+    if (print_header) {
       hist << printHeader();
     }
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "  ";
       hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
@@ -165,7 +173,7 @@ public:
     }
     else {
       hist << "  ";
-      hist << std::setw(6)  << std::left << algo_state.iter;
+      hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
       hist << std::setw(15) << std::left << algo_state.gnorm;
       hist << std::setw(15) << std::left << algo_state.snorm;

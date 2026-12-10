@@ -23,19 +23,25 @@
 #include "ROL_SPGTrustRegion_U.hpp"
 
 namespace ROL {
-  template<typename Real>
-  inline Ptr<TrustRegion_U<Real>> TrustRegionUFactory(ParameterList &list) {
-    ETrustRegionU etr = StringToETrustRegionU(
-      list.sublist("Step").sublist("Trust Region").get("Subproblem Solver","Dogleg"));
-    switch(etr) {
-      case TRUSTREGION_U_CAUCHYPOINT:  return makePtr<CauchyPoint_U<Real>>();
-      case TRUSTREGION_U_DOGLEG:       return makePtr<DogLeg_U<Real>>();
-      case TRUSTREGION_U_DOUBLEDOGLEG: return makePtr<DoubleDogLeg_U<Real>>();
-      case TRUSTREGION_U_TRUNCATEDCG:  return makePtr<TruncatedCG_U<Real>>(list);
-      case TRUSTREGION_U_SPG:          return makePtr<SPGTrustRegion_U<Real>>(list);
-      default:                         return nullPtr;
-    }
+template<typename Real>
+inline Ptr<TrustRegion_U<Real>> TrustRegionUFactory(ParameterList &list) {
+  ETrustRegionU etr =
+      StringToETrustRegionU(list.sublist("Step").sublist("Trust Region").get("Subproblem Solver", "Dogleg"));
+  switch (etr) {
+  case TRUSTREGION_U_CAUCHYPOINT:
+    return makePtr<CauchyPoint_U<Real>>();
+  case TRUSTREGION_U_DOGLEG:
+    return makePtr<DogLeg_U<Real>>();
+  case TRUSTREGION_U_DOUBLEDOGLEG:
+    return makePtr<DoubleDogLeg_U<Real>>();
+  case TRUSTREGION_U_TRUNCATEDCG:
+    return makePtr<TruncatedCG_U<Real>>(list);
+  case TRUSTREGION_U_SPG:
+    return makePtr<SPGTrustRegion_U<Real>>(list);
+  default:
+    return nullPtr;
   }
+}
 } // ROL
 
 #endif

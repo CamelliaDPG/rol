@@ -53,7 +53,7 @@ namespace ROL {
 template<class Real>
 class MixedCVaR : public RandVarFunctional<Real> {
 private:
-  ROL::Ptr<PlusFunction<Real> > plusFunction_;
+  ROL::Ptr<PlusFunction<Real>> plusFunction_;
   std::vector<Real> prob_;
   std::vector<Real> coeff_;
   std::vector<Real> vec_;
@@ -75,150 +75,139 @@ private:
 
   void initializeMCVAR(void) {
     size_ = prob_.size();
-    vec_.clear();  vec_.resize(size_,static_cast<Real>(0));
+    vec_.clear();
+    vec_.resize(size_, static_cast<Real>(0));
   }
 
   void checkInputs(void) {
     int pSize = prob_.size(), cSize = coeff_.size();
-    ROL_TEST_FOR_EXCEPTION((pSize!=cSize),std::invalid_argument,
-      ">>> ERROR (ROL::MixedCVaR): Probability and coefficient arrays have different sizes!");
+    ROL_TEST_FOR_EXCEPTION((pSize != cSize), std::invalid_argument,
+                           ">>> ERROR (ROL::MixedCVaR): Probability and coefficient arrays have different sizes!");
     Real sum(0), zero(0), one(1);
     for (int i = 0; i < pSize; i++) {
-      ROL_TEST_FOR_EXCEPTION((prob_[i]>one || prob_[i]<zero), std::invalid_argument,
-        ">>> ERROR (ROL::MixedCVaR): Element of probability array out of range!");
-      ROL_TEST_FOR_EXCEPTION((coeff_[i]>one || coeff_[i]<zero), std::invalid_argument,
-        ">>> ERROR (ROL::MixedCVaR): Element of coefficient array out of range!");
+      ROL_TEST_FOR_EXCEPTION((prob_[i] > one || prob_[i] < zero), std::invalid_argument,
+                             ">>> ERROR (ROL::MixedCVaR): Element of probability array out of range!");
+      ROL_TEST_FOR_EXCEPTION((coeff_[i] > one || coeff_[i] < zero), std::invalid_argument,
+                             ">>> ERROR (ROL::MixedCVaR): Element of coefficient array out of range!");
       sum += coeff_[i];
     }
-    ROL_TEST_FOR_EXCEPTION((std::abs(sum-one) > std::sqrt(ROL_EPSILON<Real>())),std::invalid_argument,
-      ">>> ERROR (ROL::MixedCVaR): Coefficients do not sum to one!");
+    ROL_TEST_FOR_EXCEPTION((std::abs(sum - one) > std::sqrt(ROL_EPSILON<Real>())), std::invalid_argument,
+                           ">>> ERROR (ROL::MixedCVaR): Coefficients do not sum to one!");
     ROL_TEST_FOR_EXCEPTION(plusFunction_ == ROL::nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::MixedCVaR): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::MixedCVaR): PlusFunction pointer is null!");
     initializeMCVAR();
   }
 
 public:
 
-  MixedCVaR( ROL::ParameterList &parlist )
-    : RandVarFunctional<Real>() {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("Mixed CVaR");
+  MixedCVaR(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("Mixed CVaR");
     // Grab probability and coefficient arrays
-    prob_  = ROL::getArrayFromStringParameter<Real>(list,"Probability Array");
-    coeff_ = ROL::getArrayFromStringParameter<Real>(list,"Coefficient Array");
+    prob_ = ROL::getArrayFromStringParameter<Real>(list, "Probability Array");
+    coeff_ = ROL::getArrayFromStringParameter<Real>(list, "Coefficient Array");
     plusFunction_ = ROL::makePtr<PlusFunction<Real>>(list);
     // Check inputs
     checkInputs();
   }
 
-  MixedCVaR(const std::vector<Real> &prob,
-                          const std::vector<Real> &coeff,
-                          const ROL::Ptr<PlusFunction<Real> > &pf )
-    : RandVarFunctional<Real>(), plusFunction_(pf), prob_(prob), coeff_(coeff) {
+  MixedCVaR(const std::vector<Real> &prob, const std::vector<Real> &coeff, const ROL::Ptr<PlusFunction<Real>> &pf)
+      : RandVarFunctional<Real>(), plusFunction_(pf), prob_(prob), coeff_(coeff) {
     checkInputs();
   }
 
   void initialize(const Vector<Real> &x) override {
     RandVarFunctional<Real>::initialize(x);
-    vec_.assign(size_,static_cast<Real>(0));
+    vec_.assign(size_, static_cast<Real>(0));
   }
 
   Real computeStatistic(const Ptr<const std::vector<Real>> &xstat) const override {
     Real stat(0);
     if (xstat != nullPtr) {
       for (int i = 0; i < size_; ++i) {
-        stat = coeff_[i]*(*xstat)[i];
+        stat = coeff_[i] * (*xstat)[i];
       }
     }
     return stat;
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) override {
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) override {
     Real pf(0), one(1);
-    Real val = computeValue(obj,x,tol);
+    Real val = computeValue(obj, x, tol);
     for (int i = 0; i < size_; i++) {
-      pf    = plusFunction_->evaluate(val-xstat[i],0);
-      val_ += weight_*coeff_[i]/(one-prob_[i])*pf;
+      pf = plusFunction_->evaluate(val - xstat[i], 0);
+      val_ += weight_ * coeff_[i] / (one - prob_[i]) * pf;
     }
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) override {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) override {
     Real cvar(0);
-    sampler.sumAll(&val_,&cvar,1);
+    sampler.sumAll(&val_, &cvar, 1);
     for (int i = 0; i < size_; i++) {
-      cvar += coeff_[i]*xstat[i];
+      cvar += coeff_[i] * xstat[i];
     }
     return cvar;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) override {
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) override {
     Real pf(0), c(0), one(1);
-    Real val = computeValue(obj,x,tol);
+    Real val = computeValue(obj, x, tol);
     for (int i = 0; i < size_; i++) {
-      pf = plusFunction_->evaluate(val-xstat[i],1);
-      c  = weight_*coeff_[i]/(one-prob_[i])*pf;
+      pf = plusFunction_->evaluate(val - xstat[i], 1);
+      c = weight_ * coeff_[i] / (one - prob_[i]) * pf;
       if (std::abs(c) >= ROL_EPSILON<Real>()) {
         vec_[i] -= c;
-        computeGradient(*dualVector_,obj,x,tol);
-        g_->axpy(c,*dualVector_);
+        computeGradient(*dualVector_, obj, x, tol);
+        g_->axpy(c, *dualVector_);
       }
     }
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) override {
-    sampler.sumAll(&vec_[0],&gstat[0],size_);
+                   SampleGenerator<Real> &sampler) override {
+    sampler.sumAll(&vec_[0], &gstat[0], size_);
     for (int i = 0; i < size_; i++) {
       gstat[i] += coeff_[i];
     }
-    sampler.sumAll(*g_,g);
+    sampler.sumAll(*g_, g);
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) override {
+                     Real &tol) override {
     Real pf1(0), pf2(0), c(0), one(1);
-    Real val = computeValue(obj,x,tol);
+    Real val = computeValue(obj, x, tol);
     for (int i = 0; i < size_; i++) {
-      pf1 = plusFunction_->evaluate(val-xstat[i],1);
-      pf2 = plusFunction_->evaluate(val-xstat[i],2);
+      pf1 = plusFunction_->evaluate(val - xstat[i], 1);
+      pf2 = plusFunction_->evaluate(val - xstat[i], 2);
       if (std::abs(pf2) >= ROL_EPSILON<Real>()) {
-        Real gv  = computeGradVec(*dualVector_,obj,v,x,tol);
-        c        = weight_*coeff_[i]/(one-prob_[i])*pf2*(gv-vstat[i]);
+        Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+        c = weight_ * coeff_[i] / (one - prob_[i]) * pf2 * (gv - vstat[i]);
         vec_[i] -= c;
-        hv_->axpy(c,*dualVector_);
+        hv_->axpy(c, *dualVector_);
       }
       if (std::abs(pf1) >= ROL_EPSILON<Real>()) {
-        c = weight_*coeff_[i]/(one-prob_[i])*pf1;
-        computeHessVec(*dualVector_,obj,v,x,tol);
-        RandVarFunctional<Real>::hv_->axpy(c,*dualVector_);
+        c = weight_ * coeff_[i] / (one - prob_[i]) * pf1;
+        computeHessVec(*dualVector_, obj, v, x, tol);
+        RandVarFunctional<Real>::hv_->axpy(c, *dualVector_);
       }
     }
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) override {
-    sampler.sumAll(&vec_[0],&hvstat[0],size_);
-    sampler.sumAll(*hv_,hv);
+                  SampleGenerator<Real> &sampler) override {
+    sampler.sumAll(&vec_[0], &hvstat[0], size_);
+    sampler.sumAll(*hv_, hv);
   }
 };
 

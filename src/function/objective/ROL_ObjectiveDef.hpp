@@ -17,9 +17,10 @@
 namespace ROL {
 
 template<typename Real>
-Real Objective<Real>::dirDeriv( const Vector<Real> &x, const Vector<Real> &d, Real &tol) {
-  if (dual_ == nullPtr) dual_ = x.dual().clone();
-  gradient(*dual_,x,tol);
+Real Objective<Real>::dirDeriv(const Vector<Real> &x, const Vector<Real> &d, Real &tol) {
+  if (dual_ == nullPtr)
+    dual_ = x.dual().clone();
+  gradient(*dual_, x, tol);
   //return d.dot(dual_->dual());
   return d.apply(*dual_);
   //Real dnorm = d.norm(), zero(0);
@@ -37,47 +38,53 @@ Real Objective<Real>::dirDeriv( const Vector<Real> &x, const Vector<Real> &d, Re
 }
 
 template<typename Real>
-void Objective<Real>::gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
-  if (prim_ == nullPtr) prim_ = x.clone();
-  if (basis_ == nullPtr) basis_ = x.clone();
+void Objective<Real>::gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
+  if (prim_ == nullPtr)
+    prim_ = x.clone();
+  if (basis_ == nullPtr)
+    basis_ = x.clone();
 
   const Real cbrteps = std::cbrt(ROL_EPSILON<Real>()), zero(0), one(1);
-  Real f0 = value(x,tol), h(0), xi(0), gi(0);
+  Real f0 = value(x, tol), h(0), xi(0), gi(0);
   g.zero();
   for (int i = 0; i < x.dimension(); i++) {
     basis_->set(*x.basis(i));
     xi = x.dot(*basis_);
-    h  = cbrteps * std::max(std::abs(xi),one) * (xi < zero ? -one : one);
-    prim_->set(x); prim_->axpy(h,*basis_);
-    h  = prim_->dot(*basis_) - xi;
-    update(*prim_,UpdateType::Temp);
-    gi = (value(*prim_,tol) - f0) / h;
-    g.axpy(gi,*g.basis(i));
+    h = cbrteps * std::max(std::abs(xi), one) * (xi < zero ? -one : one);
+    prim_->set(x);
+    prim_->axpy(h, *basis_);
+    h = prim_->dot(*basis_) - xi;
+    update(*prim_, UpdateType::Temp);
+    gi = (value(*prim_, tol) - f0) / h;
+    g.axpy(gi, *g.basis(i));
   }
-  update(x,UpdateType::Revert);
+  update(x, UpdateType::Revert);
 }
 
 template<typename Real>
-void Objective<Real>::hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+void Objective<Real>::hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
   const Real zero(0), vnorm = v.norm();
   // Get Step Length
-  if ( vnorm == zero ) {
+  if (vnorm == zero) {
     hv.zero();
   }
   else {
-    if (prim_ == nullPtr) prim_ = x.clone();
-    if (dual_ == nullPtr) dual_ = hv.clone();
+    if (prim_ == nullPtr)
+      prim_ = x.clone();
+    if (dual_ == nullPtr)
+      dual_ = hv.clone();
 
     //Real h = 2.0/(v.norm()*v.norm())*tol;
-    const Real one(1), h(std::max(one,x.norm()/vnorm)*tol);
+    const Real one(1), h(std::max(one, x.norm() / vnorm) * tol);
 
-    gradient(*dual_,x,tol);           // Compute gradient at x
-    prim_->set(x); prim_->axpy(h,v);  // Set prim = x + hv
-    update(*prim_,UpdateType::Temp);       // Temporarily update objective at x + hv
-    gradient(hv,*prim_,tol);          // Compute gradient at x + hv
-    hv.axpy(-one,*dual_);             // Compute difference (f'(x+hv)-f'(x))
-    hv.scale(one/h);                  // Compute Newton quotient (f'(x+hv)-f'(x))/h
-    update(x,UpdateType::Revert);          // Reset objective to x
+    gradient(*dual_, x, tol); // Compute gradient at x
+    prim_->set(x);
+    prim_->axpy(h, v); // Set prim = x + hv
+    update(*prim_, UpdateType::Temp); // Temporarily update objective at x + hv
+    gradient(hv, *prim_, tol); // Compute gradient at x + hv
+    hv.axpy(-one, *dual_); // Compute difference (f'(x+hv)-f'(x))
+    hv.scale(one / h); // Compute Newton quotient (f'(x+hv)-f'(x))/h
+    update(x, UpdateType::Revert); // Reset objective to x
   }
 }
 
@@ -85,54 +92,56 @@ template<typename Real>
 void Objective<Real>::proxJacVec(Vector<Real> &Jv, const Vector<Real> &v, const Vector<Real> &x, Real t, Real &tol) {
   const Real zero(0), vnorm = v.norm();
   // Get Step Length
-  if ( vnorm == zero ) {
+  if (vnorm == zero) {
     Jv.zero();
   }
   else {
-    if (prim_ == nullPtr) prim_ = x.clone();
+    if (prim_ == nullPtr)
+      prim_ = x.clone();
 
     //Real h = 2.0/(v.norm()*v.norm())*tol;
-    const Real one(1), h(std::max(one,x.norm()/vnorm)*tol);
+    const Real one(1), h(std::max(one, x.norm() / vnorm) * tol);
 
-    prim_->set(x); prim_->axpy(h,v);  // Set prim = x + hv
-    prox(Jv,*prim_,t,tol);            // Compute prox at prim
+    prim_->set(x);
+    prim_->axpy(h, v); // Set prim = x + hv
+    prox(Jv, *prim_, t, tol); // Compute prox at prim
     prim_->zero();
-    prox(*prim_,x,t,tol);             // Compute prox at x
-    Jv.axpy(-one,*prim_);             // Construct FD approximation
-    Jv.scale(one/h);
+    prox(*prim_, x, t, tol); // Compute prox at x
+    Jv.axpy(-one, *prim_); // Construct FD approximation
+    Jv.scale(one / h);
   }
 }
 
 template<typename Real>
-std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real> &x,
-                                                               const Vector<Real> &g,
-                                                               const Vector<Real> &d,
-                                                               const bool printToStream,
-                                                               std::ostream & outStream,
-                                                               const int numSteps,
-                                                               const int order ) {
+std::vector<std::vector<Real>> Objective<Real>::checkGradient(const Vector<Real> &x,
+                                                              const Vector<Real> &g,
+                                                              const Vector<Real> &d,
+                                                              const bool printToStream,
+                                                              std::ostream &outStream,
+                                                              const int numSteps,
+                                                              const int order) {
 
   const Real ten(10);
   std::vector<Real> steps(numSteps);
-  for(int i=0;i<numSteps;++i) {
-    steps[i] = pow(ten,static_cast<Real>(-i));
+  for (int i = 0; i < numSteps; ++i) {
+    steps[i] = pow(ten, static_cast<Real>(-i));
   }
 
-  return checkGradient(x,g,d,steps,printToStream,outStream,order);
+  return checkGradient(x, g, d, steps, printToStream, outStream, order);
 
 } // checkGradient
 
 template<typename Real>
-std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real> &x,
-                                                               const Vector<Real> &g,
-                                                               const Vector<Real> &d,
-                                                               const std::vector<Real> &steps,
-                                                               const bool printToStream,
-                                                               std::ostream & outStream,
-                                                               const int order ) {
+std::vector<std::vector<Real>> Objective<Real>::checkGradient(const Vector<Real> &x,
+                                                              const Vector<Real> &g,
+                                                              const Vector<Real> &d,
+                                                              const std::vector<Real> &steps,
+                                                              const bool printToStream,
+                                                              std::ostream &outStream,
+                                                              const int order) {
 
-  ROL_TEST_FOR_EXCEPTION( order<1 || order>4, std::invalid_argument, 
-                              "Error: finite difference order must be 1,2,3, or 4" );
+  ROL_TEST_FOR_EXCEPTION(order < 1 || order > 4, std::invalid_argument,
+                         "Error: finite difference order must be 1,2,3, or 4");
 
   using Finite_Difference_Arrays::shifts;
   using Finite_Difference_Arrays::weights;
@@ -149,8 +158,8 @@ std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real
   oldFormatState.copyfmt(outStream);
 
   // Evaluate objective value at x.
-  update(x,UpdateType::Temp);
-  Real val = value(x,tol);
+  update(x, UpdateType::Temp);
+  Real val = value(x, tol);
 
   // Compute gradient at x.
   Ptr<Vector<Real>> gtmp = g.clone();
@@ -161,7 +170,7 @@ std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real
   // Temporary vectors.
   Ptr<Vector<Real>> xnew = x.clone();
 
-  for (int i=0; i<numSteps; i++) {
+  for (int i = 0; i < numSteps; i++) {
 
     Real eta = steps[i];
 
@@ -171,16 +180,16 @@ std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real
     gCheck[i][0] = eta;
     gCheck[i][1] = dtg;
 
-    gCheck[i][2] = weights[order-1][0] * val;
+    gCheck[i][2] = weights[order - 1][0] * val;
 
-    for(int j=0; j<order; ++j) {
+    for (int j = 0; j < order; ++j) {
       // Evaluate at x <- x+eta*c_i*d.
-      xnew->axpy(eta*shifts[order-1][j], d);
+      xnew->axpy(eta * shifts[order - 1][j], d);
 
-      // Only evaluate at shifts where the weight is nonzero  
-      if( weights[order-1][j+1] != 0 ) {
-        update(*xnew,UpdateType::Temp);
-        gCheck[i][2] += weights[order-1][j+1] * this->value(*xnew,tol);
+      // Only evaluate at shifts where the weight is nonzero
+      if (weights[order - 1][j + 1] != 0) {
+        update(*xnew, UpdateType::Temp);
+        gCheck[i][2] += weights[order - 1][j + 1] * this->value(*xnew, tol);
       }
     }
 
@@ -189,27 +198,18 @@ std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real
     gCheck[i][3] = std::abs(gCheck[i][2] - gCheck[i][1]);
 
     if (printToStream) {
-      if (i==0) {
-        outStream << std::right
-                  << std::setw(20) << "Step size"
-                  << std::setw(20) << "grad'*dir"
-                  << std::setw(20) << "FD approx"
-                  << std::setw(20) << "abs error"
+      if (i == 0) {
+        outStream << std::right << std::setw(20) << "Step size" << std::setw(20) << "grad'*dir" << std::setw(20)
+                  << "FD approx" << std::setw(20) << "abs error"
                   << "\n"
-                  << std::setw(20) << "---------"
-                  << std::setw(20) << "---------"
-                  << std::setw(20) << "---------"
+                  << std::setw(20) << "---------" << std::setw(20) << "---------" << std::setw(20) << "---------"
                   << std::setw(20) << "---------"
                   << "\n";
       }
-      outStream << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << gCheck[i][0]
-                << std::setw(20) << gCheck[i][1]
-                << std::setw(20) << gCheck[i][2]
-                << std::setw(20) << gCheck[i][3]
+      outStream << std::scientific << std::setprecision(11) << std::right << std::setw(20) << gCheck[i][0]
+                << std::setw(20) << gCheck[i][1] << std::setw(20) << gCheck[i][2] << std::setw(20) << gCheck[i][3]
                 << "\n";
     }
-
   }
 
   // Reset format state of outStream.
@@ -219,35 +219,33 @@ std::vector<std::vector<Real>> Objective<Real>::checkGradient( const Vector<Real
 } // checkGradient
 
 template<typename Real>
-std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real> &x,
-                                                              const Vector<Real> &hv,
-                                                              const Vector<Real> &v,
-                                                              const bool printToStream,
-                                                              std::ostream & outStream,
-                                                              const int numSteps,
-                                                              const int order ) {
+std::vector<std::vector<Real>> Objective<Real>::checkHessVec(const Vector<Real> &x,
+                                                             const Vector<Real> &hv,
+                                                             const Vector<Real> &v,
+                                                             const bool printToStream,
+                                                             std::ostream &outStream,
+                                                             const int numSteps,
+                                                             const int order) {
   const Real ten(10);
   std::vector<Real> steps(numSteps);
-  for(int i=0;i<numSteps;++i) {
-    steps[i] = pow(ten,static_cast<Real>(-i));
+  for (int i = 0; i < numSteps; ++i) {
+    steps[i] = pow(ten, static_cast<Real>(-i));
   }
 
-  return checkHessVec(x,hv,v,steps,printToStream,outStream,order);
+  return checkHessVec(x, hv, v, steps, printToStream, outStream, order);
 } // checkHessVec
 
-
-
 template<typename Real>
-std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real> &x,
-                                                              const Vector<Real> &hv,
-                                                              const Vector<Real> &v,
-                                                              const std::vector<Real> &steps,
-                                                              const bool printToStream,
-                                                              std::ostream & outStream,
-                                                              const int order ) {
+std::vector<std::vector<Real>> Objective<Real>::checkHessVec(const Vector<Real> &x,
+                                                             const Vector<Real> &hv,
+                                                             const Vector<Real> &v,
+                                                             const std::vector<Real> &steps,
+                                                             const bool printToStream,
+                                                             std::ostream &outStream,
+                                                             const int order) {
 
-  ROL_TEST_FOR_EXCEPTION( order<1 || order>4, std::invalid_argument, 
-                              "Error: finite difference order must be 1,2,3, or 4" );
+  ROL_TEST_FOR_EXCEPTION(order < 1 || order > 4, std::invalid_argument,
+                         "Error: finite difference order must be 1,2,3, or 4");
 
   using Finite_Difference_Arrays::shifts;
   using Finite_Difference_Arrays::weights;
@@ -266,7 +264,7 @@ std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real>
 
   // Compute gradient at x.
   Ptr<Vector<Real>> g = hv.clone();
-  update(x,UpdateType::Temp);
+  update(x, UpdateType::Temp);
   gradient(*g, x, tol);
 
   // Compute (Hessian at x) times (vector v).
@@ -279,23 +277,23 @@ std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real>
   Ptr<Vector<Real>> gnew = hv.clone();
   Ptr<Vector<Real>> xnew = x.clone();
 
-  for (int i=0; i<numSteps; i++) {
-    Real eta = steps[i]; 
+  for (int i = 0; i < numSteps; i++) {
+    Real eta = steps[i];
     // Evaluate objective value at x+eta*d.
     xnew->set(x);
     gdif->set(*g);
-    gdif->scale(weights[order-1][0]);
-    for (int j=0; j<order; ++j) {
+    gdif->scale(weights[order - 1][0]);
+    for (int j = 0; j < order; ++j) {
       // Evaluate at x <- x+eta*c_i*d.
-      xnew->axpy(eta*shifts[order-1][j], v);
-      // Only evaluate at shifts where the weight is nonzero  
-      if ( weights[order-1][j+1] != 0 ) {
-        update(*xnew,UpdateType::Temp);
-        gradient(*gnew, *xnew, tol); 
-        gdif->axpy(weights[order-1][j+1],*gnew);
+      xnew->axpy(eta * shifts[order - 1][j], v);
+      // Only evaluate at shifts where the weight is nonzero
+      if (weights[order - 1][j + 1] != 0) {
+        update(*xnew, UpdateType::Temp);
+        gradient(*gnew, *xnew, tol);
+        gdif->axpy(weights[order - 1][j + 1], *gnew);
       }
     }
-    gdif->scale(one/eta);    
+    gdif->scale(one / eta);
 
     // Compute norms of hessvec, finite-difference hessvec, and error.
     hvCheck[i][0] = eta;
@@ -305,27 +303,18 @@ std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real>
     hvCheck[i][3] = gdif->norm();
 
     if (printToStream) {
-      if (i==0) {
-      outStream << std::right
-                << std::setw(20) << "Step size"
-                << std::setw(20) << "norm(Hess*vec)"
-                << std::setw(20) << "norm(FD approx)"
-                << std::setw(20) << "norm(abs error)"
-                << "\n"
-                << std::setw(20) << "---------"
-                << std::setw(20) << "--------------"
-                << std::setw(20) << "---------------"
-                << std::setw(20) << "---------------"
-                << "\n";
+      if (i == 0) {
+        outStream << std::right << std::setw(20) << "Step size" << std::setw(20) << "norm(Hess*vec)" << std::setw(20)
+                  << "norm(FD approx)" << std::setw(20) << "norm(abs error)"
+                  << "\n"
+                  << std::setw(20) << "---------" << std::setw(20) << "--------------" << std::setw(20)
+                  << "---------------" << std::setw(20) << "---------------"
+                  << "\n";
       }
-      outStream << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << hvCheck[i][0]
-                << std::setw(20) << hvCheck[i][1]
-                << std::setw(20) << hvCheck[i][2]
-                << std::setw(20) << hvCheck[i][3]
+      outStream << std::scientific << std::setprecision(11) << std::right << std::setw(20) << hvCheck[i][0]
+                << std::setw(20) << hvCheck[i][1] << std::setw(20) << hvCheck[i][2] << std::setw(20) << hvCheck[i][3]
                 << "\n";
     }
-
   }
 
   // Reset format state of outStream.
@@ -335,18 +324,18 @@ std::vector<std::vector<Real>> Objective<Real>::checkHessVec( const Vector<Real>
 } // checkHessVec
 
 template<typename Real>
-std::vector<Real> Objective<Real>::checkHessSym( const Vector<Real> &x,
-                                                 const Vector<Real> &hv,
-                                                 const Vector<Real> &v,
-                                                 const Vector<Real> &w,
-                                                 const bool printToStream,
-                                                 std::ostream & outStream ) {
+std::vector<Real> Objective<Real>::checkHessSym(const Vector<Real> &x,
+                                                const Vector<Real> &hv,
+                                                const Vector<Real> &v,
+                                                const Vector<Real> &w,
+                                                const bool printToStream,
+                                                std::ostream &outStream) {
 
   Real tol = std::sqrt(ROL_EPSILON<Real>());
-  
+
   // Compute (Hessian at x) times (vector v).
   Ptr<Vector<Real>> h = hv.clone();
-  update(x,UpdateType::Temp);
+  update(x, UpdateType::Temp);
   hessVec(*h, v, x, tol);
   //Real wHv = w.dot(h->dual());
   Real wHv = w.apply(*h);
@@ -359,23 +348,18 @@ std::vector<Real> Objective<Real>::checkHessSym( const Vector<Real> &x,
 
   hsymCheck[0] = wHv;
   hsymCheck[1] = vHw;
-  hsymCheck[2] = std::abs(vHw-wHv);
+  hsymCheck[2] = std::abs(vHw - wHv);
 
   // Save the format state of the original outStream.
   nullstream oldFormatState;
   oldFormatState.copyfmt(outStream);
 
   if (printToStream) {
-    outStream << std::right
-              << std::setw(20) << "<w, H(x)v>"
-              << std::setw(20) << "<v, H(x)w>"
-              << std::setw(20) << "abs error"
+    outStream << std::right << std::setw(20) << "<w, H(x)v>" << std::setw(20) << "<v, H(x)w>" << std::setw(20)
+              << "abs error"
               << "\n";
-    outStream << std::scientific << std::setprecision(11) << std::right
-              << std::setw(20) << hsymCheck[0]
-              << std::setw(20) << hsymCheck[1]
-              << std::setw(20) << hsymCheck[2]
-              << "\n";
+    outStream << std::scientific << std::setprecision(11) << std::right << std::setw(20) << hsymCheck[0]
+              << std::setw(20) << hsymCheck[1] << std::setw(20) << hsymCheck[2] << "\n";
   }
 
   // Reset format state of outStream.
@@ -386,12 +370,8 @@ std::vector<Real> Objective<Real>::checkHessSym( const Vector<Real> &x,
 } // checkHessSym
 
 template<typename Real>
-std::vector<std::vector<Real>> Objective<Real>::checkProxJacVec( const Vector<Real> &x,
-                                                                 const Vector<Real> &v,
-                                                                 Real t,
-                                                                 bool printToStream,
-                                                                 std::ostream & outStream,
-                                                                 int numSteps) {
+std::vector<std::vector<Real>> Objective<Real>::checkProxJacVec(
+    const Vector<Real> &x, const Vector<Real> &v, Real t, bool printToStream, std::ostream &outStream, int numSteps) {
 
   const Real one(1), scale(0.1);
   Real tol = std::sqrt(ROL_EPSILON<Real>());
@@ -414,16 +394,16 @@ std::vector<std::vector<Real>> Objective<Real>::checkProxJacVec( const Vector<Re
   Ptr<Vector<Real>> xnew = x.clone();
 
   Real eta(10);
-  for (int i=0; i<numSteps; i++) {
+  for (int i = 0; i < numSteps; i++) {
     eta *= scale;
 
     // Evaluate prox and Jacobian at x+eta*d.
     xnew->set(x);
     xnew->axpy(eta, v);
-    prox(*pdif,*xnew,t,tol);
-    pdif->axpy(-one,*p);
-    pdif->scale(one/eta);
-    proxJacVec(*Jnew,v,*xnew,t,tol);
+    prox(*pdif, *xnew, t, tol);
+    pdif->axpy(-one, *p);
+    pdif->scale(one / eta);
+    proxJacVec(*Jnew, v, *xnew, t, tol);
 
     // Compute norms of jacvec, finite-difference jacvec, and error.
     hvCheck[i][0] = eta;
@@ -433,24 +413,14 @@ std::vector<std::vector<Real>> Objective<Real>::checkProxJacVec( const Vector<Re
     hvCheck[i][3] = pdif->norm();
 
     if (printToStream) {
-      if (i==0) {
-      outStream << std::right
-                << std::setw(20) << "Step size"
-                << std::setw(20) << "norm(Jac*vec)"
-                << std::setw(20) << "norm(FD approx)"
-                << std::setw(20) << "norm(abs error)"
-                << std::endl
-                << std::setw(20) << "---------"
-                << std::setw(20) << "--------------"
-                << std::setw(20) << "---------------"
-                << std::setw(20) << "---------------"
-                << std::endl;
+      if (i == 0) {
+        outStream << std::right << std::setw(20) << "Step size" << std::setw(20) << "norm(Jac*vec)" << std::setw(20)
+                  << "norm(FD approx)" << std::setw(20) << "norm(abs error)" << std::endl
+                  << std::setw(20) << "---------" << std::setw(20) << "--------------" << std::setw(20)
+                  << "---------------" << std::setw(20) << "---------------" << std::endl;
       }
-      outStream << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << hvCheck[i][0]
-                << std::setw(20) << hvCheck[i][1]
-                << std::setw(20) << hvCheck[i][2]
-                << std::setw(20) << hvCheck[i][3]
+      outStream << std::scientific << std::setprecision(11) << std::right << std::setw(20) << hvCheck[i][0]
+                << std::setw(20) << hvCheck[i][1] << std::setw(20) << hvCheck[i][2] << std::setw(20) << hvCheck[i][3]
                 << std::endl;
     }
   }

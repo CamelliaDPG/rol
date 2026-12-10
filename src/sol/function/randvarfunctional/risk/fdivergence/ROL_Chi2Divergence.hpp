@@ -57,36 +57,36 @@ public:
 
   Real Fprimal(Real x, int deriv = 0) const {
     Real zero(0), one(1), half(0.5), val(0);
-    if (deriv==0) {
-      val = (x < zero) ? ROL_INF<Real>() : half*(x-one)*(x-one);
+    if (deriv == 0) {
+      val = (x < zero) ? ROL_INF<Real>() : half * (x - one) * (x - one);
     }
-    else if (deriv==1) {
-      val = (x < zero) ? ROL_INF<Real>() : x-one;
+    else if (deriv == 1) {
+      val = (x < zero) ? ROL_INF<Real>() : x - one;
     }
-    else if (deriv==2) {
+    else if (deriv == 2) {
       val = (x < zero) ? ROL_INF<Real>() : one;
     }
     else {
-      ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-        ">>> (ROL::Chi2Divergence): Derivative order must be 0, 1, or 2!");
+      ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                             ">>> (ROL::Chi2Divergence): Derivative order must be 0, 1, or 2!");
     }
     return val;
   }
 
   Real Fdual(Real x, int deriv = 0) const {
     Real zero(0), one(1), half(0.5), val(0);
-    if (deriv==0) {
-      val = (x < -one) ? -half : (half*x + one)*x;
+    if (deriv == 0) {
+      val = (x < -one) ? -half : (half * x + one) * x;
     }
-    else if (deriv==1) {
+    else if (deriv == 1) {
       val = (x < -one) ? zero : x + one;
     }
-    else if (deriv==2) {
+    else if (deriv == 2) {
       val = (x < -one) ? zero : one;
     }
     else {
-      ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-        ">>> (ROL::Chi2Divergence): Derivative order must be 0, 1, or 2!");
+      ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                             ">>> (ROL::Chi2Divergence): Derivative order must be 0, 1, or 2!");
     }
     return val;
   }

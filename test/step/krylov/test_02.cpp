@@ -17,23 +17,20 @@
 #include "ROL_Stream.hpp"
 #include "ROL_GlobalMPISession.hpp"
 
-#include<iomanip>
+#include <iomanip>
 
 typedef double RealT;
 
 int main(int argc, char *argv[]) {
 
-  
-   
+  typedef std::vector<RealT> vector;
+  typedef ROL::StdVector<RealT> SV;
 
-  typedef std::vector<RealT>            vector;
-  typedef ROL::StdVector<RealT>         SV; 
-
-  typedef typename vector::size_type    uint;
+  typedef typename vector::size_type uint;
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -44,9 +41,8 @@ int main(int argc, char *argv[]) {
   int errorFlag = 0;
 
   try {
-
- }
-  catch (std::logic_error& err) {
+  }
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -56,5 +52,5 @@ int main(int argc, char *argv[]) {
   else
     std::cout << "End Result: TEST PASSED\n";
 
-  return 0;   
+  return 0;
 }

@@ -9,13 +9,13 @@
 
 #include "../TOOLS/meshmanager.hpp"
 
-template <class Real>
+template<class Real>
 class MeshManager_Stokes : public MeshManager_Rectangle<Real> {
 private:
   int nx_;
   int ny_;
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int> > > >  meshSideSets_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> meshSideSets_;
 
 public:
 
@@ -28,7 +28,7 @@ public:
   void computeSideSets() {
 
     int numSideSets = 5;
-    meshSideSets_ = ROL::makePtr<std::vector<std::vector<std::vector<int> > >>(numSideSets);
+    meshSideSets_ = ROL::makePtr<std::vector<std::vector<std::vector<int>>>>(numSideSets);
 
     // Bottom
     (*meshSideSets_)[0].resize(4);
@@ -64,22 +64,22 @@ public:
     (*meshSideSets_)[4][1].resize(0);
     (*meshSideSets_)[4][2].resize(0);
     (*meshSideSets_)[4][3].resize(0);
-    
+
     // Bottom
-    for (int i=0; i<nx_; ++i) {
+    for (int i = 0; i < nx_; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
     // Right
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[1][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[1][1][i] = (i + 1) * nx_ - 1;
     }
     // Left
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[2][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[2][3][i] = i * nx_;
     }
     // Top
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[3][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[3][2][i] = i + nx_ * (ny_ - 1);
     }
     // Pressure Pinning
     //int offset = nx_ * (ny_/2) + (nx_-1)/2;
@@ -91,9 +91,8 @@ public:
 
   } // computeSideSets
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int> > > > getSideSets(
-              const bool verbose = false,
-              std::ostream & outStream = std::cout) const { 
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(const bool verbose = false,
+                                                                   std::ostream &outStream = std::cout) const {
     return meshSideSets_;
   }
 

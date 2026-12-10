@@ -14,17 +14,13 @@
     \brief Provides interface for terminating scalar minimization algoithms.
 */
 
-namespace ROL { 
+namespace ROL {
 
 template<class Real>
 class ScalarMinimizationStatusTest {
 public:
   virtual ~ScalarMinimizationStatusTest() {}
-  virtual bool check(Real &x, Real &fx, Real &gx,
-                     int &nfval, int &ngrad,
-                     const bool deriv = false) {
-    return false;
-  }
+  virtual bool check(Real &x, Real &fx, Real &gx, int &nfval, int &ngrad, const bool deriv = false) { return false; }
 };
 
 }

@@ -20,7 +20,6 @@
 #include "ROL_Stream.hpp"
 #include "ROL_GlobalMPISession.hpp"
 
-
 #include <iostream>
 
 typedef double RealT;
@@ -30,10 +29,10 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   std::string filename = "input.xml";
-  auto parlist = ROL::getParametersFromXmlFile( filename );
+  auto parlist = ROL::getParametersFromXmlFile(filename);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -45,7 +44,7 @@ int main(int argc, char *argv[]) {
   ROL::nullstream oldFormatState;
   oldFormatState.copyfmt(std::cout);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Test body.
   try {
@@ -55,21 +54,20 @@ int main(int argc, char *argv[]) {
     std::vector<ROL::Ptr<ROL::Vector<RealT>>> sol;
     ROL::Ptr<ROL::OptimizationProblem<RealT>> optProb;
     ROL::ZOO::getSimpleEqConstrained<RealT> SEC;
-    SEC.get(optProb,x,sol);
+    SEC.get(optProb, x, sol);
     ROL::Ptr<ROL::Vector<RealT>> error = x->clone();
 
     // Solve optimization problem
-    parlist->sublist("General").set("Output Level",iprint);
-    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Use Default Initial Penalty Parameter",false);
-    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Initial Penalty Parameter",5e2);
-    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Subproblem Iteration Limit",100);
-    parlist->sublist("Status Test").set("Gradient Tolerance",1e-8);
-    parlist->sublist("Status Test").set("Step Tolerance",1e-12);
-    parlist->sublist("Status Test").set("Constraint Tolerance",1e-8);
+    parlist->sublist("General").set("Output Level", iprint);
+    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Use Default Initial Penalty Parameter", false);
+    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Initial Penalty Parameter", 5e2);
+    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Subproblem Iteration Limit", 100);
+    parlist->sublist("Status Test").set("Gradient Tolerance", 1e-8);
+    parlist->sublist("Status Test").set("Step Tolerance", 1e-12);
+    parlist->sublist("Status Test").set("Constraint Tolerance", 1e-8);
     ROL::TypeE::AugmentedLagrangianAlgorithm<RealT> algo(*parlist);
-    algo.run(*optProb->getSolutionVector(),*optProb->getObjective(),
-             *optProb->getConstraint(),*optProb->getMultiplierVector(),
-             *outStream);
+    algo.run(*optProb->getSolutionVector(), *optProb->getObjective(), *optProb->getConstraint(),
+             *optProb->getMultiplierVector(), *outStream);
 
     error->set(*sol[0]);
     error->axpy(static_cast<RealT>(-1), *optProb->getSolutionVector());
@@ -81,14 +79,14 @@ int main(int argc, char *argv[]) {
 
     *outStream << std::endl << "Hock and Schittkowski Problem #42" << std::endl << std::endl;
     ROL::ZOO::getHS42<RealT> HS42;
-    ROL::Ptr<ROL::Vector<RealT>>     xvec       = HS42.getInitialGuess();
-    ROL::Ptr<ROL::Objective<RealT>>  obj        = HS42.getObjective();
+    ROL::Ptr<ROL::Vector<RealT>> xvec = HS42.getInitialGuess();
+    ROL::Ptr<ROL::Objective<RealT>> obj = HS42.getObjective();
     ROL::Ptr<ROL::Constraint<RealT>> linear_con = ROL::makePtr<ROL::ZOO::Constraint_HS42a<RealT>>();
-    ROL::Ptr<ROL::Vector<RealT>>     linear_mul = ROL::makePtr<ROL::StdVector<RealT>>(1,0.0);
-    ROL::Ptr<ROL::Constraint<RealT>> con        = ROL::makePtr<ROL::ZOO::Constraint_HS42b<RealT>>();
-    ROL::Ptr<ROL::Vector<RealT>>     mul        = ROL::makePtr<ROL::StdVector<RealT>>(1,0.0);
+    ROL::Ptr<ROL::Vector<RealT>> linear_mul = ROL::makePtr<ROL::StdVector<RealT>>(1, 0.0);
+    ROL::Ptr<ROL::Constraint<RealT>> con = ROL::makePtr<ROL::ZOO::Constraint_HS42b<RealT>>();
+    ROL::Ptr<ROL::Vector<RealT>> mul = ROL::makePtr<ROL::StdVector<RealT>>(1, 0.0);
     ROL::TypeE::AugmentedLagrangianAlgorithm<RealT> algo1(*parlist);
-    algo1.run(*xvec,*obj,*con,*mul,*linear_con,*linear_mul,*outStream);
+    algo1.run(*xvec, *obj, *con, *mul, *linear_con, *linear_mul, *outStream);
 
     error = HS42.getSolution();
     error->axpy(static_cast<RealT>(-1), *xvec);
@@ -97,9 +95,8 @@ int main(int argc, char *argv[]) {
     *outStream << "Distance from true solution: " << solnErr1 << "\n";
 
     errorFlag += (solnErr1 < static_cast<RealT>(1e-6)) ? 0 : 1;
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

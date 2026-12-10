@@ -22,13 +22,12 @@
 #include <cstring>
 #include "meshmanager.hpp"
 
-
 /** \class  MeshReader
     \brief  This class implements the pure virtual MeshManager interface,
             through methods that read in text (ASCII) files generated
             from Exodus mesh files using the 'ncdump' tool.
 */
-template <class Real>
+template<class Real>
 class MeshReader : public MeshManager<Real> {
 private:
 
@@ -49,27 +48,26 @@ private:
   ROL::Ptr<shards::CellTopology> cellTopo_;
 
   ROL::Ptr<Intrepid::FieldContainer<Real>> meshNodes_;
-  ROL::Ptr<Intrepid::FieldContainer<int>>  meshCellToNodeMap_;
-  ROL::Ptr<Intrepid::FieldContainer<int>>  meshCellToEdgeMap_;
-  ROL::Ptr<Intrepid::FieldContainer<int>>  meshCellToFaceMap_;
+  ROL::Ptr<Intrepid::FieldContainer<int>> meshCellToNodeMap_;
+  ROL::Ptr<Intrepid::FieldContainer<int>> meshCellToEdgeMap_;
+  ROL::Ptr<Intrepid::FieldContainer<int>> meshCellToFaceMap_;
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>>  meshSideSets_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> meshSideSets_;
 
-  ROL::Ptr<std::vector<std::vector<int>>>  procCellIds_;
+  ROL::Ptr<std::vector<std::vector<int>>> procCellIds_;
 
 public:
 
   /** \brief Constructor.  Parses the mesh file, and fills all data structures.
   */
-  MeshReader(Teuchos::ParameterList & parlist, int numProcs = 0) : parlist_(parlist),
-      spaceDim_(0), numNodes_(0), numCells_(0), numEdges_(0), numFaces_(0),
-      numSideSets_(0), numNodesPerCell_(0), numEdgesPerCell_(0), numFacesPerCell_(0),
-      numNodesPerFace_(0) {
-    std::string   filename = parlist.sublist("Mesh").get("File Name", "mesh.txt");
+  MeshReader(Teuchos::ParameterList &parlist, int numProcs = 0)
+      : parlist_(parlist), spaceDim_(0), numNodes_(0), numCells_(0), numEdges_(0), numFaces_(0), numSideSets_(0),
+        numNodesPerCell_(0), numEdgesPerCell_(0), numFacesPerCell_(0), numNodesPerFace_(0) {
+    std::string filename = parlist.sublist("Mesh").get("File Name", "mesh.txt");
     std::ifstream inputfile;
-    std::string   line;
-    std::string   token;
-    std::string   shape;
+    std::string line;
+    std::string token;
+    std::string shape;
 
     inputfile.open(filename);
 
@@ -82,42 +80,42 @@ public:
     bool processHeader = true;
     while (processHeader) {
 
-      std::getline(inputfile, line);    // consider: while (getline(inputfile, line).good())
+      std::getline(inputfile, line); // consider: while (getline(inputfile, line).good())
       std::stringstream ssline(line);
 
       while (ssline >> token) {
 
         // Get space dimension.
         if (token == "num_dim") {
-          ssline >> token;  // skip "="
+          ssline >> token; // skip "="
           ssline >> spaceDim_;
           break;
         }
 
         // Get number of nodes.
         if (token == "num_nodes") {
-          ssline >> token;  // skip "="
+          ssline >> token; // skip "="
           ssline >> numNodes_;
           break;
         }
 
         // Get number of cells.
         if (token == "num_elem") {
-          ssline >> token;  // skip "="
+          ssline >> token; // skip "="
           ssline >> numCells_;
           break;
         }
 
         // Get number of sidesets.
         if (token == "num_side_sets") {
-          ssline >> token;  // skip "="
+          ssline >> token; // skip "="
           ssline >> numSideSets_;
           break;
         }
 
         // Get cell shape.
         if (token == "connect1:elem_type") {
-          ssline >> token;  // skip "="
+          ssline >> token; // skip "="
           ssline >> shape;
           processHeader = false;
           break;
@@ -128,16 +126,16 @@ public:
     } // end parse header
 
     if (shape.find("TRI") != std::string::npos) {
-      cellTopo_ = ROL::makePtr<shards::CellTopology>( shards::getCellTopologyData<shards::Triangle<3>>() );
+      cellTopo_ = ROL::makePtr<shards::CellTopology>(shards::getCellTopologyData<shards::Triangle<3>>());
     }
     else if (shape.find("QUAD") != std::string::npos) {
-      cellTopo_ = ROL::makePtr<shards::CellTopology>( shards::getCellTopologyData<shards::Quadrilateral<4>>() );
+      cellTopo_ = ROL::makePtr<shards::CellTopology>(shards::getCellTopologyData<shards::Quadrilateral<4>>());
     }
     else if (shape.find("TET") != std::string::npos) {
-      cellTopo_ = ROL::makePtr<shards::CellTopology>( shards::getCellTopologyData<shards::Tetrahedron<4>>() );
+      cellTopo_ = ROL::makePtr<shards::CellTopology>(shards::getCellTopologyData<shards::Tetrahedron<4>>());
     }
     else if (shape.find("HEX") != std::string::npos) {
-      cellTopo_ = ROL::makePtr<shards::CellTopology>( shards::getCellTopologyData<shards::Hexahedron<8>>() );
+      cellTopo_ = ROL::makePtr<shards::CellTopology>(shards::getCellTopologyData<shards::Hexahedron<8>>());
     }
     else {
       std::cout << shape << std::endl;
@@ -148,7 +146,7 @@ public:
     numNodesPerCell_ = cellTopo_->getVertexCount();
     numFacesPerCell_ = cellTopo_->getFaceCount();
     numEdgesPerCell_ = cellTopo_->getEdgeCount();
-    numNodesPerFace_ = cellTopo_->getVertexCount(2,0);
+    numNodesPerFace_ = cellTopo_->getVertexCount(2, 0);
     meshNodes_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numNodes_, spaceDim_);
     Intrepid::FieldContainer<Real> &nodes = *meshNodes_;
     meshCellToNodeMap_ = ROL::makePtr<Intrepid::FieldContainer<int>>(numCells_, numNodesPerCell_);
@@ -162,7 +160,7 @@ public:
     coordLabel[2] = "coordz";
     char semicolon = ';';
 
-    for (int d=0; d<spaceDim_; ++d) {
+    for (int d = 0; d < spaceDim_; ++d) {
 
       bool processCoordsHeader = true;
       while (processCoordsHeader) {
@@ -174,7 +172,7 @@ public:
 
           // Get node coordinates.
           if (token == coordLabel[d]) {
-            ssline >> token;  // skip "="
+            ssline >> token; // skip "="
             while (std::getline(ssline, token, ',')) {
               if (token != " ") {
                 nodes(coordCount[d]++, d) = atof(token.c_str());
@@ -183,7 +181,6 @@ public:
             processCoordsHeader = false;
           }
         }
-
       }
 
       bool processCoords = true;
@@ -203,7 +200,7 @@ public:
             }
           }
           else { // encountered "some-number ;"
-            std::string onlyNumber = token.substr(0, token.size()-1);
+            std::string onlyNumber = token.substr(0, token.size() - 1);
             nodes(coordCount[d]++, d) = atof(onlyNumber.c_str());
             processCoords = false;
           }
@@ -211,7 +208,6 @@ public:
       } // end process coords
 
     } // end dimension loop
-
 
     // Find connectivity information.
     bool searchConnect = true;
@@ -230,8 +226,8 @@ public:
 
     // Process connectivity information.
     bool processConnectivity = true;
-    int  cellCount = 0;
-    int  nodeId = 0;
+    int cellCount = 0;
+    int nodeId = 0;
     while (processConnectivity) {
 
       std::getline(inputfile, line);
@@ -241,7 +237,7 @@ public:
         // Get node ids.
         if (token.find(semicolon) == std::string::npos) {
           if (token != " ") {
-            ctn(cellCount, nodeId++) = atoi(token.c_str())-1;
+            ctn(cellCount, nodeId++) = atoi(token.c_str()) - 1;
             if (nodeId == numNodesPerCell_) {
               nodeId = 0;
               cellCount++;
@@ -249,17 +245,16 @@ public:
           }
         }
         else { // encountered "some-number ;"
-          std::string onlyNumber = token.substr(0, token.size()-1);
-          ctn(cellCount, numNodesPerCell_-1) = atoi(onlyNumber.c_str())-1;
+          std::string onlyNumber = token.substr(0, token.size() - 1);
+          ctn(cellCount, numNodesPerCell_ - 1) = atoi(onlyNumber.c_str()) - 1;
           processConnectivity = false;
         }
       }
     } // end process connectivity
 
-
     // Parse side sets.
     meshSideSets_ = ROL::makePtr<std::vector<std::vector<std::vector<int>>>>(numSideSets_);
-    for (int ss=0; ss<numSideSets_; ++ss) {
+    for (int ss = 0; ss < numSideSets_; ++ss) {
       if (spaceDim_ == 2) {
         (*meshSideSets_)[ss].resize(numEdgesPerCell_);
       }
@@ -269,7 +264,7 @@ public:
     }
     std::vector<int> ssCellIds;
 
-    for (int ss=0; ss<numSideSets_; ++ss) {
+    for (int ss = 0; ss < numSideSets_; ++ss) {
 
       ssCellIds.clear();
 
@@ -282,17 +277,16 @@ public:
         while (ssline >> token) {
 
           // Get cell ids.
-          if (token.substr(0,7) == "elem_ss") {
-            ssline >> token;  // skip "="
+          if (token.substr(0, 7) == "elem_ss") {
+            ssline >> token; // skip "="
             while (std::getline(ssline, token, ',')) {
               if (token != " ") {
-                ssCellIds.push_back(atoi(token.c_str())-1);
+                ssCellIds.push_back(atoi(token.c_str()) - 1);
               }
             }
             processSSHeaderCell = false;
           }
         }
-
       }
 
       bool processSSCell = true;
@@ -308,12 +302,12 @@ public:
           // Get cell ids.
           if (token.find(semicolon) == std::string::npos) {
             if (token != " ") {
-              ssCellIds.push_back(atoi(token.c_str())-1);
+              ssCellIds.push_back(atoi(token.c_str()) - 1);
             }
           }
           else { // encountered "some-number ;"
-            std::string onlyNumber = token.substr(0, token.size()-1);
-            ssCellIds.push_back(atoi(token.c_str())-1);
+            std::string onlyNumber = token.substr(0, token.size() - 1);
+            ssCellIds.push_back(atoi(token.c_str()) - 1);
             processSSCell = false;
           }
         }
@@ -329,18 +323,17 @@ public:
         while (ssline >> token) {
 
           // Get local side ids.
-          if (token.substr(0,7) == "side_ss") {
-            ssline >> token;  // skip "="
+          if (token.substr(0, 7) == "side_ss") {
+            ssline >> token; // skip "="
             while (std::getline(ssline, token, ',')) {
               if (token != " ") {
-                (*meshSideSets_)[ss][atoi(token.c_str())-1].push_back(ssCellIds[cellIdx]);
+                (*meshSideSets_)[ss][atoi(token.c_str()) - 1].push_back(ssCellIds[cellIdx]);
                 cellIdx++;
               }
             }
             processSSHeaderSide = false;
           }
         }
-
       }
 
       bool processSSSide = true;
@@ -356,19 +349,18 @@ public:
           // Get cell ids.
           if (token.find(semicolon) == std::string::npos) {
             if (token != " ") {
-              (*meshSideSets_)[ss][atoi(token.c_str())-1].push_back(ssCellIds[cellIdx]);
+              (*meshSideSets_)[ss][atoi(token.c_str()) - 1].push_back(ssCellIds[cellIdx]);
               cellIdx++;
             }
           }
           else { // encountered "some-number ;"
-            std::string onlyNumber = token.substr(0, token.size()-1);
-            (*meshSideSets_)[ss][atoi(token.c_str())-1].push_back(ssCellIds[cellIdx]);
+            std::string onlyNumber = token.substr(0, token.size() - 1);
+            (*meshSideSets_)[ss][atoi(token.c_str()) - 1].push_back(ssCellIds[cellIdx]);
             ssCellIds.clear();
             processSSSide = false;
           }
         }
       } // end process side set sides
-
 
     } // end dimension loop
 
@@ -378,16 +370,16 @@ public:
 
     computeCellToFaceMap();
 
-
     // Parse parallel partitions.
 
     if ((numProcs != 0) && (numProcs < 2)) {
-      throw std::runtime_error("\n>>> The number of processors is either zero (serial execution, by convention) or at least 2 (parallel execution)!\n");
+      throw std::runtime_error(
+          "\n>>> The number of processors is either zero (serial execution, by convention) or at least 2 (parallel execution)!\n");
     }
     numProcs_ = numProcs;
     procCellIds_ = ROL::makePtr<std::vector<std::vector<int>>>(numProcs_);
 
-    for (int proc=0; proc<numProcs_; ++proc) {
+    for (int proc = 0; proc < numProcs_; ++proc) {
       std::string procfile = filename + "." + std::to_string(numProcs_) + "." + std::to_string(proc);
       inputfile.open(procfile);
       int procNumCells;
@@ -402,14 +394,14 @@ public:
       bool processPartitionHeader = true;
       while (processPartitionHeader) {
 
-        std::getline(inputfile, line);    // consider: while (getline(inputfile, line).good())
+        std::getline(inputfile, line); // consider: while (getline(inputfile, line).good())
         std::stringstream ssline(line);
 
         while (ssline >> token) {
 
           // Get number of cells.
           if (token == "num_elem") {
-            ssline >> token;  // skip "="
+            ssline >> token; // skip "="
             ssline >> procNumCells;
             processPartitionHeader = false;
             break;
@@ -431,16 +423,15 @@ public:
 
           // Get cell ids.
           if (token == "elem_num_map") {
-            ssline >> token;  // skip "="
+            ssline >> token; // skip "="
             while (std::getline(ssline, token, ',')) {
               if (token != " ") {
-                (*procCellIds_)[proc][cellCt++] = atoi(token.c_str())-1;
+                (*procCellIds_)[proc][cellCt++] = atoi(token.c_str()) - 1;
               }
             }
             processCellsHeader = false;
           }
         }
-
       }
 
       bool processCells = true;
@@ -456,12 +447,12 @@ public:
           // Get cell ids.
           if (token.find(semicolon) == std::string::npos) {
             if (token != " ") {
-              (*procCellIds_)[proc][cellCt++] = atoi(token.c_str())-1;
+              (*procCellIds_)[proc][cellCt++] = atoi(token.c_str()) - 1;
             }
           }
           else { // encountered "some-number ;"
-            std::string onlyNumber = token.substr(0, token.size()-1);
-            (*procCellIds_)[proc][cellCt++] = atoi(onlyNumber.c_str())-1;
+            std::string onlyNumber = token.substr(0, token.size() - 1);
+            (*procCellIds_)[proc][cellCt++] = atoi(onlyNumber.c_str()) - 1;
             processCells = false;
           }
         }
@@ -469,39 +460,24 @@ public:
 
       inputfile.close();
     }
-
   }
 
+  ROL::Ptr<Intrepid::FieldContainer<Real>> getNodes() const { return meshNodes_; }
 
-  ROL::Ptr<Intrepid::FieldContainer<Real> > getNodes() const {
-    return meshNodes_;
-  }
+  ROL::Ptr<Intrepid::FieldContainer<int>> getCellToNodeMap() const { return meshCellToNodeMap_; }
 
+  ROL::Ptr<Intrepid::FieldContainer<int>> getCellToEdgeMap() const { return meshCellToEdgeMap_; }
 
-  ROL::Ptr<Intrepid::FieldContainer<int> > getCellToNodeMap() const {
-    return meshCellToNodeMap_;
-  }
+  ROL::Ptr<Intrepid::FieldContainer<int>> getCellToFaceMap() const { return meshCellToFaceMap_; }
 
-
-  ROL::Ptr<Intrepid::FieldContainer<int> > getCellToEdgeMap() const {
-    return meshCellToEdgeMap_;
-  }
-
-
-  ROL::Ptr<Intrepid::FieldContainer<int> > getCellToFaceMap() const {
-    return meshCellToFaceMap_;
-  }
-
-
-  ROL::Ptr<std::vector<std::vector<std::vector<int> > > > getSideSets (
-      const bool verbose = false,
-      std::ostream & outStream = std::cout) const {
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(const bool verbose = false,
+                                                                   std::ostream &outStream = std::cout) const {
     if (verbose) {
-      for (int i=0; i<numSideSets_; ++i) {
+      for (int i = 0; i < numSideSets_; ++i) {
         outStream << "\nSideset " << i << std::endl;
-        for (int j=0; j<numFacesPerCell_; ++j) {
+        for (int j = 0; j < numFacesPerCell_; ++j) {
           outStream << "    Local side " << j << ":";
-          for (int k=0; k<static_cast<int>((*meshSideSets_)[i][j].size()); ++k) {
+          for (int k = 0; k < static_cast<int>((*meshSideSets_)[i][j].size()); ++k) {
             outStream << " " << (*meshSideSets_)[i][j][k];
           }
           outStream << std::endl;
@@ -511,49 +487,33 @@ public:
     return meshSideSets_;
   }
 
+  ROL::Ptr<std::vector<std::vector<int>>> getProcCellIds() const { return procCellIds_; }
 
-  ROL::Ptr<std::vector<std::vector<int>>> getProcCellIds() const {
-    return procCellIds_;
-  }
+  int getNumCells() const { return numCells_; } // getNumCells
 
+  int getNumNodes() const { return numNodes_; } // getNumNodes
 
-  int getNumCells() const {
-    return numCells_;
-  } // getNumCells
+  int getNumEdges() const { return numEdges_; } // getNumEdges
 
+  int getNumFaces() const { return numFaces_; } // getNumEdges
 
-  int getNumNodes() const {
-    return numNodes_;
-  } // getNumNodes
-
-
-  int getNumEdges() const {
-    return numEdges_;
-  } // getNumEdges
-
-  int getNumFaces() const {
-    return numFaces_;
-  } // getNumEdges
-
-  int getNumSideSets() const {
-    return numSideSets_;
-  } // getNumSideSets
+  int getNumSideSets() const { return numSideSets_; } // getNumSideSets
 
   void computeCellToEdgeMap() {
     meshCellToEdgeMap_ = ROL::makePtr<Intrepid::FieldContainer<int>>(numCells_, numEdgesPerCell_);
     Intrepid::FieldContainer<int> &cte = *meshCellToEdgeMap_;
     Intrepid::FieldContainer<int> &ctn = *meshCellToNodeMap_;
     std::set<int> edgenodes;
-    std::map<std::set<int>,int> edgemap;
+    std::map<std::set<int>, int> edgemap;
     int edgeCt = 0;
 
     /* Build edge map. */
-    for (int i=0; i<numCells_; ++i) { // loop over cells
-      for (int j=0; j<numEdgesPerCell_; ++j) { // loop over local edges
+    for (int i = 0; i < numCells_; ++i) { // loop over cells
+      for (int j = 0; j < numEdgesPerCell_; ++j) { // loop over local edges
         edgenodes.insert(ctn(i, cellTopo_->getNodeMap(1, j, 0)));
         edgenodes.insert(ctn(i, cellTopo_->getNodeMap(1, j, 1)));
         //std::pair<std::map<std::set<int>,int>::iterator,bool> ret;
-        auto ret = edgemap.insert(std::pair<std::set<int>,int>(edgenodes, edgeCt++));
+        auto ret = edgemap.insert(std::pair<std::set<int>, int>(edgenodes, edgeCt++));
         cte(i, j) = edgemap[edgenodes];
         if (ret.second == false) {
           edgeCt--;
@@ -572,7 +532,6 @@ public:
       std::cout << " => " << it_em->second << std::endl;
     }
     std::cout << cte;*/
-
   }
 
   void computeCellToFaceMap() {
@@ -580,17 +539,17 @@ public:
     Intrepid::FieldContainer<int> &ctf = *meshCellToFaceMap_;
     Intrepid::FieldContainer<int> &ctn = *meshCellToNodeMap_;
     std::set<int> facenodes;
-    std::map<std::set<int>,int> facemap;
+    std::map<std::set<int>, int> facemap;
     int faceCt = 0;
 
     /* Build face map. */
-    for (int i=0; i<numCells_; ++i) { // loop over cells
-      for (int j=0; j<numFacesPerCell_; ++j) { // loop over local faces
-        for (int k=0; k<numNodesPerFace_; ++k) { // loop over nodes to insert in sorted order
+    for (int i = 0; i < numCells_; ++i) { // loop over cells
+      for (int j = 0; j < numFacesPerCell_; ++j) { // loop over local faces
+        for (int k = 0; k < numNodesPerFace_; ++k) { // loop over nodes to insert in sorted order
           facenodes.insert(ctn(i, cellTopo_->getNodeMap(2, j, k)));
         }
         //std::pair<std::map<std::set<int>,int>::iterator,bool> ret;
-        auto ret = facemap.insert(std::pair<std::set<int>,int>(facenodes, faceCt++));
+        auto ret = facemap.insert(std::pair<std::set<int>, int>(facenodes, faceCt++));
         ctf(i, j) = facemap[facenodes];
         if (ret.second == false) {
           faceCt--;
@@ -609,7 +568,6 @@ public:
       std::cout << " => " << it_fm->second << std::endl;
     }
     std::cout << ctf;*/
-
   }
 
 }; // MeshReader

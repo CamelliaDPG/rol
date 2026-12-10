@@ -45,9 +45,9 @@
     \date   Wed Dec  3 16:40:45 MST 2014
 */
 
-#include<algorithm>
-#include<string>
-#include"example_02.hpp"
+#include <algorithm>
+#include <string>
+#include "example_02.hpp"
 #include "ROL_ConstraintStatusTest.hpp"
 #include "ROL_CompositeStep.hpp"
 
@@ -55,121 +55,115 @@ typedef double RealT;
 
 int main(int argc, char **argv) {
 
-    
-    // Set up MPI
-    ROL::GlobalMPISession mpiSession(&argc, &argv);
+  // Set up MPI
+  ROL::GlobalMPISession mpiSession(&argc, &argv);
 
-    // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-    int iprint     = argc - 1;
-    ROL::Ptr<std::ostream> outStream;
-    ROL::nullstream bhs; // outputs nothing
-    if (iprint > 0)
-        outStream = ROL::makePtrFromRef(std::cout);
-    else
-        outStream = ROL::makePtrFromRef(bhs);
+  // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
+  int iprint = argc - 1;
+  ROL::Ptr<std::ostream> outStream;
+  ROL::nullstream bhs; // outputs nothing
+  if (iprint > 0)
+    outStream = ROL::makePtrFromRef(std::cout);
+  else
+    outStream = ROL::makePtrFromRef(bhs);
 
-    int errorFlag = 0;
- 
+  int errorFlag = 0;
 
-    ROL::ParameterList parlist;
-    std::string paramfile = "parameters.xml";
-    auto gplist = ROL::getParametersFromXmlFile( paramfile );
-       
-    int    nx         = gplist->get("Interior Grid Points",100);
-    RealT gnl         = gplist->get("Nonlinearity Coefficient g",50.0);
-    bool   exactsolve = gplist->get("Solve Exact Augmented System",false);
+  ROL::ParameterList parlist;
+  std::string paramfile = "parameters.xml";
+  auto gplist = ROL::getParametersFromXmlFile(paramfile);
 
-    // Command line option to override parameters.xml for solving the exact augmented system
-    if(argc > 1) {
-        std::string input = argv[1];
-        std::transform(input.begin(), input.end(), input.begin(), ::tolower);  
-        if(input=="exactsolve") {
-            exactsolve = true;
-        }
+  int nx = gplist->get("Interior Grid Points", 100);
+  RealT gnl = gplist->get("Nonlinearity Coefficient g", 50.0);
+  bool exactsolve = gplist->get("Solve Exact Augmented System", false);
+
+  // Command line option to override parameters.xml for solving the exact augmented system
+  if (argc > 1) {
+    std::string input = argv[1];
+    std::transform(input.begin(), input.end(), input.begin(), ::tolower);
+    if (input == "exactsolve") {
+      exactsolve = true;
     }
+  }
 
- 
-    // Grid spacing
-    RealT dx = 1.0/(nx+1);
+  // Grid spacing
+  RealT dx = 1.0 / (nx + 1);
 
-    // Finite difference class
-    ROL::Ptr<FiniteDifference<RealT> > fd = ROL::makePtr<FiniteDifference<RealT>>(nx,dx);
+  // Finite difference class
+  ROL::Ptr<FiniteDifference<RealT>> fd = ROL::makePtr<FiniteDifference<RealT>>(nx, dx);
 
-    // Pointer to linspace type vector \f$x_i = \frac{i+1}{n_x+1}\f$ where \f$i=0,\hdots,n_x\f$
-    ROL::Ptr<std::vector<RealT> > xi_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
-    
-    for(int i=0; i<nx; ++i) {
-        (*xi_ptr)[i] = RealT(i+1)/(nx+1);
-    }
-    
-    // Pointer to potential vector (quadratic centered at x=0.5)
-    ROL::Ptr<std::vector<RealT> > V_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
-    for(int i=0; i<nx; ++i) {
-       (*V_ptr)[i] = 100.0*pow((*xi_ptr)[i]-0.5,2);
-    }
+  // Pointer to linspace type vector \f$x_i = \frac{i+1}{n_x+1}\f$ where \f$i=0,\hdots,n_x\f$
+  ROL::Ptr<std::vector<RealT>> xi_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
 
-    StdVector<RealT> V(V_ptr);
-        
-    // Iteration Vector (pointer to optimzation vector)
-    ROL::Ptr<std::vector<RealT> > psi_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
-    OptStdVector<RealT> psi(psi_ptr,fd);
-       
-    // Set Initial Guess (normalized)
-    RealT sqrt30 = sqrt(30);
+  for (int i = 0; i < nx; ++i) {
+    (*xi_ptr)[i] = RealT(i + 1) / (nx + 1);
+  }
 
-    for (int i=0; i<nx; i++) {
-        (*psi_ptr)[i]   = sqrt30*(*xi_ptr)[i]*(1.0-(*xi_ptr)[i]);
-    }
+  // Pointer to potential vector (quadratic centered at x=0.5)
+  ROL::Ptr<std::vector<RealT>> V_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
+  for (int i = 0; i < nx; ++i) {
+    (*V_ptr)[i] = 100.0 * pow((*xi_ptr)[i] - 0.5, 2);
+  }
 
+  StdVector<RealT> V(V_ptr);
 
-    // Constraint value (scalar)  
-    ROL::Ptr<std::vector<RealT> > c_ptr = ROL::makePtr<std::vector<RealT>>(1, 0.0);
-    ConStdVector<RealT> c(c_ptr);
+  // Iteration Vector (pointer to optimzation vector)
+  ROL::Ptr<std::vector<RealT>> psi_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
+  OptStdVector<RealT> psi(psi_ptr, fd);
 
-    // Lagrange multiplier value (scalar)   
-    ROL::Ptr<std::vector<RealT> > lam_ptr = ROL::makePtr<std::vector<RealT>>(1, 0.0);
-    ConDualStdVector<RealT> lam(lam_ptr);
+  // Set Initial Guess (normalized)
+  RealT sqrt30 = sqrt(30);
 
-    // Gradient   
-    ROL::Ptr<std::vector<RealT> > g_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
-    OptDualStdVector<RealT> g(g_ptr,fd);
+  for (int i = 0; i < nx; i++) {
+    (*psi_ptr)[i] = sqrt30 * (*xi_ptr)[i] * (1.0 - (*xi_ptr)[i]);
+  }
 
-    // Instantiate objective function  
-    Objective_GrossPitaevskii<RealT,OptStdVector<RealT>,OptDualStdVector<RealT> > obj(gnl,V,fd);
-    
-    // Instantiate normalization constraint
-    Normalization_Constraint<RealT,OptStdVector<RealT>,OptDualStdVector<RealT>, 
-             ConStdVector<RealT>,ConDualStdVector<RealT> > constr(nx,dx,fd,exactsolve);
+  // Constraint value (scalar)
+  ROL::Ptr<std::vector<RealT>> c_ptr = ROL::makePtr<std::vector<RealT>>(1, 0.0);
+  ConStdVector<RealT> c(c_ptr);
 
+  // Lagrange multiplier value (scalar)
+  ROL::Ptr<std::vector<RealT>> lam_ptr = ROL::makePtr<std::vector<RealT>>(1, 0.0);
+  ConDualStdVector<RealT> lam(lam_ptr);
 
-    // Define algorithm.
-    std::string stepname = "Composite Step";
-    parlist.sublist("Step").sublist(stepname).sublist("Optimality System Solver").set("Nominal Relative Tolerance",1e-4);
-    parlist.sublist("Step").sublist(stepname).sublist("Optimality System Solver").set("Fix Tolerance",true);
-    parlist.sublist("Step").sublist(stepname).sublist("Tangential Subproblem Solver").set("Iteration Limit",20);
-    parlist.sublist("Step").sublist(stepname).sublist("Tangential Subproblem Solver").set("Relative Tolerance",1e-2);
-    parlist.sublist("Step").sublist(stepname).set("Output Level",0);
-    parlist.sublist("Status Test").set("Gradient Tolerance",1.e-12);
-    parlist.sublist("Status Test").set("Constraint Tolerance",1.e-12);
-    parlist.sublist("Status Test").set("Step Tolerance",1.e-14);
-    parlist.sublist("Status Test").set("Iteration Limit",100);
-    ROL::Ptr<ROL::StatusTest<RealT>>
-      status = ROL::makePtr<ROL::ConstraintStatusTest<RealT>>(parlist);
-    ROL::Ptr<ROL::Step<RealT>>
-      step = ROL::makePtr<ROL::CompositeStep<RealT>>(parlist);
-    ROL::Algorithm<RealT> algo(step,status,false);
+  // Gradient
+  ROL::Ptr<std::vector<RealT>> g_ptr = ROL::makePtr<std::vector<RealT>>(nx, 0.0);
+  OptDualStdVector<RealT> g(g_ptr, fd);
 
-    // Run algorithm.
-    algo.run(psi, g, lam, c, obj, constr, true, *outStream);
+  // Instantiate objective function
+  Objective_GrossPitaevskii<RealT, OptStdVector<RealT>, OptDualStdVector<RealT>> obj(gnl, V, fd);
 
-    if(algo.getState()->gnorm>1e-6) {
-        errorFlag += 1; 
-    }
+  // Instantiate normalization constraint
+  Normalization_Constraint<RealT, OptStdVector<RealT>, OptDualStdVector<RealT>, ConStdVector<RealT>,
+                           ConDualStdVector<RealT>>
+      constr(nx, dx, fd, exactsolve);
 
-    if (errorFlag != 0)
-        std::cout << "End Result: TEST FAILED\n";
-    else
-        std::cout << "End Result: TEST PASSED\n";
+  // Define algorithm.
+  std::string stepname = "Composite Step";
+  parlist.sublist("Step").sublist(stepname).sublist("Optimality System Solver").set("Nominal Relative Tolerance", 1e-4);
+  parlist.sublist("Step").sublist(stepname).sublist("Optimality System Solver").set("Fix Tolerance", true);
+  parlist.sublist("Step").sublist(stepname).sublist("Tangential Subproblem Solver").set("Iteration Limit", 20);
+  parlist.sublist("Step").sublist(stepname).sublist("Tangential Subproblem Solver").set("Relative Tolerance", 1e-2);
+  parlist.sublist("Step").sublist(stepname).set("Output Level", 0);
+  parlist.sublist("Status Test").set("Gradient Tolerance", 1.e-12);
+  parlist.sublist("Status Test").set("Constraint Tolerance", 1.e-12);
+  parlist.sublist("Status Test").set("Step Tolerance", 1.e-14);
+  parlist.sublist("Status Test").set("Iteration Limit", 100);
+  ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::ConstraintStatusTest<RealT>>(parlist);
+  ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::CompositeStep<RealT>>(parlist);
+  ROL::Algorithm<RealT> algo(step, status, false);
 
-    return 0;
+  // Run algorithm.
+  algo.run(psi, g, lam, c, obj, constr, true, *outStream);
+
+  if (algo.getState()->gnorm > 1e-6) {
+    errorFlag += 1;
+  }
+
+  if (errorFlag != 0)
+    std::cout << "End Result: TEST FAILED\n";
+  else
+    std::cout << "End Result: TEST PASSED\n";
+
+  return 0;
 }

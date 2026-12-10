@@ -13,27 +13,26 @@
 #include "ROL_PEBBL_TpetraIntegerTransformation.hpp"
 #include "../../TOOLS/pdevector.hpp"
 
-template <class Real>
+template<class Real>
 class TpetraMultiMatIntegerTransformation : public ROL::PEBBL::TpetraIntegerTransformation<Real> {
 private:
   ROL::Ptr<ROL::TpetraMultiVector<Real>> getData(ROL::Vector<Real> &x) const {
     try {
-      return ROL::makePtrFromRef(dynamic_cast<ROL::TpetraMultiVector<Real>&>(x));
+      return ROL::makePtrFromRef(dynamic_cast<ROL::TpetraMultiVector<Real> &>(x));
     }
     catch (std::exception &e) {
-      return dynamic_cast<PDE_OptVector<Real>&>(x).getField();
+      return dynamic_cast<PDE_OptVector<Real> &>(x).getField();
     }
   }
 
 public:
-  TpetraMultiMatIntegerTransformation(void)
-    : ROL::PEBBL::TpetraIntegerTransformation<Real>() {}
+  TpetraMultiMatIntegerTransformation(void) : ROL::PEBBL::TpetraIntegerTransformation<Real>() {}
 
   TpetraMultiMatIntegerTransformation(const TpetraMultiMatIntegerTransformation &T)
-    : ROL::PEBBL::TpetraIntegerTransformation<Real>(T) {}
+      : ROL::PEBBL::TpetraIntegerTransformation<Real>(T) {}
 
   void fixValues(ROL::Vector<Real> &c, bool zero = false) const {
-    ROL::PEBBL::TpetraIntegerTransformation<Real>::fixValues(*getData(c),zero);
+    ROL::PEBBL::TpetraIntegerTransformation<Real>::fixValues(*getData(c), zero);
   }
 
 }; // class TpetraMultiMatIntegerTransformation

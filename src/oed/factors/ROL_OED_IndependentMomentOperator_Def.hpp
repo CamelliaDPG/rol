@@ -20,18 +20,20 @@ namespace ROL::OED {
 
 template<typename Real>
 IndependentMomentOperator<Real>::IndependentMomentOperator(const std::vector<Ptr<MomentOperator<Real>>> &Mvec)
-  : Mvec_(Mvec), numOp_(Mvec.size()) {}
-  //: ProfiledClass<Real,std::string>("OED::IndependentMomentOperator"),
+    : Mvec_(Mvec), numOp_(Mvec.size()) {}
+//: ProfiledClass<Real,std::string>("OED::IndependentMomentOperator"),
 
 template<typename Real>
 void IndependentMomentOperator<Real>::update(const Vector<Real> &p, UpdateType type, int iter) {
-  for (unsigned i = 0u; i < numOp_; ++i) Mvec_[i]->update(p,type,iter);
+  for (unsigned i = 0u; i < numOp_; ++i)
+    Mvec_[i]->update(p, type, iter);
 }
 
 template<typename Real>
 Ptr<MomentOperator<Real>> IndependentMomentOperator<Real>::clone() const {
   std::vector<Ptr<MomentOperator<Real>>> Mvec(numOp_);
-  for (unsigned i = 0u; i < numOp_; ++i) Mvec[i] = Mvec_[i]->clone();
+  for (unsigned i = 0u; i < numOp_; ++i)
+    Mvec[i] = Mvec_[i]->clone();
   return makePtr<IndependentMomentOperator<Real>>(Mvec);
 }
 
@@ -51,30 +53,30 @@ void IndependentMomentOperator<Real>::setFactors(const Ptr<Factors<Real>> &facto
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::generateFactors(const Ptr<Constraint<Real>>      &model,
-                                                      const Ptr<Vector<Real>>          &theta,
-                                                      const Ptr<Vector<Real>>          &obs,
+void IndependentMomentOperator<Real>::generateFactors(const Ptr<Constraint<Real>> &model,
+                                                      const Ptr<Vector<Real>> &theta,
+                                                      const Ptr<Vector<Real>> &obs,
                                                       const Ptr<SampleGenerator<Real>> &sampler) {
   auto pmodel = staticPtrCast<SeparableConstraint<Real>>(model);
   auto ptheta = staticPtrCast<PartitionedVector<Real>>(theta);
-  auto pobs   = staticPtrCast<PartitionedVector<Real>>(obs);
+  auto pobs = staticPtrCast<PartitionedVector<Real>>(obs);
   std::vector<Ptr<Factors<Real>>> factors(numOp_);
   for (unsigned i = 0u; i < numOp_; ++i) {
-    Mvec_[i]->generateFactors(pmodel->get(i),ptheta->get(i),pobs->get(i),sampler);
+    Mvec_[i]->generateFactors(pmodel->get(i), ptheta->get(i), pobs->get(i), sampler);
     factors[i] = Mvec_[i]->getFactors();
   }
   MomentOperator<Real>::setFactors(makePtr<IndependentFactors<Real>>(factors));
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::generateFactors(const Ptr<Objective<Real>>       &model,
-                                                      const Ptr<Vector<Real>>          &theta,
+void IndependentMomentOperator<Real>::generateFactors(const Ptr<Objective<Real>> &model,
+                                                      const Ptr<Vector<Real>> &theta,
                                                       const Ptr<SampleGenerator<Real>> &sampler) {
   auto pmodel = staticPtrCast<SeparableObjective<Real>>(model);
   auto ptheta = staticPtrCast<PartitionedVector<Real>>(theta);
   std::vector<Ptr<Factors<Real>>> factors(numOp_);
   for (unsigned i = 0u; i < numOp_; ++i) {
-    Mvec_[i]->generateFactors(pmodel->get(i),ptheta->get(i),sampler);
+    Mvec_[i]->generateFactors(pmodel->get(i), ptheta->get(i), sampler);
     factors[i] = Mvec_[i]->getFactors();
   }
   MomentOperator<Real>::setFactors(makePtr<IndependentFactors<Real>>(factors));
@@ -89,54 +91,50 @@ void IndependentMomentOperator<Real>::setPerturbation(const Ptr<LinearOperator<R
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::apply(Vector<Real> &Mx,
-                                      const Vector<Real> &x,
-                                      const Vector<Real> &p) {
+void IndependentMomentOperator<Real>::apply(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &p) {
   startTimer("apply");
   for (unsigned i = 0u; i < numOp_; ++i) {
-    Ptr<Vector<Real>>       Mxi = dynamic_cast<PartitionedVector<Real>&>(Mx).get(i);
-    Ptr<const Vector<Real>>  xi = dynamic_cast<const PartitionedVector<Real>&>(x).get(i);
-    Mvec_[i]->apply(*Mxi,*xi,p);
+    Ptr<Vector<Real>> Mxi = dynamic_cast<PartitionedVector<Real> &>(Mx).get(i);
+    Ptr<const Vector<Real>> xi = dynamic_cast<const PartitionedVector<Real> &>(x).get(i);
+    Mvec_[i]->apply(*Mxi, *xi, p);
   }
   stopTimer("apply");
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::applyDeriv(Vector<Real> &Mx,
-                                           const Vector<Real> &x,
-                                           const Vector<Real> &q) {
+void IndependentMomentOperator<Real>::applyDeriv(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &q) {
   startTimer("applyDeriv");
   for (unsigned i = 0u; i < numOp_; ++i) {
-    Ptr<Vector<Real>>       Mxi = dynamic_cast<PartitionedVector<Real>&>(Mx).get(i);
-    Ptr<const Vector<Real>>  xi = dynamic_cast<const PartitionedVector<Real>&>(x).get(i);
-    Mvec_[i]->applyDeriv(*Mxi,*xi,q);
+    Ptr<Vector<Real>> Mxi = dynamic_cast<PartitionedVector<Real> &>(Mx).get(i);
+    Ptr<const Vector<Real>> xi = dynamic_cast<const PartitionedVector<Real> &>(x).get(i);
+    Mvec_[i]->applyDeriv(*Mxi, *xi, q);
   }
   stopTimer("applyDeriv");
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::applyInverse(Vector<Real> &Mx,
-                                             const Vector<Real> &x,
-                                             const Vector<Real> &p) {
+void IndependentMomentOperator<Real>::applyInverse(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &p) {
   startTimer("applyInverse");
   for (unsigned i = 0u; i < numOp_; ++i) {
-    Ptr<Vector<Real>>       Mxi = dynamic_cast<PartitionedVector<Real>&>(Mx).get(i);
-    Ptr<const Vector<Real>>  xi = dynamic_cast<const PartitionedVector<Real>&>(x).get(i);
-    Mvec_[i]->applyInverse(*Mxi,*xi,p);
+    Ptr<Vector<Real>> Mxi = dynamic_cast<PartitionedVector<Real> &>(Mx).get(i);
+    Ptr<const Vector<Real>> xi = dynamic_cast<const PartitionedVector<Real> &>(x).get(i);
+    Mvec_[i]->applyInverse(*Mxi, *xi, p);
   }
   stopTimer("applyInverse");
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::applySampleMatrices(Vector<Real> &uXv, const Vector<Real> &u, const Vector<Real> &v) {
+void IndependentMomentOperator<Real>::applySampleMatrices(Vector<Real> &uXv,
+                                                          const Vector<Real> &u,
+                                                          const Vector<Real> &v) {
   startTimer("applySampleMatrices");
   auto uXvi = uXv.clone();
   uXv.zero();
   for (unsigned i = 0u; i < numOp_; ++i) {
     //Ptr<Vector<Real>>      uXvi = dynamic_cast<PartitionedVector<Real>&>(uXv).get(i);
-    Ptr<const Vector<Real>>  ui = dynamic_cast<const PartitionedVector<Real>&>(u).get(i);
-    Ptr<const Vector<Real>>  vi = dynamic_cast<const PartitionedVector<Real>&>(v).get(i);
-    Mvec_[i]->applySampleMatrices(*uXvi,*ui,*vi);
+    Ptr<const Vector<Real>> ui = dynamic_cast<const PartitionedVector<Real> &>(u).get(i);
+    Ptr<const Vector<Real>> vi = dynamic_cast<const PartitionedVector<Real> &>(v).get(i);
+    Mvec_[i]->applySampleMatrices(*uXvi, *ui, *vi);
     uXv.plus(*uXvi);
   }
   stopTimer("applySampleMatrices");
@@ -144,25 +142,27 @@ void IndependentMomentOperator<Real>::applySampleMatrices(Vector<Real> &uXv, con
 
 template<typename Real>
 void IndependentMomentOperator<Real>::setNoise(const Ptr<Noise<Real>> &noise, bool isHom) {
-  MomentOperator<Real>::setNoise(noise,isHom);
-  for (unsigned i = 0u; i < numOp_; ++i) Mvec_[i]->setNoise(noise,isHom);
+  MomentOperator<Real>::setNoise(noise, isHom);
+  for (unsigned i = 0u; i < numOp_; ++i)
+    Mvec_[i]->setNoise(noise, isHom);
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::applyNoise(Vector<Real>& Nx, const Vector<Real>& x, int i) const {
+void IndependentMomentOperator<Real>::applyNoise(Vector<Real> &Nx, const Vector<Real> &x, int i) const {
   startTimer("applyNoise");
   for (unsigned j = 0u; j < numOp_; ++i) {
-    Ptr<Vector<Real>>       Nxj = dynamic_cast<PartitionedVector<Real>&>(Nx).get(j);
-    Ptr<const Vector<Real>>  xj = dynamic_cast<const PartitionedVector<Real>&>(x).get(j);
-    Mvec_[j]->applyNoise(*Nxj,*xj,i);
+    Ptr<Vector<Real>> Nxj = dynamic_cast<PartitionedVector<Real> &>(Nx).get(j);
+    Ptr<const Vector<Real>> xj = dynamic_cast<const PartitionedVector<Real> &>(x).get(j);
+    Mvec_[j]->applyNoise(*Nxj, *xj, i);
   }
   stopTimer("applyNoise");
 }
 
 template<typename Real>
-void IndependentMomentOperator<Real>::getRegressionInfo(RegressionType &regType, bool &homNoise,
-                       Ptr<Noise<Real>> &noise) const {
-  Mvec_[0]->getRegressionInfo(regType,homNoise,noise);
+void IndependentMomentOperator<Real>::getRegressionInfo(RegressionType &regType,
+                                                        bool &homNoise,
+                                                        Ptr<Noise<Real>> &noise) const {
+  Mvec_[0]->getRegressionInfo(regType, homNoise, noise);
 }
 
 template<typename Real>

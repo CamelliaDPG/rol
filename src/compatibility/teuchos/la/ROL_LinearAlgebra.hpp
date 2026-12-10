@@ -11,7 +11,6 @@
 #ifndef ROL_LINEARALGEBRA_HPP
 #define ROL_LINEARALGEBRA_HPP
 
-
 #include "Teuchos_SerialDenseVector.hpp"
 #include "Teuchos_SerialDenseMatrix.hpp"
 
@@ -19,7 +18,6 @@
     \brief Provides basic capabilities in solving dense
            linear systems and eigenvalue problems using
            Eigen to provide the implementation */
-
 
 namespace ROL {
 

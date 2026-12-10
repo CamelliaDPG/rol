@@ -35,30 +35,30 @@ private:
   Ptr<PartitionedVector<Real>> u_, r_;
   Ptr<Vector<Real>> g_;
 
-  void solveState(PartitionedVector<Real>& u, PartitionedVector<Real>& r, const Vector<Real>& z, const std::vector<Real>& param);
+  void solveState(PartitionedVector<Real> &u,
+                  PartitionedVector<Real> &r,
+                  const Vector<Real> &z,
+                  const std::vector<Real> &param);
 
 public:
-  ObjectivePV( const Ptr<MomentOperator<Real>>& M,
-               const Ptr<Factors<Real>>& F,
-               bool storage = true);
+  ObjectivePV(const Ptr<MomentOperator<Real>> &M, const Ptr<Factors<Real>> &F, bool storage = true);
 
-  void update( const Vector<Real>& z, UpdateType type, int iter=-1 ) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+  void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
     if (M_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      M_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      M_->summarize(stream, bman);
     }
     if (F_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      F_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      F_->summarize(stream, bman);
     }
     if (ts_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      ts_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      ts_->summarize(stream, bman);
     }
   }
   void reset() override {

@@ -42,14 +42,12 @@ private:
   Ptr<Vector<Real>> tmp_;
 
 public:
-  QuadraticObjective(const Ptr<const LinearOperator<Real>> &H,
-                     const Ptr<const Vector<Real>>         &g,
-                     Real                                   c = Real(0));
+  QuadraticObjective(const Ptr<const LinearOperator<Real>> &H, const Ptr<const Vector<Real>> &g, Real c = Real(0));
 
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void invHessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void invHessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
 }; // class QuadraticObjective
 

@@ -33,52 +33,49 @@
 #include <ROL_Vector.hpp>
 #include <ROL_Vector_SimOpt.hpp>
 
-#define BINDER_ETI_ABSTRACT(CLASS_NAME) \
-  template class CLASS_NAME;
+#define BINDER_ETI_ABSTRACT(CLASS_NAME) template class CLASS_NAME;
 
-#define BINDER_ROL_CORE(SCALAR) \
-  BINDER_ETI_ABSTRACT(Constraint<SCALAR>) \
-  BINDER_ETI_ABSTRACT(Objective<SCALAR>) \
-  BINDER_ETI_ABSTRACT(Problem<SCALAR>) \
-  BINDER_ETI_ABSTRACT(Solver<SCALAR>) \
+#define BINDER_ROL_CORE(SCALAR)                                                                                        \
+  BINDER_ETI_ABSTRACT(Constraint<SCALAR>)                                                                              \
+  BINDER_ETI_ABSTRACT(Objective<SCALAR>)                                                                               \
+  BINDER_ETI_ABSTRACT(Problem<SCALAR>)                                                                                 \
+  BINDER_ETI_ABSTRACT(Solver<SCALAR>)                                                                                  \
   BINDER_ETI_ABSTRACT(Vector<SCALAR>)
 
-#define BINDER_ROL_SIMOPT(SCALAR) \
-  BINDER_ETI_ABSTRACT(BoundConstraint_SimOpt<SCALAR>) \
-  BINDER_ETI_ABSTRACT(Reduced_Objective_SimOpt<SCALAR>) \
-  BINDER_ETI_ABSTRACT(SimConstraint<SCALAR>) \
+#define BINDER_ROL_SIMOPT(SCALAR)                                                                                      \
+  BINDER_ETI_ABSTRACT(BoundConstraint_SimOpt<SCALAR>)                                                                  \
+  BINDER_ETI_ABSTRACT(Reduced_Objective_SimOpt<SCALAR>)                                                                \
+  BINDER_ETI_ABSTRACT(SimConstraint<SCALAR>)                                                                           \
   BINDER_ETI_ABSTRACT(Vector_SimOpt<SCALAR>)
 
-#define BINDER_ROL_DYNAMIC(SCALAR) \
-  BINDER_ETI_ABSTRACT(DynamicConstraintCheck<SCALAR>) \
-  BINDER_ETI_ABSTRACT(DynamicObjectiveCheck<SCALAR>) \
-  BINDER_ETI_ABSTRACT(ReducedDynamicObjective<SCALAR>) \
-  BINDER_ETI_ABSTRACT(SerialConstraint<SCALAR>) \
+#define BINDER_ROL_DYNAMIC(SCALAR)                                                                                     \
+  BINDER_ETI_ABSTRACT(DynamicConstraintCheck<SCALAR>)                                                                  \
+  BINDER_ETI_ABSTRACT(DynamicObjectiveCheck<SCALAR>)                                                                   \
+  BINDER_ETI_ABSTRACT(ReducedDynamicObjective<SCALAR>)                                                                 \
+  BINDER_ETI_ABSTRACT(SerialConstraint<SCALAR>)                                                                        \
   BINDER_ETI_ABSTRACT(SerialObjective<SCALAR>)
 
-#define BINDER_ROL_UTILS(SCALAR) \
-  BINDER_ETI_ABSTRACT(ValidateFunction<SCALAR>)
+#define BINDER_ROL_UTILS(SCALAR) BINDER_ETI_ABSTRACT(ValidateFunction<SCALAR>)
 
-#define BINDER_ROL_STOCHASTIC(SCALAR) \
-  BINDER_ETI_ABSTRACT(MonteCarloGenerator<SCALAR>) \
-  BINDER_ETI_ABSTRACT(PrimalDualRisk<SCALAR>) \
-  BINDER_ETI_ABSTRACT(RiskNeutralObjective<SCALAR>) \
-  BINDER_ETI_ABSTRACT(SampleGenerator<SCALAR>) \
-  BINDER_ETI_ABSTRACT(StochasticProblem<SCALAR>) \
+#define BINDER_ROL_STOCHASTIC(SCALAR)                                                                                  \
+  BINDER_ETI_ABSTRACT(MonteCarloGenerator<SCALAR>)                                                                     \
+  BINDER_ETI_ABSTRACT(PrimalDualRisk<SCALAR>)                                                                          \
+  BINDER_ETI_ABSTRACT(RiskNeutralObjective<SCALAR>)                                                                    \
+  BINDER_ETI_ABSTRACT(SampleGenerator<SCALAR>)                                                                         \
+  BINDER_ETI_ABSTRACT(StochasticProblem<SCALAR>)                                                                       \
   BINDER_ETI_ABSTRACT(UserInputGenerator<SCALAR>)
 
-#define BINDER_ROL_OED(SCALAR) \
-  BINDER_ETI_ABSTRACT(Factory<SCALAR>)
+#define BINDER_ROL_OED(SCALAR) BINDER_ETI_ABSTRACT(Factory<SCALAR>)
 
 namespace ROL {
 
-  BINDER_ROL_CORE(double)
-  BINDER_ROL_SIMOPT(double)
-  BINDER_ROL_DYNAMIC(double)
-  BINDER_ROL_STOCHASTIC(double)
+BINDER_ROL_CORE(double)
+BINDER_ROL_SIMOPT(double)
+BINDER_ROL_DYNAMIC(double)
+BINDER_ROL_STOCHASTIC(double)
 
 namespace details {
-  BINDER_ROL_UTILS(double)
+BINDER_ROL_UTILS(double)
 }
 
 //namespace OED {

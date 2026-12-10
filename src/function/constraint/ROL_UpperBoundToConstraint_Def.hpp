@@ -28,7 +28,7 @@ template<typename Real>
 void UpperBoundToConstraint<Real>::value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
   const Real one(1);
   c.set(*up_);
-  c.axpy(-one,x);
+  c.axpy(-one, x);
 }
 
 template<typename Real>
@@ -52,11 +52,8 @@ void UpperBoundToConstraint<Real>::applyAdjointJacobian(Vector<Real> &ajv,
 }
 
 template<typename Real>
-void UpperBoundToConstraint<Real>::applyAdjointHessian(Vector<Real> &ahuv,
-                                                       const Vector<Real> &u,
-                                                       const Vector<Real> &v,
-                                                       const Vector<Real> &x,
-                                                       Real &tol) {
+void UpperBoundToConstraint<Real>::applyAdjointHessian(
+    Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
   ahuv.zero();
 }
 

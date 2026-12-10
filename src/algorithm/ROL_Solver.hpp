@@ -38,7 +38,7 @@ private:
   Ptr<TypeB::Algorithm<Real>> algoB_;
   Ptr<TypeE::Algorithm<Real>> algoE_;
   Ptr<TypeG::Algorithm<Real>> algoG_;
-  Ptr<TypeP::Algorithm<Real>> algoP_; 
+  Ptr<TypeP::Algorithm<Real>> algoP_;
 
 public:
 
@@ -49,9 +49,7 @@ public:
 
       ---
   */
-  Solver( const Ptr<Problem<Real>> &opt,
-          ParameterList            &list,
-          const Ptr<Secant<Real>>  &secant = nullPtr );
+  Solver(const Ptr<Problem<Real>> &opt, ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   /** \brief Solve optimization problem with no iteration output.
 
@@ -60,8 +58,7 @@ public:
 
       ---
   */
-  int solve( const Ptr<StatusTest<Real>> &status = nullPtr,
-             bool combineStatus = true);
+  int solve(const Ptr<StatusTest<Real>> &status = nullPtr, bool combineStatus = true);
 
   /** \brief Solve optimization problem.
 
@@ -71,9 +68,7 @@ public:
 
       ---
   */
-  int solve( std::ostream &outStream,
-             const Ptr<StatusTest<Real>> &status = nullPtr,
-             bool combineStatus = true );
+  int solve(std::ostream &outStream, const Ptr<StatusTest<Real>> &status = nullPtr, bool combineStatus = true);
 
   /** \brief Return the AlgorithmState.
 
@@ -100,5 +95,3 @@ public:
 #include "ROL_Solver_Def.hpp"
 
 #endif // ROL_SOLVER_HPP
-
-

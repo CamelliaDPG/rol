@@ -17,93 +17,95 @@ namespace ROL {
 namespace TypeU {
 
 template<typename Real>
-LineSearchAlgorithm<Real>::LineSearchAlgorithm( ParameterList &parlist,
-                              const Ptr<Secant<Real>> &secant,
-                              const Ptr<DescentDirection_U<Real>> &descent,
-                              const Ptr<LineSearch_U<Real>> &lineSearch )
-  : Algorithm<Real>(), desc_(descent), lineSearch_(lineSearch),
-    edesc_(DESCENT_U_USERDEFINED), els_(LINESEARCH_U_USERDEFINED),
-    econd_(CURVATURECONDITION_U_WOLFE), verbosity_(0) {
+LineSearchAlgorithm<Real>::LineSearchAlgorithm(ParameterList &parlist,
+                                               const Ptr<Secant<Real>> &secant,
+                                               const Ptr<DescentDirection_U<Real>> &descent,
+                                               const Ptr<LineSearch_U<Real>> &lineSearch)
+    : Algorithm<Real>(), desc_(descent), lineSearch_(lineSearch), edesc_(DESCENT_U_USERDEFINED),
+      els_(LINESEARCH_U_USERDEFINED), econd_(CURVATURECONDITION_U_WOLFE), verbosity_(0) {
   // Set status test
   status_->reset();
   status_->add(makePtr<StatusTest<Real>>(parlist));
 
   // Parse parameter list
-  ParameterList& Llist = parlist.sublist("Step").sublist("Line Search");
-  ParameterList& Glist = parlist.sublist("General");
-  std::string condType = Llist.sublist("Curvature Condition").get("Type","Strong Wolfe Conditions");
+  ParameterList &Llist = parlist.sublist("Step").sublist("Line Search");
+  ParameterList &Glist = parlist.sublist("General");
+  std::string condType = Llist.sublist("Curvature Condition").get("Type", "Strong Wolfe Conditions");
   econd_ = StringToECurvatureConditionU(condType);
-  acceptLastAlpha_ = Llist.get("Accept Last Alpha", false); 
-  verbosity_ = Glist.get("Output Level",0);
+  acceptLastAlpha_ = Llist.get("Accept Last Alpha", false);
+  verbosity_ = Glist.get("Output Level", 0);
   printHeader_ = verbosity_ > 2;
   // Initialize Line Search
   if (lineSearch_ == nullPtr) {
-    lineSearchName_ = Llist.sublist("Line-Search Method").get("Type","Cubic Interpolation"); 
+    lineSearchName_ = Llist.sublist("Line-Search Method").get("Type", "Cubic Interpolation");
     els_ = StringToELineSearchU(lineSearchName_);
     lineSearch_ = LineSearchUFactory<Real>(parlist);
-  } 
+  }
   else { // User-defined linesearch provided
-    lineSearchName_ = Llist.sublist("Line-Search Method").get("User Defined Line Search Name","Unspecified User Defined Line Search");
+    lineSearchName_ = Llist.sublist("Line-Search Method")
+                          .get("User Defined Line Search Name", "Unspecified User Defined Line Search");
   }
   if (desc_ == nullPtr) {
-    ParameterList& dlist = Llist.sublist("Descent Method");
-    descentName_ = dlist.get("Type","Quasi-Newton Method");
+    ParameterList &dlist = Llist.sublist("Descent Method");
+    descentName_ = dlist.get("Type", "Quasi-Newton Method");
     edesc_ = StringToEDescentU(descentName_);
-    desc_  = DescentDirectionUFactory<Real>(parlist,secant);
+    desc_ = DescentDirectionUFactory<Real>(parlist, secant);
   }
   else {
-    descentName_ = Llist.sublist("Descent Method").get("User Defined Descent Direction Name","Unspecified User Defined Descent Direction");
+    descentName_ = Llist.sublist("Descent Method")
+                       .get("User Defined Descent Direction Name", "Unspecified User Defined Descent Direction");
   }
 }
 
 template<typename Real>
 void LineSearchAlgorithm<Real>::initialize(const Vector<Real> &x,
                                            const Vector<Real> &g,
-                                           Objective<Real>    &obj,
+                                           Objective<Real> &obj,
                                            std::ostream &outStream) {
   // Initialize data
-  Algorithm<Real>::initialize(x,g);
-  lineSearch_->initialize(x,g);
-  desc_->initialize(x,g);
+  Algorithm<Real>::initialize(x, g);
+  lineSearch_->initialize(x, g);
+  desc_->initialize(x, g);
   // Update approximate gradient and approximate objective function.
   Real ftol = std::sqrt(ROL_EPSILON<Real>());
-  obj.update(x,UpdateType::Initial,state_->iter);    
-  state_->value = obj.value(x,ftol); 
+  obj.update(x, UpdateType::Initial, state_->iter);
+  state_->value = obj.value(x, ftol);
   state_->nfval++;
-  obj.gradient(*state_->gradientVec,x,ftol);
+  obj.gradient(*state_->gradientVec, x, ftol);
   state_->ngrad++;
   state_->gnorm = state_->gradientVec->norm();
   state_->snorm = ROL_INF<Real>();
 }
 
 template<typename Real>
-void LineSearchAlgorithm<Real>::run( Vector<Real>       &x,
-                                     const Vector<Real> &g,
-                                     Objective<Real>    &obj,
-                                     std::ostream       &outStream ) {
+void LineSearchAlgorithm<Real>::run(Vector<Real> &x,
+                                    const Vector<Real> &g,
+                                    Objective<Real> &obj,
+                                    std::ostream &outStream) {
   const Real one(1);
   // Initialize trust-region data
   Real ftrial(0), gs(0), tol(std::sqrt(ROL_EPSILON<Real>()));
-  initialize(x,g,obj,outStream);
+  initialize(x, g, obj, outStream);
   state_->searchSize = one;
   Ptr<Vector<Real>> gprev = g.clone();
 
   // Output
-  if (verbosity_ > 0) writeOutput(outStream, true);
+  if (verbosity_ > 0)
+    writeOutput(outStream, true);
 
   while (status_->check(*state_)) {
     // Compute descent direction
-    desc_->compute(*state_->stepVec,state_->snorm,gs,SPiter_,SPflag_,x,
-                   *state_->gradientVec,obj);
+    desc_->compute(*state_->stepVec, state_->snorm, gs, SPiter_, SPflag_, x, *state_->gradientVec, obj);
 
     // Perform line search
     ftrial = state_->value;
-    ls_nfval_ = 0; ls_ngrad_ = 0;
-    lineSearch_->run(state_->searchSize,ftrial,ls_nfval_,ls_ngrad_,gs,*state_->stepVec,x,obj);
+    ls_nfval_ = 0;
+    ls_ngrad_ = 0;
+    lineSearch_->run(state_->searchSize, ftrial, ls_nfval_, ls_ngrad_, gs, *state_->stepVec, x, obj);
 
     // Make correction if maximum function evaluations reached
-    if(!acceptLastAlpha_) {
-      lineSearch_->setMaxitUpdate(state_->searchSize,ftrial,state_->value);
+    if (!acceptLastAlpha_) {
+      lineSearch_->setMaxitUpdate(state_->searchSize, ftrial, state_->value);
     }
 
     // Compute scaled descent direction
@@ -114,11 +116,11 @@ void LineSearchAlgorithm<Real>::run( Vector<Real>       &x,
     x.plus(*state_->stepVec);
 
     // Compute new value and gradient
-    obj.update(x,UpdateType::Accept,state_->iter);
-    state_->value = obj.value(x,tol);
+    obj.update(x, UpdateType::Accept, state_->iter);
+    state_->value = obj.value(x, tol);
     state_->nfval++;
     gprev->set(*state_->gradientVec);
-    obj.gradient(*state_->gradientVec,x,tol);
+    obj.gradient(*state_->gradientVec, x, tol);
     state_->ngrad++;
     state_->gnorm = state_->gradientVec->norm();
 
@@ -126,20 +128,22 @@ void LineSearchAlgorithm<Real>::run( Vector<Real>       &x,
     state_->iterateVec->set(x);
     state_->nfval += ls_nfval_;
     state_->ngrad += ls_ngrad_;
-    desc_->update(x,*state_->stepVec,*gprev,*state_->gradientVec,state_->snorm,state_->iter);
+    desc_->update(x, *state_->stepVec, *gprev, *state_->gradientVec, state_->snorm, state_->iter);
     state_->iter++;
 
     // Update Output
-    if (verbosity_ > 0) writeOutput(outStream,printHeader_);
+    if (verbosity_ > 0)
+      writeOutput(outStream, printHeader_);
   }
-  if (verbosity_ > 0) Algorithm<Real>::writeExitStatus(outStream);
+  if (verbosity_ > 0)
+    Algorithm<Real>::writeExitStatus(outStream);
 }
 
 template<typename Real>
-void LineSearchAlgorithm<Real>::writeHeader( std::ostream& os ) const {
+void LineSearchAlgorithm<Real>::writeHeader(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   if (verbosity_ > 1) {
-    os << std::string(109,'-') << std::endl;
+    os << std::string(109, '-') << std::endl;
     os << descentName_;
     os << " status output definitions" << std::endl << std::endl;
     os << "  iter     - Number of iterates (steps taken)" << std::endl;
@@ -155,11 +159,11 @@ void LineSearchAlgorithm<Real>::writeHeader( std::ostream& os ) const {
       os << "  iterCG   - Number of Krylov iterations used to compute search direction" << std::endl;
       os << "  flagCG   - Krylov solver flag" << std::endl;
     }
-    os << std::string(109,'-') << std::endl;
+    os << std::string(109, '-') << std::endl;
   }
 
   os << "  ";
-  os << std::setw(6)  << std::left << "iter";
+  os << std::setw(6) << std::left << "iter";
   os << std::setw(15) << std::left << "value";
   os << std::setw(15) << std::left << "gnorm";
   os << std::setw(15) << std::left << "snorm";
@@ -177,7 +181,7 @@ void LineSearchAlgorithm<Real>::writeHeader( std::ostream& os ) const {
 }
 
 template<typename Real>
-void LineSearchAlgorithm<Real>::writeName( std::ostream& os ) const {
+void LineSearchAlgorithm<Real>::writeName(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << std::endl << desc_->printName();
   os << std::endl;
@@ -187,18 +191,18 @@ void LineSearchAlgorithm<Real>::writeName( std::ostream& os ) const {
 }
 
 template<typename Real>
-void LineSearchAlgorithm<Real>::writeOutput( std::ostream& os, bool print_header) const {
+void LineSearchAlgorithm<Real>::writeOutput(std::ostream &os, bool print_header) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << std::scientific << std::setprecision(6);
-  if ( state_->iter == 0 ) {
+  if (state_->iter == 0) {
     writeName(os);
   }
-  if ( print_header ) {
+  if (print_header) {
     writeHeader(os);
   }
-  if ( state_->iter == 0 ) {
+  if (state_->iter == 0) {
     os << "  ";
-    os << std::setw(6)  << std::left << state_->iter;
+    os << std::setw(6) << std::left << state_->iter;
     os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->gnorm;
     os << std::setw(15) << std::left << "---";
@@ -215,7 +219,7 @@ void LineSearchAlgorithm<Real>::writeOutput( std::ostream& os, bool print_header
   }
   else {
     os << "  ";
-    os << std::setw(6)  << std::left << state_->iter;
+    os << std::setw(6) << std::left << state_->iter;
     os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->gnorm;
     os << std::setw(15) << std::left << state_->snorm;

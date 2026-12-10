@@ -32,10 +32,9 @@
     Here, \f$a(\xi)\le b(\xi)\f$ for almost every \f$\xi\in\Xi\f$ and \f$a,b\in \mathcal{X}\f$.
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class BoundConstraint_SimOpt : public BoundConstraint<Real> {
 private:
   const Ptr<BoundConstraint<Real>> bnd1_, bnd2_;
@@ -47,10 +46,9 @@ public:
 
       The default constructor automatically turns the constraints on.
   */
-  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd1,
-                         const Ptr<BoundConstraint<Real>> &bnd2)
-    : bnd1_(bnd1), bnd2_(bnd2) {
-    if ( bnd1_->isActivated() || bnd2_->isActivated() )
+  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd1, const Ptr<BoundConstraint<Real>> &bnd2)
+      : bnd1_(bnd1), bnd2_(bnd2) {
+    if (bnd1_->isActivated() || bnd2_->isActivated())
       BoundConstraint<Real>::activate();
     else
       BoundConstraint<Real>::deactivate();
@@ -63,11 +61,9 @@ public:
       @param[in]     bnd is the bound constraint.
       @param[in]     optBnd is true if the bound is on the Opt variable.
   */
-  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd,
-                         bool optBnd = true)
-    : bnd1_(optBnd ? makePtr<BoundConstraint<Real>>() : bnd),
-      bnd2_(optBnd ? bnd : makePtr<BoundConstraint<Real>>()) {
-    if ( bnd1_->isActivated() || bnd2_->isActivated() )
+  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd, bool optBnd = true)
+      : bnd1_(optBnd ? makePtr<BoundConstraint<Real>>() : bnd), bnd2_(optBnd ? bnd : makePtr<BoundConstraint<Real>>()) {
+    if (bnd1_->isActivated() || bnd2_->isActivated())
       BoundConstraint<Real>::activate();
     else
       BoundConstraint<Real>::deactivate();
@@ -81,12 +77,10 @@ public:
       @param[in]     x is a Sim variable if optBnd, an Opt variable otherwise.
       @param[in]     optBnd is true if the bound is on the Opt variable.
   */
-  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd,
-                         const Vector<Real> &x,
-                         bool optBnd = true)
-    : bnd1_(optBnd ? makePtr<BoundConstraint<Real>>(x) : bnd),
-      bnd2_(optBnd ? bnd : makePtr<BoundConstraint<Real>>(x)) {
-    if ( bnd1_->isActivated() || bnd2_->isActivated() )
+  BoundConstraint_SimOpt(const Ptr<BoundConstraint<Real>> &bnd, const Vector<Real> &x, bool optBnd = true)
+      : bnd1_(optBnd ? makePtr<BoundConstraint<Real>>(x) : bnd),
+        bnd2_(optBnd ? bnd : makePtr<BoundConstraint<Real>>(x)) {
+    if (bnd1_->isActivated() || bnd2_->isActivated())
       BoundConstraint<Real>::activate();
     else
       BoundConstraint<Real>::deactivate();
@@ -100,10 +94,12 @@ public:
       \f]
        @param[in,out]      x is the optimization variable.
   */
-  void project( Vector<Real> &x ) {
-    Vector_SimOpt<Real> &xs = dynamic_cast<Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->project(*(xs.get_1()));
-    if (bnd2_->isActivated()) bnd2_->project(*(xs.get_2()));
+  void project(Vector<Real> &x) {
+    Vector_SimOpt<Real> &xs = dynamic_cast<Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->project(*(xs.get_1()));
+    if (bnd2_->isActivated())
+      bnd2_->project(*(xs.get_2()));
   }
 
   /** \brief Project optimization variables into the interior of the feasible set.
@@ -116,10 +112,12 @@ public:
       \f]
        @param[in,out]      x is the optimization variable.
   */
-  void projectInterior( Vector<Real> &x ) {
-    Vector_SimOpt<Real> &xs = dynamic_cast<Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->projectInterior(*(xs.get_1()));
-    if (bnd2_->isActivated()) bnd2_->projectInterior(*(xs.get_2()));
+  void projectInterior(Vector<Real> &x) {
+    Vector_SimOpt<Real> &xs = dynamic_cast<Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->projectInterior(*(xs.get_1()));
+    if (bnd2_->isActivated())
+      bnd2_->projectInterior(*(xs.get_2()));
   }
 
   /** \brief Set variables to zero if they correspond to the upper \f$\epsilon\f$-active set.
@@ -133,11 +131,13 @@ public:
       @param[in]       x   is the current optimization variable.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneUpperActive( Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneUpperActive(*(vs.get_1()),*(xs.get_1()),eps);
-    if (bnd2_->isActivated()) bnd2_->pruneUpperActive(*(vs.get_2()),*(xs.get_2()),eps);
+  void pruneUpperActive(Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneUpperActive(*(vs.get_1()), *(xs.get_1()), eps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneUpperActive(*(vs.get_2()), *(xs.get_2()), eps);
   }
 
   /** \brief Set variables to zero if they correspond to the upper \f$\epsilon\f$-binding set.
@@ -153,12 +153,15 @@ public:
       @param[in]       g   is the negative search direction.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneUpperActive( Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real>&>(g);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneUpperActive(*(vs.get_1()),*(gs.get_1()),*(xs.get_1()),xeps,geps);
-    if (bnd2_->isActivated()) bnd2_->pruneUpperActive(*(vs.get_2()),*(gs.get_2()),*(xs.get_2()),xeps,geps);
+  void pruneUpperActive(
+      Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real> &>(g);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneUpperActive(*(vs.get_1()), *(gs.get_1()), *(xs.get_1()), xeps, geps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneUpperActive(*(vs.get_2()), *(gs.get_2()), *(xs.get_2()), xeps, geps);
   }
 
   /** \brief Set variables to zero if they correspond to the lower \f$\epsilon\f$-active set.
@@ -172,11 +175,13 @@ public:
       @param[in]       x   is the current optimization variable.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneLowerActive( Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneLowerActive(*(vs.get_1()),*(xs.get_1()),eps);
-    if (bnd2_->isActivated()) bnd2_->pruneLowerActive(*(vs.get_2()),*(xs.get_2()),eps);
+  void pruneLowerActive(Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneLowerActive(*(vs.get_1()), *(xs.get_1()), eps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneLowerActive(*(vs.get_2()), *(xs.get_2()), eps);
   }
 
   /** \brief Set variables to zero if they correspond to the lower \f$\epsilon\f$-binding set.
@@ -192,26 +197,27 @@ public:
       @param[in]       g   is the negative search direction.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneLowerActive( Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real>&>(g);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneLowerActive(*(vs.get_1()),*(gs.get_1()),*(xs.get_1()),xeps,geps);
-    if (bnd2_->isActivated()) bnd2_->pruneLowerActive(*(vs.get_2()),*(gs.get_2()),*(xs.get_2()),xeps,geps);
+  void pruneLowerActive(
+      Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real> &>(g);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneLowerActive(*(vs.get_1()), *(gs.get_1()), *(xs.get_1()), xeps, geps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneLowerActive(*(vs.get_2()), *(gs.get_2()), *(xs.get_2()), xeps, geps);
   }
 
-  const Ptr<const Vector<Real>> getLowerBound( void ) const {
+  const Ptr<const Vector<Real>> getLowerBound(void) const {
     const Ptr<const Vector<Real>> l1 = bnd1_->getLowerBound();
     const Ptr<const Vector<Real>> l2 = bnd2_->getLowerBound();
-    return makePtr<Vector_SimOpt<Real>>( constPtrCast<Vector<Real>>(l1),
-                                         constPtrCast<Vector<Real>>(l2) );
+    return makePtr<Vector_SimOpt<Real>>(constPtrCast<Vector<Real>>(l1), constPtrCast<Vector<Real>>(l2));
   }
 
   const Ptr<const Vector<Real>> getUpperBound(void) const {
     const Ptr<const Vector<Real>> u1 = bnd1_->getUpperBound();
     const Ptr<const Vector<Real>> u2 = bnd2_->getUpperBound();
-    return makePtr<Vector_SimOpt<Real>>( constPtrCast<Vector<Real>>(u1),
-                                         constPtrCast<Vector<Real>>(u2) );
+    return makePtr<Vector_SimOpt<Real>>(constPtrCast<Vector<Real>>(u1), constPtrCast<Vector<Real>>(u2));
   }
 
   /** \brief Set variables to zero if they correspond to the \f$\epsilon\f$-active set.
@@ -225,11 +231,13 @@ public:
       @param[in]       x   is the current optimization variable.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneActive( Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneActive(*(vs.get_1()),*(xs.get_1()),eps);
-    if (bnd2_->isActivated()) bnd2_->pruneActive(*(vs.get_2()),*(xs.get_2()),eps);
+  void pruneActive(Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneActive(*(vs.get_1()), *(xs.get_1()), eps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneActive(*(vs.get_2()), *(xs.get_2()), eps);
   }
 
   /** \brief Set variables to zero if they correspond to the \f$\epsilon\f$-binding set.
@@ -244,12 +252,15 @@ public:
       @param[in]       g   is the negative search direction.
       @param[in]       eps is the active-set tolerance \f$\epsilon\f$.
   */
-  void pruneActive( Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0) ) {
-    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real>&>(g);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    if (bnd1_->isActivated()) bnd1_->pruneActive(*(vs.get_1()),*(gs.get_1()),*(xs.get_1()),xeps,geps);
-    if (bnd2_->isActivated()) bnd2_->pruneActive(*(vs.get_2()),*(gs.get_2()),*(xs.get_2()),xeps,geps);
+  void
+  pruneActive(Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) {
+    Vector_SimOpt<Real> &vs = dynamic_cast<Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real> &>(g);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    if (bnd1_->isActivated())
+      bnd1_->pruneActive(*(vs.get_1()), *(gs.get_1()), *(xs.get_1()), xeps, geps);
+    if (bnd2_->isActivated())
+      bnd2_->pruneActive(*(vs.get_2()), *(gs.get_2()), *(xs.get_2()), xeps, geps);
   }
 
   /** \brief Check if the vector, v, is feasible.
@@ -257,8 +268,8 @@ public:
       This function returns true if \f$v = P_{[a,b]}(v)\f$.
       @param[in]    v   is the vector to be checked.
   */
-  bool isFeasible( const Vector<Real> &v ) {
-    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real>&>(v);
+  bool isFeasible(const Vector<Real> &v) {
+    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real> &>(v);
     return (bnd1_->isFeasible(*(vs.get_1()))) && (bnd2_->isFeasible(*(vs.get_2())));
   }
 
@@ -275,13 +286,18 @@ public:
       @param[in]   x   is the primal vector at which the scaling function is evaluated.
       @param[in]   g   is the dual vector at which the scaling function is evaluated.
   */
-  void applyInverseScalingFunction(Vector<Real> &dv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &g) const{
-    Vector_SimOpt<Real> &dvs = dynamic_cast<Vector_SimOpt<Real>&>(dv);
-    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real>&>(g);
-    if (bnd1_->isActivated()) bnd1_->applyInverseScalingFunction(*(dvs.get_1()),*(vs.get_1()),*(xs.get_1()),*(gs.get_1()));
-    if (bnd2_->isActivated()) bnd2_->applyInverseScalingFunction(*(dvs.get_2()),*(vs.get_2()),*(xs.get_2()),*(gs.get_2()));
+  void applyInverseScalingFunction(Vector<Real> &dv,
+                                   const Vector<Real> &v,
+                                   const Vector<Real> &x,
+                                   const Vector<Real> &g) const {
+    Vector_SimOpt<Real> &dvs = dynamic_cast<Vector_SimOpt<Real> &>(dv);
+    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real> &>(g);
+    if (bnd1_->isActivated())
+      bnd1_->applyInverseScalingFunction(*(dvs.get_1()), *(vs.get_1()), *(xs.get_1()), *(gs.get_1()));
+    if (bnd2_->isActivated())
+      bnd2_->applyInverseScalingFunction(*(dvs.get_2()), *(vs.get_2()), *(xs.get_2()), *(gs.get_2()));
   }
 
   /** \brief Apply scaling function Jacobian.
@@ -297,13 +313,18 @@ public:
       @param[in]   x   is the primal vector at which the scaling function is evaluated.
       @param[in]   g   is the dual vector at which the scaling function is evaluated.
   */
-  void applyScalingFunctionJacobian(Vector<Real> &dv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &g) const {
-    Vector_SimOpt<Real> &dvs = dynamic_cast<Vector_SimOpt<Real>&>(dv);
-    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real>&>(v);
-    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real>&>(x);
-    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real>&>(g);
-    if (bnd1_->isActivated()) bnd1_->applyScalingFunctionJacobian(*(dvs.get_1()),*(vs.get_1()),*(xs.get_1()),*(gs.get_1()));
-    if (bnd2_->isActivated()) bnd2_->applyScalingFunctionJacobian(*(dvs.get_2()),*(vs.get_2()),*(xs.get_2()),*(gs.get_2()));
+  void applyScalingFunctionJacobian(Vector<Real> &dv,
+                                    const Vector<Real> &v,
+                                    const Vector<Real> &x,
+                                    const Vector<Real> &g) const {
+    Vector_SimOpt<Real> &dvs = dynamic_cast<Vector_SimOpt<Real> &>(dv);
+    const Vector_SimOpt<Real> &vs = dynamic_cast<const Vector_SimOpt<Real> &>(v);
+    const Vector_SimOpt<Real> &xs = dynamic_cast<const Vector_SimOpt<Real> &>(x);
+    const Vector_SimOpt<Real> &gs = dynamic_cast<const Vector_SimOpt<Real> &>(g);
+    if (bnd1_->isActivated())
+      bnd1_->applyScalingFunctionJacobian(*(dvs.get_1()), *(vs.get_1()), *(xs.get_1()), *(gs.get_1()));
+    if (bnd2_->isActivated())
+      bnd2_->applyScalingFunctionJacobian(*(dvs.get_2()), *(vs.get_2()), *(xs.get_2()), *(gs.get_2()));
   }
 
 }; // class BoundConstraint_SimOpt

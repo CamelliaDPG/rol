@@ -18,162 +18,123 @@
 
 using Real = double;
 
-int
-main(int ac, char * av[])
-{
+int main(int ac, char *av[]) {
   Kokkos::initialize();
 
   ::testing::GTEST_FLAG(print_time) = (ac > 1) ? true : false;
 
   ::testing::InitGoogleTest(&ac, av);
 
-  auto const
-  retval = RUN_ALL_TESTS();
+  auto const retval = RUN_ALL_TESTS();
 
   Kokkos::finalize();
 
   return retval;
 }
 
-TEST(MiniTensor_ROL, Paraboloid)
-{
-  bool const
-  print_output = ::testing::GTEST_FLAG(print_time);
+TEST(MiniTensor_ROL, Paraboloid) {
+  bool const print_output = ::testing::GTEST_FLAG(print_time);
 
   // outputs nothing
-  ROL::nullstream
-  bhs;
+  ROL::nullstream bhs;
 
-  std::ostream &
-  os = (print_output == true) ? std::cout : bhs;
+  std::ostream &os = (print_output == true) ? std::cout : bhs;
 
-  constexpr minitensor::Index
-  DIM{2};
+  constexpr minitensor::Index DIM{2};
 
   using MSFN = minitensor::Paraboloid<Real, DIM>;
 
-  minitensor::Vector<Real, DIM>
-  min(0.0, 0.0);
+  minitensor::Vector<Real, DIM> min(0.0, 0.0);
 
-  MSFN
-  msfn(0.0, 0.0);
+  MSFN msfn(0.0, 0.0);
 
-  ROL::MiniTensor_Objective<MSFN, Real, DIM>
-  obj(msfn);
+  ROL::MiniTensor_Objective<MSFN, Real, DIM> obj(msfn);
 
   // Set parameters.
-  Teuchos::ParameterList
-  params;
+  Teuchos::ParameterList params;
 
-  params.sublist("Step").sublist("Line Search").sublist("Descent Method")
-      .set("Type", "Newton-Krylov");
+  params.sublist("Step").sublist("Line Search").sublist("Descent Method").set("Type", "Newton-Krylov");
 
   params.sublist("Status Test").set("Gradient Tolerance", 10.e-12);
   params.sublist("Status Test").set("Step Tolerance", 1.0e-14);
   params.sublist("Status Test").set("Iteration Limit", 128);
 
   // Define algorithm.
-  ROL::Ptr<ROL::Step<Real>>
-  step = ROL::makePtr<ROL::LineSearchStep<Real>>(params);
-  ROL::Ptr<ROL::StatusTest<Real>>
-  status = ROL::makePtr<ROL::StatusTest<Real>>(params);
-  ROL::Algorithm<Real>
-  algo(step,status,false);
+  ROL::Ptr<ROL::Step<Real>> step = ROL::makePtr<ROL::LineSearchStep<Real>>(params);
+  ROL::Ptr<ROL::StatusTest<Real>> status = ROL::makePtr<ROL::StatusTest<Real>>(params);
+  ROL::Algorithm<Real> algo(step, status, false);
 
   // Set Initial Guess
-  minitensor::Vector<Real, DIM>
-  xval(minitensor::Filler::RANDOM);
+  minitensor::Vector<Real, DIM> xval(minitensor::Filler::RANDOM);
 
   ROL::MiniTensorVector<Real, DIM> x(xval);
 
   // Run Algorithm
   algo.run(x, obj, true, os);
 
-  minitensor::Vector<Real, DIM> const
-  sol = ROL::MTfromROL<Real, DIM>(x);
+  minitensor::Vector<Real, DIM> const sol = ROL::MTfromROL<Real, DIM>(x);
 
   os << "Solution : " << sol << '\n';
 
-  Real const
-  epsilon{minitensor::machine_epsilon<Real>()};
+  Real const epsilon{minitensor::machine_epsilon<Real>()};
 
-  Real const
-  error = minitensor::norm(sol - min);
+  Real const error = minitensor::norm(sol - min);
 
   ASSERT_LE(error, epsilon);
 }
 
-TEST(MiniTensor_ROL, Rosenbrock)
-{
-  bool const
-  print_output = ::testing::GTEST_FLAG(print_time);
+TEST(MiniTensor_ROL, Rosenbrock) {
+  bool const print_output = ::testing::GTEST_FLAG(print_time);
 
   // outputs nothing
-  ROL::nullstream
-  bhs;
+  ROL::nullstream bhs;
 
-  std::ostream &
-  os = (print_output == true) ? std::cout : bhs;
+  std::ostream &os = (print_output == true) ? std::cout : bhs;
 
-  constexpr minitensor::Index
-  DIM{2};
+  constexpr minitensor::Index DIM{2};
 
   using MSFN = minitensor::Rosenbrock<Real, DIM>;
 
-  Real const
-  a = 1.0;
+  Real const a = 1.0;
 
-  Real const
-  b = 100.0;
+  Real const b = 100.0;
 
-  MSFN
-  msfn(a, b);
+  MSFN msfn(a, b);
 
-  ROL::MiniTensor_Objective<MSFN, Real, DIM>
-  obj(msfn);
+  ROL::MiniTensor_Objective<MSFN, Real, DIM> obj(msfn);
 
   // Set parameters.
-  Teuchos::ParameterList
-  params;
+  Teuchos::ParameterList params;
 
-  params.sublist("Step").sublist("Line Search").sublist("Descent Method")
-      .set("Type", "Newton-Krylov");
+  params.sublist("Step").sublist("Line Search").sublist("Descent Method").set("Type", "Newton-Krylov");
 
   params.sublist("Status Test").set("Gradient Tolerance", 1.0e-16);
   params.sublist("Status Test").set("Step Tolerance", 1.0e-16);
   params.sublist("Status Test").set("Iteration Limit", 128);
 
   // Define algorithm.
-  ROL::Ptr<ROL::Step<Real>>
-  step = ROL::makePtr<ROL::LineSearchStep<Real>>(params);
-  ROL::Ptr<ROL::StatusTest<Real>>
-  status = ROL::makePtr<ROL::StatusTest<Real>>(params);
-  ROL::Algorithm<Real>
-  algo(step,status,false);
+  ROL::Ptr<ROL::Step<Real>> step = ROL::makePtr<ROL::LineSearchStep<Real>>(params);
+  ROL::Ptr<ROL::StatusTest<Real>> status = ROL::makePtr<ROL::StatusTest<Real>>(params);
+  ROL::Algorithm<Real> algo(step, status, false);
 
   // Set Initial Guess
-  minitensor::Vector<Real, DIM>
-  xval(minitensor::Filler::RANDOM);
+  minitensor::Vector<Real, DIM> xval(minitensor::Filler::RANDOM);
 
-  ROL::MiniTensorVector<Real, DIM>
-  x(xval);
+  ROL::MiniTensorVector<Real, DIM> x(xval);
 
   // Run Algorithm
   algo.run(x, obj, true, os);
 
-  minitensor::Vector<Real, DIM> const
-  sol = ROL::MTfromROL<Real, DIM>(x);
+  minitensor::Vector<Real, DIM> const sol = ROL::MTfromROL<Real, DIM>(x);
 
   os << "Solution : " << sol << '\n';
 
-  Real const
-  epsilon{2.0 * minitensor::machine_epsilon<Real>()};
+  Real const epsilon{2.0 * minitensor::machine_epsilon<Real>()};
 
   xval(0) = a;
   xval(1) = a * a;
 
-  Real const
-  error = minitensor::norm(sol - xval);
+  Real const error = minitensor::norm(sol - xval);
 
   ASSERT_LE(error, epsilon);
 }

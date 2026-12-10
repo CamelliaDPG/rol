@@ -15,7 +15,7 @@
 #include "../../../TOOLS/assembler.hpp"
 #include "../../../TOOLS/pdevector.hpp"
 
-template <class Real>
+template<class Real>
 class Volume_Constraint : public ROL::Constraint<Real> {
 private:
   const ROL::Ptr<QoI<Real>> qoi_;
@@ -32,46 +32,46 @@ private:
   unsigned nasse_;
 
 public:
-  Volume_Constraint(
-      const ROL::Ptr<QoI<Real>>                    &qoi,
-      const ROL::Ptr<Assembler<Real>>              &assembler,
-      const ROL::Ptr<const ROL::Vector<Real>>      &z)
-    : qoi_(qoi), assembler_(assembler), assemble_(true),
-      nupda_(0), nfval_(0), njaco_(0), najac_(0), nhess_(0), nasse_(0) {
-    V_     = z->dual().clone();
+  Volume_Constraint(const ROL::Ptr<QoI<Real>> &qoi,
+                    const ROL::Ptr<Assembler<Real>> &assembler,
+                    const ROL::Ptr<const ROL::Vector<Real>> &z)
+      : qoi_(qoi), assembler_(assembler), assemble_(true), nupda_(0), nfval_(0), njaco_(0), najac_(0), nhess_(0),
+        nasse_(0) {
+    V_ = z->dual().clone();
     Vdual_ = z->clone();
     assemble();
   }
 
-  void update( const ROL::Vector<Real> &z, ROL::UpdateType type, int iter = -1 ) {
-    nupda_++;
-  }
+  void update(const ROL::Vector<Real> &z, ROL::UpdateType type, int iter = -1) { nupda_++; }
 
-  void value( ROL::Vector<Real> &c, const ROL::Vector<Real> &z, Real &tol ) {
+  void value(ROL::Vector<Real> &c, const ROL::Vector<Real> &z, Real &tol) {
     nfval_++;
-    dynamic_cast<ROL::SingletonVector<Real>&>(c).setValue(V0_ + Vdual_->dot(z));
+    dynamic_cast<ROL::SingletonVector<Real> &>(c).setValue(V0_ + Vdual_->dot(z));
   }
 
-  void applyJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v,
-                     const ROL::Vector<Real> &z, Real &tol) {
+  void applyJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol) {
     njaco_++;
-    dynamic_cast<ROL::SingletonVector<Real>&>(jv).setValue(Vdual_->dot(v));
+    dynamic_cast<ROL::SingletonVector<Real> &>(jv).setValue(Vdual_->dot(v));
   }
 
-  void applyAdjointJacobian( ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol ) {
+  void applyAdjointJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol) {
     najac_++;
-    Real vval = dynamic_cast<const ROL::SingletonVector<Real>&>(v).getValue();
+    Real vval = dynamic_cast<const ROL::SingletonVector<Real> &>(v).getValue();
     jv.set(*V_);
     jv.scale(vval);
   }
 
-  void applyAdjointHessian( ROL::Vector<Real> &ahwv, const ROL::Vector<Real> &w, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol ) {
+  void applyAdjointHessian(ROL::Vector<Real> &ahwv,
+                           const ROL::Vector<Real> &w,
+                           const ROL::Vector<Real> &v,
+                           const ROL::Vector<Real> &z,
+                           Real &tol) {
     nhess_++;
     ahwv.zero();
   }
 
   void outputTpetraData() const {
-    Tpetra::MatrixMarket::Writer< Tpetra::CrsMatrix<> > matWriter;
+    Tpetra::MatrixMarket::Writer<Tpetra::CrsMatrix<>> matWriter;
     if (V_ != ROL::nullPtr) {
       ROL::Ptr<Tpetra::MultiVector<>> V = getField(*V_);
       matWriter.writeDenseFile("volume_jacobian.txt", V);
@@ -85,7 +85,7 @@ public:
 
   void summarize(std::ostream &stream) const {
     stream << std::endl;
-    stream << std::string(114,'=') << std::endl;
+    stream << std::string(114, '=') << std::endl;
     stream << "  Volume_Constraint::summarize" << std::endl;
     stream << "    Number of calls to update:               " << nupda_ << std::endl;
     stream << "    Number of calls to value:                " << nfval_ << std::endl;
@@ -93,7 +93,7 @@ public:
     stream << "    Number of calls to applyAdjointJacobian: " << najac_ << std::endl;
     stream << "    Number of calls to applyAdjointHessian:  " << nhess_ << std::endl;
     stream << "    Number of assemblies:                    " << nasse_ << std::endl;
-    stream << std::string(114,'=') << std::endl;
+    stream << std::string(114, '=') << std::endl;
     stream << std::endl;
   }
 
@@ -102,13 +102,12 @@ private:
   ROL::Ptr<Tpetra::MultiVector<>> getField(ROL::Vector<Real> &x) const {
     ROL::Ptr<Tpetra::MultiVector<>> xp;
     try {
-      xp = dynamic_cast<ROL::TpetraMultiVector<Real>&>(x).getVector();
+      xp = dynamic_cast<ROL::TpetraMultiVector<Real> &>(x).getVector();
     }
     catch (std::exception &e) {
       try {
-        ROL::Ptr<ROL::TpetraMultiVector<Real>> xvec
-          = dynamic_cast<PDE_OptVector<Real>&>(x).getField();
-        if ( xvec == ROL::nullPtr ) {
+        ROL::Ptr<ROL::TpetraMultiVector<Real>> xvec = dynamic_cast<PDE_OptVector<Real> &>(x).getField();
+        if (xvec == ROL::nullPtr) {
           xp = ROL::nullPtr;
         }
         else {
@@ -128,8 +127,8 @@ private:
       ROL::Ptr<Tpetra::MultiVector<>> V = getField(*V_);
       ROL::Ptr<Tpetra::MultiVector<>> z0 = assembler_->createControlVector();
       z0->putScalar(0.0);
-      V0_ = assembler_->assembleQoIValue(qoi_,ROL::nullPtr,z0);
-      assembler_->assembleQoIGradient2(V,qoi_,ROL::nullPtr,z0);
+      V0_ = assembler_->assembleQoIValue(qoi_, ROL::nullPtr, z0);
+      assembler_->assembleQoIGradient2(V, qoi_, ROL::nullPtr, z0);
       Vdual_->set(V_->dual());
       assemble_ = false;
       //outputTpetraData();

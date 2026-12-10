@@ -31,23 +31,20 @@ private:
   Ptr<Vector<Real>> g_;
 
 public:
-  ObjectiveIbasic( const Ptr<MomentOperator<Real>>& M1,
-                   const Ptr<MomentOperator<Real>>& M2,
-                   const Ptr<Factors<Real>>& F,
-                   const Ptr<SampleGenerator<Real>>& sampler,
-                   bool storage = true);
+  ObjectiveIbasic(const Ptr<MomentOperator<Real>> &M1,
+                  const Ptr<MomentOperator<Real>> &M2,
+                  const Ptr<Factors<Real>> &F,
+                  const Ptr<SampleGenerator<Real>> &sampler,
+                  bool storage = true);
 
-  void update( const Vector<Real>& z, UpdateType type, int iter=-1 ) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
-    obj_->summarize(stream,bman);
+  void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+    obj_->summarize(stream, bman);
   }
-  void reset() override {
-    obj_->reset();
-  }
+  void reset() override { obj_->reset(); }
 };
 
 } // END ROL::OED::Het Namespace

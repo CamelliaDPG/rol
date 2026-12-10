@@ -20,19 +20,28 @@
 
 namespace ROL {
 
-template <typename Real>
+template<typename Real>
 class DescentDirection_U {
 public:
   virtual ~DescentDirection_U() {}
 
   virtual void initialize(const Vector<Real> &x, const Vector<Real> &g) {}
 
-  virtual void compute( Vector<Real> &s, Real &snorm, Real &sdotg, int &iter, int &flag,
-                  const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj) = 0;
+  virtual void compute(Vector<Real> &s,
+                       Real &snorm,
+                       Real &sdotg,
+                       int &iter,
+                       int &flag,
+                       const Vector<Real> &x,
+                       const Vector<Real> &g,
+                       Objective<Real> &obj) = 0;
 
-  virtual void update(const Vector<Real> &x, const Vector<Real> &s,
-                      const Vector<Real> &gold, const Vector<Real> &gnew,
-                      const Real snorm, const int iter) {}
+  virtual void update(const Vector<Real> &x,
+                      const Vector<Real> &s,
+                      const Vector<Real> &gold,
+                      const Vector<Real> &gnew,
+                      const Real snorm,
+                      const int iter) {}
 
   virtual std::string printName(void) const {
     std::string name = "Undefined";

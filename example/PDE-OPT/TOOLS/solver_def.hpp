@@ -35,16 +35,15 @@
 #include "BelosBlockGmresSolMgr.hpp"
 #include "BelosTpetraAdapter.hpp"
 
-
 template<class Real>
 void Solver<Real>::setA(ROL::Ptr<Tpetra::CrsMatrix<>> &A) {
   if (useDirectSolver_) { // using Amesos2 direct solver
-//firstSolve_ = true;
+    //firstSolve_ = true;
     if (firstSolve_) { // construct solver object
       try {
-        solver_ = Amesos2::create< Tpetra::CrsMatrix<>,Tpetra::MultiVector<>>(directSolver_, A);
+        solver_ = Amesos2::create<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>(directSolver_, A);
       }
-      catch (const std::invalid_argument& e) {
+      catch (const std::invalid_argument &e) {
         std::cout << e.what() << std::endl;
       }
       solver_->symbolicFactorization();
@@ -60,10 +59,10 @@ void Solver<Real>::setA(ROL::Ptr<Tpetra::CrsMatrix<>> &A) {
     Tpetra::RowMatrixTransposer<> transposer(A);
     A_trans_ = transposer.createTranspose();
     if (preconditioner_ == "Ifpack2") {
-      Teuchos::ParameterList & parlistIfpack2 = parlist_.sublist("Ifpack2");
+      Teuchos::ParameterList &parlistIfpack2 = parlist_.sublist("Ifpack2");
       // Create preconditioners.
-      ifpack2Preconditioner_trans_ = Ifpack2::Factory::create<Tpetra::RowMatrix<Real,LO,GO,NO>> ("SCHWARZ", A_trans_);
-      ifpack2Preconditioner_ = Ifpack2::Factory::create<Tpetra::RowMatrix<Real,LO,GO,NO>> ("SCHWARZ", A);
+      ifpack2Preconditioner_trans_ = Ifpack2::Factory::create<Tpetra::RowMatrix<Real, LO, GO, NO>>("SCHWARZ", A_trans_);
+      ifpack2Preconditioner_ = Ifpack2::Factory::create<Tpetra::RowMatrix<Real, LO, GO, NO>>("SCHWARZ", A);
       ifpack2Preconditioner_trans_->setParameters(parlistIfpack2);
       ifpack2Preconditioner_->setParameters(parlistIfpack2);
       ifpack2Preconditioner_trans_->initialize();
@@ -72,23 +71,24 @@ void Solver<Real>::setA(ROL::Ptr<Tpetra::CrsMatrix<>> &A) {
       ifpack2Preconditioner_->compute();
     }
     else if (preconditioner_ == "MueLu") {
-      Teuchos::ParameterList & parlistMuelu = parlist_.sublist("MueLu");
+      Teuchos::ParameterList &parlistMuelu = parlist_.sublist("MueLu");
       // Create preconditioners.
-      mueLuPreconditioner_trans_ = MueLu::CreateTpetraPreconditioner<Real,LO,GO,NO>(ROL::Ptr<OP>(A_trans_), parlistMuelu);
-      mueLuPreconditioner_ = MueLu::CreateTpetraPreconditioner<Real,LO,GO,NO>(ROL::Ptr<OP>(A), parlistMuelu);
+      mueLuPreconditioner_trans_ =
+          MueLu::CreateTpetraPreconditioner<Real, LO, GO, NO>(ROL::Ptr<OP>(A_trans_), parlistMuelu);
+      mueLuPreconditioner_ = MueLu::CreateTpetraPreconditioner<Real, LO, GO, NO>(ROL::Ptr<OP>(A), parlistMuelu);
     }
 
     // Create Belos solver object and linear problem.
     if (firstSolve_) {
       Teuchos::RCP<Teuchos::ParameterList> parlistBelos = ROL::makePtrFromRef(parlist_.sublist("Belos"));
       // Transpose solver.
-      problemBelos_trans_ = ROL::makePtr<Belos::LinearProblem<Real,MV,OP>>();
+      problemBelos_trans_ = ROL::makePtr<Belos::LinearProblem<Real, MV, OP>>();
       problemBelos_trans_->setOperator(A_trans_);
-      solverBelos_trans_ = ROL::makePtr<Belos::BlockGmresSolMgr<Real,MV,OP>>(problemBelos_trans_, parlistBelos);
+      solverBelos_trans_ = ROL::makePtr<Belos::BlockGmresSolMgr<Real, MV, OP>>(problemBelos_trans_, parlistBelos);
       // Forward solver.
-      problemBelos_ = ROL::makePtr<Belos::LinearProblem<Real,MV,OP>>();
+      problemBelos_ = ROL::makePtr<Belos::LinearProblem<Real, MV, OP>>();
       problemBelos_->setOperator(A);
-      solverBelos_ = ROL::makePtr<Belos::BlockGmresSolMgr<Real,MV,OP>>(problemBelos_, parlistBelos);
+      solverBelos_ = ROL::makePtr<Belos::BlockGmresSolMgr<Real, MV, OP>>(problemBelos_, parlistBelos);
       firstSolve_ = false;
     }
     else {
@@ -99,7 +99,7 @@ void Solver<Real>::setA(ROL::Ptr<Tpetra::CrsMatrix<>> &A) {
 }
 
 template<class Real>
-void Solver<Real>::setParameters(Teuchos::ParameterList & parlist) {
+void Solver<Real>::setParameters(Teuchos::ParameterList &parlist) {
   parlist_ = parlist;
   if (!useDirectSolver_) {
     solverBelos_trans_->setParameters(ROL::makePtrFromRef(parlist.sublist("Belos")));
@@ -121,7 +121,7 @@ void Solver<Real>::solve(const ROL::Ptr<Tpetra::MultiVector<>> &x,
     solver_->solve();
   }
   else { // use Belos with MueLu or Ifpack2
-    if ( transpose ) {
+    if (transpose) {
       problemBelos_trans_->setLHS(x);
       problemBelos_trans_->setRHS(b);
       if (preconditioner_ == "Ifpack2") {
@@ -132,7 +132,7 @@ void Solver<Real>::solve(const ROL::Ptr<Tpetra::MultiVector<>> &x,
       }
       problemBelos_trans_->setProblem();
       solverBelos_trans_->solve();
-      }
+    }
     else {
       problemBelos_->setLHS(x);
       problemBelos_->setRHS(b);

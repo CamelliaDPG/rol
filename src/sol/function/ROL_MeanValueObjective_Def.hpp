@@ -13,42 +13,40 @@
 namespace ROL {
 
 template<typename Real>
-MeanValueObjective<Real>::MeanValueObjective( const Ptr<Objective<Real>> &obj,
-                                              const Ptr<SampleGenerator<Real>> &sampler) : obj_(obj) {
+MeanValueObjective<Real>::MeanValueObjective(const Ptr<Objective<Real>> &obj, const Ptr<SampleGenerator<Real>> &sampler)
+    : obj_(obj) {
   std::vector<Real> param = computeSampleMean(sampler);
   obj_->setParameter(param);
 }
 
 template<typename Real>
-void MeanValueObjective<Real>::update( const Vector<Real> &x, UpdateType type, int iter ) {
-  obj_->update(x,type,iter);
+void MeanValueObjective<Real>::update(const Vector<Real> &x, UpdateType type, int iter) {
+  obj_->update(x, type, iter);
 }
 
 template<typename Real>
-void MeanValueObjective<Real>::update( const Vector<Real> &x, bool flag, int iter ) {
-  obj_->update(x,flag,iter);
+void MeanValueObjective<Real>::update(const Vector<Real> &x, bool flag, int iter) {
+  obj_->update(x, flag, iter);
 }
 
 template<typename Real>
-Real MeanValueObjective<Real>::value( const Vector<Real> &x, Real &tol ) {
-  return obj_->value(x,tol);
+Real MeanValueObjective<Real>::value(const Vector<Real> &x, Real &tol) {
+  return obj_->value(x, tol);
 }
 
 template<typename Real>
-void MeanValueObjective<Real>::gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
-  obj_->gradient(g,x,tol);
+void MeanValueObjective<Real>::gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
+  obj_->gradient(g, x, tol);
 }
 
 template<typename Real>
-void MeanValueObjective<Real>::hessVec( Vector<Real> &hv, const Vector<Real> &v,
-        const Vector<Real> &x, Real &tol ) {
-  obj_->hessVec(hv,v,x,tol);
+void MeanValueObjective<Real>::hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+  obj_->hessVec(hv, v, x, tol);
 }
 
 template<typename Real>
-void MeanValueObjective<Real>::precond( Vector<Real> &Pv, const Vector<Real> &v,
-                      const Vector<Real> &x, Real &tol ) {
-  obj_->precond(Pv,v,x,tol);
+void MeanValueObjective<Real>::precond(Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+  obj_->precond(Pv, v, x, tol);
 }
 
 template<typename Real>
@@ -61,10 +59,10 @@ std::vector<Real> MeanValueObjective<Real>::computeSampleMean(const Ptr<SampleGe
     pt = sampler->getMyPoint(i);
     wt = sampler->getMyWeight(i);
     for (int j = 0; j < dim; j++) {
-      loc[j] += wt*pt[j];
+      loc[j] += wt * pt[j];
     }
   }
-  sampler->sumAll(&loc[0],&mean[0],dim);
+  sampler->sumAll(&loc[0], &mean[0], dim);
   return mean;
 }
 

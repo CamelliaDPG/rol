@@ -22,12 +22,12 @@ template<class Real>
 class Objective_PDEOPT_StefanBoltzmann : public ROL::Objective_SimOpt<Real> {
 private:
 
-  ROL::Ptr<StefanBoltzmannData<Real> > data_;
+  ROL::Ptr<StefanBoltzmannData<Real>> data_;
   Real alpha_;
 
 public:
 
-  Objective_PDEOPT_StefanBoltzmann(const ROL::Ptr<StefanBoltzmannData<Real> > &data,
+  Objective_PDEOPT_StefanBoltzmann(const ROL::Ptr<StefanBoltzmannData<Real>> &data,
                                    const Teuchos::RCP<Teuchos::ParameterList> &parlist) {
     data_ = data;
     alpha_ = parlist->sublist("Problem").get("Penalty parameter", 1e-2);
@@ -35,20 +35,16 @@ public:
 
   using ROL::Objective_SimOpt<Real>::value;
   Real value(const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<const Tpetra::MultiVector<> > up =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(u)).getVector();
-    ROL::Ptr<const Tpetra::MultiVector<> > zp =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(z)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> up = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(u)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> zp = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(z)).getVector();
 
     Teuchos::Array<Real> dotvalU(1, 0);
     Teuchos::Array<Real> dotvalZ(1, 0);
 
     // Set difference vector diffp to up.
-    ROL::Ptr<Tpetra::MultiVector<> > diffp =
-      ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
+    ROL::Ptr<Tpetra::MultiVector<>> diffp = ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
     // Temporary matvec vector.
-    ROL::Ptr<Tpetra::MultiVector<> > matvecp =
-      ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
+    ROL::Ptr<Tpetra::MultiVector<>> matvecp = ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
 
     // (u-ud)
     diffp->update(-1.0, *(data_->getVecUd()), 1.0);
@@ -63,18 +59,15 @@ public:
     zp->dot(*matvecp, dotvalZ);
 
     // 1/2 * (u-ud)'*M*(u-ud) + alpha/2 * z'*R*z
-    return(0.5*dotvalU[0] + 0.5*alpha_*dotvalZ[0]);
+    return (0.5 * dotvalU[0] + 0.5 * alpha_ * dotvalZ[0]);
   }
 
   void gradient_1(ROL::Vector<Real> &g, const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > gp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(g)).getVector();
-    ROL::Ptr<const Tpetra::MultiVector<> > up =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(u)).getVector();
+    ROL::Ptr<Tpetra::MultiVector<>> gp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(g)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> up = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(u)).getVector();
 
     // Set difference vector diffp to up.
-    ROL::Ptr<Tpetra::MultiVector<> > diffp =
-      ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
+    ROL::Ptr<Tpetra::MultiVector<>> diffp = ROL::makePtr<Tpetra::MultiVector<>>(*up, Teuchos::Copy);
     // (u-ud)
     diffp->update(-1.0, *(data_->getVecUd()), 1.0);
     // M*(u-ud)
@@ -82,57 +75,60 @@ public:
   }
 
   void gradient_2(ROL::Vector<Real> &g, const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > gp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(g)).getVector();
-    ROL::Ptr<const Tpetra::MultiVector<> > zp =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(z)).getVector();
+    ROL::Ptr<Tpetra::MultiVector<>> gp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(g)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> zp = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(z)).getVector();
 
     // alpha * R*z
     data_->getMatR()->apply(*zp, *gp);
     gp->scale(alpha_);
   }
 
-  void hessVec_11(ROL::Vector<Real> &hv, const ROL::Vector<Real> &v,
-                  const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > hvp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(hv)).getVector();
-    ROL::Ptr<const Tpetra::MultiVector<> > vp =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(v)).getVector();
+  void hessVec_11(ROL::Vector<Real> &hv,
+                  const ROL::Vector<Real> &v,
+                  const ROL::Vector<Real> &u,
+                  const ROL::Vector<Real> &z,
+                  Real &tol) {
+    ROL::Ptr<Tpetra::MultiVector<>> hvp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(hv)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> vp = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(v)).getVector();
 
     // M*v
     data_->getMatM()->apply(*vp, *hvp);
   }
 
-  void hessVec_12(ROL::Vector<Real> &hv, const ROL::Vector<Real> &v,
-                  const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > hvp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(hv)).getVector();
+  void hessVec_12(ROL::Vector<Real> &hv,
+                  const ROL::Vector<Real> &v,
+                  const ROL::Vector<Real> &u,
+                  const ROL::Vector<Real> &z,
+                  Real &tol) {
+    ROL::Ptr<Tpetra::MultiVector<>> hvp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(hv)).getVector();
 
     // zero
     hvp->scale(0);
   }
 
-  void hessVec_21(ROL::Vector<Real> &hv, const ROL::Vector<Real> &v,
-                  const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > hvp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(hv)).getVector();
+  void hessVec_21(ROL::Vector<Real> &hv,
+                  const ROL::Vector<Real> &v,
+                  const ROL::Vector<Real> &u,
+                  const ROL::Vector<Real> &z,
+                  Real &tol) {
+    ROL::Ptr<Tpetra::MultiVector<>> hvp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(hv)).getVector();
 
     // zero
     hvp->scale(0);
   }
 
-  void hessVec_22(ROL::Vector<Real> &hv, const ROL::Vector<Real> &v,
-                  const ROL::Vector<Real> &u, const ROL::Vector<Real> &z, Real &tol) {
-    ROL::Ptr<Tpetra::MultiVector<> > hvp =
-      (dynamic_cast<ROL::TpetraMultiVector<Real>&>(hv)).getVector();
-    ROL::Ptr<const Tpetra::MultiVector<> > vp =
-      (dynamic_cast<const ROL::TpetraMultiVector<Real>&>(v)).getVector();
+  void hessVec_22(ROL::Vector<Real> &hv,
+                  const ROL::Vector<Real> &v,
+                  const ROL::Vector<Real> &u,
+                  const ROL::Vector<Real> &z,
+                  Real &tol) {
+    ROL::Ptr<Tpetra::MultiVector<>> hvp = (dynamic_cast<ROL::TpetraMultiVector<Real> &>(hv)).getVector();
+    ROL::Ptr<const Tpetra::MultiVector<>> vp = (dynamic_cast<const ROL::TpetraMultiVector<Real> &>(v)).getVector();
 
     // alpha * R*v
     data_->getMatR()->apply(*vp, *hvp);
     hvp->scale(alpha_);
   }
-
 };
 
 #endif

@@ -26,48 +26,29 @@ class TestProblem {
 public:
   virtual ~TestProblem(void) {}
   TestProblem(void) {}
-  virtual Ptr<Objective<Real>>           getObjective(void) const = 0;
-  virtual Ptr<Vector<Real>>              getInitialGuess(void) const = 0;
-  virtual Ptr<Vector<Real>>              getSolution(const int i = 0) const = 0;
-  virtual int                            getNumSolutions(void) const {
-    return 1;
-  }
-  virtual Ptr<BoundConstraint<Real>>     getBoundConstraint(void) const {
-    return nullPtr;
-  }
-  virtual Ptr<Constraint<Real>>          getEqualityConstraint(void) const {
-    return nullPtr;
-  }
-  virtual Ptr<Vector<Real>>              getEqualityMultiplier(void) const {
-    return nullPtr;
-  }
-  virtual Ptr<Constraint<Real>>          getInequalityConstraint(void) const {
-    return nullPtr;
-  }
-  virtual Ptr<Vector<Real>>              getInequalityMultiplier(void) const {
-    return nullPtr;
-  }
-  virtual Ptr<BoundConstraint<Real>>     getSlackBoundConstraint(void) const {
-    return nullPtr;
-  }
+  virtual Ptr<Objective<Real>> getObjective(void) const = 0;
+  virtual Ptr<Vector<Real>> getInitialGuess(void) const = 0;
+  virtual Ptr<Vector<Real>> getSolution(const int i = 0) const = 0;
+  virtual int getNumSolutions(void) const { return 1; }
+  virtual Ptr<BoundConstraint<Real>> getBoundConstraint(void) const { return nullPtr; }
+  virtual Ptr<Constraint<Real>> getEqualityConstraint(void) const { return nullPtr; }
+  virtual Ptr<Vector<Real>> getEqualityMultiplier(void) const { return nullPtr; }
+  virtual Ptr<Constraint<Real>> getInequalityConstraint(void) const { return nullPtr; }
+  virtual Ptr<Vector<Real>> getInequalityMultiplier(void) const { return nullPtr; }
+  virtual Ptr<BoundConstraint<Real>> getSlackBoundConstraint(void) const { return nullPtr; }
 
-  void get(Ptr<OptimizationProblem<Real>> &problem,
-           Ptr<Vector<Real>>              &x0,
-           std::vector<Ptr<Vector<Real>>> &x) const {
-    x0 = getInitialGuess()->clone(); x0->set(*getInitialGuess());
+  void get(Ptr<OptimizationProblem<Real>> &problem, Ptr<Vector<Real>> &x0, std::vector<Ptr<Vector<Real>>> &x) const {
+    x0 = getInitialGuess()->clone();
+    x0->set(*getInitialGuess());
     x.resize(getNumSolutions());
     for (int i = 0; i < getNumSolutions(); ++i) {
-      x[i] = getSolution(i)->clone(); x[i]->set(*getSolution(i));
+      x[i] = getSolution(i)->clone();
+      x[i]->set(*getSolution(i));
     }
-    
-    problem = makePtr<OptimizationProblem<Real>>(getObjective(),
-                                                 x0,
-                                                 getBoundConstraint(),
-                                                 getEqualityConstraint(),
-                                                 getEqualityMultiplier(),
-                                                 getInequalityConstraint(),
-                                                 getInequalityMultiplier(),
-                                                 getSlackBoundConstraint());
+
+    problem = makePtr<OptimizationProblem<Real>>(getObjective(), x0, getBoundConstraint(), getEqualityConstraint(),
+                                                 getEqualityMultiplier(), getInequalityConstraint(),
+                                                 getInequalityMultiplier(), getSlackBoundConstraint());
   }
 };
 } // namespace ROL

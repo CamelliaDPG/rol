@@ -15,9 +15,7 @@ using Index = minitensor::Index;
 //
 //
 template<typename MSEC, typename S, Index M, Index N>
-MiniTensor_EqualityConstraint<MSEC, S, M, N>::
-MiniTensor_EqualityConstraint(MSEC & msec) : minisolver_ec_(msec)
-{
+MiniTensor_EqualityConstraint<MSEC, S, M, N>::MiniTensor_EqualityConstraint(MSEC &msec) : minisolver_ec_(msec) {
   return;
 }
 
@@ -25,9 +23,7 @@ MiniTensor_EqualityConstraint(MSEC & msec) : minisolver_ec_(msec)
 //
 //
 template<typename MSEC, typename S, Index M, Index N>
-MiniTensor_EqualityConstraint<MSEC, S, M, N>::
-~MiniTensor_EqualityConstraint()
-{
+MiniTensor_EqualityConstraint<MSEC, S, M, N>::~MiniTensor_EqualityConstraint() {
   return;
 }
 
@@ -35,15 +31,10 @@ MiniTensor_EqualityConstraint<MSEC, S, M, N>::
 //
 //
 template<typename MSEC, typename S, Index M, Index N>
-void
-MiniTensor_EqualityConstraint<MSEC, S, M, N>::
-value(Vector<S> & c, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, N> const
-  xval = MTfromROL<S, N>(x);
+void MiniTensor_EqualityConstraint<MSEC, S, M, N>::value(Vector<S> &c, Vector<S> const &x, S &) {
+  minitensor::Vector<S, N> const xval = MTfromROL<S, N>(x);
 
-  minitensor::Vector<S, M> const
-  cval = minisolver_ec_.value(xval);
+  minitensor::Vector<S, M> const cval = minisolver_ec_.value(xval);
 
   MTtoROL<S, M>(cval, c);
 }
@@ -52,21 +43,17 @@ value(Vector<S> & c, Vector<S> const & x, S &)
 //
 //
 template<typename MSEC, typename S, Index M, Index N>
-void
-MiniTensor_EqualityConstraint<MSEC, S, M, N>::
-applyJacobian(Vector<S> & jv, Vector<S> const & v, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, N> const
-  xval = MTfromROL<S, N>(x);
+void MiniTensor_EqualityConstraint<MSEC, S, M, N>::applyJacobian(Vector<S> &jv,
+                                                                 Vector<S> const &v,
+                                                                 Vector<S> const &x,
+                                                                 S &) {
+  minitensor::Vector<S, N> const xval = MTfromROL<S, N>(x);
 
-  minitensor::Vector<S, N> const
-  vval = MTfromROL<S, N>(v);
+  minitensor::Vector<S, N> const vval = MTfromROL<S, N>(v);
 
-  minitensor::Matrix<S, M, N> const
-  J = minisolver_ec_.gradient(xval);
+  minitensor::Matrix<S, M, N> const J = minisolver_ec_.gradient(xval);
 
-  minitensor::Vector<S, M> const
-  jvval = minitensor::dot(J, vval);
+  minitensor::Vector<S, M> const jvval = minitensor::dot(J, vval);
 
   MTtoROL<S, M>(jvval, jv);
 }
@@ -75,21 +62,17 @@ applyJacobian(Vector<S> & jv, Vector<S> const & v, Vector<S> const & x, S &)
 //
 //
 template<typename MSEC, typename S, Index M, Index N>
-void
-MiniTensor_EqualityConstraint<MSEC, S, M, N>::
-applyAdjointJacobian(Vector<S> & ajv, Vector<S> const & v, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, N> const
-  xval = MTfromROL<S, N>(x);
+void MiniTensor_EqualityConstraint<MSEC, S, M, N>::applyAdjointJacobian(Vector<S> &ajv,
+                                                                        Vector<S> const &v,
+                                                                        Vector<S> const &x,
+                                                                        S &) {
+  minitensor::Vector<S, N> const xval = MTfromROL<S, N>(x);
 
-  minitensor::Vector<S, M> const
-  vval = MTfromROL<S, M>(v);
+  minitensor::Vector<S, M> const vval = MTfromROL<S, M>(v);
 
-  minitensor::Matrix<S, M, N> const
-  J = minisolver_ec_.gradient(xval);
+  minitensor::Matrix<S, M, N> const J = minisolver_ec_.gradient(xval);
 
-  minitensor::Vector<S, N> const
-  ajvval = minitensor::dot(vval, J);
+  minitensor::Vector<S, N> const ajvval = minitensor::dot(vval, J);
 
   MTtoROL<S, N>(ajvval, ajv);
 }

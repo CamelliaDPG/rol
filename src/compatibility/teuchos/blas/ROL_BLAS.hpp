@@ -15,8 +15,7 @@
   \brief Provides interface to BLAS
   */
 
-
-namespace ROL { 
+namespace ROL {
 
 template<typename OrdinalType, typename Real>
 using BLAS = Teuchos::BLAS<OrdinalType, Real>;

@@ -17,20 +17,20 @@ namespace OED {
 namespace Het {
 
 template<typename Real>
-class C_Objective : public ObjectiveBase<Real,std::vector<Real>> {
+class C_Objective : public ObjectiveBase<Real, std::vector<Real>> {
 private:
   std::vector<Real> param_;
   Ptr<Vector<Real>> dp_;
 
 public:
-  C_Objective( const Ptr<BilinearConstraint<Real>>   &con,
-               const Ptr<QuadraticObjective<Real>> &obj,
-               const Ptr<Vector<Real>>             &state,
-               bool storage = true);
+  C_Objective(const Ptr<BilinearConstraint<Real>> &con,
+              const Ptr<QuadraticObjective<Real>> &obj,
+              const Ptr<Vector<Real>> &state,
+              bool storage = true);
 
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
 };
 
 } // END Het Namespace

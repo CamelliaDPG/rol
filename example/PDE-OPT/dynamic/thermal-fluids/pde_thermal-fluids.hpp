@@ -28,7 +28,7 @@
 
 #include "ROL_Ptr.hpp"
 
-template <class Real>
+template<class Real>
 class PDE_ThermalFluids : public PDE<Real> {
 private:
   // Finite element basis information
@@ -55,12 +55,12 @@ private:
   std::vector<std::vector<int>> fpidx_;
   std::vector<std::vector<int>> fhidx_;
   // Field pattern, offsets, etc.
-  std::vector<std::vector<int>> fieldPattern_;  // local Field/DOF pattern; set from DOF manager 
-  int numFields_;                                // number of fields (equations in the PDE)
-  int numDofs_;                                  // total number of degrees of freedom for all (local) fields
-  std::vector<int> offset_;                      // for each field, a counting offset
-  std::vector<int> numFieldDofs_;                // for each field, number of degrees of freedom
-  
+  std::vector<std::vector<int>> fieldPattern_; // local Field/DOF pattern; set from DOF manager
+  int numFields_; // number of fields (equations in the PDE)
+  int numDofs_; // total number of degrees of freedom for all (local) fields
+  std::vector<int> offset_; // for each field, a counting offset
+  std::vector<int> numFieldDofs_; // for each field, number of degrees of freedom
+
   // Problem parameters.
   Real Re_, Pr_, Gr_, h_;
   const Real grav_;
@@ -68,17 +68,16 @@ private:
 
   ROL::Ptr<FieldHelper<Real>> fieldHelper_;
 
-
 public:
   PDE_ThermalFluids(Teuchos::ParameterList &parlist) : grav_(-1) {
     // Finite element fields -- NOT DIMENSION INDEPENDENT!
-    std::string shape = parlist.sublist("Geometry").get("Element Shape","quad");
-    if (shape=="quad") {
+    std::string shape = parlist.sublist("Geometry").get("Element Shape", "quad");
+    if (shape == "quad") {
       basisPtrVel_ = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
       basisPtrPrs_ = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C1_FEM<Real, Intrepid::FieldContainer<Real>>>();
       basisPtrThr_ = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
     }
-    else if (shape=="tri") {
+    else if (shape == "tri") {
       basisPtrVel_ = ROL::makePtr<Intrepid::Basis_HGRAD_TRI_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
       basisPtrPrs_ = ROL::makePtr<Intrepid::Basis_HGRAD_TRI_C1_FEM<Real, Intrepid::FieldContainer<Real>>>();
       basisPtrThr_ = ROL::makePtr<Intrepid::Basis_HGRAD_TRI_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
@@ -87,14 +86,14 @@ public:
       throw ROL::Exception::NotImplemented(">>> Element shape not available.");
     }
     // Volume quadrature rules.
-    shards::CellTopology cellType = basisPtrVel_->getBaseCellTopology();  // get the cell type from any basis
-    Intrepid::DefaultCubatureFactory<Real> cubFactory;                    // create cubature factory
+    shards::CellTopology cellType = basisPtrVel_->getBaseCellTopology(); // get the cell type from any basis
+    Intrepid::DefaultCubatureFactory<Real> cubFactory; // create cubature factory
     int cubDegree = parlist.sublist("Problem").get("Cubature Degree", 4); // set cubature degree, e.g., 4
-    cellCub_ = cubFactory.create(cellType, cubDegree);                    // create default cubature
+    cellCub_ = cubFactory.create(cellType, cubDegree); // create default cubature
     // Boundary quadrature rules.
     int d = cellType.getDimension();
-    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d-1, 0);
-    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree",4); // set cubature degree, e.g., 4
+    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d - 1, 0);
+    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree", 4); // set cubature degree, e.g., 4
     bdryCub_ = cubFactory.create(bdryCellType, bdryCubDegree);
     // Fill finite element basis container
     basisPtrs_.clear();
@@ -105,47 +104,47 @@ public:
     basisPtrs_.push_back(basisPtrThr_); // Heat
 
     // Other problem parameters.
-    Re_      = parlist.sublist("Problem").get("Reynolds Number",      200.0);
-    Pr_      = parlist.sublist("Problem").get("Prandtl Number",       0.72);
-    Gr_      = parlist.sublist("Problem").get("Grashof Number",       40000.0);
-    h_       = parlist.sublist("Problem").get("Robin Coefficient",    1.0);
-    Tcyl_    = parlist.sublist("Problem").get("Cylinder Temperature", 1.0);
+    Re_ = parlist.sublist("Problem").get("Reynolds Number", 200.0);
+    Pr_ = parlist.sublist("Problem").get("Prandtl Number", 0.72);
+    Gr_ = parlist.sublist("Problem").get("Grashof Number", 40000.0);
+    h_ = parlist.sublist("Problem").get("Robin Coefficient", 1.0);
+    Tcyl_ = parlist.sublist("Problem").get("Cylinder Temperature", 1.0);
 
     numDofs_ = 0;
     numFields_ = basisPtrs_.size();
     offset_.resize(numFields_);
     numFieldDofs_.resize(numFields_);
-    for (int i=0; i<numFields_; ++i) {
-      if (i==0) {
+    for (int i = 0; i < numFields_; ++i) {
+      if (i == 0) {
         offset_[i] = 0;
       }
       else {
-        offset_[i] = offset_[i-1] + basisPtrs_[i-1]->getCardinality();
+        offset_[i] = offset_[i - 1] + basisPtrs_[i - 1]->getCardinality();
       }
       numFieldDofs_[i] = basisPtrs_[i]->getCardinality();
       numDofs_ += numFieldDofs_[i];
     }
   }
 
-  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> & res,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> &res,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Retrieve dimensions.
-    const int c  = feVel_->gradN()->dimension(0);
+    const int c = feVel_->gradN()->dimension(0);
     const int fv = feVel_->gradN()->dimension(1);
     const int fp = fePrs_->gradN()->dimension(1);
     const int fh = feThr_->gradN()->dimension(1);
-    const int p  = feVel_->gradN()->dimension(2);
-    const int d  = feVel_->gradN()->dimension(3);
- 
+    const int p = feVel_->gradN()->dimension(2);
+    const int d = feVel_->gradN()->dimension(3);
+
     // Initialize residuals.
-    std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> R(d+2);
+    std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> R(d + 2);
     for (int i = 0; i < d; ++i) {
       R[i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv);
     }
-    R[d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp);
-    R[d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh);
+    R[d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp);
+    R[d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh);
 
     // Split u_coeff into components.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> U;
@@ -153,10 +152,10 @@ public:
 
     // Evaluate problem coefficients at quadrature points.
     ROL::Ptr<Intrepid::FieldContainer<Real>> nu, grav, kappa;
-    nu    = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
-    grav  = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    nu = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    grav = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     kappa = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
-    computeCoefficients(nu,grav,kappa);
+    computeCoefficients(nu, grav, kappa);
 
     // Evaluate/interpolate finite element fields on cells.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> valVel_vec(d);
@@ -168,7 +167,7 @@ public:
     valPres_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     valHeat_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateValue(valPres_eval, U[d]);
-    feThr_->evaluateValue(valHeat_eval, U[d+1]);
+    feThr_->evaluateValue(valHeat_eval, U[d + 1]);
     // Evaluate/interpolate gradient of finite element fields on cells.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> gradVel_vec(d);
     for (int i = 0; i < d; ++i) {
@@ -177,7 +176,7 @@ public:
     }
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradHeat_eval;
     gradHeat_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
-    feThr_->evaluateGradient(gradHeat_eval, U[d+1]);
+    feThr_->evaluateGradient(gradHeat_eval, U[d + 1]);
 
     // Assemble the velocity vector and its divergence.
     ROL::Ptr<Intrepid::FieldContainer<Real>> valVel_eval, divVel_eval;
@@ -185,10 +184,10 @@ public:
     divVel_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        (*divVel_eval)(i,j) = static_cast<Real>(0);
+        (*divVel_eval)(i, j) = static_cast<Real>(0);
         for (int k = 0; k < d; ++k) {
-          (*valVel_eval)(i,j,k) = (*valVel_vec[k])(i,j);
-          (*divVel_eval)(i,j)  += (*gradVel_vec[k])(i,j,k);
+          (*valVel_eval)(i, j, k) = (*valVel_vec[k])(i, j);
+          (*divVel_eval)(i, j) += (*gradVel_vec[k])(i, j, k);
         }
       }
     }
@@ -206,7 +205,7 @@ public:
       Intrepid::FunctionSpaceTools::dotMultiplyDataData<Real>(*valVelDotgradVel_vec[i], *valVel_eval, *gradVel_vec[i]);
     }
     // Negative pressure
-    Intrepid::RealSpaceTools<Real>::scale(*valPres_eval,static_cast<Real>(-1));
+    Intrepid::RealSpaceTools<Real>::scale(*valPres_eval, static_cast<Real>(-1));
     // Compute gravitational force.
     ROL::Ptr<Intrepid::FieldContainer<Real>> gravForce;
     gravForce = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
@@ -216,7 +215,7 @@ public:
     /*** THERMAL **************************************************************/
     /**************************************************************************/
     ROL::Ptr<Intrepid::FieldContainer<Real>> kappaGradHeat_eval, velDotGradHeat_eval;
-    kappaGradHeat_eval  = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    kappaGradHeat_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
     velDotGradHeat_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     // Multiply temperature gradient with conductivity
     Intrepid::FunctionSpaceTools::tensorMultiplyDataData<Real>(*kappaGradHeat_eval, *kappa, *gradHeat_eval);
@@ -229,45 +228,38 @@ public:
     // Velocity equation.
     for (int i = 0; i < d; ++i) {
       Intrepid::FunctionSpaceTools::integrate<Real>((*R[i]),
-                                                    *nuGradVel_vec[i],        // nu gradUX
-                                                    *(feVel_->gradNdetJ()),   // gradPhi
-                                                    Intrepid::COMP_CPP,
-                                                    false);
+                                                    *nuGradVel_vec[i], // nu gradUX
+                                                    *(feVel_->gradNdetJ()), // gradPhi
+                                                    Intrepid::COMP_CPP, false);
       Intrepid::FunctionSpaceTools::integrate<Real>((*R[i]),
                                                     *valVelDotgradVel_vec[i], // (U . gradUX)
-                                                    *(feVel_->NdetJ()),       // Phi
-                                                    Intrepid::COMP_CPP,
-                                                    true);
+                                                    *(feVel_->NdetJ()), // Phi
+                                                    Intrepid::COMP_CPP, true);
       Intrepid::FunctionSpaceTools::integrate<Real>((*R[i]),
-                                                    *valPres_eval,            // p
-                                                    *(feVel_->DNDdetJ(i)),    // dPhi/dx
-                                                    Intrepid::COMP_CPP,
-                                                    true);
+                                                    *valPres_eval, // p
+                                                    *(feVel_->DNDdetJ(i)), // dPhi/dx
+                                                    Intrepid::COMP_CPP, true);
     }
     // Apply gravitational force.
-    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d-1]),
-                                                  *gravForce,               // grav T
-                                                  *(feVel_->NdetJ()),       // Phi
-                                                  Intrepid::COMP_CPP,
-                                                  true);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d - 1]),
+                                                  *gravForce, // grav T
+                                                  *(feVel_->NdetJ()), // Phi
+                                                  Intrepid::COMP_CPP, true);
     // Pressure equation.
     Intrepid::FunctionSpaceTools::integrate<Real>((*R[d]),
-                                                  *divVel_eval,             // divU
-                                                  *(fePrs_->NdetJ()),       // Phi
-                                                  Intrepid::COMP_CPP,
-                                                  false);
-    Intrepid::RealSpaceTools<Real>::scale((*R[d]),static_cast<Real>(-1));
+                                                  *divVel_eval, // divU
+                                                  *(fePrs_->NdetJ()), // Phi
+                                                  Intrepid::COMP_CPP, false);
+    Intrepid::RealSpaceTools<Real>::scale((*R[d]), static_cast<Real>(-1));
     // Heat equation.
-    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d+1]),
-                                                  *kappaGradHeat_eval,      // kappa gradT
-                                                  *(feThr_->gradNdetJ()),   // gradPhi
-                                                  Intrepid::COMP_CPP,
-                                                  false);
-    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d+1]),
-                                                  *velDotGradHeat_eval,     // U . gradT
-                                                  *(feThr_->NdetJ()),       // Phi
-                                                  Intrepid::COMP_CPP,
-                                                  true);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d + 1]),
+                                                  *kappaGradHeat_eval, // kappa gradT
+                                                  *(feThr_->gradNdetJ()), // gradPhi
+                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*R[d + 1]),
+                                                  *velDotGradHeat_eval, // U . gradT
+                                                  *(feThr_->NdetJ()), // Phi
+                                                  Intrepid::COMP_CPP, true);
     // Apply boundary conditions
     // -- Thermal:
     //    -- Robin boundary: i=0, 2, 4 (top/bottom/circle)
@@ -278,34 +270,32 @@ public:
       for (int i = 0; i < numSideSets; ++i) {
         // THERMAL BOUNDARY CONDITIONS
         // Apply Robin conditions
-        if (i==0 || i==2 || i==4) {
+        if (i == 0 || i == 2 || i == 4) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
             if (numCellsSide) {
               // Get U coefficients on Robin boundary
               ROL::Ptr<Intrepid::FieldContainer<Real>> u_coeff_bdry;
-              u_coeff_bdry = getThermalBoundaryCoeff(*(U[d+1]), i, j);
+              u_coeff_bdry = getThermalBoundaryCoeff(*(U[d + 1]), i, j);
               // Evaluate U on FE basis
               ROL::Ptr<Intrepid::FieldContainer<Real>> valU_eval_bdry;
               valU_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
               feThrBdry_[i][j]->evaluateValue(valU_eval_bdry, u_coeff_bdry);
               // Compute Robin residual
-              ROL::Ptr<Intrepid::FieldContainer<Real>> robinVal
-                = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-              computeThermalRobin(robinVal,valU_eval_bdry,i,j,0);
+              ROL::Ptr<Intrepid::FieldContainer<Real>> robinVal =
+                  ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+              computeThermalRobin(robinVal, valU_eval_bdry, i, j, 0);
               // Evaluate boundary integral
-              ROL::Ptr<Intrepid::FieldContainer<Real>> robinRes
-                = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, fh);
-              Intrepid::FunctionSpaceTools::integrate<Real>(*robinRes,
-                                                            *robinVal,
-                                                            *(feThrBdry_[i][j]->NdetJ()),
+              ROL::Ptr<Intrepid::FieldContainer<Real>> robinRes =
+                  ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, fh);
+              Intrepid::FunctionSpaceTools::integrate<Real>(*robinRes, *robinVal, *(feThrBdry_[i][j]->NdetJ()),
                                                             Intrepid::COMP_CPP, false);
               for (int k = 0; k < numCellsSide; ++k) {
                 int cidx = bdryCellLocIds_[i][j][k];
                 // Thermal boundary conditions.
                 for (int l = 0; l < fh; ++l) {
-                  (*R[d+1])(cidx,l) += (*robinRes)(k,l);
+                  (*R[d + 1])(cidx, l) += (*robinRes)(k, l);
                 }
               }
             }
@@ -318,36 +308,36 @@ public:
     fieldHelper_->combineFieldCoeff(res, R);
   }
 
-  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Retrieve dimensions.
-    const int c  = feVel_->gradN()->dimension(0);
+    const int c = feVel_->gradN()->dimension(0);
     const int fv = feVel_->gradN()->dimension(1);
     const int fp = fePrs_->gradN()->dimension(1);
     const int fh = feThr_->gradN()->dimension(1);
-    const int p  = feVel_->gradN()->dimension(2);
-    const int d  = feVel_->gradN()->dimension(3);
- 
+    const int p = feVel_->gradN()->dimension(2);
+    const int d = feVel_->gradN()->dimension(3);
+
     // Initialize jacobians.
-    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d+2);
-    for (int i = 0; i < d+2; ++i) {
-      J[i].resize(d+2);
+    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d + 2);
+    for (int i = 0; i < d + 2; ++i) {
+      J[i].resize(d + 2);
     }
     for (int i = 0; i < d; ++i) {
       for (int j = 0; j < d; ++j) {
         J[i][j] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fv);
       }
-      J[d][i]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
-      J[i][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
-      J[d+1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
-      J[i][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
+      J[d][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
+      J[i][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
+      J[d + 1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
+      J[i][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
     }
-    J[d][d]     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
-    J[d+1][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
-    J[d][d+1]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
-    J[d+1][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
+    J[d][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
+    J[d + 1][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
+    J[d][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
+    J[d + 1][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
 
     // Split u_coeff into components.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> U;
@@ -355,10 +345,10 @@ public:
 
     // Evaluate problem coefficients at quadrature points.
     ROL::Ptr<Intrepid::FieldContainer<Real>> nu, grav, kappa;
-    nu    = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
-    grav  = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    nu = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    grav = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     kappa = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
-    computeCoefficients(nu,grav,kappa);
+    computeCoefficients(nu, grav, kappa);
 
     // Evaluate/interpolate finite element fields on cells.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> valVel_vec(d);
@@ -374,7 +364,7 @@ public:
     }
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradHeat_eval;
     gradHeat_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
-    feThr_->evaluateGradient(gradHeat_eval, U[d+1]);
+    feThr_->evaluateGradient(gradHeat_eval, U[d + 1]);
 
     // Assemble the velocity vector and its divergence.
     ROL::Ptr<Intrepid::FieldContainer<Real>> valVel_eval;
@@ -387,15 +377,15 @@ public:
         dVel_vec[k][l] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
         for (int i = 0; i < c; ++i) {
           for (int j = 0; j < p; ++j) {
-            (*dVel_vec[k][l])(i,j) = (*gradVel_vec[k])(i,j,l);
+            (*dVel_vec[k][l])(i, j) = (*gradVel_vec[k])(i, j, l);
           }
         }
       }
       gradHeat_vec[k] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
-          (*valVel_eval)(i,j,k)  = (*valVel_vec[k])(i,j);
-          (*gradHeat_vec[k])(i,j) = (*gradHeat_eval)(i,j,k);
+          (*valVel_eval)(i, j, k) = (*valVel_vec[k])(i, j);
+          (*gradHeat_vec[k])(i, j) = (*gradHeat_eval)(i, j, k);
         }
       }
     }
@@ -409,7 +399,8 @@ public:
       dVelPhi_vec[i].resize(d);
       for (int j = 0; j < d; ++j) {
         dVelPhi_vec[i][j] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, p);
-        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*dVelPhi_vec[i][j], *dVel_vec[i][j], *(feVel_->N()));
+        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*dVelPhi_vec[i][j], *dVel_vec[i][j],
+                                                                    *(feVel_->N()));
       }
     }
     // Multiply velocity gradients with viscosity.
@@ -422,7 +413,7 @@ public:
     Intrepid::FunctionSpaceTools::dotMultiplyDataField<Real>(*valVelDotgradPhi_eval, *valVel_eval, *(feVel_->gradN()));
     // Negative pressure basis.
     Intrepid::FieldContainer<Real> negPrsPhi(*(fePrs_->N()));
-    Intrepid::RealSpaceTools<Real>::scale(negPrsPhi,static_cast<Real>(-1));
+    Intrepid::RealSpaceTools<Real>::scale(negPrsPhi, static_cast<Real>(-1));
     // Compute gravity Jacobian
     ROL::Ptr<Intrepid::FieldContainer<Real>> gravPhi;
     gravPhi = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, p);
@@ -451,57 +442,48 @@ public:
       // Velocity components
       for (int j = 0; j < d; ++j) {
         Intrepid::FunctionSpaceTools::integrate<Real>((*J[i][j]),
-                                                      *(feVel_->NdetJ()),     // Phi
-                                                      *dVelPhi_vec[i][j],     // (Phi . gradU)
-                                                      Intrepid::COMP_CPP,
-                                                      false);
+                                                      *(feVel_->NdetJ()), // Phi
+                                                      *dVelPhi_vec[i][j], // (Phi . gradU)
+                                                      Intrepid::COMP_CPP, false);
       }
       Intrepid::FunctionSpaceTools::integrate<Real>((*J[i][i]),
-                                                    *nuGradPhi_eval,          // nu gradPhi
-                                                    *(feVel_->gradNdetJ()),   // gradPhi
-                                                    Intrepid::COMP_CPP,
-                                                    true);
+                                                    *nuGradPhi_eval, // nu gradPhi
+                                                    *(feVel_->gradNdetJ()), // gradPhi
+                                                    Intrepid::COMP_CPP, true);
       Intrepid::FunctionSpaceTools::integrate<Real>((*J[i][i]),
-                                                    *(feVel_->NdetJ()),       // Phi
-                                                    *valVelDotgradPhi_eval,   // (U . gradPhiX)
-                                                    Intrepid::COMP_CPP,
-                                                    true);
+                                                    *(feVel_->NdetJ()), // Phi
+                                                    *valVelDotgradPhi_eval, // (U . gradPhiX)
+                                                    Intrepid::COMP_CPP, true);
       // Pressure components
       Intrepid::FunctionSpaceTools::integrate<Real>((*J[i][d]),
-                                                    *(feVel_->DNDdetJ(i)),    // dPhi/dx
-                                                    negPrsPhi,                // -Phi
-                                                    Intrepid::COMP_CPP,
-                                                    false);
+                                                    *(feVel_->DNDdetJ(i)), // dPhi/dx
+                                                    negPrsPhi, // -Phi
+                                                    Intrepid::COMP_CPP, false);
       Intrepid::FunctionSpaceTools::integrate<Real>((*J[d][i]),
-                                                    *(fePrs_->NdetJ()),       // Phi
-                                                    *(feVel_->DND(i)),        // dPhi/dx
-                                                    Intrepid::COMP_CPP,
-                                                    false);
-      Intrepid::RealSpaceTools<Real>::scale((*J[d][i]),static_cast<Real>(-1));
+                                                    *(fePrs_->NdetJ()), // Phi
+                                                    *(feVel_->DND(i)), // dPhi/dx
+                                                    Intrepid::COMP_CPP, false);
+      Intrepid::RealSpaceTools<Real>::scale((*J[d][i]), static_cast<Real>(-1));
       // Thermal components
-      Intrepid::FunctionSpaceTools::integrate<Real>((*J[d+1][i]),
-                                                    *dHeatPhi[i],             // gradT Phi
-                                                    *(feVel_->NdetJ()),       // Phi
-                                                    Intrepid::COMP_CPP,
-                                                    false);
+      Intrepid::FunctionSpaceTools::integrate<Real>((*J[d + 1][i]),
+                                                    *dHeatPhi[i], // gradT Phi
+                                                    *(feVel_->NdetJ()), // Phi
+                                                    Intrepid::COMP_CPP, false);
     }
     // Gravitational component
-    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d-1][d+1]),
-                                                  *(feVel_->NdetJ()),       // Phi
-                                                  *gravPhi,                 // grav Phi
-                                                  Intrepid::COMP_CPP,
-                                                  false);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d - 1][d + 1]),
+                                                  *(feVel_->NdetJ()), // Phi
+                                                  *gravPhi, // grav Phi
+                                                  Intrepid::COMP_CPP, false);
     // Thermal components
-    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d+1][d+1]),
-                                                  *kappaGradPhi,            // kappa gradPhi
-                                                  *(feThr_->gradNdetJ()),   // gradPhi
-                                                  Intrepid::COMP_CPP,
-                                                  false);
-    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d+1][d+1]),
-                                                  *(feThr_->NdetJ()),       // Phi
-                                                  *VelPhi,                  // U . gradPhi
-                                                  Intrepid::COMP_CPP,
-                                                  true);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d + 1][d + 1]),
+                                                  *kappaGradPhi, // kappa gradPhi
+                                                  *(feThr_->gradNdetJ()), // gradPhi
+                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>((*J[d + 1][d + 1]),
+                                                  *(feThr_->NdetJ()), // Phi
+                                                  *VelPhi, // U . gradPhi
+                                                  Intrepid::COMP_CPP, true);
 
     // APPLY BOUNDARY CONDITIONS
     const int numSideSets = bdryCellLocIds_.size();
@@ -509,38 +491,35 @@ public:
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
         // Thermal Robin boundaries
-        if (i==0 || i==2 || i==4) {
+        if (i == 0 || i == 2 || i == 4) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
             ROL::Ptr<Intrepid::FieldContainer<Real>> robinJac;
             if (numCellsSide) {
               // Get U coefficients on Robin boundary
-              ROL::Ptr<Intrepid::FieldContainer<Real >> u_coeff_bdry;
-              u_coeff_bdry = getThermalBoundaryCoeff(*(U[d+1]), i, j);
+              ROL::Ptr<Intrepid::FieldContainer<Real>> u_coeff_bdry;
+              u_coeff_bdry = getThermalBoundaryCoeff(*(U[d + 1]), i, j);
               // Evaluate U on FE basis
-              ROL::Ptr<Intrepid::FieldContainer<Real >> valU_eval_bdry;
+              ROL::Ptr<Intrepid::FieldContainer<Real>> valU_eval_bdry;
               valU_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
               feThrBdry_[i][j]->evaluateValue(valU_eval_bdry, u_coeff_bdry);
               // Compute Robin Jacobian
-              ROL::Ptr< Intrepid::FieldContainer<Real>> robinVal1
-                = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+              ROL::Ptr<Intrepid::FieldContainer<Real>> robinVal1 =
+                  ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
               Intrepid::FieldContainer<Real> robinVal(numCellsSide, fh, numCubPerSide);
-              computeThermalRobin(robinVal1,valU_eval_bdry,i,j,1);
-              Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(robinVal,
-                                                                          *robinVal1,
+              computeThermalRobin(robinVal1, valU_eval_bdry, i, j, 1);
+              Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(robinVal, *robinVal1,
                                                                           *(feThrBdry_[i][j]->N()));
               // Evaluate boundary integral
               robinJac = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, fh, fh);
-              Intrepid::FunctionSpaceTools::integrate<Real>(*robinJac,
-                                                            robinVal,
-                                                            *(feThrBdry_[i][j]->NdetJ()),
+              Intrepid::FunctionSpaceTools::integrate<Real>(*robinJac, robinVal, *(feThrBdry_[i][j]->NdetJ()),
                                                             Intrepid::COMP_CPP, false);
               for (int k = 0; k < numCellsSide; ++k) {
                 int cidx = bdryCellLocIds_[i][j][k];
                 for (int l = 0; l < fh; ++l) {
                   for (int m = 0; m < fh; ++m) {
-                    (*J[d+1][d+1])(cidx,l,m) += (*robinJac)(k,l,m);
+                    (*J[d + 1][d + 1])(cidx, l, m) += (*robinJac)(k, l, m);
                   }
                 }
               }
@@ -552,47 +531,45 @@ public:
 
     // Combine the jacobians.
     fieldHelper_->combineFieldCoeff(jac, J);
-
   }
 
-
-  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Jacobian_2): Jacobian is zero.");
   }
 
-  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Retrieve dimensions.
     int size = z_param->size();
-    int c    = u_coeff->dimension(0);
-    jac.resize(size,ROL::nullPtr);
+    int c = u_coeff->dimension(0);
+    jac.resize(size, ROL::nullPtr);
     for (int i = 0; i < size; ++i) {
       jac[i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, numDofs_);
     }
   }
 
-  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Retrieve dimensions.
-    const int c  = feVel_->gradN()->dimension(0);
+    const int c = feVel_->gradN()->dimension(0);
     const int fv = feVel_->gradN()->dimension(1);
     const int fp = fePrs_->gradN()->dimension(1);
     const int fh = feThr_->gradN()->dimension(1);
-    const int p  = feVel_->gradN()->dimension(2);
-    const int d  = feVel_->gradN()->dimension(3);
- 
+    const int p = feVel_->gradN()->dimension(2);
+    const int d = feVel_->gradN()->dimension(3);
+
     // Initialize jacobians.
-    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> H(d+2);
-    for (int i = 0; i < d+2; ++i) {
-      H[i].resize(d+2);
+    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> H(d + 2);
+    for (int i = 0; i < d + 2; ++i) {
+      H[i].resize(d + 2);
     }
     for (int i = 0; i < d; ++i) {
       for (int j = 0; j < d; ++j) {
@@ -600,15 +577,15 @@ public:
       }
     }
     for (int i = 0; i < d; ++i) {
-      H[d][i]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
-      H[i][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
-      H[d+1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
-      H[i][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
+      H[d][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
+      H[i][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
+      H[d + 1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
+      H[i][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
     }
-    H[d][d]     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
-    H[d+1][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
-    H[d][d+1]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
-    H[d+1][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
+    H[d][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
+    H[d + 1][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
+    H[d][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
+    H[d + 1][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
 
     // Split l_coeff into components.
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> L;
@@ -641,178 +618,170 @@ public:
       // velocity equation.
       for (int j = 0; j < d; ++j) {
         Intrepid::FunctionSpaceTools::integrate<Real>((*H[i][j]),
-                                                      *valVelPhi_vec[j],       // L Phi
-                                                      *(feVel_->DNDdetJ(i)),   // dPhi/dx
-                                                      Intrepid::COMP_CPP,
-                                                      false);
+                                                      *valVelPhi_vec[j], // L Phi
+                                                      *(feVel_->DNDdetJ(i)), // dPhi/dx
+                                                      Intrepid::COMP_CPP, false);
         Intrepid::FunctionSpaceTools::integrate<Real>((*H[i][j]),
-                                                      *(feVel_->DNDdetJ(j)),   // dPhi/dx
-                                                      *valVelPhi_vec[i],       // L Phi
-                                                      Intrepid::COMP_CPP,
-                                                      true);
+                                                      *(feVel_->DNDdetJ(j)), // dPhi/dx
+                                                      *valVelPhi_vec[i], // L Phi
+                                                      Intrepid::COMP_CPP, true);
       }
-      Intrepid::FunctionSpaceTools::integrate<Real>((*H[i][d+1]),
-                                                    *valHeatVelPhi,          // L Phi
-                                                    *(feThr_->DNDdetJ(i)),   // dPhi/dx
-                                                    Intrepid::COMP_CPP,
-                                                    false);
+      Intrepid::FunctionSpaceTools::integrate<Real>((*H[i][d + 1]),
+                                                    *valHeatVelPhi, // L Phi
+                                                    *(feThr_->DNDdetJ(i)), // dPhi/dx
+                                                    Intrepid::COMP_CPP, false);
       // Thermal equation.
-      Intrepid::FunctionSpaceTools::integrate<Real>((*H[d+1][i]),
-                                                    *(feThr_->DNDdetJ(i)),   // dPhi/dx
-                                                    *valHeatVelPhi,          // L Phi
-                                                    Intrepid::COMP_CPP,
-                                                    false);
+      Intrepid::FunctionSpaceTools::integrate<Real>((*H[d + 1][i]),
+                                                    *(feThr_->DNDdetJ(i)), // dPhi/dx
+                                                    *valHeatVelPhi, // L Phi
+                                                    Intrepid::COMP_CPP, false);
     }
 
     // Combine the Hessians.
     fieldHelper_->combineFieldCoeff(hess, H);
-
   }
 
-  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_12): Hessian is zero.");
   }
 
-  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_13): Hessian is zero.");
   }
 
-  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_21): Hessian is zero.");
   }
 
-  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_22): Hessian is zero.");
   }
 
-  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_23): Hessian is zero.");
   }
 
-  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_31): Hessian is zero.");
   }
 
-  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_32): Hessian is zero.");
   }
 
-  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (PDE_ThermalFluids::Hessian_33): Hessian is zero.");
   }
 
-  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
+  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) {
     // Retrieve dimensions.
-    const int c  = feVel_->gradN()->dimension(0);
+    const int c = feVel_->gradN()->dimension(0);
     const int fv = feVel_->gradN()->dimension(1);
     const int fp = fePrs_->gradN()->dimension(1);
     const int fh = feThr_->gradN()->dimension(1);
-    const int d  = feVel_->gradN()->dimension(3);
- 
+    const int d = feVel_->gradN()->dimension(3);
+
     // Initialize jacobians.
-    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d+2);
-    for (int i = 0; i < d+2; ++i) {
-      J[i].resize(d+2);
+    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d + 2);
+    for (int i = 0; i < d + 2; ++i) {
+      J[i].resize(d + 2);
     }
     for (int i = 0; i < d; ++i) {
       for (int j = 0; j < d; ++j) {
         J[i][j] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fv);
       }
-      J[d][i]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
-      J[i][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
-      J[d+1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
-      J[i][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
+      J[d][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
+      J[i][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
+      J[d + 1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
+      J[i][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
     }
-    J[d][d]     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
-    J[d+1][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
-    J[d][d+1]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
-    J[d+1][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
+    J[d][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
+    J[d + 1][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
+    J[d][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
+    J[d + 1][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
 
     for (int i = 0; i < d; ++i) {
       *(J[i][i]) = *(feVel_->stiffMat());
-      Intrepid::RealSpaceTools<Real>::add(*(J[i][i]),*(feVel_->massMat()));
+      Intrepid::RealSpaceTools<Real>::add(*(J[i][i]), *(feVel_->massMat()));
     }
     *(J[d][d]) = *(fePrs_->massMat());
-    *(J[d+1][d+1]) = *(feThr_->stiffMat());
-    Intrepid::RealSpaceTools<Real>::add(*(J[d+1][d+1]),*(feThr_->massMat()));
+    *(J[d + 1][d + 1]) = *(feThr_->stiffMat());
+    Intrepid::RealSpaceTools<Real>::add(*(J[d + 1][d + 1]), *(feThr_->massMat()));
 
     // Combine the jacobians.
     fieldHelper_->combineFieldCoeff(riesz, J);
   }
 
-  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
+  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) {
     // Retrieve dimensions.
-    const int c  = feVel_->gradN()->dimension(0);
+    const int c = feVel_->gradN()->dimension(0);
     const int fv = feVel_->gradN()->dimension(1);
     const int fp = fePrs_->gradN()->dimension(1);
     const int fh = feThr_->gradN()->dimension(1);
-    const int d  = feVel_->gradN()->dimension(3);
- 
+    const int d = feVel_->gradN()->dimension(3);
+
     // Initialize jacobians.
-    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d+2);
-    for (int i = 0; i < d+2; ++i) {
-      J[i].resize(d+2);
+    std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J(d + 2);
+    for (int i = 0; i < d + 2; ++i) {
+      J[i].resize(d + 2);
     }
     for (int i = 0; i < d; ++i) {
       for (int j = 0; j < d; ++j) {
         J[i][j] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fv);
       }
-      J[d][i]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
-      J[i][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
-      J[d+1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
-      J[i][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
+      J[d][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fv);
+      J[i][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fp);
+      J[d + 1][i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fv);
+      J[i][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fv, fh);
     }
-    J[d][d]     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
-    J[d+1][d]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
-    J[d][d+1]   = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
-    J[d+1][d+1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
-
+    J[d][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fp);
+    J[d + 1][d] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fp);
+    J[d][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fp, fh);
+    J[d + 1][d + 1] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fh, fh);
 
     for (int i = 0; i < d; ++i) {
       *(J[i][i]) = *(feVel_->massMat());
     }
     *(J[d][d]) = *(fePrs_->massMat());
-    *(J[d+1][d+1]) = *(feThr_->massMat());
+    *(J[d + 1][d + 1]) = *(feThr_->massMat());
 
     // Combine the jacobians.
     fieldHelper_->combineFieldCoeff(riesz, J);
   }
 
-  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields() {
-    return basisPtrs_;
-  }
+  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields() { return basisPtrs_; }
 
   void setCellNodes(const ROL::Ptr<Intrepid::FieldContainer<Real>> &volCellNodes,
                     const std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &bdryCellNodes,
@@ -821,9 +790,9 @@ public:
     bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
     // Finite element definition.
-    feVel_ = ROL::makePtr<FE<Real>>(volCellNodes,basisPtrVel_,cellCub_);
-    fePrs_ = ROL::makePtr<FE<Real>>(volCellNodes,basisPtrPrs_,cellCub_);
-    feThr_ = ROL::makePtr<FE<Real>>(volCellNodes,basisPtrThr_,cellCub_);
+    feVel_ = ROL::makePtr<FE<Real>>(volCellNodes, basisPtrVel_, cellCub_);
+    fePrs_ = ROL::makePtr<FE<Real>>(volCellNodes, basisPtrPrs_, cellCub_);
+    feThr_ = ROL::makePtr<FE<Real>>(volCellNodes, basisPtrThr_, cellCub_);
     // Get boundary degrees of freedom.
     fvidx_ = feVel_->getBoundaryDofs();
     fpidx_ = fePrs_->getBoundaryDofs();
@@ -840,34 +809,26 @@ public:
       feThrBdry_[i].resize(numLocSides);
       for (int j = 0; j < numLocSides; ++j) {
         if (bdryCellNodes[i][j] != ROL::nullPtr) {
-          feVelBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j],basisPtrVel_,bdryCub_,j);
-          fePrsBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j],basisPtrPrs_,bdryCub_,j);
-          feThrBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j],basisPtrThr_,bdryCub_,j);
+          feVelBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j], basisPtrVel_, bdryCub_, j);
+          fePrsBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j], basisPtrPrs_, bdryCub_, j);
+          feThrBdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes[i][j], basisPtrThr_, bdryCub_, j);
         }
       }
     }
   }
 
-  void setFieldPattern(const std::vector<std::vector<int>> & fieldPattern) {
+  void setFieldPattern(const std::vector<std::vector<int>> &fieldPattern) {
     fieldPattern_ = fieldPattern;
     fieldHelper_ = ROL::makePtr<FieldHelper<Real>>(numFields_, numDofs_, numFieldDofs_, fieldPattern_);
   }
 
-  const ROL::Ptr<Intrepid::FieldContainer<Real> > getCellNodes(void) const {
-    return volCellNodes_;
-  }
+  const ROL::Ptr<Intrepid::FieldContainer<Real>> getCellNodes(void) const { return volCellNodes_; }
 
-  const ROL::Ptr<FE<Real>> getVelocityFE(void) const {
-    return feVel_;
-  }
+  const ROL::Ptr<FE<Real>> getVelocityFE(void) const { return feVel_; }
 
-  const ROL::Ptr<FE<Real>> getPressureFE(void) const {
-    return fePrs_;
-  }
+  const ROL::Ptr<FE<Real>> getPressureFE(void) const { return fePrs_; }
 
-  const ROL::Ptr<FE<Real>> getThermalFE(void) const {
-    return feThr_;
-  }
+  const ROL::Ptr<FE<Real>> getThermalFE(void) const { return feThr_; }
 
   const std::vector<std::vector<int>> getBdryCellLocIds(const int sideset = -1) const {
     int side = (sideset < 0 ? 4 : sideset);
@@ -889,42 +850,32 @@ public:
     return feThrBdry_[side];
   }
 
-  const ROL::Ptr<FieldHelper<Real>> getFieldHelper(void) const {
-    return fieldHelper_;
-  }
+  const ROL::Ptr<FieldHelper<Real>> getFieldHelper(void) const { return fieldHelper_; }
 
 private:
-  Real ReynoldsNumber(void) const {
-    return Re_;
-  }
+  Real ReynoldsNumber(void) const { return Re_; }
 
-  Real PrandtlNumber(void) const {
-    return Pr_;
-  }
+  Real PrandtlNumber(void) const { return Pr_; }
 
-  Real GrashofNumber(void) const {
-    return Gr_;
-  }
-  
-  Real ThicknessNumber(const std::vector<Real> &x, const int sideset) const {
-    return h_;
-  }
+  Real GrashofNumber(void) const { return Gr_; }
+
+  Real ThicknessNumber(const std::vector<Real> &x, const int sideset) const { return h_; }
 
   Real viscosityFunc(const std::vector<Real> &x) const {
     Real ReynoldsNum = ReynoldsNumber();
-    return static_cast<Real>(1)/ReynoldsNum;
+    return static_cast<Real>(1) / ReynoldsNum;
   }
 
   Real conductivityFunc(const std::vector<Real> &x) const {
     Real ReynoldsNum = ReynoldsNumber();
     Real PrandtlNum = PrandtlNumber();
-    return static_cast<Real>(1)/(ReynoldsNum*PrandtlNum);
+    return static_cast<Real>(1) / (ReynoldsNum * PrandtlNum);
   }
 
   Real gravityFunc(const std::vector<Real> &x) const {
     Real ReynoldsNum = ReynoldsNumber();
     Real GrashofNum = GrashofNumber();
-    return grav_*GrashofNum/(ReynoldsNum*ReynoldsNum);
+    return grav_ * GrashofNum / (ReynoldsNum * ReynoldsNum);
   }
 
   Real thermalRobinFunc(const std::vector<Real> &x, const int sideset) const {
@@ -940,13 +891,13 @@ private:
     std::vector<Real> pt(d);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        for ( int k = 0; k < d; ++k) {
-          pt[k] = (*feVel_->cubPts())(i,j,k);
+        for (int k = 0; k < d; ++k) {
+          pt[k] = (*feVel_->cubPts())(i, j, k);
         }
         // Compute spatially dependent coefficients
-        (*nu)(i,j)    = viscosityFunc(pt);
-        (*grav)(i,j)  = gravityFunc(pt);
-        (*kappa)(i,j) = conductivityFunc(pt);
+        (*nu)(i, j) = viscosityFunc(pt);
+        (*grav)(i, j) = gravityFunc(pt);
+        (*kappa)(i, j) = conductivityFunc(pt);
       }
     }
   }
@@ -965,19 +916,18 @@ private:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          x[k] = (*feThrBdry_[sideset][locSideId]->cubPts())(i,j,k);
+          x[k] = (*feThrBdry_[sideset][locSideId]->cubPts())(i, j, k);
         }
         h = thermalRobinFunc(x, sideset);
         if (deriv == 0) {
-          (*robin)(i,j) = (sideset==0||sideset==2 ? h*(*u)(i,j)
-                         :(sideset==4 ? h*((*u)(i,j)-Tcyl_)
-                         : zero));
+          (*robin)(i, j) =
+              (sideset == 0 || sideset == 2 ? h * (*u)(i, j) : (sideset == 4 ? h * ((*u)(i, j) - Tcyl_) : zero));
         }
-        else if ( deriv == 1 ) {
-          (*robin)(i,j) = (sideset==0||sideset==2||sideset==4 ? h : zero);
+        else if (deriv == 1) {
+          (*robin)(i, j) = (sideset == 0 || sideset == 2 || sideset == 4 ? h : zero);
         }
         else {
-          (*robin)(i,j) = zero;
+          (*robin)(i, j) = zero;
         }
       }
     }
@@ -993,26 +943,23 @@ private:
     const int p = pres->dimension(1);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        if ( sideset==1 ) {
-          (*robin)(i,j) = (deriv==0 ? (*pres)(i,j)
-                        : (deriv==1 ? one : zero));
+        if (sideset == 1) {
+          (*robin)(i, j) = (deriv == 0 ? (*pres)(i, j) : (deriv == 1 ? one : zero));
         }
         else {
-          (*robin)(i,j) = zero;
+          (*robin)(i, j) = zero;
         }
       }
     }
   }
 
-  ROL::Ptr<Intrepid::FieldContainer<Real>> getThermalBoundaryCoeff(
-      const Intrepid::FieldContainer<Real> & cell_coeff,
-      int sideSet, int cell) const {
+  ROL::Ptr<Intrepid::FieldContainer<Real>>
+  getThermalBoundaryCoeff(const Intrepid::FieldContainer<Real> &cell_coeff, int sideSet, int cell) const {
     std::vector<int> bdryCellLocId = bdryCellLocIds_[sideSet][cell];
     const int numCellsSide = bdryCellLocId.size();
     const int f = basisPtrThr_->getCardinality();
-    
-    ROL::Ptr<Intrepid::FieldContainer<Real >> bdry_coeff
-      = ROL::makePtr<Intrepid::FieldContainer<Real >>(numCellsSide, f);
+
+    ROL::Ptr<Intrepid::FieldContainer<Real>> bdry_coeff = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
     for (int i = 0; i < numCellsSide; ++i) {
       for (int j = 0; j < f; ++j) {
         (*bdry_coeff)(i, j) = cell_coeff(bdryCellLocId[i], j);
@@ -1021,15 +968,13 @@ private:
     return bdry_coeff;
   }
 
-  ROL::Ptr<Intrepid::FieldContainer<Real>> getVelocityBoundaryCoeff(
-      const Intrepid::FieldContainer<Real> & cell_coeff,
-      int sideSet, int cell) const {
+  ROL::Ptr<Intrepid::FieldContainer<Real>>
+  getVelocityBoundaryCoeff(const Intrepid::FieldContainer<Real> &cell_coeff, int sideSet, int cell) const {
     std::vector<int> bdryCellLocId = bdryCellLocIds_[sideSet][cell];
     const int numCellsSide = bdryCellLocId.size();
     const int f = basisPtrVel_->getCardinality();
-    
-    ROL::Ptr<Intrepid::FieldContainer<Real >> bdry_coeff
-      = ROL::makePtr<Intrepid::FieldContainer<Real >>(numCellsSide, f);
+
+    ROL::Ptr<Intrepid::FieldContainer<Real>> bdry_coeff = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
     for (int i = 0; i < numCellsSide; ++i) {
       for (int j = 0; j < f; ++j) {
         (*bdry_coeff)(i, j) = cell_coeff(bdryCellLocId[i], j);
@@ -1038,15 +983,13 @@ private:
     return bdry_coeff;
   }
 
-  ROL::Ptr<Intrepid::FieldContainer<Real>> getPressureBoundaryCoeff(
-      const Intrepid::FieldContainer<Real> & cell_coeff,
-      int sideSet, int cell) const {
+  ROL::Ptr<Intrepid::FieldContainer<Real>>
+  getPressureBoundaryCoeff(const Intrepid::FieldContainer<Real> &cell_coeff, int sideSet, int cell) const {
     std::vector<int> bdryCellLocId = bdryCellLocIds_[sideSet][cell];
     const int numCellsSide = bdryCellLocId.size();
     const int f = basisPtrPrs_->getCardinality();
-    
-    ROL::Ptr<Intrepid::FieldContainer<Real >> bdry_coeff
-      = ROL::makePtr<Intrepid::FieldContainer<Real >>(numCellsSide, f);
+
+    ROL::Ptr<Intrepid::FieldContainer<Real>> bdry_coeff = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
     for (int i = 0; i < numCellsSide; ++i) {
       for (int j = 0; j < f; ++j) {
         (*bdry_coeff)(i, j) = cell_coeff(bdryCellLocId[i], j);

@@ -24,11 +24,11 @@ template<class Real, class DeviceType>
 class Traction {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
-  using basis_ptr   = Intrepid2::BasisPtr<DeviceType, Real, Real>;
-  using fe_type     = FE<Real,DeviceType>;
-  using fst         = Intrepid2::FunctionSpaceTools<DeviceType>;
-  using ct          = Intrepid2::CellTools<DeviceType>;
-  using rst         = Intrepid2::RealSpaceTools<DeviceType>;
+  using basis_ptr = Intrepid2::BasisPtr<DeviceType, Real, Real>;
+  using fe_type = FE<Real, DeviceType>;
+  using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
+  using ct = Intrepid2::CellTools<DeviceType>;
+  using rst = Intrepid2::RealSpaceTools<DeviceType>;
 
 private:
   std::vector<int> sidesets_, sideids_;
@@ -39,9 +39,7 @@ private:
   int dim_, offset_;
 
 protected:
-  Real DegreesToRadians(Real deg) const {
-    return deg * static_cast<Real>(M_PI) / static_cast<Real>(180);
-  }
+  Real DegreesToRadians(Real deg) const { return deg * static_cast<Real>(M_PI) / static_cast<Real>(180); }
 
 public:
   virtual ~Traction() {}
@@ -49,9 +47,10 @@ public:
   Traction(void) {};
 
   Traction(int dim) : dim_(dim) {
-    TEUCHOS_TEST_FOR_EXCEPTION(dim > 3 || dim < 2, std::invalid_argument,
-      ">>> PDE-OPT/published/NonsmoothTR_BaraldiKouri2022/src/traction.hpp: Problem dimension is not 2 or 3!");
-    if (dim==2) {
+    TEUCHOS_TEST_FOR_EXCEPTION(
+        dim > 3 || dim < 2, std::invalid_argument,
+        ">>> PDE-OPT/published/NonsmoothTR_BaraldiKouri2022/src/traction.hpp: Problem dimension is not 2 or 3!");
+    if (dim == 2) {
       offset_ = 0;
       sidesets_.push_back(2);
       sideids_.push_back(0);
@@ -69,57 +68,53 @@ public:
     }
 
     int polarSize = loadPolar_.size();
-    for (int i=0; i<polarSize; ++i)
+    for (int i = 0; i < polarSize; ++i)
       loadPolar_[i] = DegreesToRadians(loadPolar_[i]);
 
     int azimuthSize = loadAzimuth_.size();
-    for (int i=0; i<azimuthSize; ++i)
+    for (int i = 0; i < azimuthSize; ++i)
       loadAzimuth_[i] = DegreesToRadians(loadAzimuth_[i]);
   }
 
-  bool isNull(void) const {
-    return (sidesets_.size()==0);
-  }
+  bool isNull(void) const { return (sidesets_.size() == 0); }
 
   void setCellNodes(const std::vector<std::vector<scalar_view>> &bdryCellNodes,
                     const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds) {
-    bdryCellNodes_  = bdryCellNodes;
+    bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
   }
 
-  virtual Real evaluate(const int                dir,
-                        const int                sideset,
-                        const std::vector<Real> &param) const {
-//    const int numSideSets = sidesets_.size();
-    const int paramSize   = param.size();
+  virtual Real evaluate(const int dir, const int sideset, const std::vector<Real> &param) const {
+    //    const int numSideSets = sidesets_.size();
+    const int paramSize = param.size();
     Real val(0);
     Real loadMagNoise(0), loadAngNoise0(0);
-    if (paramSize > 0 + dim_*sideset)
-      loadMagNoise  = param[offset_ + 0 + dim_*sideset];
-    if (paramSize > 1 + dim_*sideset)
-      loadAngNoise0 = DegreesToRadians(param[offset_ + 1 + dim_*sideset]);
+    if (paramSize > 0 + dim_ * sideset)
+      loadMagNoise = param[offset_ + 0 + dim_ * sideset];
+    if (paramSize > 1 + dim_ * sideset)
+      loadAngNoise0 = DegreesToRadians(param[offset_ + 1 + dim_ * sideset]);
     const Real loadMagnitude = loadMagnitude_[sideset] + loadMagNoise;
-    const Real loadAngle0    = loadPolar_[sideset]     + loadAngNoise0;
+    const Real loadAngle0 = loadPolar_[sideset] + loadAngNoise0;
 
-    if (dim_==2) {
-      if (dir==0)
-        val = loadMagnitude*std::cos(loadAngle0);
-      if (dir==1)
-        val = loadMagnitude*std::sin(loadAngle0);
+    if (dim_ == 2) {
+      if (dir == 0)
+        val = loadMagnitude * std::cos(loadAngle0);
+      if (dir == 1)
+        val = loadMagnitude * std::sin(loadAngle0);
     }
-    if (dim_==3) {
+    if (dim_ == 3) {
       Real loadAngNoise1(0);
-      if (paramSize > 2 + dim_*sideset) {
-        loadAngNoise1 = DegreesToRadians(param[offset_ + 2 + dim_*sideset]);
+      if (paramSize > 2 + dim_ * sideset) {
+        loadAngNoise1 = DegreesToRadians(param[offset_ + 2 + dim_ * sideset]);
       }
       const Real loadAngle1 = loadAzimuth_[sideset] + loadAngNoise1;
 
-      if (dir==0)
-        val = loadMagnitude*std::sin(loadAngle0)*std::cos(loadAngle1);
-      if (dir==1)
-        val = loadMagnitude*std::sin(loadAngle0)*std::sin(loadAngle1);
-      if (dir==2)
-        val = loadMagnitude*std::cos(loadAngle0);
+      if (dir == 0)
+        val = loadMagnitude * std::sin(loadAngle0) * std::cos(loadAngle1);
+      if (dir == 1)
+        val = loadMagnitude * std::sin(loadAngle0) * std::sin(loadAngle1);
+      if (dir == 2)
+        val = loadMagnitude * std::cos(loadAngle0);
     }
     return val;
   }
@@ -144,7 +139,7 @@ public:
               traction[sidesets_[i]][j][k] = scalar_view("traction", numCellsSide, numCubPerSide);
               for (int c = 0; c < numCellsSide; ++c) {
                 for (int p = 0; p < numCubPerSide; ++p)
-                  (traction[sidesets_[i]][j][k])(c,p) = scale*evaluate(k,i,param);
+                  (traction[sidesets_[i]][j][k])(c, p) = scale * evaluate(k, i, param);
               }
             }
           }
@@ -170,15 +165,15 @@ public:
               scalar_view traction("traction", numCellsSide, numCubPerSide);
               for (int c = 0; c < numCellsSide; ++c) {
                 for (int p = 0; p < numCubPerSide; ++p)
-                  traction(c,p) = scale*evaluate(k,i,param);
+                  traction(c, p) = scale * evaluate(k, i, param);
               }
               scalar_view tractionResidual("tractionResidual", numCellsSide, nf);
-              fst::integrate(tractionResidual,traction,fe[sidesets_[i]][j]->NdetJ(),false);
+              fst::integrate(tractionResidual, traction, fe[sidesets_[i]][j]->NdetJ(), false);
               // Add traction residual to volume residual
               for (int l = 0; l < numCellsSide; ++l) {
                 int cidx = bdryCellLocIds_[sidesets_[i]][j][l];
                 for (int m = 0; m < nf; ++m)
-                  (R[k])(cidx,m) += tractionResidual(l,m);
+                  (R[k])(cidx, m) += tractionResidual(l, m);
               }
             }
           }

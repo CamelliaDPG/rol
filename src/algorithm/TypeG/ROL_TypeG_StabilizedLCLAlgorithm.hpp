@@ -68,37 +68,36 @@ private:
   using TypeG::Algorithm<Real>::status_;
   using TypeG::Algorithm<Real>::proj_;
 
-  void initialize(Vector<Real>           &x,
-                  const Vector<Real>     &g,
-                  const Vector<Real>     &l,
-                  const Vector<Real>     &c,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  const Vector<Real> &l,
+                  const Vector<Real> &c,
                   ElasticObjective<Real> &alobj,
-                  BoundConstraint<Real>  &bnd,
-                  Constraint<Real>       &con,
-                  std::ostream           &outStream = std::cout);
+                  BoundConstraint<Real> &bnd,
+                  Constraint<Real> &con,
+                  std::ostream &outStream = std::cout);
 
 public:
 
   StabilizedLCLAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   using TypeG::Algorithm<Real>::run;
-  virtual void run( Problem<Real> &problem,
-                    std::ostream  &outStream = std::cout) override;
+  virtual void run(Problem<Real> &problem, std::ostream &outStream = std::cout) override;
 
-  virtual void run( Vector<Real>          &x,
-                    const Vector<Real>    &g,
-                    Objective<Real>       &obj,
-                    BoundConstraint<Real> &bnd,
-                    Constraint<Real>      &econ,
-                    Vector<Real>          &emul,
-                    const Vector<Real>    &eres,
-                    std::ostream          &outStream = std::cout) override;
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   BoundConstraint<Real> &bnd,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   const Vector<Real> &eres,
+                   std::ostream &outStream = std::cout) override;
 
-  virtual void writeHeader( std::ostream& os ) const override;
+  virtual void writeHeader(std::ostream &os) const override;
 
-  virtual void writeName( std::ostream& os ) const override;
+  virtual void writeName(std::ostream &os) const override;
 
-  virtual void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  virtual void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeG::StabilizedLCLAlgorithm
 

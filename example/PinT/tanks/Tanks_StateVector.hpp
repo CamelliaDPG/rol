@@ -26,7 +26,8 @@ using std::setw;
 using std::endl;
 
 // Forward declaration
-template<typename> class ControlVector;
+template<typename>
+class ControlVector;
 
 template<typename Real>
 class StateVector : public ROL::StdVector<Real> {
@@ -35,67 +36,60 @@ public:
 
 private:
   ROL::Ptr<vector<Real>> vec_;
-  size_type rows_,cols_, N_;
+  size_type rows_, cols_, N_;
   string name_;
 
 public:
   using ROL::StdVector<Real>::getVector;
 
-  StateVector( const ROL::Ptr<vector<Real>>& vec, size_type rows, 
-              size_type cols, const string& name="anonynous" ) : 
-    ROL::StdVector<Real>(vec), vec_(vec), rows_(rows), cols_(cols), N_(rows*cols), name_(name) {
+  StateVector(const ROL::Ptr<vector<Real>> &vec, size_type rows, size_type cols, const string &name = "anonynous")
+      : ROL::StdVector<Real>(vec), vec_(vec), rows_(rows), cols_(cols), N_(rows * cols), name_(name) {}
+
+  StateVector(size_type rows, size_type cols, const string &name = "anonynous")
+      : StateVector(ROL::makePtr<vector<Real>>(3 * rows * cols), rows, cols, name) {}
+
+  static ROL::Ptr<StateVector> create(ROL::ParameterList &pl, const string &name = "anonymous") {
+    auto nrows = static_cast<size_type>(pl.get("Number of Rows", 3));
+    auto ncols = static_cast<size_type>(pl.get("Number of Columns", 3));
+    return ROL::makePtr<StateVector>(nrows, ncols, name);
   }
 
-  StateVector( size_type rows, size_type cols, const string& name="anonynous" ) : 
-    StateVector(ROL::makePtr<vector<Real>>(3*rows*cols),rows,cols,name) { 
-  }
+  ROL::Ptr<ROL::Vector<Real>> clone() const { return ROL::makePtr<StateVector>(rows_, cols_, "clone of " + name_); }
 
-  static ROL::Ptr<StateVector> create( ROL::ParameterList& pl, const string& name="anonymous" ) {
-    auto nrows  = static_cast<size_type>( pl.get("Number of Rows",3) );
-    auto ncols  = static_cast<size_type>( pl.get("Number of Columns",3) );
-    return ROL::makePtr<StateVector>( nrows, ncols, name );
-  }
+  ROL::Ptr<StateVector<Real>> clone(const string &name) const { return ROL::makePtr<StateVector>(rows_, cols_, name); }
 
-  ROL::Ptr<ROL::Vector<Real>> clone() const { 
-    return ROL::makePtr<StateVector>( rows_, cols_, "clone of " + name_ ); 
-  }
+  Real &h(size_type i, size_type j) { return vec_->at(cols_ * i + j); }
 
-  ROL::Ptr<StateVector<Real>> clone( const string& name ) const { 
-    return ROL::makePtr<StateVector>( rows_, cols_, name ); 
-  }
+  const Real &h(size_type i, size_type j) const { return vec_->at(cols_ * i + j); }
 
-  Real& h( size_type i, size_type j ) { return vec_->at(cols_*i+j); }
+  Real &Qin(size_type i, size_type j) { return vec_->at(cols_ * i + j + N_); }
+  const Real &Qin(size_type i, size_type j) const { return vec_->at(cols_ * i + j + N_); }
 
-  const Real& h( size_type i, size_type j ) const { return vec_->at(cols_*i+j); }
-
-  Real& Qin( size_type i, size_type j ) { return vec_->at(cols_*i+j+N_); }
-  const Real& Qin( size_type i, size_type j ) const { return vec_->at(cols_*i+j+N_); }
-
-  Real& Qout( size_type i, size_type j ) { return vec_->at(cols_*i+j+2*N_); }
-  const Real& Qout( size_type i, size_type j ) const { return vec_->at(cols_*i+j+2*N_); }
+  Real &Qout(size_type i, size_type j) { return vec_->at(cols_ * i + j + 2 * N_); }
+  const Real &Qout(size_type i, size_type j) const { return vec_->at(cols_ * i + j + 2 * N_); }
 
   using ROL::StdVector<Real>::axpy;
   using ROL::StdVector<Real>::set;
 
-  void set( const StateVector& x, size_type begin, size_type xbegin );
-  void set( const ControlVector<Real>& x, size_type begin );
-  void axpy( Real alpha, const StateVector& x, size_type begin, size_type xbegin );
-  void axpy( Real alpha, const ControlVector<Real>& x, size_type begin );
-  void hadamard( const StateVector& x, size_type begin, size_type xbegin );
-  void hadamard( const ControlVector<Real>& x, size_type begin );
+  void set(const StateVector &x, size_type begin, size_type xbegin);
+  void set(const ControlVector<Real> &x, size_type begin);
+  void axpy(Real alpha, const StateVector &x, size_type begin, size_type xbegin);
+  void axpy(Real alpha, const ControlVector<Real> &x, size_type begin);
+  void hadamard(const StateVector &x, size_type begin, size_type xbegin);
+  void hadamard(const ControlVector<Real> &x, size_type begin);
 
-  void print( ostream& os ) const {
-    auto& u = *vec_;
+  void print(ostream &os) const {
+    auto &u = *vec_;
     os << endl << name_ << endl;
-    os << setw(5) << "row" << setw(5) << "col" << setw(7) << "   |   " << 
-          setw(18) << "h"  << setw(18) << "Qin" << setw(18) << "Qout" << endl;
-    os << string(13,'-') + '+' + string(60,'-') << endl;
+    os << setw(5) << "row" << setw(5) << "col" << setw(7) << "   |   " << setw(18) << "h" << setw(18) << "Qin"
+       << setw(18) << "Qout" << endl;
+    os << string(13, '-') + '+' + string(60, '-') << endl;
 
-    for( size_type i=0; i<rows_; ++i ) {
-      for( size_type j=0; j<cols_; ++j ) {
-        size_type k = cols_*i+j;
-        os << setw(5)  << i << setw(5) << j << setw(7) << "   |   " << 
-              setw(18) << u[k] << setw(18) << u[k+N_] << setw(18) << u[k+2*N_] << endl;
+    for (size_type i = 0; i < rows_; ++i) {
+      for (size_type j = 0; j < cols_; ++j) {
+        size_type k = cols_ * i + j;
+        os << setw(5) << i << setw(5) << j << setw(7) << "   |   " << setw(18) << u[k] << setw(18) << u[k + N_]
+           << setw(18) << u[k + 2 * N_] << endl;
       }
     }
   }
@@ -103,23 +97,23 @@ public:
 
 //------------------------------------------------------------------------------
 
-template<typename Real> 
-inline StateVector<Real>& to_state( ROL::Vector<Real>& x ) {
-  return dynamic_cast<StateVector<Real>&>(x);
+template<typename Real>
+inline StateVector<Real> &to_state(ROL::Vector<Real> &x) {
+  return dynamic_cast<StateVector<Real> &>(x);
 }
 
-template<typename Real> 
-inline const StateVector<Real>& to_state( const ROL::Vector<Real>& x ) {
-  return dynamic_cast<const StateVector<Real>&>(x);
+template<typename Real>
+inline const StateVector<Real> &to_state(const ROL::Vector<Real> &x) {
+  return dynamic_cast<const StateVector<Real> &>(x);
 }
 
-template<typename Real> 
-inline const ROL::Ptr<StateVector<Real>>& to_state( const ROL::Ptr<ROL::Vector<Real>>& x ) {
+template<typename Real>
+inline const ROL::Ptr<StateVector<Real>> &to_state(const ROL::Ptr<ROL::Vector<Real>> &x) {
   return ROL::dynamicPtrCast<StateVector<Real>>(x);
 }
 
-template<typename Real> 
-inline const ROL::Ptr<const StateVector<Real>>& to_state( const ROL::Ptr<const ROL::Vector<Real>>& x ) {
+template<typename Real>
+inline const ROL::Ptr<const StateVector<Real>> &to_state(const ROL::Ptr<const ROL::Vector<Real>> &x) {
   return ROL::dynamicPtrCast<const StateVector<Real>>(x);
 }
 
@@ -127,8 +121,6 @@ inline const ROL::Ptr<const StateVector<Real>>& to_state( const ROL::Ptr<const R
 
 } // namespace Tanks
 
-
 #include "Tanks_StateVector_Impl.hpp"
 
 #endif // TANKS_STATEVECTOR_HPP
-

@@ -16,20 +16,16 @@
 
 #include <iostream>
 
-
 int main(int argc, char *argv[]) {
 
-  
-  
-
-  using RealT = double; 
+  using RealT = double;
   using E3V = ROL::Eigen3Vector<RealT>;
-  using EigenVector = Eigen::Matrix<RealT,Eigen::Dynamic,1>;
- 
+  using EigenVector = Eigen::Matrix<RealT, Eigen::Dynamic, 1>;
+
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -37,7 +33,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   auto errtol = ROL::ROL_THRESHOLD<RealT>();
 
@@ -47,22 +43,21 @@ int main(int argc, char *argv[]) {
 
     int dim = 10;
 
-    auto x_ptr = ROL::makePtr<EigenVector>(dim);   
-    auto y_ptr = ROL::makePtr<EigenVector>(dim);   
-    auto z_ptr = ROL::makePtr<EigenVector>(dim);   
+    auto x_ptr = ROL::makePtr<EigenVector>(dim);
+    auto y_ptr = ROL::makePtr<EigenVector>(dim);
+    auto z_ptr = ROL::makePtr<EigenVector>(dim);
 
     E3V x(x_ptr);
     E3V y(y_ptr);
-    E3V z(z_ptr); 
+    E3V z(z_ptr);
 
     //std::cout << x.dimension() << std::endl;
 
-
     RealT left = -1e0, right = 1e0;
 
-    ROL::RandomizeVector(x, left, right );
-    ROL::RandomizeVector(y, left, right );
-    ROL::RandomizeVector(z, left, right );
+    ROL::RandomizeVector(x, left, right);
+    ROL::RandomizeVector(y, left, right);
+    ROL::RandomizeVector(z, left, right);
 
     // Standard tests.
     auto consistency = x.checkVector(y, z, true, *outStream);
@@ -76,23 +71,23 @@ int main(int argc, char *argv[]) {
     auto zp = x.basis(0);
     auto znorm = zp->norm();
     *outStream << "Norm of ROL::Vector z (first basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
     // set x to middle basis vector
-    zp = x.basis(dim/2);
+    zp = x.basis(dim / 2);
     znorm = zp->norm();
     *outStream << "\nNorm of ROL::Vector z ('middle' basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
     // set x to last basis vector
-    zp = x.basis(dim-1);
+    zp = x.basis(dim - 1);
     znorm = zp->norm();
     *outStream << "\nNorm of ROL::Vector z (last basis vector): " << znorm << "\n";
-    if ( std::abs(znorm-1.0) > errtol ) {
+    if (std::abs(znorm - 1.0) > errtol) {
       *outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     };
@@ -103,9 +98,8 @@ int main(int argc, char *argv[]) {
     if (checkvec.norm() > 0.0) {
       errorFlag++;
     }
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -116,6 +110,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

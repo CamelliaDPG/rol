@@ -20,67 +20,65 @@ namespace details {
 
 using std::vector;
 
-template<typename Real> 
+template<typename Real>
 class TankState {
 public:
-  using Vector        = vector<Real>;
-  using Matrix        = LowerBandedMatrix<Real>;
-  using StateVector   = TankStateVector<Real>;
+  using Vector = vector<Real>;
+  using Matrix = LowerBandedMatrix<Real>;
+  using StateVector = TankStateVector<Real>;
   using ControlVector = TankControlVector<Real>;
 
-  using size_type  = typename vector<Real>::size_type;
-   
-  TankState( ROL::ParameterList& pl );
+  using size_type = typename vector<Real>::size_type;
 
-  void solve( StateVector& c, StateVector& u_new, 
-              const StateVector& u_old, const ControlVector& z ) const;
+  TankState(ROL::ParameterList &pl);
 
-  void value( StateVector& c, const StateVector& u_old, 
-              const StateVector& u_new, const ControlVector& z ) const;
- 
-  void applyJacobian_1_old( StateVector& jv, const StateVector& v_old ) const;
-  void applyJacobian_1_new( StateVector& jv, const StateVector& v_old ) const;
-  void applyInverseJacobian_1_new( StateVector& ijv, const StateVector& v_new ) const;
-  void applyAdjointJacobian_1_old( StateVector& ajv, const StateVector& v_old ) const;
-  void applyAdjointJacobian_1_new( StateVector& ajv, const StateVector& v_new ) const;
-  void applyInverseAdjointJacobian_1_new( StateVector& iajv, const StateVector& v_new ) const;
-  void applyJacobian_2( StateVector& jv, const ControlVector& v ) const;
-  void applyAdjointJacobian_2( ControlVector& ajv, const StateVector& v ) const;
+  void solve(StateVector &c, StateVector &u_new, const StateVector &u_old, const ControlVector &z) const;
 
-  void print_members( ostream& os ) const;
+  void value(StateVector &c, const StateVector &u_old, const StateVector &u_new, const ControlVector &z) const;
+
+  void applyJacobian_1_old(StateVector &jv, const StateVector &v_old) const;
+  void applyJacobian_1_new(StateVector &jv, const StateVector &v_old) const;
+  void applyInverseJacobian_1_new(StateVector &ijv, const StateVector &v_new) const;
+  void applyAdjointJacobian_1_old(StateVector &ajv, const StateVector &v_old) const;
+  void applyAdjointJacobian_1_new(StateVector &ajv, const StateVector &v_new) const;
+  void applyInverseAdjointJacobian_1_new(StateVector &iajv, const StateVector &v_new) const;
+  void applyJacobian_2(StateVector &jv, const ControlVector &v) const;
+  void applyAdjointJacobian_2(ControlVector &ajv, const StateVector &v) const;
+
+  void print_members(ostream &os) const;
 
 private:
-  size_type rows_;             // Number of tank rows
-  size_type cols_;             // Number of tank columns
+  size_type rows_; // Number of tank rows
+  size_type cols_; // Number of tank columns
 
   //---------- Physical Parameters ---------------------------------------------
-  Real Cv_;                    // Valve constant 
-  Real rho_;                   // Density of fluid
-  Real h0_;                    // Initial fluid level
-  Real H_;                     // Height of tanks
-  Real A_;                     // Cross-sectional area of tanks
-  Real g_;                     // Gravity constant
-  
+  Real Cv_; // Valve constant
+  Real rho_; // Density of fluid
+  Real h0_; // Initial fluid level
+  Real H_; // Height of tanks
+  Real A_; // Cross-sectional area of tanks
+  Real g_; // Gravity constant
+
   //---------- Time Discretization ---------------------------------------------
-  Real T_;                     // Total time
-  Real theta_;                 // Implicit/Explicit splitting factor
-  int  Nt_;                    // Number of Time steps
-  Real dt_;                    // Time step size
+  Real T_; // Total time
+  Real theta_; // Implicit/Explicit splitting factor
+  int Nt_; // Number of Time steps
+  Real dt_; // Time step size
 
-  size_type    Ntanks_;        // Total number of tanks 
+  size_type Ntanks_; // Total number of tanks
 
-  ControlVector p_;            // Passthrough coefficients
+  ControlVector p_; // Passthrough coefficients
   mutable StateVector scratch_;
 
-  Real         kappa_;         // Cv*rho*g
-  Real         beta_;          // dt/A
-  Real         alphaL_;        // kappa*(theta-1)
-  Real         alphaR_;        // kappa*theta
+  Real kappa_; // Cv*rho*g
+  Real beta_; // dt/A
+  Real alphaL_; // kappa*(theta-1)
+  Real alphaR_; // kappa*theta
 
   shared_ptr<Matrix> L_, R_, S_;
 
   //--------- Subvector addressing ---------------------------------------------
-  size_type  h_, Qout_, Qin_,  z_;
+  size_type h_, Qout_, Qin_, z_;
 
 }; // class TankState
 
@@ -91,4 +89,3 @@ using details::TankState;
 #include "TankState_Impl.hpp"
 
 #endif // TANKSTATE_HPP
-

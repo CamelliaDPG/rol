@@ -22,16 +22,13 @@ using Index = minitensor::Index;
 /// Function base class that defines the interface to Mini Solvers.
 ///
 template<typename T, Index N>
-class MiniTensor_BoundConstraint: public Bounds<T> {
+class MiniTensor_BoundConstraint : public Bounds<T> {
 
 public:
 
   MiniTensor_BoundConstraint() = delete;
 
-  MiniTensor_BoundConstraint(
-      MiniTensorVector<T, N> & lo,
-      MiniTensorVector<T, N> & hi
-  );
+  MiniTensor_BoundConstraint(MiniTensorVector<T, N> &lo, MiniTensorVector<T, N> &hi);
 };
 
 } // namespace ROL

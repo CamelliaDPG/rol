@@ -36,7 +36,7 @@ namespace ROL {
 template<class Real>
 class MeanSemiDeviationFromTarget : public RandVarFunctional<Real> {
 private:
-  Ptr<PlusFunction<Real> > plusFunction_;
+  Ptr<PlusFunction<Real>> plusFunction_;
   Real coeff_, target_;
 
   using RandVarFunctional<Real>::val_;
@@ -56,9 +56,9 @@ private:
   void checkInputs(void) const {
     const Real zero(0);
     ROL_TEST_FOR_EXCEPTION((coeff_ < zero), std::invalid_argument,
-      ">>> ERROR (ROL::MeanPlusSemiDeviationFromTarget): Coefficient must be positive!");
+                           ">>> ERROR (ROL::MeanPlusSemiDeviationFromTarget): Coefficient must be positive!");
     ROL_TEST_FOR_EXCEPTION(plusFunction_ == nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::MeanSemiDeviation): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::MeanSemiDeviation): PlusFunction pointer is null!");
   }
 
 public:
@@ -69,9 +69,8 @@ public:
       @param[in]     target  is the target scalar
       @param[in]     pf      is the plus function or an approximation
   */
-  MeanSemiDeviationFromTarget( const Real coeff, const Real target,
-                               const Ptr<PlusFunction<Real>> &pf )
-    : RandVarFunctional<Real>(), plusFunction_(pf), coeff_(coeff), target_(target) {
+  MeanSemiDeviationFromTarget(const Real coeff, const Real target, const Ptr<PlusFunction<Real>> &pf)
+      : RandVarFunctional<Real>(), plusFunction_(pf), coeff_(coeff), target_(target) {
     checkInputs();
   }
 
@@ -85,12 +84,11 @@ public:
       \li "Target"
       \li A sublist for plus function information.
   */
-  MeanSemiDeviationFromTarget( ROL::ParameterList &parlist )
-    : RandVarFunctional<Real>() {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("Mean Plus Semi-Deviation From Target");
+  MeanSemiDeviationFromTarget(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
+    ROL::ParameterList &list =
+        parlist.sublist("SOL").sublist("Risk Measure").sublist("Mean Plus Semi-Deviation From Target");
     // Check inputs
-    coeff_  = list.get<Real>("Coefficient");
+    coeff_ = list.get<Real>("Coefficient");
     target_ = list.get<Real>("Target");
     // Build (approximate) plus function
     plusFunction_ = makePtr<PlusFunction<Real>>(list);
@@ -98,65 +96,57 @@ public:
     checkInputs();
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real pf  = plusFunction_->evaluate(val-target_,0);
-    val_    += weight_ * (val + coeff_ * pf);
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real pf = plusFunction_->evaluate(val - target_, 0);
+    val_ += weight_ * (val + coeff_ * pf);
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real ev(0);
-    sampler.sumAll(&val_,&ev,1);
+    sampler.sumAll(&val_, &ev, 1);
     return ev;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     const Real one(1);
-    Real val = computeValue(obj,x,tol);
-    Real pf  = plusFunction_->evaluate(val-target_,1);
-    computeGradient(*dualVector_,obj,x,tol);
+    Real val = computeValue(obj, x, tol);
+    Real pf = plusFunction_->evaluate(val - target_, 1);
+    computeGradient(*dualVector_, obj, x, tol);
     g_->axpy(weight_ * (one + coeff_ * pf), *dualVector_);
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     sampler.sumAll(*g_, g);
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
+                     Real &tol) {
     const Real one(1);
-    Real val = computeValue(obj,x,tol);
-    Real pf1 = plusFunction_->evaluate(val-target_,1);
-    Real pf2 = plusFunction_->evaluate(val-target_,2);
-    Real gv  = computeGradVec(*dualVector_,obj,v,x,tol);
+    Real val = computeValue(obj, x, tol);
+    Real pf1 = plusFunction_->evaluate(val - target_, 1);
+    Real pf2 = plusFunction_->evaluate(val - target_, 2);
+    Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
     hv_->axpy(weight_ * coeff_ * pf2 * gv, *dualVector_);
-    computeHessVec(*dualVector_,obj,v,x,tol);
+    computeHessVec(*dualVector_, obj, v, x, tol);
     hv_->axpy(weight_ * (one + coeff_ * pf1), *dualVector_);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     sampler.sumAll(*hv_, hv);
   }
 };

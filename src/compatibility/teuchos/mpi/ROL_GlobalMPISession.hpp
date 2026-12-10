@@ -15,9 +15,8 @@
 
 namespace ROL {
 
-  using Teuchos::GlobalMPISession;
+using Teuchos::GlobalMPISession;
 
-} 
+}
 
 #endif // ROL_GLOBAL_MPI_SESSION_HPP
-

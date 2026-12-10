@@ -18,15 +18,14 @@
 #include "pde_darcy.hpp"
 #include "permeability.hpp"
 
-
-template <class Real>
+template<class Real>
 class QoI_VelocityTracking_Darcy : public QoI<Real> {
 private:
-  const ROL::Ptr<FE<Real>>                    fePrs_, feCtrl_;
-  const ROL::Ptr<Permeability<Real>>          perm_;
-  ROL::Ptr<Intrepid::FieldContainer<Real>>    target_, weight_;
-  Real                                        rad_, yvel_, frac_, twpow_;
-  bool                                        onlyAxial_;
+  const ROL::Ptr<FE<Real>> fePrs_, feCtrl_;
+  const ROL::Ptr<Permeability<Real>> perm_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> target_, weight_;
+  Real rad_, yvel_, frac_, twpow_;
+  bool onlyAxial_;
 
   Real xTarget(const std::vector<Real> &x) const {
     const Real X = x[0], Y = x[1];
@@ -34,7 +33,7 @@ private:
     //return xWeight(x) ? -X*Y/std::sqrt(rad_*rad_-Y*Y) : zero;
     //return polyWeight(x) * (-X*Y/std::sqrt(rad_*rad_-Y*Y));
     //return -X*Y/std::sqrt(rad_*rad_-Y*Y);
-    return -X*Y/((rad_*rad_-Y*Y)*(rad_*rad_-Y*Y));
+    return -X * Y / ((rad_ * rad_ - Y * Y) * (rad_ * rad_ - Y * Y));
   }
 
   Real yTarget(const std::vector<Real> &x) const {
@@ -43,12 +42,10 @@ private:
     //return yWeight(x) ? std::sqrt(rad_*rad_-Y*Y) : zero;
     //return polyWeight(x) * std::sqrt(rad_*rad_-Y*Y);
     //return std::sqrt(rad_*rad_-Y*Y);
-    return one/(rad_*rad_-Y*Y);
+    return one / (rad_ * rad_ - Y * Y);
   }
 
-  Real xWeight(const std::vector<Real> &x) const {
-    return yWeight(x);
-  }
+  Real xWeight(const std::vector<Real> &x) const { return yWeight(x); }
 
   Real yWeight(const std::vector<Real> &x) const {
     //const Real zero(0), one(1), Y = x[1];
@@ -61,60 +58,60 @@ private:
     const Real yTOP = 9.976339196;
     const Real yBOT = -yTOP;
     Real val = 0, at = 0, bt = 0;
-    at = one / std::pow(-yTOP,p);
-    bt = one / std::pow(-yBOT,p);
+    at = one / std::pow(-yTOP, p);
+    bt = one / std::pow(-yBOT, p);
     if (Y > zero) {
-      val = at*std::pow(Y-yTOP,p);
-    } else {
-      val = bt*std::pow(Y-yBOT,p);
+      val = at * std::pow(Y - yTOP, p);
+    }
+    else {
+      val = bt * std::pow(Y - yBOT, p);
     }
     //std::cout << Y << "  " << val << std::endl;
     return val;
   }
 
 public:
-  QoI_VelocityTracking_Darcy(Teuchos::ParameterList             &list,
-                              const ROL::Ptr<FE<Real>>           &fePrs,
-                              const ROL::Ptr<FE<Real>>           &feCtrl,
-                              const ROL::Ptr<Permeability<Real>> &perm)
-    : fePrs_(fePrs), feCtrl_(feCtrl), perm_(perm) {
-    rad_         = list.sublist("Problem").get("Diffuser Radius",5.0);
-    yvel_        = list.sublist("Problem").get("Target Axial Velocity",15.0);
-    frac_        = list.sublist("Problem").get("Integration Domain Fraction",0.95);
-    onlyAxial_   = list.sublist("Problem").get("Only Use Axial Velocity",false);
-    twpow_       = list.sublist("Problem").get("Target Weighting Power",0.0);
-    Real xWScal  = list.sublist("Problem").get("Radial Tracking Scale",1.0);
-    Real yWScal  = list.sublist("Problem").get("Axial Tracking Scale",1.0);
-    bool useNorm = list.sublist("Problem").get("Use Normalized Misfit",false);
+  QoI_VelocityTracking_Darcy(Teuchos::ParameterList &list,
+                             const ROL::Ptr<FE<Real>> &fePrs,
+                             const ROL::Ptr<FE<Real>> &feCtrl,
+                             const ROL::Ptr<Permeability<Real>> &perm)
+      : fePrs_(fePrs), feCtrl_(feCtrl), perm_(perm) {
+    rad_ = list.sublist("Problem").get("Diffuser Radius", 5.0);
+    yvel_ = list.sublist("Problem").get("Target Axial Velocity", 15.0);
+    frac_ = list.sublist("Problem").get("Integration Domain Fraction", 0.95);
+    onlyAxial_ = list.sublist("Problem").get("Only Use Axial Velocity", false);
+    twpow_ = list.sublist("Problem").get("Target Weighting Power", 0.0);
+    Real xWScal = list.sublist("Problem").get("Radial Tracking Scale", 1.0);
+    Real yWScal = list.sublist("Problem").get("Axial Tracking Scale", 1.0);
+    bool useNorm = list.sublist("Problem").get("Use Normalized Misfit", false);
     useNorm = onlyAxial_ ? false : useNorm;
-    xWScal  = onlyAxial_ ? static_cast<Real>(0) : xWScal;
+    xWScal = onlyAxial_ ? static_cast<Real>(0) : xWScal;
     const int c = fePrs_->gradN()->dimension(0);
     const int p = fePrs_->gradN()->dimension(2);
     const int d = fePrs_->gradN()->dimension(3);
-    target_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    weight_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
+    target_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    weight_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
     std::vector<Real> x(2);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        x[0] = (*fePrs_->cubPts())(i,j,0);
-        x[1] = (*fePrs_->cubPts())(i,j,1);
-        (*target_)(i,j,0) = xTarget(x);
-        (*target_)(i,j,1) = yTarget(x);
+        x[0] = (*fePrs_->cubPts())(i, j, 0);
+        x[1] = (*fePrs_->cubPts())(i, j, 1);
+        (*target_)(i, j, 0) = xTarget(x);
+        (*target_)(i, j, 1) = yTarget(x);
         if (useNorm && yWeight(x)) {
-          xWScal = static_cast<Real>(1)
-                  /(std::pow((*target_)(i,j,0),2) + std::pow((*target_)(i,j,1),2));
+          xWScal = static_cast<Real>(1) / (std::pow((*target_)(i, j, 0), 2) + std::pow((*target_)(i, j, 1), 2));
           yWScal = xWScal;
         }
-        (*weight_)(i,j,0) = x[0] * xWScal * xWeight(x);
-        (*weight_)(i,j,1) = x[0] * yWScal * yWeight(x);
+        (*weight_)(i, j, 0) = x[0] * xWScal * xWeight(x);
+        (*weight_)(i, j, 1) = x[0] * yWScal * yWeight(x);
       }
     }
   }
 
-  Real value(ROL::Ptr<Intrepid::FieldContainer<Real>> & val,
-             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  Real value(ROL::Ptr<Intrepid::FieldContainer<Real>> &val,
+             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fePrs_->gradN()->dimension(0);
     const int p = fePrs_->gradN()->dimension(2);
@@ -124,11 +121,11 @@ public:
     val = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, valZ, alpha, vel, wvel;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    vel        = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    vel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -136,22 +133,22 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*vel)(i,j,k)  = (*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k);
-          (*wvel)(i,j,k) = (*weight_)(i,j,k)*(*vel)(i,j,k);
+          (*vel)(i, j, k) = (*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k);
+          (*wvel)(i, j, k) = (*weight_)(i, j, k) * (*vel)(i, j, k);
         }
       }
     }
 
-    fePrs_->computeIntegral(val,vel,wvel);
+    fePrs_->computeIntegral(val, vel, wvel);
     // Scale by one half
-    Intrepid::RealSpaceTools<Real>::scale(*val,static_cast<Real>(0.5));
+    Intrepid::RealSpaceTools<Real>::scale(*val, static_cast<Real>(0.5));
     return static_cast<Real>(0);
   }
 
-  void gradient_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & grad,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void gradient_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &grad,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fePrs_->gradN()->dimension(0);
     const int f = fePrs_->gradN()->dimension(1);
@@ -162,10 +159,10 @@ public:
     grad = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, valZ, alpha, awvel;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    awvel      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    awvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -173,37 +170,34 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*awvel)(i,j,k) = (*weight_)(i,j,k)*((*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k))
-                            *(*alpha)(i,j);
+          (*awvel)(i, j, k) =
+              (*weight_)(i, j, k) * ((*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k)) * (*alpha)(i, j);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*grad,
-                                                  *awvel,
-                                                  *(fePrs_->gradNdetJ()),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*grad, *awvel, *(fePrs_->gradNdetJ()), Intrepid::COMP_CPP, false);
   }
 
-  void gradient_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & grad,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void gradient_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &grad,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
-    const int c  = fePrs_->gradN()->dimension(0);
+    const int c = fePrs_->gradN()->dimension(0);
     const int fc = feCtrl_->gradN()->dimension(1);
-    const int p  = fePrs_->gradN()->dimension(2);
-    const int d  = fePrs_->gradN()->dimension(3);
+    const int p = fePrs_->gradN()->dimension(2);
+    const int d = fePrs_->gradN()->dimension(3);
     Real yvel = (z_param == ROL::nullPtr) ? yvel_ : (*z_param)[0];
     // Initialize output grad
     grad = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fc);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, valZ, alpha, dalpha, deriv;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    deriv      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    deriv = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -212,22 +206,19 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*deriv)(i,j) += (*weight_)(i,j,k)*((*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k))
-                           *(*dalpha)(i,j)*(*gradU)(i,j,k);
+          (*deriv)(i, j) += (*weight_)(i, j, k) * ((*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k)) *
+                            (*dalpha)(i, j) * (*gradU)(i, j, k);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*grad,
-                                                  *deriv,
-                                                  *feCtrl_->NdetJ(),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*grad, *deriv, *feCtrl_->NdetJ(), Intrepid::COMP_CPP, false);
   }
 
-  std::vector<Real> gradient_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & grad,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                               const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> gradient_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &grad,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
       const int c = fePrs_->gradN()->dimension(0);
@@ -235,16 +226,17 @@ public:
       const int d = fePrs_->gradN()->dimension(3);
       Real yvel = (z_param == ROL::nullPtr) ? yvel_ : (*z_param)[0];
       // Initialize output val
-      std::vector<Real> g_param(d,static_cast<Real>(0));
-      grad.clear(); grad.resize(d);
+      std::vector<Real> g_param(d, static_cast<Real>(0));
+      grad.clear();
+      grad.resize(d);
       for (int i = 0; i < d; ++i)
         grad[i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, wvel, valZ, alpha;
-      gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+      gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       fePrs_->evaluateGradient(gradU, u_coeff);
       feCtrl_->evaluateValue(valZ, z_coeff);
       perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -252,12 +244,12 @@ public:
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wvel)(i,j,k) = (*weight_)(i,j,k)*((*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k));
+            (*wvel)(i, j, k) = (*weight_)(i, j, k) * ((*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k));
           }
         }
       }
 
-      fePrs_->computeIntegral(grad[0],wvel,target_);
+      fePrs_->computeIntegral(grad[0], wvel, target_);
 
       return g_param;
     }
@@ -266,11 +258,11 @@ public:
     }
   }
 
-  void HessVec_11(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_11(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fePrs_->gradN()->dimension(0);
     const int f = fePrs_->gradN()->dimension(1);
@@ -280,10 +272,10 @@ public:
     hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradV, awvel, valZ, alpha;
-    gradV      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    awvel      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    awvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradV, v_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -291,22 +283,19 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*awvel)(i,j,k) = (*alpha)(i,j)*(*alpha)(i,j)*(*weight_)(i,j,k)*(*gradV)(i,j,k);
+          (*awvel)(i, j, k) = (*alpha)(i, j) * (*alpha)(i, j) * (*weight_)(i, j, k) * (*gradV)(i, j, k);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                  *awvel,
-                                                  *(fePrs_->gradNdetJ()),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *awvel, *(fePrs_->gradNdetJ()), Intrepid::COMP_CPP, false);
   }
 
-  void HessVec_12(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_12(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fePrs_->gradN()->dimension(0);
     const int f = fePrs_->gradN()->dimension(1);
@@ -317,38 +306,35 @@ public:
     hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, valZ, alpha, awvel, dalpha, valV;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    awvel      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    valV       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    awvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    valV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     feCtrl_->evaluateValue(valV, v_coeff);
-    perm_->compute( alpha, valZ, fePrs_->cubPts(), 0);
+    perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
     perm_->compute(dalpha, valZ, fePrs_->cubPts(), 1);
 
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*awvel)(i,j,k)  = static_cast<Real>(2)*(*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k);
-          (*awvel)(i,j,k) *= (*weight_)(i,j,k)*(*dalpha)(i,j)*(*valV)(i,j);
+          (*awvel)(i, j, k) = static_cast<Real>(2) * (*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k);
+          (*awvel)(i, j, k) *= (*weight_)(i, j, k) * (*dalpha)(i, j) * (*valV)(i, j);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                  *awvel,
-                                                  *fePrs_->gradNdetJ(),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *awvel, *fePrs_->gradNdetJ(), Intrepid::COMP_CPP, false);
   }
 
-  void HessVec_13(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_13(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
       const int c = fePrs_->gradN()->dimension(0);
@@ -359,51 +345,48 @@ public:
       hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> wvel, valZ, alpha;
-      wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+      wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       feCtrl_->evaluateValue(valZ, z_coeff);
       perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
 
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wvel)(i,j,k) = (*weight_)(i,j,k)*(*alpha)(i,j)*(*target_)(i,j,k)*(*v_param)[0];
+            (*wvel)(i, j, k) = (*weight_)(i, j, k) * (*alpha)(i, j) * (*target_)(i, j, k) * (*v_param)[0];
           }
         }
       }
 
-      Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                    *wvel,
-                                                    *fePrs_->gradNdetJ(),
-                                                    Intrepid::COMP_CPP, false);
+      Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *wvel, *fePrs_->gradNdetJ(), Intrepid::COMP_CPP, false);
     }
     else {
       throw Exception::NotImplemented(">>> HessVec_13 not implemented.");
     }
   }
 
-  void HessVec_21(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_21(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
-    const int c  = fePrs_->gradN()->dimension(0);
+    const int c = fePrs_->gradN()->dimension(0);
     const int fc = feCtrl_->gradN()->dimension(1);
-    const int p  = fePrs_->gradN()->dimension(2);
-    const int d  = fePrs_->gradN()->dimension(3);
+    const int p = fePrs_->gradN()->dimension(2);
+    const int d = fePrs_->gradN()->dimension(3);
     Real yvel = (z_param == ROL::nullPtr) ? yvel_ : (*z_param)[0];
     // Initialize output grad
     hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fc);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, gradV, valZ, alpha, dalpha, deriv;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    gradV      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    deriv      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    gradV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    deriv = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     fePrs_->evaluateGradient(gradV, v_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
@@ -413,84 +396,79 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*deriv)(i,j) += (*weight_)(i,j,k)*((*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k))
-                           *(*dalpha)(i,j)*(*gradV)(i,j,k);
-          (*deriv)(i,j) += (*weight_)(i,j,k)*(*dalpha)(i,j)*(*gradU)(i,j,k)*(*alpha)(i,j)*(*gradV)(i,j,k);
+          (*deriv)(i, j) += (*weight_)(i, j, k) * ((*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k)) *
+                            (*dalpha)(i, j) * (*gradV)(i, j, k);
+          (*deriv)(i, j) +=
+              (*weight_)(i, j, k) * (*dalpha)(i, j) * (*gradU)(i, j, k) * (*alpha)(i, j) * (*gradV)(i, j, k);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                  *deriv,
-                                                  *feCtrl_->NdetJ(),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *deriv, *feCtrl_->NdetJ(), Intrepid::COMP_CPP, false);
   }
 
-  void HessVec_22(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_22(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
-    const int c  = fePrs_->gradN()->dimension(0);
+    const int c = fePrs_->gradN()->dimension(0);
     const int fc = feCtrl_->gradN()->dimension(1);
-    const int p  = fePrs_->gradN()->dimension(2);
-    const int d  = fePrs_->gradN()->dimension(3);
+    const int p = fePrs_->gradN()->dimension(2);
+    const int d = fePrs_->gradN()->dimension(3);
     Real yvel = (z_param == ROL::nullPtr) ? yvel_ : (*z_param)[0];
     // Initialize output hess
     hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fc);
     // Compute cost integral
     ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, valZ, alpha, dalpha, ddalpha, valV, deriv;
-    gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-    valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    valV       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    ddalpha    = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    deriv      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+    valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    valV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    ddalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    deriv = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fePrs_->evaluateGradient(gradU, u_coeff);
     feCtrl_->evaluateValue(valZ, z_coeff);
     feCtrl_->evaluateValue(valV, v_coeff);
-    perm_->compute(  alpha, valZ, fePrs_->cubPts(), 0);
-    perm_->compute( dalpha, valZ, fePrs_->cubPts(), 1);
+    perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
+    perm_->compute(dalpha, valZ, fePrs_->cubPts(), 1);
     perm_->compute(ddalpha, valZ, fePrs_->cubPts(), 2);
 
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          (*deriv)(i,j) += (*weight_)(i,j,k)*((*alpha)(i,j)*(*gradU)(i,j,k)+yvel*(*target_)(i,j,k))
-                           *(*ddalpha)(i,j)*(*valV)(i,j)*(*gradU)(i,j,k);
-          (*deriv)(i,j) += (*weight_)(i,j,k)*(*dalpha)(i,j)*(*gradU)(i,j,k)
-                           *(*dalpha)(i,j)*(*valV)(i,j)*(*gradU)(i,j,k);
+          (*deriv)(i, j) += (*weight_)(i, j, k) * ((*alpha)(i, j) * (*gradU)(i, j, k) + yvel * (*target_)(i, j, k)) *
+                            (*ddalpha)(i, j) * (*valV)(i, j) * (*gradU)(i, j, k);
+          (*deriv)(i, j) += (*weight_)(i, j, k) * (*dalpha)(i, j) * (*gradU)(i, j, k) * (*dalpha)(i, j) *
+                            (*valV)(i, j) * (*gradU)(i, j, k);
         }
       }
     }
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                  *deriv,
-                                                  *feCtrl_->NdetJ(),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *deriv, *feCtrl_->NdetJ(), Intrepid::COMP_CPP, false);
   }
 
-  void HessVec_23(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_23(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
-      const int c  = fePrs_->gradN()->dimension(0);
+      const int c = fePrs_->gradN()->dimension(0);
       const int fc = feCtrl_->N()->dimension(1);
-      const int p  = fePrs_->gradN()->dimension(2);
-      const int d  = fePrs_->gradN()->dimension(3);
+      const int p = fePrs_->gradN()->dimension(2);
+      const int d = fePrs_->gradN()->dimension(3);
       // Initialize output val
       hess = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, fc);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, wvel, valZ, dalpha;
-      gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+      gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       fePrs_->evaluateGradient(gradU, u_coeff);
       feCtrl_->evaluateValue(valZ, z_coeff);
       perm_->compute(dalpha, valZ, fePrs_->cubPts(), 1);
@@ -498,42 +476,41 @@ public:
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wvel)(i,j) += (*weight_)(i,j,k)*(*dalpha)(i,j)*(*gradU)(i,j,k)*(*target_)(i,j,k)*(*v_param)[0];
+            (*wvel)(i, j) +=
+                (*weight_)(i, j, k) * (*dalpha)(i, j) * (*gradU)(i, j, k) * (*target_)(i, j, k) * (*v_param)[0];
           }
         }
       }
 
-      Intrepid::FunctionSpaceTools::integrate<Real>(*hess,
-                                                    *wvel,
-                                                    *feCtrl_->NdetJ(),
-                                                    Intrepid::COMP_CPP, false);
+      Intrepid::FunctionSpaceTools::integrate<Real>(*hess, *wvel, *feCtrl_->NdetJ(), Intrepid::COMP_CPP, false);
     }
     else {
       throw Exception::Zero(">>> QoI_VelocityTracking_Darcy::HessVec_23 is zero.");
     }
   }
 
-  std::vector<Real> HessVec_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
       const int c = fePrs_->gradN()->dimension(0);
       const int p = fePrs_->gradN()->dimension(2);
       const int d = fePrs_->gradN()->dimension(3);
       // Initialize output val
-      std::vector<Real> h_param(d,static_cast<Real>(0));
-      hess.clear(); hess.resize(d);
+      std::vector<Real> h_param(d, static_cast<Real>(0));
+      hess.clear();
+      hess.resize(d);
       for (int k = 0; k < d; ++k)
         hess[k] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> gradV, wvel, valZ, alpha;
-      gradV      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      alpha      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+      gradV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      alpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       fePrs_->evaluateGradient(gradV, v_coeff);
       feCtrl_->evaluateValue(valZ, z_coeff);
       perm_->compute(alpha, valZ, fePrs_->cubPts(), 0);
@@ -541,12 +518,12 @@ public:
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wvel)(i,j,k) = (*weight_)(i,j,k)*(*alpha)(i,j)*(*gradV)(i,j,k);
+            (*wvel)(i, j, k) = (*weight_)(i, j, k) * (*alpha)(i, j) * (*gradV)(i, j, k);
           }
         }
       }
 
-      fePrs_->computeIntegral(hess[0],wvel,target_);
+      fePrs_->computeIntegral(hess[0], wvel, target_);
 
       return h_param;
     }
@@ -555,28 +532,29 @@ public:
     }
   }
 
-  std::vector<Real> HessVec_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                               const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
       const int c = fePrs_->gradN()->dimension(0);
       const int p = fePrs_->gradN()->dimension(2);
       const int d = fePrs_->gradN()->dimension(3);
       // Initialize output val
-      std::vector<Real> h_param(d,static_cast<Real>(0));
-      hess.clear(); hess.resize(d);
+      std::vector<Real> h_param(d, static_cast<Real>(0));
+      hess.clear();
+      hess.resize(d);
       for (int k = 0; k < d; ++k)
         hess[k] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> gradU, wvel, valZ, valV, dalpha;
-      gradU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      wvel       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
-      valZ       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      valV       = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-      dalpha     = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+      gradU = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      wvel = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
+      valZ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      valV = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+      dalpha = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
       fePrs_->evaluateGradient(gradU, u_coeff);
       feCtrl_->evaluateValue(valZ, z_coeff);
       feCtrl_->evaluateValue(valV, v_coeff);
@@ -585,12 +563,12 @@ public:
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wvel)(i,j,k) = (*weight_)(i,j,k)*(*dalpha)(i,j)*(*gradU)(i,j,k)*(*valV)(i,j);
+            (*wvel)(i, j, k) = (*weight_)(i, j, k) * (*dalpha)(i, j) * (*gradU)(i, j, k) * (*valV)(i, j);
           }
         }
       }
 
-      fePrs_->computeIntegral(hess[0],wvel,target_);
+      fePrs_->computeIntegral(hess[0], wvel, target_);
 
       return h_param;
     }
@@ -599,33 +577,34 @@ public:
     }
   }
 
-  std::vector<Real> HessVec_33(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                               const ROL::Ptr<const std::vector<Real>> & v_param,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                               const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_33(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                               const ROL::Ptr<const std::vector<Real>> &v_param,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                               const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (z_param != ROL::nullPtr) {
       // Get relevant dimensions
       const int c = fePrs_->gradN()->dimension(0);
       const int p = fePrs_->gradN()->dimension(2);
       const int d = fePrs_->gradN()->dimension(3);
       // Initialize output val
-      std::vector<Real> h_param(d,static_cast<Real>(0));
-      hess.clear(); hess.resize(d);
+      std::vector<Real> h_param(d, static_cast<Real>(0));
+      hess.clear();
+      hess.resize(d);
       for (int k = 0; k < d; ++k)
         hess[k] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
       // Compute cost integral
       ROL::Ptr<Intrepid::FieldContainer<Real>> wtarget;
-      wtarget = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p,d);
+      wtarget = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < d; ++k) {
-            (*wtarget)(i,j,k) = (*weight_)(i,j,k)*(*target_)(i,j,k);
+            (*wtarget)(i, j, k) = (*weight_)(i, j, k) * (*target_)(i, j, k);
           }
         }
       }
-      fePrs_->computeIntegral(hess[0],wtarget,target_);
-      Intrepid::RealSpaceTools<Real>::scale(*hess[0],(*v_param)[0]);
+      fePrs_->computeIntegral(hess[0], wtarget, target_);
+      Intrepid::RealSpaceTools<Real>::scale(*hess[0], (*v_param)[0]);
 
       return h_param;
     }
@@ -635,7 +614,6 @@ public:
   }
 
 }; // QoI_VelocityTracking_Darcy
-
 
 /*
 template <class Real>

@@ -31,25 +31,27 @@ template<typename _CharT, typename _Traits>
 class basic_nullstream : virtual public std::basic_ostream<_CharT, _Traits> {
 public:
   explicit basic_nullstream() : std::basic_ostream<_CharT, _Traits>(NULL) {}
-}; 
+};
 
 using nullstream = basic_nullstream<char, std::char_traits<char>>;
 
-inline
-Ptr<std::ostream> makeStreamPtr( std::ostream& os, bool noSuppressOutput=true ) {
+inline Ptr<std::ostream> makeStreamPtr(std::ostream &os, bool noSuppressOutput = true) {
   Ptr<std::ostream> retstream;
-  if( noSuppressOutput ) retstream = makePtrFromRef<std::ostream>(os);
-  else retstream = makePtr<nullstream>();
+  if (noSuppressOutput)
+    retstream = makePtrFromRef<std::ostream>(os);
+  else
+    retstream = makePtr<nullstream>();
   return retstream; // noSuppressOutput ? makePtrFromRef( os ) : makePtr<nullstream>();
 }
 
-inline
-Ptr<std::ostream> makeStreamPtr( Ptr<std::ostream> os, bool noSuppressOutput=true ) {
+inline Ptr<std::ostream> makeStreamPtr(Ptr<std::ostream> os, bool noSuppressOutput = true) {
   Ptr<std::ostream> retstream;
-  if( noSuppressOutput ) retstream = os;
-  else retstream = makePtr<nullstream>();
+  if (noSuppressOutput)
+    retstream = os;
+  else
+    retstream = makePtr<nullstream>();
   return retstream; // noSuppressOutput ? makePtrFromRef( os ) : makePtr<nullstream>();
-//  return noSuppressOutput ? os : makePtr<nullstream>();
+  //  return noSuppressOutput ? os : makePtr<nullstream>();
 }
 
 } // details
@@ -59,5 +61,4 @@ using details::makeStreamPtr;
 
 } // namespace ROL
 
-
-#endif 
+#endif

@@ -21,18 +21,16 @@ namespace TypeG {
 
 template<typename Real>
 Algorithm<Real>::Algorithm()
-  : status_(makePtr<CombinedStatusTest<Real>>()),
-    state_(makePtr<AlgorithmState<Real>>()),
-    proj_(nullPtr) {
+    : status_(makePtr<CombinedStatusTest<Real>>()), state_(makePtr<AlgorithmState<Real>>()), proj_(nullPtr) {
   status_->reset();
   status_->add(makePtr<ConstraintStatusTest<Real>>());
 }
 
 template<typename Real>
-void Algorithm<Real>::initialize( const Vector<Real> &x,
-                                  const Vector<Real> &g,
-                                  const Vector<Real> &mul,
-                                  const Vector<Real> &c) {
+void Algorithm<Real>::initialize(const Vector<Real> &x,
+                                 const Vector<Real> &g,
+                                 const Vector<Real> &mul,
+                                 const Vector<Real> &c) {
   if (state_->iterateVec == nullPtr) {
     state_->iterateVec = x.clone();
   }
@@ -62,8 +60,7 @@ void Algorithm<Real>::initialize( const Vector<Real> &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::setStatusTest( const Ptr<StatusTest<Real>> &status,
-                                     const bool combineStatus) {
+void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status, const bool combineStatus) {
   if (!combineStatus) { // Do not combine status tests
     status_->reset();
   }
@@ -71,18 +68,12 @@ void Algorithm<Real>::setStatusTest( const Ptr<StatusTest<Real>> &status,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Problem<Real> &problem,
-                           std::ostream  &outStream ) {
+void Algorithm<Real>::run(Problem<Real> &problem, std::ostream &outStream) {
   if (problem.getProblemType() == TYPE_EB) {
     proj_ = problem.getPolyhedralProjection();
-    run(*problem.getPrimalOptimizationVector(),
-        *problem.getDualOptimizationVector(),
-        *problem.getObjective(),
-        *problem.getBoundConstraint(),
-        *problem.getConstraint(),
-        *problem.getMultiplierVector(),
-        *problem.getResidualVector(),
-        outStream);
+    run(*problem.getPrimalOptimizationVector(), *problem.getDualOptimizationVector(), *problem.getObjective(),
+        *problem.getBoundConstraint(), *problem.getConstraint(), *problem.getMultiplierVector(),
+        *problem.getResidualVector(), outStream);
     problem.finalizeIteration();
   }
   else {
@@ -91,116 +82,101 @@ void Algorithm<Real>::run( Problem<Real> &problem,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,bnd,econ,emul,emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,icon,imul,ibnd,imul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,bnd,icon,imul,ibnd,imul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,econ,emul,emul.dual(),icon,imul,ibnd,imul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                                                 Objective<Real>       &obj,
-                                                 BoundConstraint<Real> &bnd,
-                                                 Constraint<Real>      &econ,
-                                                 Vector<Real>          &emul,
-                                                 Constraint<Real>      &icon,
-                                                 Vector<Real>          &imul,
-                                                 BoundConstraint<Real> &ibnd,
-                                                 std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,bnd,econ,emul,emul.dual(),icon,imul,ibnd,imul.dual(),outStream);
 }
 
-
-
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), irp = ires.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),irp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //ConstraintManager<Real> cm(makePtrFromRef(icon),makePtrFromRef(imul),
   //                           makePtrFromRef(ibnd),makePtrFromRef(x));
   //Ptr<Constraint<Real>>      econ = cm.getConstraint();
@@ -213,23 +189,22 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), irp = ires.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),irp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //ConstraintManager<Real> cm(makePtrFromRef(icon),makePtrFromRef(imul),
   //                           makePtrFromRef(ibnd),makePtrFromRef(x),
   //                           makePtrFromRef(bnd));
@@ -243,26 +218,24 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           const Vector<Real>    &eres,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), irp = ires.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul),erp,false);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),irp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //std::vector<Ptr<Constraint<Real>>>
   //  cvec = {makePtrFromRef(econ), makePtrFromRef(icon)};
   //std::vector<Ptr<Vector<Real>>>
@@ -280,28 +253,26 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           const Vector<Real>    &eres,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), irp = ires.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul),erp,false);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),irp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //std::vector<Ptr<Constraint<Real>>>
   //  cvec = {makePtrFromRef(econ), makePtrFromRef(icon)};
   //std::vector<Ptr<Vector<Real>>>
@@ -318,186 +289,152 @@ void Algorithm<Real>::run( Vector<Real>          &x,
   //run(*xvec,*xdual,*sobj,*xbnd,*con,*mul,mul->dual(),outStream);
 }
 
-
-
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
-//  run(x,x.dual(),obj,bnd,econ,emul,emul.dual(),
-//             linear_econ,linear_emul,linear_emul.dual(),outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
+  //  run(x,x.dual(),obj,bnd,econ,emul,emul.dual(),
+  //             linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,icon,imul,ibnd,imul.dual(),
   //           linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,bnd,icon,imul,ibnd,imul.dual(),
   //           linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,econ,emul,emul.dual(),icon,imul,ibnd,imul.dual(),
   //           linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           std::ostream          &outStream ) {
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x));
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd));
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd));
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,bnd,econ,emul,emul.dual(),icon,imul,ibnd,imul.dual(),
   //           linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
-
-
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           const Vector<Real>    &eres,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           const Vector<Real>    &linear_eres,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), lerp = linear_eres.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul),erp,false);
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul),
-                              lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul),
+                              lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //ParameterList list;
   //proj_ = PolyhedralProjectionFactory<Real>(x,g,makePtrFromRef(bnd),makePtrFromRef(linear_econ),linear_emul,linear_eres,list);
   //run(x,g,obj,bnd,econ,emul,eres,outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           const Vector<Real>    &linear_eres,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), irp = ires.clone(), lerp = linear_eres.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),
-                        irp,false);
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul),
-                              lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul),
+                              lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //Ptr<Vector<Real>> xfeas = x.clone(); xfeas->set(x);
   //ReduceLinearConstraint<Real> rlc(makePtrFromRef(linear_econ),xfeas,makePtrFromRef(linear_eres));
   //Ptr<Vector<Real>> s = x.clone(); s->zero();
@@ -509,31 +446,27 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           const Vector<Real>    &linear_eres,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), irp = ires.clone(), lerp = linear_eres.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),
-                        irp,false);
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul),
-                              lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul),
+                              lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //ConstraintManager<Real> cm(makePtrFromRef(icon),makePtrFromRef(imul),makePtrFromRef(ibnd),
   //                           makePtrFromRef(x), makePtrFromRef(bnd));
   //Ptr<Vector<Real>>          xvec = cm.getOptVector();
@@ -548,34 +481,29 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           const Vector<Real>    &eres,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           const Vector<Real>    &linear_eres,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), irp = ires.clone(), lerp = linear_eres.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul),erp,false);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),
-                        irp,false);
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul),
-                              lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul),
+                              lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //Ptr<Vector<Real>> xfeas = x.clone(); xfeas->set(x);
   //ReduceLinearConstraint<Real> rlc(makePtrFromRef(linear_econ),xfeas,makePtrFromRef(linear_eres));
   //Ptr<Vector<Real>> s = x.clone(); s->zero();
@@ -588,36 +516,31 @@ void Algorithm<Real>::run( Vector<Real>          &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>          &x,
-                           const Vector<Real>    &g,
-                           Objective<Real>       &obj,
-                           BoundConstraint<Real> &bnd,
-                           Constraint<Real>      &econ,
-                           Vector<Real>          &emul,
-                           const Vector<Real>    &eres,
-                           Constraint<Real>      &icon,
-                           Vector<Real>          &imul,
-                           BoundConstraint<Real> &ibnd,
-                           const Vector<Real>    &ires,
-                           Constraint<Real>      &linear_econ,
-                           Vector<Real>          &linear_emul,
-                           const Vector<Real>    &linear_eres,
-                           std::ostream          &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          BoundConstraint<Real> &bnd,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &icon,
+                          Vector<Real> &imul,
+                          BoundConstraint<Real> &ibnd,
+                          const Vector<Real> &ires,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), irp = ires.clone(), lerp = linear_eres.clone();
-  Problem<Real> problem(makePtrFromRef(obj),
-                        makePtrFromRef(x),gp);
+  Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
   problem.addBoundConstraint(makePtrFromRef(bnd));
-  problem.addConstraint("EqualityConstraint",makePtrFromRef(econ),
-                        makePtrFromRef(emul),erp,false);
-  problem.addConstraint("InequalityConstraint",makePtrFromRef(icon),
-                        makePtrFromRef(imul),makePtrFromRef(ibnd),
-                        irp,false);
-  problem.addLinearConstraint("LinearEqualityConstraint",
-                              makePtrFromRef(linear_econ),
-                              makePtrFromRef(linear_emul),
-                              lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("EqualityConstraint", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addConstraint("InequalityConstraint", makePtrFromRef(icon), makePtrFromRef(imul), makePtrFromRef(ibnd), irp,
+                        false);
+  problem.addLinearConstraint("LinearEqualityConstraint", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul),
+                              lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //std::vector<Ptr<Constraint<Real>>> cvec = {makePtrFromRef(econ), makePtrFromRef(icon)};
   //std::vector<Ptr<Vector<Real>>>     lvec = {makePtrFromRef(emul), makePtrFromRef(imul)};
   //std::vector<Ptr<BoundConstraint<Real>>> bvec = {        nullPtr, makePtrFromRef(ibnd)};
@@ -633,12 +556,11 @@ void Algorithm<Real>::run( Vector<Real>          &x,
   //run(*xvec,*xdual,*sobj,*xbnd,*xcon,*xmul,*xres,*scon,linear_emul,linear_eres,outStream);
 }
 
-
 template<typename Real>
-void Algorithm<Real>::writeHeader( std::ostream& os ) const {
+void Algorithm<Real>::writeHeader(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "  ";
-  os << std::setw(6)  << std::left << "iter";
+  os << std::setw(6) << std::left << "iter";
   os << std::setw(15) << std::left << "value";
   os << std::setw(15) << std::left << "gnorm";
   os << std::setw(15) << std::left << "snorm";
@@ -649,37 +571,38 @@ void Algorithm<Real>::writeHeader( std::ostream& os ) const {
 }
 
 template<typename Real>
-void Algorithm<Real>::writeName( std::ostream& os ) const {
+void Algorithm<Real>::writeName(std::ostream &os) const {
   throw Exception::NotImplemented(">>> ROL::TypeG::Algorithm::writeName() is not implemented!");
 }
 
 template<typename Real>
-void Algorithm<Real>::writeOutput( std::ostream& os, bool write_header ) const {
+void Algorithm<Real>::writeOutput(std::ostream &os, bool write_header) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << std::scientific << std::setprecision(6);
-  if ( write_header ) writeHeader(os);
-  if ( state_->iter == 0 ) {
+  if (write_header)
+    writeHeader(os);
+  if (state_->iter == 0) {
     os << "  ";
-    os << std::setw(6)  << std::left << state_->iter;
+    os << std::setw(6) << std::left << state_->iter;
     os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->gnorm;
     os << std::endl;
   }
   else {
-    os << "  "; 
-    os << std::setw(6)  << std::left << state_->iter;  
-    os << std::setw(15) << std::left << state_->value; 
-    os << std::setw(15) << std::left << state_->gnorm; 
-    os << std::setw(15) << std::left << state_->snorm; 
-    os << std::setw(10) << std::left << state_->nfval;              
-    os << std::setw(10) << std::left << state_->ngrad;              
+    os << "  ";
+    os << std::setw(6) << std::left << state_->iter;
+    os << std::setw(15) << std::left << state_->value;
+    os << std::setw(15) << std::left << state_->gnorm;
+    os << std::setw(15) << std::left << state_->snorm;
+    os << std::setw(10) << std::left << state_->nfval;
+    os << std::setw(10) << std::left << state_->ngrad;
     os << std::endl;
   }
   os.flags(osFlags);
 }
 
 template<typename Real>
-void Algorithm<Real>::writeExitStatus( std::ostream& os ) const {
+void Algorithm<Real>::writeExitStatus(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "Optimization Terminated with Status: ";
   os << EExitStatusToString(state_->statusFlag);
@@ -689,7 +612,7 @@ void Algorithm<Real>::writeExitStatus( std::ostream& os ) const {
 
 template<typename Real>
 Ptr<const AlgorithmState<Real>> Algorithm<Real>::getState() const {
-//Ptr<const AlgorithmState<Real>>& Algorithm<Real>::getState() const {
+  //Ptr<const AlgorithmState<Real>>& Algorithm<Real>::getState() const {
   return state_;
 }
 

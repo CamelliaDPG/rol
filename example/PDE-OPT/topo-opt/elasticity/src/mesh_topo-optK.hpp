@@ -12,25 +12,24 @@
 
 #include "../../../TOOLS/meshmanagerK.hpp"
 
-template <class Real, class DeviceType>
-class MeshManager_TopoOpt : public MeshManager_Rectangle<Real,DeviceType> {
+template<class Real, class DeviceType>
+class MeshManager_TopoOpt : public MeshManager_Rectangle<Real, DeviceType> {
 private:
   int nx_;
   int ny_;
   Real height_;
   Real width_;
   std::string name_;
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>>  meshSideSets_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> meshSideSets_;
 
-public: 
+public:
 
-  MeshManager_TopoOpt(ROL::ParameterList &parlist) : MeshManager_Rectangle<Real,DeviceType>(parlist)
-  {
-    nx_     = parlist.sublist("Geometry").get("NX", 3);
-    ny_     = parlist.sublist("Geometry").get("NY", 3);
+  MeshManager_TopoOpt(ROL::ParameterList &parlist) : MeshManager_Rectangle<Real, DeviceType>(parlist) {
+    nx_ = parlist.sublist("Geometry").get("NX", 3);
+    ny_ = parlist.sublist("Geometry").get("NY", 3);
     height_ = parlist.sublist("Geometry").get("Height", 1.0);
-    width_  = parlist.sublist("Geometry").get("Width", 2.0);
-    name_   = parlist.sublist("Problem").get("Example","Default");
+    width_ = parlist.sublist("Geometry").get("Width", 2.0);
+    name_ = parlist.sublist("Problem").get("Example", "Default");
     computeSideSets();
   }
 
@@ -55,9 +54,9 @@ private:
     int numSideSets = 9;
     meshSideSets_ = ROL::makePtr<std::vector<std::vector<std::vector<int>>>>(numSideSets);
 
-    Real pf(1.0/6.0);
+    Real pf(1.0 / 6.0);
     int np = static_cast<int>(pf * static_cast<Real>(nx_));
-    int nf = nx_-5*np;
+    int nf = nx_ - 5 * np;
 
     // Bottom
     (*meshSideSets_)[0].resize(4);
@@ -108,33 +107,33 @@ private:
     (*meshSideSets_)[8][1].resize(0);
     (*meshSideSets_)[8][2].resize(0);
     (*meshSideSets_)[8][3].resize(ny_);
-    
-    for (int i=0; i<nf; ++i) {
+
+    for (int i = 0; i < nf; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<np; ++i) {
+    for (int i = 0; i < np; ++i) {
       (*meshSideSets_)[1][0][i] = i + nf;
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[2][0][i] = i + (nf+np);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[2][0][i] = i + (nf + np);
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[3][0][i] = i + (nf+2*np);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[3][0][i] = i + (nf + 2 * np);
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[4][0][i] = i + (nf+3*np);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[4][0][i] = i + (nf + 3 * np);
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[5][0][i] = i + (nf+4*np);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[5][0][i] = i + (nf + 4 * np);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[6][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[6][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[7][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[7][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[8][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[8][3][i] = i * nx_;
     }
   } // cantilever_computeSideSets
 
@@ -144,7 +143,7 @@ private:
 
     Real pf(0.25);
     int np = static_cast<int>(pf * static_cast<Real>(nx_));
-    int nc = nx_-2*np;
+    int nc = nx_ - 2 * np;
 
     // Bottom
     (*meshSideSets_)[0].resize(4);
@@ -180,24 +179,24 @@ private:
     (*meshSideSets_)[5][1].resize(0);
     (*meshSideSets_)[5][2].resize(0);
     (*meshSideSets_)[5][3].resize(ny_);
-    
-    for (int i=0; i<nx_; ++i) {
+
+    for (int i = 0; i < nx_; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[1][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[1][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[2][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[2][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<nc; ++i) {
-      (*meshSideSets_)[3][2][i] = i + nx_*(ny_-1) + np;
+    for (int i = 0; i < nc; ++i) {
+      (*meshSideSets_)[3][2][i] = i + nx_ * (ny_ - 1) + np;
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[4][2][i] = i + nx_*(ny_-1) + (np+nc);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[4][2][i] = i + nx_ * (ny_ - 1) + (np + nc);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[5][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[5][3][i] = i * nx_;
     }
   } // carrierplate_computeSideSets
 
@@ -206,10 +205,10 @@ private:
     meshSideSets_ = ROL::makePtr<std::vector<std::vector<std::vector<int>>>>(numSideSets);
 
     Real pf(0.125);
-    Real patchFrac = (pf < width_) ? pf/width_ : pf;
+    Real patchFrac = (pf < width_) ? pf / width_ : pf;
     int np = static_cast<int>(patchFrac * static_cast<Real>(nx_));
-    int nz = static_cast<int>(0.5*static_cast<Real>(nx_-4*np));
-    int nc = nx_-2*(np+nz);
+    int nz = static_cast<int>(0.5 * static_cast<Real>(nx_ - 4 * np));
+    int nc = nx_ - 2 * (np + nz);
 
     // Bottom
     (*meshSideSets_)[0].resize(4);
@@ -255,30 +254,30 @@ private:
     (*meshSideSets_)[7][1].resize(0);
     (*meshSideSets_)[7][2].resize(0);
     (*meshSideSets_)[7][3].resize(ny_);
-    
-    for (int i=0; i<np; ++i) {
+
+    for (int i = 0; i < np; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<nz; ++i) {
+    for (int i = 0; i < nz; ++i) {
       (*meshSideSets_)[1][0][i] = i + np;
     }
-    for (int i=0; i<nc; ++i) {
-      (*meshSideSets_)[2][0][i] = i + (np+nz);
+    for (int i = 0; i < nc; ++i) {
+      (*meshSideSets_)[2][0][i] = i + (np + nz);
     }
-    for (int i=0; i<nz; ++i) {
-      (*meshSideSets_)[3][0][i] = i + (np+nz+nc);
+    for (int i = 0; i < nz; ++i) {
+      (*meshSideSets_)[3][0][i] = i + (np + nz + nc);
     }
-    for (int i=0; i<np; ++i) {
-      (*meshSideSets_)[4][0][i] = i + (np+nz+nc+nz);
+    for (int i = 0; i < np; ++i) {
+      (*meshSideSets_)[4][0][i] = i + (np + nz + nc + nz);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[5][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[5][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[6][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[6][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[7][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[7][3][i] = i * nx_;
     }
   } // wheel_computeSideSets
 
@@ -311,31 +310,30 @@ private:
     (*meshSideSets_)[3][1].resize(0);
     (*meshSideSets_)[3][2].resize(0);
     (*meshSideSets_)[3][3].resize(ny_);
-    
-    for (int i=0; i<nx_; ++i) {
+
+    for (int i = 0; i < nx_; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[1][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[1][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[2][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[2][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[3][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[3][3][i] = i * nx_;
     }
   } // default_computeSideSets
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(
-              const bool verbose = false,
-              std::ostream & outStream = std::cout) const { 
-    if ( verbose ) {
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(const bool verbose = false,
+                                                                   std::ostream &outStream = std::cout) const {
+    if (verbose) {
       outStream << "Mesh_TopoOpt: getSideSets called" << std::endl;
       outStream << "Mesh_TopoOpt: numSideSets = " << meshSideSets_->size() << std::endl;
     }
     return meshSideSets_;
   }
-  
+
 }; // MeshManager_TopoOpt
 
 #endif

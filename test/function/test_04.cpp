@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
   int iprint = argc - 1;
-  bool print = (iprint>0);
+  bool print = (iprint > 0);
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (print)
@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
 
@@ -54,54 +54,46 @@ int main(int argc, char *argv[]) {
     /*************************************************************************/
     /************* INITIALIZE BURGERS FEM CLASS ******************************/
     /*************************************************************************/
-    int nx      = 512;   // Set spatial discretization.
-    RealT nl    = 1.0;   // Nonlinearity parameter (1 = Burgers, 0 = linear).
-    RealT cH1   = 1.0;   // Scale for derivative term in H1 norm.
-    RealT cL2   = 0.0;   // Scale for mass term in H1 norm.
-    ROL::Ptr<BurgersFEM<RealT> > fem
-      = ROL::makePtr<BurgersFEM<RealT>>(nx,nl,cH1,cL2);
+    int nx = 512; // Set spatial discretization.
+    RealT nl = 1.0; // Nonlinearity parameter (1 = Burgers, 0 = linear).
+    RealT cH1 = 1.0; // Scale for derivative term in H1 norm.
+    RealT cL2 = 0.0; // Scale for mass term in H1 norm.
+    ROL::Ptr<BurgersFEM<RealT>> fem = ROL::makePtr<BurgersFEM<RealT>>(nx, nl, cH1, cL2);
     fem->test_inverse_mass(*outStream);
     fem->test_inverse_H1(*outStream);
     /*************************************************************************/
     /************* INITIALIZE SIMOPT CONSTRAINT ******************************/
     /*************************************************************************/
     bool hess = true;
-    ROL::Ptr<ROL::Constraint_SimOpt<RealT> > con
-      = ROL::makePtr<Constraint_BurgersControl<RealT>>(fem,hess);
+    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con = ROL::makePtr<Constraint_BurgersControl<RealT>>(fem, hess);
     /*************************************************************************/
     /************* INITIALIZE VECTOR STORAGE *********************************/
     /*************************************************************************/
     // INITIALIZE CONTROL VECTORS
-    ROL::Ptr<std::vector<RealT> > z_ptr
-      = ROL::makePtr<std::vector<RealT>>(nx+2, 0.0);
-    ROL::Ptr<ROL::Vector<RealT> > zp
-      = ROL::makePtr<PrimalControlVector>(z_ptr,fem);
+    ROL::Ptr<std::vector<RealT>> z_ptr = ROL::makePtr<std::vector<RealT>>(nx + 2, 0.0);
+    ROL::Ptr<ROL::Vector<RealT>> zp = ROL::makePtr<PrimalControlVector>(z_ptr, fem);
     // INITIALIZE STATE VECTORS
-    ROL::Ptr<std::vector<RealT> > u_ptr
-      = ROL::makePtr<std::vector<RealT>>(nx, 1.0);
-    ROL::Ptr<ROL::Vector<RealT> > up
-      = ROL::makePtr<PrimalStateVector>(u_ptr,fem);
+    ROL::Ptr<std::vector<RealT>> u_ptr = ROL::makePtr<std::vector<RealT>>(nx, 1.0);
+    ROL::Ptr<ROL::Vector<RealT>> up = ROL::makePtr<PrimalStateVector>(u_ptr, fem);
     // INITIALIZE CONSTRAINT VECTORS
-    ROL::Ptr<std::vector<RealT> > c_ptr
-      = ROL::makePtr<std::vector<RealT>>(nx, 1.0);
-    ROL::Ptr<ROL::Vector<RealT> > cp
-      = ROL::makePtr<PrimalConstraintVector>(c_ptr,fem);
+    ROL::Ptr<std::vector<RealT>> c_ptr = ROL::makePtr<std::vector<RealT>>(nx, 1.0);
+    ROL::Ptr<ROL::Vector<RealT>> cp = ROL::makePtr<PrimalConstraintVector>(c_ptr, fem);
     /*************************************************************************/
     /************* CHECK DERIVATIVES AND CONSISTENCY *************************/
     /*************************************************************************/
     RealT rnorm(0), cnorm(0);
     ROL::ParameterList list;
     RealT tol = std::sqrt(ROL::ROL_EPSILON<RealT>());
-    list.sublist("SimOpt").sublist("Solve").set("Output Iteration History",print);
-    list.sublist("SimOpt").sublist("Solve").set("Step Tolerance",ROL::ROL_EPSILON<RealT>());
+    list.sublist("SimOpt").sublist("Solve").set("Output Iteration History", print);
+    list.sublist("SimOpt").sublist("Solve").set("Step Tolerance", ROL::ROL_EPSILON<RealT>());
     // Newton
-    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance",tol);
-    list.sublist("SimOpt").sublist("Solve").set("Solver Type",0);
+    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance", tol);
+    list.sublist("SimOpt").sublist("Solve").set("Solver Type", 0);
     con->setSolveParameters(list);
     u_ptr->assign(nx, 1.0);
-    con->solve(*cp,*up,*zp,tol);
+    con->solve(*cp, *up, *zp, tol);
     rnorm = cp->norm();
-    con->value(*cp,*up,*zp,tol);
+    con->value(*cp, *up, *zp, tol);
     cnorm = cp->norm();
     errorFlag += ((cnorm > tol) ? 1 : 0) + ((rnorm > tol) ? 1 : 0);
     *outStream << std::scientific << std::setprecision(8);
@@ -111,13 +103,13 @@ int main(int argc, char *argv[]) {
     *outStream << "       ||c(u,z)|| = " << cnorm;
     *outStream << std::endl << std::endl;
     // Levenberg-Marquardt
-    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance",1e-4*tol);
-    list.sublist("SimOpt").sublist("Solve").set("Solver Type",1);
+    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance", 1e-4 * tol);
+    list.sublist("SimOpt").sublist("Solve").set("Solver Type", 1);
     con->setSolveParameters(list);
     u_ptr->assign(nx, 1.0);
-    con->solve(*cp,*up,*zp,tol);
+    con->solve(*cp, *up, *zp, tol);
     rnorm = cp->norm();
-    con->value(*cp,*up,*zp,tol);
+    con->value(*cp, *up, *zp, tol);
     cnorm = cp->norm();
     errorFlag += ((cnorm > tol) ? 1 : 0) + ((rnorm > tol) ? 1 : 0);
     *outStream << std::scientific << std::setprecision(8);
@@ -127,15 +119,15 @@ int main(int argc, char *argv[]) {
     *outStream << "       ||c(u,z)|| = " << cnorm;
     *outStream << std::endl << std::endl;
     // Composite Step
-    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance",tol);
-    list.sublist("SimOpt").sublist("Solve").set("Solver Type",2);
+    list.sublist("SimOpt").sublist("Solve").set("Absolute Residual Tolerance", tol);
+    list.sublist("SimOpt").sublist("Solve").set("Solver Type", 2);
     con->setSolveParameters(list);
     u_ptr->assign(nx, 1.0);
-    con->solve(*cp,*up,*zp,tol);
+    con->solve(*cp, *up, *zp, tol);
     rnorm = cp->norm();
-    con->value(*cp,*up,*zp,tol);
+    con->value(*cp, *up, *zp, tol);
     cnorm = cp->norm();
-    tol *= 100.0;  // Probably will not need this when we have composite step
+    tol *= 100.0; // Probably will not need this when we have composite step
     errorFlag += ((cnorm > tol) ? 1 : 0) + ((rnorm > tol) ? 1 : 0);
     *outStream << std::scientific << std::setprecision(8);
     *outStream << std::endl;
@@ -144,7 +136,7 @@ int main(int argc, char *argv[]) {
     *outStream << "       ||c(u,z)|| = " << cnorm;
     *outStream << std::endl << std::endl;
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

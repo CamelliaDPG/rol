@@ -19,9 +19,7 @@ namespace ROL {
 namespace TypeE {
 
 template<typename Real>
-Algorithm<Real>::Algorithm()
-  : status_(makePtr<CombinedStatusTest<Real>>()),
-    state_(makePtr<AlgorithmState<Real>>()) {
+Algorithm<Real>::Algorithm() : status_(makePtr<CombinedStatusTest<Real>>()), state_(makePtr<AlgorithmState<Real>>()) {
   status_->reset();
   status_->add(makePtr<ConstraintStatusTest<Real>>());
 }
@@ -60,8 +58,7 @@ void Algorithm<Real>::initialize(const Vector<Real> &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status,
-                                      const bool combineStatus) {
+void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status, const bool combineStatus) {
   if (!combineStatus) { // Do not combine status tests
     status_->reset();
   }
@@ -69,17 +66,11 @@ void Algorithm<Real>::setStatusTest(const Ptr<StatusTest<Real>> &status,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Problem<Real> &problem,
-                           std::ostream     &outStream ) {
+void Algorithm<Real>::run(Problem<Real> &problem, std::ostream &outStream) {
   if (problem.getProblemType() == TYPE_E) {
-    run(*problem.getPrimalOptimizationVector(),
-        *problem.getDualOptimizationVector(),
-        *problem.getObjective(),
-        *problem.getConstraint(),
-        *problem.getMultiplierVector(),
-        *problem.getResidualVector(),
-        outStream);
-        problem.finalizeIteration();
+    run(*problem.getPrimalOptimizationVector(), *problem.getDualOptimizationVector(), *problem.getObjective(),
+        *problem.getConstraint(), *problem.getMultiplierVector(), *problem.getResidualVector(), outStream);
+    problem.finalizeIteration();
   }
   else {
     throw Exception::NotImplemented(">>> ROL::Algorithm::run : Optimization problem is not Type E!");
@@ -87,51 +78,48 @@ void Algorithm<Real>::run( Problem<Real> &problem,
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>     &x,
-                           Objective<Real>  &obj,
-                           Constraint<Real> &econ,
-                           Vector<Real>     &emul,
-                           std::ostream     &outStream ) {
+void Algorithm<Real>::run(
+    Vector<Real> &x, Objective<Real> &obj, Constraint<Real> &econ, Vector<Real> &emul, std::ostream &outStream) {
   Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
-  problem.addConstraint("NEC",makePtrFromRef(econ),makePtrFromRef(emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("NEC", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,econ,emul,emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>     &x,
-                           Objective<Real>  &obj,
-                           Constraint<Real> &econ,
-                           Vector<Real>     &emul,
-                           Constraint<Real> &linear_econ,
-                           Vector<Real>     &linear_emul,
-                           std::ostream     &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          std::ostream &outStream) {
   Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x));
-  problem.addConstraint("NEC",makePtrFromRef(econ),makePtrFromRef(emul));
-  problem.addLinearConstraint("LEC",makePtrFromRef(linear_econ),makePtrFromRef(linear_emul));
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("NEC", makePtrFromRef(econ), makePtrFromRef(emul));
+  problem.addLinearConstraint("LEC", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul));
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //run(x,x.dual(),obj,econ,emul,emul.dual(),linear_econ,linear_emul,linear_emul.dual(),outStream);
 }
 
 template<typename Real>
-void Algorithm<Real>::run( Vector<Real>       &x,
-                           const Vector<Real> &g,
-                           Objective<Real>    &obj,
-                           Constraint<Real>   &econ,
-                           Vector<Real>       &emul,
-                           const Vector<Real> &eres,
-                           Constraint<Real>   &linear_econ,
-                           Vector<Real>       &linear_emul,
-                           const Vector<Real> &linear_eres,
-                           std::ostream       &outStream ) {
+void Algorithm<Real>::run(Vector<Real> &x,
+                          const Vector<Real> &g,
+                          Objective<Real> &obj,
+                          Constraint<Real> &econ,
+                          Vector<Real> &emul,
+                          const Vector<Real> &eres,
+                          Constraint<Real> &linear_econ,
+                          Vector<Real> &linear_emul,
+                          const Vector<Real> &linear_eres,
+                          std::ostream &outStream) {
   Ptr<Vector<Real>> gp = g.clone(), erp = eres.clone(), lerp = linear_eres.clone();
   Problem<Real> problem(makePtrFromRef(obj), makePtrFromRef(x), gp);
-  problem.addConstraint("NEC",makePtrFromRef(econ),makePtrFromRef(emul),erp,false);
-  problem.addLinearConstraint("LEC",makePtrFromRef(linear_econ),makePtrFromRef(linear_emul),lerp,false);
-  problem.finalize(false,false,outStream);
-  run(problem,outStream);
+  problem.addConstraint("NEC", makePtrFromRef(econ), makePtrFromRef(emul), erp, false);
+  problem.addLinearConstraint("LEC", makePtrFromRef(linear_econ), makePtrFromRef(linear_emul), lerp, false);
+  problem.finalize(false, false, outStream);
+  run(problem, outStream);
   //Ptr<Vector<Real>> xfeas = x.clone(); xfeas->set(x);
   //ReduceLinearConstraint<Real> rlc(makePtrFromRef(linear_econ),xfeas,makePtrFromRef(linear_eres));
   //Ptr<Vector<Real>> s = x.clone(); s->zero();
@@ -143,10 +131,10 @@ void Algorithm<Real>::run( Vector<Real>       &x,
 }
 
 template<typename Real>
-void Algorithm<Real>::writeHeader( std::ostream& os ) const {
+void Algorithm<Real>::writeHeader(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "  ";
-  os << std::setw(6)  << std::left << "iter";
+  os << std::setw(6) << std::left << "iter";
   os << std::setw(15) << std::left << "value";
   os << std::setw(15) << std::left << "cnorm";
   os << std::setw(15) << std::left << "gLnorm";
@@ -158,39 +146,40 @@ void Algorithm<Real>::writeHeader( std::ostream& os ) const {
 }
 
 template<typename Real>
-void Algorithm<Real>::writeName( std::ostream& os ) const {
+void Algorithm<Real>::writeName(std::ostream &os) const {
   throw Exception::NotImplemented(">>> ROL::TypeE::Algorithm::writeName() is not implemented!");
 }
 
 template<typename Real>
-void Algorithm<Real>::writeOutput( std::ostream& os, bool write_header ) const {
+void Algorithm<Real>::writeOutput(std::ostream &os, bool write_header) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << std::scientific << std::setprecision(6);
-  if ( write_header ) writeHeader(os);
-  if ( state_->iter == 0 ) {
+  if (write_header)
+    writeHeader(os);
+  if (state_->iter == 0) {
     os << "  ";
-    os << std::setw(6)  << std::left << state_->iter;
+    os << std::setw(6) << std::left << state_->iter;
     os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->cnorm;
     os << std::setw(15) << std::left << state_->gnorm;
     os << std::endl;
   }
   else {
-    os << "  "; 
-    os << std::setw(6)  << std::left << state_->iter;  
-    os << std::setw(15) << std::left << state_->value; 
+    os << "  ";
+    os << std::setw(6) << std::left << state_->iter;
+    os << std::setw(15) << std::left << state_->value;
     os << std::setw(15) << std::left << state_->cnorm;
-    os << std::setw(15) << std::left << state_->gnorm; 
-    os << std::setw(15) << std::left << state_->snorm; 
-    os << std::setw(10) << std::left << state_->nfval;              
-    os << std::setw(10) << std::left << state_->ngrad;              
+    os << std::setw(15) << std::left << state_->gnorm;
+    os << std::setw(15) << std::left << state_->snorm;
+    os << std::setw(10) << std::left << state_->nfval;
+    os << std::setw(10) << std::left << state_->ngrad;
     os << std::endl;
   }
   os.flags(osFlags);
 }
 
 template<typename Real>
-void Algorithm<Real>::writeExitStatus( std::ostream& os ) const {
+void Algorithm<Real>::writeExitStatus(std::ostream &os) const {
   std::ios_base::fmtflags osFlags(os.flags());
   os << "Optimization Terminated with Status: ";
   os << EExitStatusToString(state_->statusFlag);
@@ -200,7 +189,7 @@ void Algorithm<Real>::writeExitStatus( std::ostream& os ) const {
 
 template<typename Real>
 Ptr<const AlgorithmState<Real>> Algorithm<Real>::getState() const {
-//Ptr<const AlgorithmState<Real>>& Algorithm<Real>::getState() const {
+  //Ptr<const AlgorithmState<Real>>& Algorithm<Real>::getState() const {
   return state_;
 }
 

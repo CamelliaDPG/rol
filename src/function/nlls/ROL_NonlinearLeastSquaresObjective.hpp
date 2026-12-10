@@ -32,16 +32,15 @@
     ---
 */
 
-
 namespace ROL {
 
 template<typename Real>
 class NonlinearLeastSquaresObjective : public Objective<Real> {
 private:
-  const Ptr<Constraint<Real> > con_;
+  const Ptr<Constraint<Real>> con_;
   const bool GaussNewtonHessian_;
 
-  Ptr<Vector<Real> > c1_, c2_, c1dual_, x_;
+  Ptr<Vector<Real>> c1_, c2_, c1dual_, x_;
 
 public:
   /** \brief Constructor. 
@@ -51,19 +50,19 @@ public:
       @param[in]          vec   is a constraint space vector used for cloning.
       @param[in]          GHN   is a flag dictating whether or not to use the Gauss-Newton Hessian.
   */
-  NonlinearLeastSquaresObjective(const Ptr<Constraint<Real> > &con,
+  NonlinearLeastSquaresObjective(const Ptr<Constraint<Real>> &con,
                                  const Vector<Real> &optvec,
                                  const Vector<Real> &convec,
                                  const bool GNH = false);
 
-  void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) override;
-  void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) override;
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void precond( Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void precond(Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
-// Definitions for parametrized (stochastic) equality constraints
+  // Definitions for parametrized (stochastic) equality constraints
 public:
   void setParameter(const std::vector<Real> &param) override;
 };

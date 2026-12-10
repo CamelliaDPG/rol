@@ -21,33 +21,24 @@
 */
 
 template<typename Real>
-class OrthogonalProjector: public ROL::LinearOperator<Real> {
+class OrthogonalProjector : public ROL::LinearOperator<Real> {
 public:
 
-  OrthogonalProjector( const ROL::Vector<Real>& u ) : 
-    u_(u.clone()), alpha_(1/u_->dot(*u_)) {
-    u_->set(u);
-  }
+  OrthogonalProjector(const ROL::Vector<Real> &u) : u_(u.clone()), alpha_(1 / u_->dot(*u_)) { u_->set(u); }
 
-  void apply( ROL::Vector<Real>& Hv, 
-              const ROL::Vector<Real>& v, 
-              Real& tol ) const override {
+  void apply(ROL::Vector<Real> &Hv, const ROL::Vector<Real> &v, Real &tol) const override {
     Hv.set(*u_);
-    Hv.scale(alpha_*u_->dot(v));
+    Hv.scale(alpha_ * u_->dot(v));
   }
 
-  void applyAdjoint( ROL::Vector<Real>& Hv, 
-                     const ROL::Vector<Real>& v,
-                     Real& tol ) const override {
-    return apply(Hv,v,tol);
+  void applyAdjoint(ROL::Vector<Real> &Hv, const ROL::Vector<Real> &v, Real &tol) const override {
+    return apply(Hv, v, tol);
   }
 
 private:
 
   ROL::Ptr<ROL::Vector<Real>> u_;
   Real alpha_;
-
 };
 
 #endif // ORTHOGONALPROJECTOR_HPP
-

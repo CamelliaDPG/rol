@@ -12,7 +12,7 @@
            problem set
 */
 
-#define OPTIMIZATION_PROBLEM_REFACTOR 
+#define OPTIMIZATION_PROBLEM_REFACTOR
 
 #include "HS_ProblemFactory.hpp"
 
@@ -32,20 +32,18 @@ typedef double RealT;
 int main(int argc, char *argv[]) {
 
   using namespace ROL;
-  
-  
-  
+
   typedef Teuchos::ParameterList PL;
 
-  typedef Vector<RealT>              V;
+  typedef Vector<RealT> V;
   typedef OptimizationProblem<RealT> OPT;
-  typedef NonlinearProgram<RealT>    NLP;
-  typedef AlgorithmState<RealT>      STATE;
+  typedef NonlinearProgram<RealT> NLP;
+  typedef AlgorithmState<RealT> STATE;
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -53,7 +51,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag   = 0;
+  int errorFlag = 0;
   int numProblems = 40;
 
   RealT errtol = 1e-5; // Require norm of computed solution error be less than this
@@ -65,31 +63,31 @@ int main(int argc, char *argv[]) {
 
   HS::ProblemFactory<RealT> factory;
 
-  ROL::Ptr<NLP>  nlp;
-  ROL::Ptr<OPT>  opt;
+  ROL::Ptr<NLP> nlp;
+  ROL::Ptr<OPT> opt;
 
   // Get two copies so we can validate without setting defaults
-  ROL::Ptr<PL>   parlist = ROL::makePtr<PL>();
-  ROL::Ptr<PL>   parlistCopy = ROL::makePtr<PL>();
-  ROL::Ptr<PL>   test = ROL::makePtr<PL>();
+  ROL::Ptr<PL> parlist = ROL::makePtr<PL>();
+  ROL::Ptr<PL> parlistCopy = ROL::makePtr<PL>();
+  ROL::Ptr<PL> test = ROL::makePtr<PL>();
 
-  Teuchos::updateParametersFromXmlFile(std::string("hs_parameters.xml"),parlist.ptr());
-  Teuchos::updateParametersFromXmlFile(std::string("hs_parameters.xml"),parlistCopy.ptr());
-  Teuchos::updateParametersFromXmlFile(std::string("test_parameters.xml"),test.ptr());
+  Teuchos::updateParametersFromXmlFile(std::string("hs_parameters.xml"), parlist.ptr());
+  Teuchos::updateParametersFromXmlFile(std::string("hs_parameters.xml"), parlistCopy.ptr());
+  Teuchos::updateParametersFromXmlFile(std::string("test_parameters.xml"), test.ptr());
 
   ROL::Ptr<const PL> validParameters = getValidROLParameters();
 
   parlistCopy->validateParametersAndSetDefaults(*validParameters);
 
-  ROL::Ptr<V>           x;
+  ROL::Ptr<V> x;
   ROL::Ptr<const STATE> algo_state;
 
   bool problemSolved;
 
   // *** Test body.
   try {
- 
-    for(int n=1; n<=numProblems; ++n) {
+
+    for (int n = 1; n <= numProblems; ++n) {
       *outStream << "\nHock & Schittkowski Problem " << std::to_string(n) << std::endl;
 
       nlp = factory.getProblem(n);
@@ -98,51 +96,51 @@ int main(int argc, char *argv[]) {
 
       std::string str;
 
-      switch( problemType ) {
+      switch (problemType) {
 
-        case TYPE_U:                                   
-          str = test->get("Type-U Step","Trust Region");
+      case TYPE_U:
+        str = test->get("Type-U Step", "Trust Region");
         break;
 
-        case TYPE_B:           
-          str = test->get("Type-B Step","Trust Region");
+      case TYPE_B:
+        str = test->get("Type-B Step", "Trust Region");
         break;
 
-        case TYPE_E:  
-          str = test->get("Type-E Step","Composite Step");
+      case TYPE_E:
+        str = test->get("Type-E Step", "Composite Step");
         break;
 
-        case TYPE_EB:
-          str = test->get("Type-EB Step","Augmented Lagrangian");
+      case TYPE_EB:
+        str = test->get("Type-EB Step", "Augmented Lagrangian");
         break;
 
-        case TYPE_LAST:
-        default:
-          ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,"Error: Unsupported problem type!");
+      case TYPE_LAST:
+      default:
+        ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument, "Error: Unsupported problem type!");
         break;
       }
 
       stepname.push_back(str);
 
-      parlist->sublist("Step").set("Type",str);
+      parlist->sublist("Step").set("Type", str);
 
-      OptimizationSolver<RealT> solver( *opt, *parlist );
+      OptimizationSolver<RealT> solver(*opt, *parlist);
 
       solver.solve(*outStream);
 
       algo_state = solver.getAlgorithmState();
 
-      x = opt->getSolutionVector();       
-     
-      problemSolved = nlp->foundAcceptableSolution( *x, errtol );
+      x = opt->getSolutionVector();
 
-      RealT tol = std::sqrt(ROL_EPSILON<RealT>()); 
+      problemSolved = nlp->foundAcceptableSolution(*x, errtol);
 
-      *outStream << "Target objective value   = " << nlp->getSolutionObjectiveValue()   << std::endl;
-      *outStream << "Attained objective value = " << opt->getObjective()->value(*x,tol) << std::endl;
+      RealT tol = std::sqrt(ROL_EPSILON<RealT>());
 
-      if( problemSolved ) {
-        *outStream << "Computed an acceptable solution" << std::endl;        
+      *outStream << "Target objective value   = " << nlp->getSolutionObjectiveValue() << std::endl;
+      *outStream << "Attained objective value = " << opt->getObjective()->value(*x, tol) << std::endl;
+
+      if (problemSolved) {
+        *outStream << "Computed an acceptable solution" << std::endl;
         passedTests.push_back(n);
         converged.push_back(std::to_string(algo_state->nfval));
       }
@@ -152,43 +150,38 @@ int main(int argc, char *argv[]) {
         converged.push_back("Failed");
       }
 
-    } // end for loop over HS problems  
-
+    } // end for loop over HS problems
 
     *outStream << "\nTests passed: ";
-    for( auto const& value : passedTests ) {
+    for (auto const &value : passedTests) {
       *outStream << value << " ";
     }
     *outStream << "\nTests failed: ";
-    for( auto const& value : failedTests ) {
+    for (auto const &value : failedTests) {
       *outStream << value << " ";
     }
 
     *outStream << std::endl;
 
-    if( passedTests.size() > failedTests.size() ) {
-      *outStream << "Most tests passed." << std::endl; 
+    if (passedTests.size() > failedTests.size()) {
+      *outStream << "Most tests passed." << std::endl;
     }
     else {
       *outStream << "Most tests failed." << std::endl;
       errorFlag++;
     }
-         
+
     *outStream << "\n\nPERFORMANCE SUMMARY:\n\n";
-    *outStream << std::setw(16) << "H&S Problem #" 
-               << std::setw(24) << "Step Used" 
-               << std::setw(12) << "#fval" << std::endl;
-    *outStream << std::string(52,'-') << std::endl;
+    *outStream << std::setw(16) << "H&S Problem #" << std::setw(24) << "Step Used" << std::setw(12) << "#fval"
+               << std::endl;
+    *outStream << std::string(52, '-') << std::endl;
 
-    for(int n=0; n<numProblems; ++n) {
-      *outStream << std::setw(16) << n+1
-                 << std::setw(24) << stepname[n] 
-                 << std::setw(12) << converged[n] << std::endl;
+    for (int n = 0; n < numProblems; ++n) {
+      *outStream << std::setw(16) << n + 1 << std::setw(24) << stepname[n] << std::setw(12) << converged[n]
+                 << std::endl;
     }
-   
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -199,6 +192,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-} 
-
-
+}

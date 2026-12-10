@@ -16,17 +16,16 @@
 #include "ROL_BoundConstraint_Partitioned.hpp"
 
 template<class Real,
-         class LO=Tpetra::Map<>::local_ordinal_type, 
-         class GO=Tpetra::Map<>::global_ordinal_type,
-         class Node=Tpetra::Map<>::node_type>
+         class LO = Tpetra::Map<>::local_ordinal_type,
+         class GO = Tpetra::Map<>::global_ordinal_type,
+         class Node = Tpetra::Map<>::node_type>
 class PDE_OptBounds : public ROL::BoundConstraint_Partitioned<Real> {
 public:
-  PDE_OptBounds(const ROL::Ptr<ROL::TpetraBoundConstraint<Real,LO,GO,Node>> &fieldbnd,
-                const ROL::Ptr<ROL::TpetraMultiVector<Real,LO,GO,Node>> &fieldvec,
+  PDE_OptBounds(const ROL::Ptr<ROL::TpetraBoundConstraint<Real, LO, GO, Node>> &fieldbnd,
+                const ROL::Ptr<ROL::TpetraMultiVector<Real, LO, GO, Node>> &fieldvec,
                 const ROL::Ptr<ROL::BoundConstraint<Real>> &parambnd,
                 const ROL::Ptr<ROL::StdVector<Real>> &paramvec)
-    : ROL::BoundConstraint_Partitioned<Real>({fieldbnd,parambnd},{fieldvec,paramvec}) {}
+      : ROL::BoundConstraint_Partitioned<Real>({fieldbnd, parambnd}, {fieldvec, paramvec}) {}
 };
-
 
 #endif

@@ -18,7 +18,7 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class AugmentedLagrangianPenalty : public Objective<Real> {
 private:
   // Required for Augmented Lagrangian definition
@@ -36,8 +36,8 @@ private:
   Ptr<Vector<Real>> primConVector2_;
 
   // Constraint evaluations
-  Ptr<VectorController<Real,int>> conValue_;
-  Ptr<VectorController<Real,int>> dualValue_;
+  Ptr<VectorController<Real, int>> conValue_;
+  Ptr<VectorController<Real, int>> dualValue_;
 
   // Constraint scaling
   Real cscale_;
@@ -57,21 +57,20 @@ public:
                              const Vector<Real> &primConVec,
                              const Vector<Real> &dualConVec,
                              ParameterList &parlist)
-    : con_(con), proj_(proj), penaltyParameter_(penaltyParameter),
-      cscale_(1), ncval_(0) {
+      : con_(con), proj_(proj), penaltyParameter_(penaltyParameter), cscale_(1), ncval_(0) {
 
-    conValue_ = makePtr<VectorController<Real,int>>();
-    dualValue_ = makePtr<VectorController<Real,int>>();
+    conValue_ = makePtr<VectorController<Real, int>>();
+    dualValue_ = makePtr<VectorController<Real, int>>();
 
-    multiplier_    = dualConVec.clone();
+    multiplier_ = dualConVec.clone();
     multiplier_->zero();
     dualOptVector_ = dualOptVec.clone();
     dualConVector_ = dualConVec.clone();
     primConVector1_ = primConVec.clone();
     primConVector2_ = primConVec.clone();
 
-    ParameterList& sublist = parlist.sublist("Step").sublist("Augmented Lagrangian");
-    hessianApprox_ = sublist.get("Level of Hessian Approximation",  0);
+    ParameterList &sublist = parlist.sublist("Step").sublist("Augmented Lagrangian");
+    hessianApprox_ = sublist.get("Level of Hessian Approximation", 0);
   }
 
   AugmentedLagrangianPenalty(const Ptr<Constraint<Real>> &con,
@@ -81,13 +80,13 @@ public:
                              const Vector<Real> &primConVec,
                              const Vector<Real> &dualConVec,
                              const int hessianApprox)
-    : con_(con), proj_(proj), penaltyParameter_(penaltyParameter),
-      cscale_(1), ncval_(0), hessianApprox_(hessianApprox) {
+      : con_(con), proj_(proj), penaltyParameter_(penaltyParameter), cscale_(1), ncval_(0),
+        hessianApprox_(hessianApprox) {
 
-    conValue_ = makePtr<VectorController<Real,int>>();
-    dualValue_ = makePtr<VectorController<Real,int>>();
+    conValue_ = makePtr<VectorController<Real, int>>();
+    dualValue_ = makePtr<VectorController<Real, int>>();
 
-    multiplier_    = dualConVec.clone();
+    multiplier_ = dualConVec.clone();
     multiplier_->zero();
     dualOptVector_ = dualOptVec.clone();
     dualConVector_ = dualConVec.clone();
@@ -95,111 +94,102 @@ public:
     primConVector2_ = primConVec.clone();
   }
 
-  virtual void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) {
-    con_->update(x,type,iter);
+  virtual void update(const Vector<Real> &x, UpdateType type, int iter = -1) {
+    con_->update(x, type, iter);
     conValue_->objectiveUpdate(type);
     dualValue_->objectiveUpdate(type);
   }
 
-  void setScaling(const Real cscale = 1.0) {
-    cscale_ = cscale;
-  }
+  void setScaling(const Real cscale = 1.0) { cscale_ = cscale; }
 
-  Real getScaling() {
-    return cscale_;
-  }
+  Real getScaling() { return cscale_; }
 
-  virtual Real value( const Vector<Real> &x, Real &tol ) {
+  virtual Real value(const Vector<Real> &x, Real &tol) {
     // Compute penalty function value
-    Real val = getDualVec(x,tol)->norm();
-    val = val*val/(Real(2)*penaltyParameter_);
+    Real val = getDualVec(x, tol)->norm();
+    val = val * val / (Real(2) * penaltyParameter_);
     val *= cscale_;
     return val;
   }
 
-  virtual void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+  virtual void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
     // Compute penalty function gradient
-    con_->applyAdjointJacobian(g,*getDualVec(x,tol),x,tol);
+    con_->applyAdjointJacobian(g, *getDualVec(x, tol), x, tol);
     g.scale(cscale_);
   }
 
-  virtual void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  virtual void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     // Apply penalty Hessian to a vector
     if (hessianApprox_ >= 3) {
       hv.zero();
       return;
     }
-    con_->applyJacobian(*primConVector1_,v,x,tol);
+    con_->applyJacobian(*primConVector1_, v, x, tol);
     dualConVector_->set(primConVector1_->dual());
-    primConVector2_->set(*getConstraintVec(x,tol));
-    primConVector2_->axpy(Real(1)/penaltyParameter_,multiplier_->dual());
-    proj_->applyJacobian(*primConVector1_,*primConVector2_);
-    dualConVector_->axpy(-1,primConVector1_->dual());
+    primConVector2_->set(*getConstraintVec(x, tol));
+    primConVector2_->axpy(Real(1) / penaltyParameter_, multiplier_->dual());
+    proj_->applyJacobian(*primConVector1_, *primConVector2_);
+    dualConVector_->axpy(-1, primConVector1_->dual());
     dualConVector_->scale(penaltyParameter_);
-    con_->applyAdjointJacobian(hv,*dualConVector_,x,tol);
+    con_->applyAdjointJacobian(hv, *dualConVector_, x, tol);
     if (hessianApprox_ == 0) {
-    con_->applyAdjointHessian(*dualOptVector_,*getDualVec(x,tol),v,x,tol);
-    hv.plus(*dualOptVector_);
+      con_->applyAdjointHessian(*dualOptVector_, *getDualVec(x, tol), v, x, tol);
+      hv.plus(*dualOptVector_);
     }
     hv.scale(cscale_);
   }
 
-  Real dualNorm( const Vector<Real> &x, Real &tol ) {
-    return getDualVec(x,tol)->norm();
-  }
+  Real dualNorm(const Vector<Real> &x, Real &tol) { return getDualVec(x, tol)->norm(); }
 
-  Real dualResidual( const Vector<Real> &x, Real &tol ) {
-    dualConVector_->set(*getDualVec(x,tol));
-    dualConVector_->axpy(Real(-1),*multiplier_);
+  Real dualResidual(const Vector<Real> &x, Real &tol) {
+    dualConVector_->set(*getDualVec(x, tol));
+    dualConVector_->axpy(Real(-1), *multiplier_);
     return dualConVector_->norm();
   }
 
-  Real feasibility( const Vector<Real> &x, Real &tol ) {
-    primConVector1_->set(*getConstraintVec(x,tol));
-    proj_->project(*primConVector1_,bhs_);
-    primConVector1_->axpy(Real(-1),*getConstraintVec(x,tol));
+  Real feasibility(const Vector<Real> &x, Real &tol) {
+    primConVector1_->set(*getConstraintVec(x, tol));
+    proj_->project(*primConVector1_, bhs_);
+    primConVector1_->axpy(Real(-1), *getConstraintVec(x, tol));
     return primConVector1_->norm();
   }
 
-  void setPenaltyParameter( const Real penaltyParameter ) {
-    penaltyParameter_ = penaltyParameter;
-  }
+  void setPenaltyParameter(const Real penaltyParameter) { penaltyParameter_ = penaltyParameter; }
 
-  Real getPenaltyParameter() {
-    return penaltyParameter_;
-  }
+  Real getPenaltyParameter() { return penaltyParameter_; }
 
-  void setMultiplier( const Vector<Real> &multiplier ) {
-    multiplier_->set(multiplier);
-  }
+  void setMultiplier(const Vector<Real> &multiplier) { multiplier_->set(multiplier); }
 
-  Real updateMultiplier( const Vector<Real> &x, Real &tol ) {
-    multiplier_->axpy(Real(-1),*getDualVec(x,tol));
+  Real updateMultiplier(const Vector<Real> &x, Real &tol) {
+    multiplier_->axpy(Real(-1), *getDualVec(x, tol));
     Real multiplierUpdateNorm = multiplier_->norm();
-    multiplier_->set(*getDualVec(x,tol));
+    multiplier_->set(*getDualVec(x, tol));
     return multiplierUpdateNorm;
   }
 
   // Return constraint value
-  const Ptr<const Vector<Real>> getConstraintVec( const Vector<Real> &x, Real &tol ) {
+  const Ptr<const Vector<Real>> getConstraintVec(const Vector<Real> &x, Real &tol) {
     int key(0);
     if (!conValue_->isComputed(key)) {
-      if (conValue_->isNull(key)) conValue_->allocate(*primConVector1_,key);
-      con_->value(*conValue_->set(key),x,tol); ncval_++;
+      if (conValue_->isNull(key))
+        conValue_->allocate(*primConVector1_, key);
+      con_->value(*conValue_->set(key), x, tol);
+      ncval_++;
     }
     return conValue_->get(key);
   }
 
   // Return dual value (proximal point step)
-  const Ptr<const Vector<Real>> getDualVec( const Vector<Real> &x, Real &tol ) {
+  const Ptr<const Vector<Real>> getDualVec(const Vector<Real> &x, Real &tol) {
     int key(0);
     if (!dualValue_->isComputed(key)) {
-      if (dualValue_->isNull(key)) dualValue_->allocate(*dualConVector_,key);
-      primConVector1_->set(*getConstraintVec(x,tol));
-      primConVector1_->axpy(Real(1)/penaltyParameter_,multiplier_->dual());
+      if (dualValue_->isNull(key))
+        dualValue_->allocate(*dualConVector_, key);
+      primConVector1_->set(*getConstraintVec(x, tol));
+      primConVector1_->axpy(Real(1) / penaltyParameter_, multiplier_->dual());
       dualConVector_->set(primConVector1_->dual());
-      proj_->project(*primConVector1_,bhs_);
-      dualConVector_->axpy(Real(-1),primConVector1_->dual());
+      proj_->project(*primConVector1_, bhs_);
+      dualConVector_->axpy(Real(-1), primConVector1_->dual());
       dualConVector_->scale(penaltyParameter_);
       dualValue_->set(key)->set(*dualConVector_);
     }
@@ -207,17 +197,13 @@ public:
   }
 
   // Return total number of constraint evaluations
-  int getNumberConstraintEvaluations(void) const {
-    return ncval_;
-  }
+  int getNumberConstraintEvaluations(void) const { return ncval_; }
 
   // Reset counter
-  void reset(void) {
-    ncval_ = 0;
-  }
+  void reset(void) { ncval_ = 0; }
 
 }; // class AugmentedLagrangianPenalty
 
-}  // namespace ROL
+} // namespace ROL
 
 #endif

@@ -12,7 +12,7 @@
     \author Created by D. Ridzal and D. Kouri.
  */
 
-#ifndef USE_HESSVEC 
+#ifndef USE_HESSVEC
 #define USE_HESSVEC 1
 #endif
 
@@ -27,91 +27,84 @@
 namespace ROL {
 namespace ZOO {
 
-  /** \brief W. Hock and K. Schittkowski 45th test function.
+/** \brief W. Hock and K. Schittkowski 45th test function.
    */
-  template<class Real>
-  class Objective_HS45 : public Objective<Real> {
+template<class Real>
+class Objective_HS45 : public Objective<Real> {
 
-    typedef std::vector<Real> vector;
-    typedef Vector<Real>      V;
-    typedef StdVector<Real>   SV;
+  typedef std::vector<Real> vector;
+  typedef Vector<Real> V;
+  typedef StdVector<Real> SV;
 
-    typedef typename vector::size_type uint;
+  typedef typename vector::size_type uint;
 
-  private: 
-    uint  dim_;
-    Real fact_;
+private:
+  uint dim_;
+  Real fact_;
 
-    ROL::Ptr<const vector> getVector( const V& x ) {
-      
-      return dynamic_cast<const SV&>(x).getVector();  
+  ROL::Ptr<const vector> getVector(const V &x) { return dynamic_cast<const SV &>(x).getVector(); }
+
+  ROL::Ptr<vector> getVector(V &x) { return dynamic_cast<SV &>(x).getVector(); }
+
+public:
+  Objective_HS45(int dim = 5) : dim_((uint)dim) {
+    fact_ = 1.0;
+    for (uint i = 0; i < dim_; i++) {
+      fact_ *= (Real)(i + 1);
     }
+  }
 
-    ROL::Ptr<vector> getVector( V& x ) {
-      
-      return dynamic_cast<SV&>(x).getVector();
+  Real value(const Vector<Real> &x, Real &tol) {
+
+    ROL::Ptr<const vector> ex = getVector(x);
+    Real prod = 1.0;
+    for (uint i = 0; i < dim_; i++) {
+      prod *= (*ex)[i];
     }
+    return 2.0 - prod / fact_;
+  }
 
-  public:
-    Objective_HS45(int dim = 5) : dim_((uint)dim) {
-      fact_ = 1.0;
-      for ( uint i = 0; i < dim_; i++ ) {
-        fact_ *= (Real)(i+1);
-      } 
-    }
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
 
-    Real value( const Vector<Real> &x, Real &tol ) {
-      
-      ROL::Ptr<const vector> ex = getVector(x); 
-      Real prod = 1.0;
-      for ( uint i = 0; i < dim_; i++ ) {
-        prod *= (*ex)[i];
-      }
-      return 2.0 - prod/fact_;
-    }
+    ROL::Ptr<const vector> ex = getVector(x);
+    ROL::Ptr<vector> eg = getVector(g);
 
-    void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
-      
-      ROL::Ptr<const vector> ex = getVector(x);
-      ROL::Ptr<vector> eg = getVector(g);
-
-      Real prod = 1.0;
-      for ( uint j = 0; j < dim_; j++ ) {
-        for ( uint i = 0; i < dim_; i++ ) {
-          if ( j != i ) {
-            prod *= (*ex)[i];
-          }
+    Real prod = 1.0;
+    for (uint j = 0; j < dim_; j++) {
+      for (uint i = 0; i < dim_; i++) {
+        if (j != i) {
+          prod *= (*ex)[i];
         }
-        (*eg)[j] = -prod/fact_;
+      }
+      (*eg)[j] = -prod / fact_;
+      prod = 1.0;
+    }
+  }
+#if USE_HESSVEC
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+
+    ROL::Ptr<const vector> ex = getVector(x);
+    ROL::Ptr<const vector> ev = getVector(v);
+    ROL::Ptr<vector> ehv = getVector(hv);
+
+    hv.zero();
+    Real prod = 1.0;
+    for (uint l = 0; l < dim_; l++) {
+      for (uint j = 0; j < dim_; j++) {
+        if (l != j) {
+          for (uint i = 0; i < dim_; i++) {
+            if (j != i && l != i) {
+              prod *= (*ex)[i];
+            }
+          }
+          (*ehv)[l] += -prod / fact_ * (*ev)[j];
+        }
         prod = 1.0;
       }
     }
-#if USE_HESSVEC
-    void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-
-      
-      ROL::Ptr<const vector> ex = getVector(x);
-      ROL::Ptr<const vector> ev = getVector(v);
-      ROL::Ptr<vector> ehv = getVector(hv);
-
-      hv.zero();
-      Real prod = 1.0;
-      for ( uint l = 0; l < dim_; l++ ) {
-        for ( uint j = 0; j < dim_; j++ ) {
-          if ( l != j ) {
-            for ( uint i = 0; i < dim_; i++ ) {
-              if ( j != i && l != i ) { 
-                prod *= (*ex)[i];
-              }
-            }
-            (*ehv)[l] += -prod/fact_*(*ev)[j];
-          }
-          prod = 1.0;
-        }
-      }
-    } 
+  }
 #endif
-  };
+};
 
 template<class Real>
 class getHS45 : public TestProblem<Real> {
@@ -129,8 +122,8 @@ public:
     // Problem dimension
     int n = 10;
     // Get Initial Guess
-    ROL::Ptr<std::vector<Real> > x0p = ROL::makePtr<std::vector<Real>>(n,0.0);
-    for ( int i = 0; i < n; i++ ) {
+    ROL::Ptr<std::vector<Real>> x0p = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    for (int i = 0; i < n; i++) {
       (*x0p)[i] = 2.0;
     }
     return ROL::makePtr<StdVector<Real>>(x0p);
@@ -140,9 +133,9 @@ public:
     // Problem dimension
     int n = 10;
     // Get Solution
-    ROL::Ptr<std::vector<Real> > xp = ROL::makePtr<std::vector<Real>>(n,0.0);
-    for ( int li = 0; li < n; li++ ) {
-      (*xp)[li] = (Real)(li+1);
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    for (int li = 0; li < n; li++) {
+      (*xp)[li] = (Real)(li + 1);
     }
     return ROL::makePtr<StdVector<Real>>(xp);
   }
@@ -151,18 +144,17 @@ public:
     // Problem dimension
     int n = 10;
     // Instantiate BoundConstraint
-    ROL::Ptr<std::vector<Real> > lp = ROL::makePtr<std::vector<Real>>(n,0.0);
-    ROL::Ptr<std::vector<Real> > up = ROL::makePtr<std::vector<Real>>(n,0.0);
-    for ( int i = 0; i < n; i++ ) { 
+    ROL::Ptr<std::vector<Real>> lp = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    ROL::Ptr<std::vector<Real>> up = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    for (int i = 0; i < n; i++) {
       (*lp)[i] = 0.0;
-      (*up)[i] = static_cast<Real>(i+1);
+      (*up)[i] = static_cast<Real>(i + 1);
     }
-    ROL::Ptr<Vector<Real> > l = ROL::makePtr<StdVector<Real>>(lp);
-    ROL::Ptr<Vector<Real> > u = ROL::makePtr<StdVector<Real>>(up);
-    return ROL::makePtr<Bounds<Real>>(l,u);
+    ROL::Ptr<Vector<Real>> l = ROL::makePtr<StdVector<Real>>(lp);
+    ROL::Ptr<Vector<Real>> u = ROL::makePtr<StdVector<Real>>(up);
+    return ROL::makePtr<Bounds<Real>>(l, u);
   }
 };
-
 
 } // End ZOO Namespace
 } // End ROL Namespace

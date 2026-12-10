@@ -24,27 +24,27 @@ namespace TypeB {
 template<typename Real>
 class TrustRegionSPGAlgorithm : public TypeB::Algorithm<Real> {
 private:
-  Ptr<TrustRegionModel_U<Real>> model_;  ///< Container for trust-region model
+  Ptr<TrustRegionModel_U<Real>> model_; ///< Container for trust-region model
 
   // TRUST REGION PARAMETERS
   Real delMax_; ///< Maximum trust-region radius (default: ROL_INF)
-  Real eta0_;   ///< Step acceptance threshold (default: 0.05)
-  Real eta1_;   ///< Radius decrease threshold (default: 0.05)
-  Real eta2_;   ///< Radius increase threshold (default: 0.9)
+  Real eta0_; ///< Step acceptance threshold (default: 0.05)
+  Real eta1_; ///< Radius decrease threshold (default: 0.05)
+  Real eta2_; ///< Radius increase threshold (default: 0.9)
   Real gamma0_; ///< Radius decrease rate (negative rho) (default: 0.0625)
   Real gamma1_; ///< Radius decrease rate (positive rho) (default: 0.25)
   Real gamma2_; ///< Radius increase rate (default: 2.5)
   Real TRsafe_; ///< Safeguard size for numerically evaluating ratio (default: 1e2)
-  Real eps_;    ///< Safeguard for numerically evaluating ratio
+  Real eps_; ///< Safeguard for numerically evaluating ratio
   bool interpRad_; ///< Interpolate the trust-region radius if ratio is negative (default: false)
 
   // ITERATION FLAGS/INFORMATION
   TRUtils::ETRFlag TRflag_; ///< Trust-region exit flag
-  int SPflag_;              ///< Subproblem solver termination flag
-  int SPiter_;              ///< Subproblem solver iteration count
+  int SPflag_; ///< Subproblem solver termination flag
+  int SPiter_; ///< Subproblem solver iteration count
 
   // SECANT INFORMATION
-  ESecant esec_;          ///< Secant type (default: Limited-Memory BFGS)
+  ESecant esec_; ///< Secant type (default: Limited-Memory BFGS)
   bool useSecantPrecond_; ///< Flag to use secant as a preconditioner (default: false)
   bool useSecantHessVec_; ///< Flag to use secant as Hessian (default: false)
 
@@ -55,16 +55,16 @@ private:
 
   // ALGORITHM SPECIFIC PARAMETERS
   bool useNM_;
-  int  storageNM_;
-  Real mu0_;       ///< Sufficient decrease parameter (default: 1e-2)
-  Real spexp_;     ///< Relative tolerance exponent for subproblem solve (default: 1, range: [1,2])
-  int  redlim_;    ///< Maximum number of Cauchy point reduction steps (default: 10)
-  int  explim_;    ///< Maximum number of Cauchy point expansion steps (default: 10)
-  Real alpha_;     ///< Initial Cauchy point step length (default: 1.0)
+  int storageNM_;
+  Real mu0_; ///< Sufficient decrease parameter (default: 1e-2)
+  Real spexp_; ///< Relative tolerance exponent for subproblem solve (default: 1, range: [1,2])
+  int redlim_; ///< Maximum number of Cauchy point reduction steps (default: 10)
+  int explim_; ///< Maximum number of Cauchy point expansion steps (default: 10)
+  Real alpha_; ///< Initial Cauchy point step length (default: 1.0)
   bool normAlpha_; ///< Normalize initial Cauchy point step length (default: false)
-  Real interpf_;   ///< Backtracking rate for Cauchy point computation (default: 1e-1)
-  Real extrapf_;   ///< Extrapolation rate for Cauchy point computation (default: 1e1)
-  Real qtol_;      ///< Relative tolerance for computed decrease in Cauchy point computation (default: 1-8)
+  Real interpf_; ///< Backtracking rate for Cauchy point computation (default: 1e-1)
+  Real extrapf_; ///< Extrapolation rate for Cauchy point computation (default: 1e1)
+  Real qtol_; ///< Relative tolerance for computed decrease in Cauchy point computation (default: 1-8)
   Real lambdaMin_;
   Real lambdaMax_;
   Real gamma_;
@@ -84,9 +84,9 @@ private:
   Real forceFactor_;
   Real gtol_;
 
-  mutable int nhess_;  ///< Number of Hessian applications
+  mutable int nhess_; ///< Number of Hessian applications
   unsigned verbosity_; ///< Output level (default: 0)
-  bool writeHeader_;   ///< Flag to write header at every iteration
+  bool writeHeader_; ///< Flag to write header at every iteration
 
   using TypeB::Algorithm<Real>::state_;
   using TypeB::Algorithm<Real>::status_;
@@ -96,23 +96,23 @@ public:
   TrustRegionSPGAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   using TypeB::Algorithm<Real>::run;
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g, 
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            std::ostream          &outStream = std::cout) override;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool write_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool write_header = false) const override;
 
 private:
-  void initialize(Vector<Real>          &x,
-                  const Vector<Real>    &g,
-                  Real                   ftol,
-                  Objective<Real>       &obj,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Real ftol,
+                  Objective<Real> &obj,
                   BoundConstraint<Real> &bnd,
                   std::ostream &outStream = std::cout);
 
@@ -141,9 +141,11 @@ private:
   //    w     -- The direction vector w (unchanged)
   //    x     -- The anchor vector x (unchanged)
   //    alpha -- The step size (unchanged)
-  Real dgpstep(Vector<Real> &s, const Vector<Real> &w,
-         const Vector<Real> &x, const Real alpha,
-         std::ostream &outStream = std::cout) const;
+  Real dgpstep(Vector<Real> &s,
+               const Vector<Real> &w,
+               const Vector<Real> &x,
+               const Real alpha,
+               std::ostream &outStream = std::cout) const;
 
   // Compute Cauchy point, i.e., the minimizer of q(P(x - alpha*g)-x)
   // subject to the trust region constraint ||P(x - alpha*g)-x|| <= del
@@ -155,25 +157,52 @@ private:
   //   model -- Trust region model
   //   dwa   -- Dual working array, stores Hessian applied to step
   //   dwa1  -- Dual working array
-  Real dcauchy(Vector<Real> &s, Real &alpha, Real &q,
-               const Vector<Real> &x, const Vector<Real> &g,
-               const Real del, TrustRegionModel_U<Real> &model,
-               Vector<Real> &dwa, Vector<Real> &dwa1,
+  Real dcauchy(Vector<Real> &s,
+               Real &alpha,
+               Real &q,
+               const Vector<Real> &x,
+               const Vector<Real> &g,
+               const Real del,
+               TrustRegionModel_U<Real> &model,
+               Vector<Real> &dwa,
+               Vector<Real> &dwa1,
                std::ostream &outStream = std::cout);
 
-  void dpsg_simple(Vector<Real> &y, Real &q, Vector<Real> &gmod, const Vector<Real> &x,
-                   Real del, TrustRegionModel_U<Real> &model, Vector<Real> &pwa,
-                   Vector<Real> &pwa1, Vector<Real> &dwa, std::ostream &outStream = std::cout);
+  void dpsg_simple(Vector<Real> &y,
+                   Real &q,
+                   Vector<Real> &gmod,
+                   const Vector<Real> &x,
+                   Real del,
+                   TrustRegionModel_U<Real> &model,
+                   Vector<Real> &pwa,
+                   Vector<Real> &pwa1,
+                   Vector<Real> &dwa,
+                   std::ostream &outStream = std::cout);
 
-  void dpsg(Vector<Real> &y, Real &q, Vector<Real> &gmod, const Vector<Real> &x,
-            Real del, TrustRegionModel_U<Real> &model, Vector<Real> &ymin,
-            Vector<Real> &pwa, Vector<Real> &pwa1, Vector<Real> &pwa2,
-            Vector<Real> &pwa3, Vector<Real> &pwa4, Vector<Real> &pwa5,
-            Vector<Real> &dwa, std::ostream &outStream = std::cout);
+  void dpsg(Vector<Real> &y,
+            Real &q,
+            Vector<Real> &gmod,
+            const Vector<Real> &x,
+            Real del,
+            TrustRegionModel_U<Real> &model,
+            Vector<Real> &ymin,
+            Vector<Real> &pwa,
+            Vector<Real> &pwa1,
+            Vector<Real> &pwa2,
+            Vector<Real> &pwa3,
+            Vector<Real> &pwa4,
+            Vector<Real> &pwa5,
+            Vector<Real> &dwa,
+            std::ostream &outStream = std::cout);
 
-  void dproj(Vector<Real> &x, const Vector<Real> &x0, Real del,
-            Vector<Real> &y0, Vector<Real> &y1, Vector<Real> &yc,
-            Vector<Real> &pwa, std::ostream &outStream = std::cout) const;
+  void dproj(Vector<Real> &x,
+             const Vector<Real> &x0,
+             Real del,
+             Vector<Real> &y0,
+             Vector<Real> &y1,
+             Vector<Real> &yc,
+             Vector<Real> &pwa,
+             std::ostream &outStream = std::cout) const;
 
 }; // class ROL::TypeB::TrustRegionSPGAlgorithm
 

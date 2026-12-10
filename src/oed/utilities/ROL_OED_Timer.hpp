@@ -23,10 +23,10 @@ namespace OED {
 template<typename Real, typename Key>
 class Timer {
 private:
-  mutable std::map<Key,std::clock_t> timer_;
-  mutable std::map<Key,Real>         time_;
-  mutable std::map<Key,int>          count_;
-  std::string                        name_;
+  mutable std::map<Key, std::clock_t> timer_;
+  mutable std::map<Key, Real> time_;
+  mutable std::map<Key, int> count_;
+  std::string name_;
 
 public:
   Timer(std::string name = "Default");
@@ -35,8 +35,7 @@ public:
   void reset();
   void start(Key i);
   void stop(Key i);
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const;
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const;
 };
 
 } // End OED Namespace

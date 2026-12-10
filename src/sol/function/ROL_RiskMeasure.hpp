@@ -63,9 +63,9 @@ class RiskMeasure {
 protected:
   Real val_;
   Real gv_;
-  ROL::Ptr<Vector<Real> > g_;
-  ROL::Ptr<Vector<Real> > hv_;
-  ROL::Ptr<Vector<Real> > dualVector_;
+  ROL::Ptr<Vector<Real>> g_;
+  ROL::Ptr<Vector<Real>> hv_;
+  ROL::Ptr<Vector<Real>> dualVector_;
   bool firstReset_;
 
   int comp_;
@@ -74,21 +74,16 @@ protected:
 public:
   virtual ~RiskMeasure() {}
 
-  RiskMeasure(void) : val_(0), gv_(0), firstReset_(true),
-                      comp_(0), index_(0) {}
+  RiskMeasure(void) : val_(0), gv_(0), firstReset_(true), comp_(0), index_(0) {}
 
   void setRiskVectorInfo(const int comp, const int index) {
     comp_ = comp;
     index_ = index;
   }
 
-  int getComponent(void) const {
-    return comp_;
-  }
+  int getComponent(void) const { return comp_; }
 
-  int getIndex(void) const {
-    return index_;
-  }
+  int getIndex(void) const { return index_; }
 
   /** \brief Reset internal risk measure storage.
              Called for value and gradient computation.
@@ -99,20 +94,22 @@ public:
              On input, \f$x\f$ carries \f$x_0\f$ and any statistics (scalars)
              associated with the risk measure. 
   */
-  virtual void reset(ROL::Ptr<Vector<Real> > &x0, const Vector<Real> &x) {
-    x0 = ROL::constPtrCast<Vector<Real> >(
-         dynamic_cast<const RiskVector<Real>&>(x).getVector());
+  virtual void reset(ROL::Ptr<Vector<Real>> &x0, const Vector<Real> &x) {
+    x0 = ROL::constPtrCast<Vector<Real>>(dynamic_cast<const RiskVector<Real> &>(x).getVector());
     // Create memory for class members
-    if ( firstReset_ ) {
-      g_  = (x0->dual()).clone();
+    if (firstReset_) {
+      g_ = (x0->dual()).clone();
       hv_ = (x0->dual()).clone();
       dualVector_ = (x0->dual()).clone();
       firstReset_ = false;
     }
     // Zero member variables
     const Real zero(0);
-    val_ = zero; gv_ = zero;
-    g_->zero(); hv_->zero(); dualVector_->zero();
+    val_ = zero;
+    gv_ = zero;
+    g_->zero();
+    hv_->zero();
+    dualVector_->zero();
   }
 
   /** \brief Reset internal risk measure storage.
@@ -128,12 +125,11 @@ public:
              \f$v_0\f$ and any statistics (scalars) associated with the risk
              measure.
   */
-  virtual void reset(ROL::Ptr<Vector<Real> > &x0, const Vector<Real> &x,
-                     ROL::Ptr<Vector<Real> > &v0, const Vector<Real> &v) {
-    reset(x0,x);
+  virtual void
+  reset(ROL::Ptr<Vector<Real>> &x0, const Vector<Real> &x, ROL::Ptr<Vector<Real>> &v0, const Vector<Real> &v) {
+    reset(x0, x);
     // Get vector component of v.  This is important for CVaR.
-    v0 = ROL::constPtrCast<Vector<Real> >(
-         dynamic_cast<const RiskVector<Real>&>(v).getVector());
+    v0 = ROL::constPtrCast<Vector<Real>>(dynamic_cast<const RiskVector<Real> &>(v).getVector());
   }
 
   /** \brief Update internal risk measure storage for value computation.
@@ -143,9 +139,7 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void update(const Real val, const Real weight) {
-    val_ += weight * val;
-  }
+  virtual void update(const Real val, const Real weight) { val_ += weight * val; }
 
   /** \brief Update internal risk measure storage for gradient computation.
 
@@ -156,9 +150,7 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void update(const Real val, const Vector<Real> &g, const Real weight) {
-    g_->axpy(weight,g);
-  }
+  virtual void update(const Real val, const Vector<Real> &g, const Real weight) { g_->axpy(weight, g); }
 
   /** \brief Update internal risk measure storage for Hessian-time-a-vector computation.
 
@@ -175,9 +167,8 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void update(const Real val, const Vector<Real> &g, const Real gv, const Vector<Real> &hv,
-                      const Real weight) {
-    hv_->axpy(weight,hv);
+  virtual void update(const Real val, const Vector<Real> &g, const Real gv, const Vector<Real> &hv, const Real weight) {
+    hv_->axpy(weight, hv);
   }
 
   /** \brief Return risk measure value.
@@ -190,7 +181,7 @@ public:
   */
   virtual Real getValue(SampleGenerator<Real> &sampler) {
     Real val(0);
-    sampler.sumAll(&val_,&val,1);
+    sampler.sumAll(&val_, &val, 1);
     return val;
   }
 
@@ -206,8 +197,8 @@ public:
       of \f$\mathcal{R}\f$ at \f$X\f$.
   */
   virtual void getGradient(Vector<Real> &g, SampleGenerator<Real> &sampler) {
-    sampler.sumAll(*g_,*dualVector_);
-    (dynamic_cast<RiskVector<Real>&>(g)).setVector(*dualVector_);
+    sampler.sumAll(*g_, *dualVector_);
+    (dynamic_cast<RiskVector<Real> &>(g)).setVector(*dualVector_);
   }
 
   /** \brief Return risk measure Hessian-times-a-vector.
@@ -222,8 +213,8 @@ public:
       at \f$x_0\f$.
   */
   virtual void getHessVec(Vector<Real> &hv, SampleGenerator<Real> &sampler) {
-    sampler.sumAll(*hv_,*dualVector_);
-    (dynamic_cast<RiskVector<Real>&>(hv)).setVector(*dualVector_);
+    sampler.sumAll(*hv_, *dualVector_);
+    (dynamic_cast<RiskVector<Real> &>(hv)).setVector(*dualVector_);
   }
 };
 

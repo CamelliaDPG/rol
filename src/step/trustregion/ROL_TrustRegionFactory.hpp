@@ -24,18 +24,24 @@
 
 namespace ROL {
 template<class Real>
-  inline ROL::Ptr<TrustRegion<Real> > TrustRegionFactory(ROL::ParameterList &parlist) {
-    ETrustRegion etr = StringToETrustRegion(
-      parlist.sublist("Step").sublist("Trust Region").get("Subproblem Solver","Dogleg"));
-    switch(etr) {
-      case TRUSTREGION_CAUCHYPOINT:  return ROL::makePtr<CauchyPoint<Real>>(parlist);
-      case TRUSTREGION_DOGLEG:       return ROL::makePtr<DogLeg<Real>>(parlist);
-      case TRUSTREGION_DOUBLEDOGLEG: return ROL::makePtr<DoubleDogLeg<Real>>(parlist);
-      case TRUSTREGION_TRUNCATEDCG:  return ROL::makePtr<TruncatedCG<Real>>(parlist);
-      case TRUSTREGION_LINMORE:      return ROL::makePtr<LinMore<Real>>(parlist);
-      default:                       return ROL::nullPtr;
-    }
+inline ROL::Ptr<TrustRegion<Real>> TrustRegionFactory(ROL::ParameterList &parlist) {
+  ETrustRegion etr =
+      StringToETrustRegion(parlist.sublist("Step").sublist("Trust Region").get("Subproblem Solver", "Dogleg"));
+  switch (etr) {
+  case TRUSTREGION_CAUCHYPOINT:
+    return ROL::makePtr<CauchyPoint<Real>>(parlist);
+  case TRUSTREGION_DOGLEG:
+    return ROL::makePtr<DogLeg<Real>>(parlist);
+  case TRUSTREGION_DOUBLEDOGLEG:
+    return ROL::makePtr<DoubleDogLeg<Real>>(parlist);
+  case TRUSTREGION_TRUNCATEDCG:
+    return ROL::makePtr<TruncatedCG<Real>>(parlist);
+  case TRUSTREGION_LINMORE:
+    return ROL::makePtr<LinMore<Real>>(parlist);
+  default:
+    return ROL::nullPtr;
   }
+}
 }
 
 #endif

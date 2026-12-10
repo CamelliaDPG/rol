@@ -46,7 +46,7 @@ private:
   Real coeff_;
 
   void parseParameterList(ROL::ParameterList &parlist) {
-    std::string type = parlist.sublist("SOL").get("Type","Risk Averse");
+    std::string type = parlist.sublist("SOL").get("Type", "Risk Averse");
     ROL::ParameterList list;
     if (type == "Risk Averse") {
       list = parlist.sublist("SOL").sublist("Risk Measure").sublist("Safety Margin");
@@ -64,7 +64,7 @@ private:
   void checkInputs(void) const {
     Real zero(0);
     ROL_TEST_FOR_EXCEPTION((coeff_ <= zero), std::invalid_argument,
-      ">>> ERROR (ROL::MeanVarianceQuadrangle): Coefficient must be positive!");
+                           ">>> ERROR (ROL::MeanVarianceQuadrangle): Coefficient must be positive!");
   }
 
 public:
@@ -72,10 +72,7 @@ public:
 
       @param[in]     coeff   is the weight for variance term
   */
-  MeanVarianceQuadrangle(const Real coeff = 1)
-    : ExpectationQuad<Real>(), coeff_(coeff) {
-    checkInputs();
-  }
+  MeanVarianceQuadrangle(const Real coeff = 1) : ExpectationQuad<Real>(), coeff_(coeff) { checkInputs(); }
 
   /** \brief Constructor.
 
@@ -85,33 +82,31 @@ public:
       within the "Mean-Variance Quadrangle" sublist should have the following parameters
       \li "Coefficient" (array of positive scalars).
   */
-  MeanVarianceQuadrangle(ROL::ParameterList &parlist)
-    : ExpectationQuad<Real>() {
+  MeanVarianceQuadrangle(ROL::ParameterList &parlist) : ExpectationQuad<Real>() {
     parseParameterList(parlist);
     checkInputs();
   }
 
   Real error(Real x, int deriv = 0) {
     Real err(0), two(2);
-    if (deriv==0) {
-      err = coeff_*x*x;
+    if (deriv == 0) {
+      err = coeff_ * x * x;
     }
-    else if (deriv==1) {
-      err = two*coeff_*x;
+    else if (deriv == 1) {
+      err = two * coeff_ * x;
     }
     else {
-      err = two*coeff_;
+      err = two * coeff_;
     }
     return err;
   }
 
   Real regret(Real x, int deriv = 0) {
     Real zero(0), one(1);
-    Real X = ((deriv==0) ? x : ((deriv==1) ? one : zero));
-    Real reg = error(x,deriv) + X;
+    Real X = ((deriv == 0) ? x : ((deriv == 1) ? one : zero));
+    Real reg = error(x, deriv) + X;
     return reg;
   }
-
 };
 
 }

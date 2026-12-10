@@ -20,16 +20,16 @@ namespace ROL {
 namespace OED {
 
 template<typename Real>
-class TraceSampler : public ProfiledClass<Real,std::string> {
+class TraceSampler : public ProfiledClass<Real, std::string> {
 private:
-  Ptr<SampledVector<Real>>     g_storage_;
+  Ptr<SampledVector<Real>> g_storage_;
 
 protected:
   void setInStorage(const Vector<Real> &g, const std::vector<Real> &param);
   bool getFromStorage(Vector<Real> &g, const std::vector<Real> &param) const;
 
-  using ProfiledClass<Real,std::string>::startTimer;
-  using ProfiledClass<Real,std::string>::stopTimer;
+  using ProfiledClass<Real, std::string>::startTimer;
+  using ProfiledClass<Real, std::string>::stopTimer;
 
 public:
   virtual ~TraceSampler() {}

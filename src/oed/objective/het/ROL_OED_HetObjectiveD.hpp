@@ -25,7 +25,7 @@ class ObjectiveD : public BaseObjective<Real> {
 private:
   const Ptr<MomentOperator<Real>> M0_, M1_;
   const Ptr<TraceSampler<Real>> ts_;
-  const Ptr<VectorController<Real,unsigned>> state0Store_, state1Store_;
+  const Ptr<VectorController<Real, unsigned>> state0Store_, state1Store_;
   const Ptr<Vector<Real>> u0_, u1_, s_, e_, r_;
   const bool storage_;
   const unsigned dim_;
@@ -33,31 +33,30 @@ private:
   Real logdet0_, logdet1_;
   bool isDetComputed_;
 
-  void solveState(Vector<Real>& u0, Vector<Real>& u1, Vector<Real>& e, const Vector<Real>& z, unsigned i);
+  void solveState(Vector<Real> &u0, Vector<Real> &u1, Vector<Real> &e, const Vector<Real> &z, unsigned i);
 
 public:
-  ObjectiveD( const Ptr<MomentOperator<Real>>& M0,
-              const Ptr<MomentOperator<Real>>& M1,
-              const Ptr<const Vector<Real>>& theta,
-              bool storage = true);
+  ObjectiveD(const Ptr<MomentOperator<Real>> &M0,
+             const Ptr<MomentOperator<Real>> &M1,
+             const Ptr<const Vector<Real>> &theta,
+             bool storage = true);
 
-  void update( const Vector<Real>& z, UpdateType type, int iter=-1) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+  void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
     if (M0_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      M0_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      M0_->summarize(stream, bman);
     }
     if (M1_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      M1_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      M1_->summarize(stream, bman);
     }
     if (ts_ != nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      ts_->summarize(stream,bman);
+      stream << std::string(80, '-') << std::endl;
+      ts_->summarize(stream, bman);
     }
   }
   void reset() override {

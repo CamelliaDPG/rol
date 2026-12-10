@@ -17,8 +17,7 @@
 
 // ************************************************************
 // ************************************************************
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
   using Teuchos::RCP;
   using ROL::ParameterList;
   using Teuchos::sublist;
@@ -37,58 +36,54 @@ int main(int argc, char *argv[])
   try {
 
     // Read Tempus and model params from .xml file
-    RCP<ParameterList> pList =
-      getParametersFromXmlFile("example_sincos.xml");
+    RCP<ParameterList> pList = getParametersFromXmlFile("example_sincos.xml");
 
     // Setup the SinCosModel
     RCP<ParameterList> scm_pl = sublist(pList, "SinCosModel", true);
-    RCP<SinCosModel<double> > model =
-      Teuchos::rcp(new SinCosModel<double>(scm_pl));
+    RCP<SinCosModel<double>> model = Teuchos::rcp(new SinCosModel<double>(scm_pl));
 
     // Create ROL objective
     RCP<ParameterList> pl = sublist(pList, "Tempus", true);
     RCP<ParameterList> objective_params = sublist(pList, "Objective", true);
-    ROL::Ptr<ROL::TempusReducedObjective<double> > objective =
-      ROL::makePtr<ROL::TempusReducedObjective<double> >(
-        model, pl, objective_params);
+    ROL::Ptr<ROL::TempusReducedObjective<double>> objective =
+        ROL::makePtr<ROL::TempusReducedObjective<double>>(model, pl, objective_params);
 
     // Create target -- do forward integration with perturbed parameter values
-    RCP<ROL::Vector<double> > zs = objective->create_design_vector();
+    RCP<ROL::Vector<double>> zs = objective->create_design_vector();
     zs->setScalar(1.5);
-    RCP<ROL::Vector<double> > r = objective->create_response_vector();
+    RCP<ROL::Vector<double>> r = objective->create_response_vector();
     objective->run_tempus(*r, *zs);
     objective->set_target(r);
 
     // Check gradient
     const bool check_gradient = true;
     if (check_gradient) {
-      RCP<ROL::Vector<double> > x = objective->create_design_vector();
-      RCP<ROL::Vector<double> > v = objective->create_design_vector();
+      RCP<ROL::Vector<double>> x = objective->create_design_vector();
+      RCP<ROL::Vector<double>> v = objective->create_design_vector();
       srand(12345);
-      ROL::RandomizeVector(*v,-1.0,1.0);
+      ROL::RandomizeVector(*v, -1.0, 1.0);
       const int numSteps = 6;
       const double largestStep = 0.1;
       const double stepReduction = 0.1;
       const int fdOrder = 1;
-      std::vector<double> fdSteps(numSteps,largestStep);
-      for (int i=1; i<numSteps; ++i)
-        fdSteps[i] = stepReduction * fdSteps[i-1];
+      std::vector<double> fdSteps(numSteps, largestStep);
+      for (int i = 1; i < numSteps; ++i)
+        fdSteps[i] = stepReduction * fdSteps[i - 1];
       objective->checkGradient(*x, *v, fdSteps, true, *outStream, fdOrder);
     }
 
     // Create ROL optimizer
     RCP<ParameterList> rol_pl = sublist(pList, "ROL", true);
-    RCP<ROL::Vector<double> > z = objective->create_design_vector();
+    RCP<ROL::Vector<double>> z = objective->create_design_vector();
     ROL::OptimizationProblem<double> problem(objective, z);
     ROL::OptimizationSolver<double> solver(problem, *rol_pl);
     solver.solve(*outStream);
 
-    RCP<ROL::ThyraVector<double> > zt =
-      Teuchos::rcp_dynamic_cast<ROL::ThyraVector<double> >(z,true);
+    RCP<ROL::ThyraVector<double>> zt = Teuchos::rcp_dynamic_cast<ROL::ThyraVector<double>>(z, true);
     *outStream << "Final solution: [ ";
     const int n = z->dimension();
-    for (int i=0; i<n; ++i)
-      *outStream << Thyra::get_ele(*(zt->getVector()),i) << " ";
+    for (int i = 0; i < n; ++i)
+      *outStream << Thyra::get_ele(*(zt->getVector()), i) << " ";
     *outStream << "]" << std::endl;
 
     // Calculate the error from expected solution
@@ -97,9 +92,8 @@ int main(int argc, char *argv[])
     *outStream << "Error in solution:  " << nrm << std::endl;
     if (nrm > 1.0e-4)
       errorFlag = 1;
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

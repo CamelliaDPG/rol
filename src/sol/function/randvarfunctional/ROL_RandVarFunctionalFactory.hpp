@@ -18,28 +18,28 @@
 
 namespace ROL {
 
-  template<class Real>
-  inline Ptr<RandVarFunctional<Real> > RandVarFunctionalFactory(ROL::ParameterList &parlist) {
-    std::string type = parlist.sublist("SOL").get("Type","Risk Averse");
-    if (type == "Risk Averse") {
-      return RiskMeasureFactory<Real>(parlist);
-    }
-    else if (type == "Deviation") {
-      return DeviationMeasureFactory<Real>(parlist);
-    }
-    else if (type == "Error") {
-      return ErrorMeasureFactory<Real>(parlist);
-    }
-    else if (type == "Regret") {
-      return RegretMeasureFactory<Real>(parlist);
-    }
-    else if (type == "Probability") {
-      return ProbabilityFactory<Real>(parlist);
-    }
-    else {
-      ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-        ">>> (ROL::RandVarFunctionalFactory): Invalid random variable functional type!");
-    }
+template<class Real>
+inline Ptr<RandVarFunctional<Real>> RandVarFunctionalFactory(ROL::ParameterList &parlist) {
+  std::string type = parlist.sublist("SOL").get("Type", "Risk Averse");
+  if (type == "Risk Averse") {
+    return RiskMeasureFactory<Real>(parlist);
   }
+  else if (type == "Deviation") {
+    return DeviationMeasureFactory<Real>(parlist);
+  }
+  else if (type == "Error") {
+    return ErrorMeasureFactory<Real>(parlist);
+  }
+  else if (type == "Regret") {
+    return RegretMeasureFactory<Real>(parlist);
+  }
+  else if (type == "Probability") {
+    return ProbabilityFactory<Real>(parlist);
+  }
+  else {
+    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                           ">>> (ROL::RandVarFunctionalFactory): Invalid random variable functional type!");
+  }
+}
 }
 #endif

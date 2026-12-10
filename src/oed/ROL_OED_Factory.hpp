@@ -34,10 +34,10 @@ template<typename Real>
 class Factory {
 private:
   // Input through constructor
-  const Ptr<ObjectiveArray<Real>>  objArray_;
+  const Ptr<ObjectiveArray<Real>> objArray_;
   const Ptr<SampleGenerator<Real>> sampler_;
-  const Ptr<Vector<Real>>          theta_;
-  const Ptr<Vector<Real>>          obs_;
+  const Ptr<Vector<Real>> theta_;
+  const Ptr<Vector<Real>> obs_;
 
   // Parsed from parameter list
   const bool useStorage_, useScale_, useL1_, useDWP_, useBPT_;
@@ -50,32 +50,32 @@ private:
   Ptr<Vector<Real>> cost_;
   Real budget_;
 
-  Ptr<Vector<Real>>          vec_;
-  Ptr<Objective<Real>>       obj_;
+  Ptr<Vector<Real>> vec_;
+  Ptr<Objective<Real>> obj_;
   Ptr<BoundConstraint<Real>> bnd_;
-  Ptr<Constraint<Real>>      econ_;
-  Ptr<Vector<Real>>          emul_;
-  Ptr<Constraint<Real>>      icon_;
-  Ptr<Vector<Real>>          imul_;
+  Ptr<Constraint<Real>> econ_;
+  Ptr<Vector<Real>> emul_;
+  Ptr<Constraint<Real>> icon_;
+  Ptr<Vector<Real>> imul_;
   Ptr<BoundConstraint<Real>> ibnd_;
 
   std::string type_;
   bool isHom_, usePF_, useDropout_;
 
 public:
-  Factory(const Ptr<Objective<Real>>           &model,
-          const Ptr<SampleGenerator<Real>>     &sampler,
-          const Ptr<Vector<Real>>              &theta,
+  Factory(const Ptr<Objective<Real>> &model,
+          const Ptr<SampleGenerator<Real>> &sampler,
+          const Ptr<Vector<Real>> &theta,
           const Ptr<OED::MomentOperator<Real>> &cov,
-                ParameterList                  &list);
-  Factory(const Ptr<Constraint<Real>>          &model,
-          const Ptr<SampleGenerator<Real>>     &sampler,
-          const Ptr<Vector<Real>>              &theta,
-          const Ptr<Vector<Real>>              &obs,
+          ParameterList &list);
+  Factory(const Ptr<Constraint<Real>> &model,
+          const Ptr<SampleGenerator<Real>> &sampler,
+          const Ptr<Vector<Real>> &theta,
+          const Ptr<Vector<Real>> &obs,
           const Ptr<OED::MomentOperator<Real>> &cov,
-                ParameterList                  &list);
+          ParameterList &list);
 
-  void setBudgetConstraint(const Ptr<Vector<Real>> &cost, Real budget, bool equality=false);
+  void setBudgetConstraint(const Ptr<Vector<Real>> &cost, Real budget, bool equality = false);
   void setProbabilityVector(const Ptr<Vector<Real>> &p);
 
   // Get robust C-optimality problem
@@ -84,9 +84,7 @@ public:
                          const Ptr<Vector<Real>> &c,
                          ParameterList &list);
   // Get robust C-optimality problem
-  Ptr<Problem<Real>> get(const std::vector<Ptr<Vector<Real>>> &thetas,
-                         const Ptr<Vector<Real>> &c,
-                         ParameterList &list);
+  Ptr<Problem<Real>> get(const std::vector<Ptr<Vector<Real>>> &thetas, const Ptr<Vector<Real>> &c, ParameterList &list);
   // Get C-optimality problem
   Ptr<Problem<Real>> get(const Ptr<Vector<Real>> &c);
   // Get general robust problem
@@ -112,14 +110,14 @@ public:
   int loadDesign(const std::string &file, int dim, int n);
   const Ptr<const Vector<Real>> getDesign() const;
   const Ptr<const Vector<Real>> getOptimizationVector() const;
-  const Ptr<Factors<Real>> getFactors(const Ptr<Vector<Real>>& theta) const;
+  const Ptr<Factors<Real>> getFactors(const Ptr<Vector<Real>> &theta) const;
   Ptr<Vector<Real>> createDesignVector() const;
   void printDesign(const std::string &name, const std::string &ext = ".txt") const;
   void printPredictionVariance(const Ptr<SampleGenerator<Real>> &sampler,
-                               const std::string &name, const std::string &ext = ".txt") const;
+                               const std::string &name,
+                               const std::string &ext = ".txt") const;
 
-  void profile(std::ostream &stream,
-         const Ptr<BatchManager<Real>> &bman = nullPtr) const;
+  void profile(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const;
   void reset();
 
 private:
@@ -127,8 +125,8 @@ private:
   void buildBoundConstraint(bool useMinMax = false);
   void buildEqualityConstraint(bool useMinMax = false);
   void buildInequalityConstraint(bool useMinMax = false);
-  void buildPenalties(std::vector<Ptr<Objective<Real>>>& ovec, std::vector<Real>& wvec);
-  void buildRobustObjective(ParameterList& list, bool useMinMax = false);
+  void buildPenalties(std::vector<Ptr<Objective<Real>>> &ovec, std::vector<Real> &wvec);
+  void buildRobustObjective(ParameterList &list, bool useMinMax = false);
   void computeObjectiveScaling(const Ptr<Objective<Real>> &obj);
   //void checkConstraint(const Ptr<Constraint_SimOpt<Real>> &con,
   //                     std::ostream &stream) const;

@@ -12,21 +12,21 @@
 
 namespace ROL {
 
-template <class Real, class Key>
-ScalarController<Real,Key>::ScalarController(void) : VectorController<Real,Key>() {}
+template<class Real, class Key>
+ScalarController<Real, Key>::ScalarController(void) : VectorController<Real, Key>() {}
 
-template <class Real, class Key>
-bool ScalarController<Real,Key>::get(Real &x, const Key &param) {
+template<class Real, class Key>
+bool ScalarController<Real, Key>::get(Real &x, const Key &param) {
   SingletonVector<Real> xv(Real(0));
-  bool flag = VectorController<Real,Key>::get(xv,param);
+  bool flag = VectorController<Real, Key>::get(xv, param);
   x = xv.getValue();
   return flag;
 }
 
-template <class Real, class Key>
-void ScalarController<Real,Key>::set(Real x, const Key &param) {
+template<class Real, class Key>
+void ScalarController<Real, Key>::set(Real x, const Key &param) {
   SingletonVector<Real> xv(x);
-  VectorController<Real,Key>::set(xv,param);
+  VectorController<Real, Key>::set(xv, param);
 }
 
 } // namespace ROL

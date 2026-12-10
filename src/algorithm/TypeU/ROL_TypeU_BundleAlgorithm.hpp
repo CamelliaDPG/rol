@@ -26,13 +26,13 @@ template<typename Real>
 class BundleAlgorithm : public Algorithm<Real> {
 private:
   // Bundle
-  Ptr<Bundle_U<Real>>     bundle_;     // Bundle of subgradients and linearization errors
+  Ptr<Bundle_U<Real>> bundle_; // Bundle of subgradients and linearization errors
   Ptr<LineSearch_U<Real>> lineSearch_; // Line-search object for nonconvex problems
 
   // Dual cutting plane solution
-  unsigned QPiter_;  // Number of QP solver iterations
+  unsigned QPiter_; // Number of QP solver iterations
   unsigned QPmaxit_; // Maximum number of QP iterations
-  Real QPtol_;       // QP subproblem tolerance
+  Real QPtol_; // QP subproblem tolerance
 
   // Step flag
   int step_flag_; // Whether serious or null step
@@ -62,24 +62,20 @@ private:
 
 public:
 
-  BundleAlgorithm( ParameterList &parlist,
-                   const Ptr<LineSearch_U<Real>> &lineSearch = nullPtr );
+  BundleAlgorithm(ParameterList &parlist, const Ptr<LineSearch_U<Real>> &lineSearch = nullPtr);
 
-  void run( Vector<Real>       &x,
-            const Vector<Real> &g, 
-            Objective<Real>    &obj,
-            std::ostream       &outStream = std::cout) override;
+  void run(Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj, std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 private:
 
-  void initialize(const Vector<Real> &x, const Vector<Real> &g,
-                  Objective<Real> &obj, std::ostream &outStream = std::cout);
+  void
+  initialize(const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj, std::ostream &outStream = std::cout);
 
 }; // class ROL::BundleAlgorithm
 } // namespace TypeU

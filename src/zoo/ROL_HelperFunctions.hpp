@@ -24,263 +24,244 @@
 
 namespace ROL {
 
-  template<class Real>
-  ROL::LA::Matrix< Real> computeDenseHessian(Objective<Real> &obj, const Vector<Real> &x) {
+template<class Real>
+ROL::LA::Matrix<Real> computeDenseHessian(Objective<Real> &obj, const Vector<Real> &x) {
 
-    Real tol = std::sqrt(ROL_EPSILON<Real>());
+  Real tol = std::sqrt(ROL_EPSILON<Real>());
 
-    int dim = x.dimension();
-    ROL::LA::Matrix< Real> H(dim, dim);
+  int dim = x.dimension();
+  ROL::LA::Matrix<Real> H(dim, dim);
 
-    ROL::Ptr<Vector<Real> > e = x.clone();
-    ROL::Ptr<Vector<Real> > h = x.dual().clone();
+  ROL::Ptr<Vector<Real>> e = x.clone();
+  ROL::Ptr<Vector<Real>> h = x.dual().clone();
 
-    for (int i=0; i<dim; i++) {
-      e = x.basis(i);
-      obj.hessVec(*h, *e, x, tol);
-      for (int j=0; j<dim; j++) {
-        e = x.basis(j);
-        //H(j,i) = e->dot(h->dual());
-        H(j,i) = e->apply(*h);
-      }
+  for (int i = 0; i < dim; i++) {
+    e = x.basis(i);
+    obj.hessVec(*h, *e, x, tol);
+    for (int j = 0; j < dim; j++) {
+      e = x.basis(j);
+      //H(j,i) = e->dot(h->dual());
+      H(j, i) = e->apply(*h);
     }
-
-    return H;
-
   }
 
+  return H;
+}
 
-  template<class Real>
-  ROL::LA::Matrix< Real> computeScaledDenseHessian(Objective<Real> &obj, const Vector<Real> &x) {
+template<class Real>
+ROL::LA::Matrix<Real> computeScaledDenseHessian(Objective<Real> &obj, const Vector<Real> &x) {
 
-    Real tol = std::sqrt(ROL_EPSILON<Real>());
+  Real tol = std::sqrt(ROL_EPSILON<Real>());
 
-    int dim = x.dimension();
-    ROL::LA::Matrix< Real> H(dim, dim);
+  int dim = x.dimension();
+  ROL::LA::Matrix<Real> H(dim, dim);
 
-    ROL::Ptr<Vector<Real> > ei = x.clone();
-    ROL::Ptr<Vector<Real> > ej = x.dual().clone();
-    ROL::Ptr<Vector<Real> > h  = x.dual().clone();
+  ROL::Ptr<Vector<Real>> ei = x.clone();
+  ROL::Ptr<Vector<Real>> ej = x.dual().clone();
+  ROL::Ptr<Vector<Real>> h = x.dual().clone();
 
-    for (int i=0; i<dim; i++) {
-      ei = ei->basis(i);
-      obj.hessVec(*h, *ei, x, tol);
-      for (int j=0; j<dim; j++) {
-        ej = ej->basis(j);
-        H(j,i) = ej->dot(*h);
-      }
+  for (int i = 0; i < dim; i++) {
+    ei = ei->basis(i);
+    obj.hessVec(*h, *ei, x, tol);
+    for (int j = 0; j < dim; j++) {
+      ej = ej->basis(j);
+      H(j, i) = ej->dot(*h);
     }
-
-    return H;
-
   }
 
+  return H;
+}
 
-  template<class Real>
-  ROL::LA::Matrix< Real> computeDotMatrix(const Vector<Real> &x) {
+template<class Real>
+ROL::LA::Matrix<Real> computeDotMatrix(const Vector<Real> &x) {
 
-    int dim = x.dimension();
-    ROL::LA::Matrix< Real> M(dim, dim);
+  int dim = x.dimension();
+  ROL::LA::Matrix<Real> M(dim, dim);
 
-    ROL::Ptr<Vector<Real> > ei = x.clone();
-    ROL::Ptr<Vector<Real> > ej = x.clone();
+  ROL::Ptr<Vector<Real>> ei = x.clone();
+  ROL::Ptr<Vector<Real>> ej = x.clone();
 
-    for (int i=0; i<dim; i++) {
-      ei = x.basis(i);
-      for (int j=0; j<dim; j++) {
-        ej = x.basis(j);
-        M(j,i) = ej->dot(*ei);
-      }
+  for (int i = 0; i < dim; i++) {
+    ei = x.basis(i);
+    for (int j = 0; j < dim; j++) {
+      ej = x.basis(j);
+      M(j, i) = ej->dot(*ei);
     }
-
-    return M;
-
   }
 
-  template<class Real>
-  std::vector<std::vector<Real> > computeEigenvalues(const ROL::LA::Matrix< Real> & mat) {
+  return M;
+}
 
-    ROL::LAPACK<int, Real> lapack;
+template<class Real>
+std::vector<std::vector<Real>> computeEigenvalues(const ROL::LA::Matrix<Real> &mat) {
 
-    ROL::LA::Matrix< Real> mymat(mat);
+  ROL::LAPACK<int, Real> lapack;
 
-    char jobvl = 'N';
-    char jobvr = 'N';
+  ROL::LA::Matrix<Real> mymat(mat);
 
-    int n = mat.numRows();
+  char jobvl = 'N';
+  char jobvr = 'N';
 
-    std::vector<Real> real(n, 0);
-    std::vector<Real> imag(n, 0);
-    std::vector<std::vector<Real> > eigenvals;
+  int n = mat.numRows();
 
-    Real* vl = 0;
-    Real* vr = 0;
+  std::vector<Real> real(n, 0);
+  std::vector<Real> imag(n, 0);
+  std::vector<std::vector<Real>> eigenvals;
 
-    int ldvl = 1;
-    int ldvr = 1;
+  Real *vl = 0;
+  Real *vr = 0;
 
-    int lwork = 4*n;
+  int ldvl = 1;
+  int ldvr = 1;
 
-    std::vector<Real> work(lwork, 0);
+  int lwork = 4 * n;
 
-    int info = 0;
+  std::vector<Real> work(lwork, 0);
 
-    lapack.GEEV(jobvl, jobvr, n, &mymat(0,0), n, &real[0], &imag[0], vl, ldvl, vr, ldvr, &work[0], lwork, &info);
+  int info = 0;
 
-    eigenvals.push_back(real);
-    eigenvals.push_back(imag);
+  lapack.GEEV(jobvl, jobvr, n, &mymat(0, 0), n, &real[0], &imag[0], vl, ldvl, vr, ldvr, &work[0], lwork, &info);
 
-    return eigenvals;
+  eigenvals.push_back(real);
+  eigenvals.push_back(imag);
 
+  return eigenvals;
+}
+
+template<class Real>
+std::vector<std::vector<Real>> computeGenEigenvalues(const ROL::LA::Matrix<Real> &A, const ROL::LA::Matrix<Real> &B) {
+
+  ROL::LAPACK<int, Real> lapack;
+
+  ROL::LA::Matrix<Real> myA(A);
+  ROL::LA::Matrix<Real> myB(B);
+
+  char jobvl = 'N';
+  char jobvr = 'N';
+
+  int n = A.numRows();
+
+  std::vector<Real> real(n, 0);
+  std::vector<Real> imag(n, 0);
+  std::vector<Real> beta(n, 0);
+  std::vector<std::vector<Real>> eigenvals;
+
+  Real *vl = 0;
+  Real *vr = 0;
+
+  int ldvl = 1;
+  int ldvr = 1;
+
+  int lwork = 10 * n;
+
+  std::vector<Real> work(lwork, 0);
+
+  int info = 0;
+
+  lapack.GGEV(jobvl, jobvr, n, &myA(0, 0), n, &myB(0, 0), n, &real[0], &imag[0], &beta[0], vl, ldvl, vr, ldvr, &work[0],
+              lwork, &info);
+
+  for (int i = 0; i < n; i++) {
+    real[i] /= beta[i];
+    imag[i] /= beta[i];
   }
 
+  eigenvals.push_back(real);
+  eigenvals.push_back(imag);
 
-  template<class Real>
-  std::vector<std::vector<Real> > computeGenEigenvalues(const ROL::LA::Matrix< Real> & A,
-                                                        const ROL::LA::Matrix< Real> & B) {
+  return eigenvals;
+}
 
-    ROL::LAPACK<int, Real> lapack;
+template<class Real>
+ROL::LA::Matrix<Real> computeInverse(const ROL::LA::Matrix<Real> &mat) {
 
-    ROL::LA::Matrix< Real> myA(A);
-    ROL::LA::Matrix< Real> myB(B);
+  ROL::LAPACK<int, Real> lapack;
 
-    char jobvl = 'N';
-    char jobvr = 'N';
+  ROL::LA::Matrix<Real> mymat(mat);
 
-    int n = A.numRows();
+  int n = mat.numRows();
 
-    std::vector<Real> real(n, 0);
-    std::vector<Real> imag(n, 0);
-    std::vector<Real> beta(n, 0);
-    std::vector<std::vector<Real> > eigenvals;
+  std::vector<int> ipiv(n, 0);
 
-    Real* vl = 0;
-    Real* vr = 0;
+  int lwork = 5 * n;
 
-    int ldvl = 1;
-    int ldvr = 1;
+  std::vector<Real> work(lwork, 0);
 
-    int lwork = 10*n;
+  int info = 0;
 
-    std::vector<Real> work(lwork, 0);
+  lapack.GETRF(n, n, &mymat(0, 0), n, &ipiv[0], &info);
+  lapack.GETRI(n, &mymat(0, 0), n, &ipiv[0], &work[0], lwork, &info);
 
-    int info = 0;
+  return mymat;
+}
 
-    lapack.GGEV(jobvl, jobvr, n, &myA(0,0), n, &myB(0,0), n, &real[0], &imag[0], &beta[0], 
-                vl, ldvl, vr, ldvr, &work[0], lwork, &info);
+template<class Real>
+class ProjectedObjective : public Objective<Real> {
+private:
+  ROL::Ptr<Objective<Real>> obj_;
+  ROL::Ptr<BoundConstraint<Real>> con_;
+  ROL::Ptr<Secant<Real>> secant_;
 
-    for (int i=0; i<n; i++) {
-      real[i] /= beta[i];
-      imag[i] /= beta[i];
-    }
+  ROL::Ptr<ROL::Vector<Real>> primalV_;
+  ROL::Ptr<ROL::Vector<Real>> dualV_;
+  bool isInitialized_;
 
-    eigenvals.push_back(real);
-    eigenvals.push_back(imag);
+  bool useSecantPrecond_;
+  bool useSecantHessVec_;
+  Real eps_;
 
-    return eigenvals;
-
+public:
+  ProjectedObjective(Objective<Real> &obj,
+                     BoundConstraint<Real> &con,
+                     ROL::Ptr<Secant<Real>> &secant,
+                     bool useSecantPrecond = false,
+                     bool useSecantHessVec = false,
+                     Real eps = 0.0)
+      : isInitialized_(false), useSecantPrecond_(useSecantPrecond), useSecantHessVec_(useSecantHessVec), eps_(eps) {
+    obj_ = ROL::makePtrFromRef(obj);
+    con_ = ROL::makePtrFromRef(con);
+    secant_ = secant;
   }
 
-
-  template<class Real>
-  ROL::LA::Matrix< Real> computeInverse(const ROL::LA::Matrix< Real> & mat) {
-
-    ROL::LAPACK<int, Real> lapack;
-
-    ROL::LA::Matrix< Real> mymat(mat);
-
-    int n = mat.numRows();
-
-    std::vector<int> ipiv(n, 0);
-
-    int lwork = 5*n;
-
-    std::vector<Real> work(lwork, 0);
-
-    int info = 0;
-
-    lapack.GETRF(n, n, &mymat(0,0), n, &ipiv[0], &info);
-    lapack.GETRI(n, &mymat(0,0), n, &ipiv[0], &work[0], lwork, &info);
-
-    return mymat;
-
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) {
+    obj_->update(x, flag, iter);
+    con_->update(x, flag, iter);
   }
 
+  Real value(const Vector<Real> &x, Real &tol) { return obj_->value(x, tol); }
 
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) { obj_->gradient(g, x, tol); }
 
-  template<class Real>
-  class ProjectedObjective : public Objective<Real> {
-  private:
-    ROL::Ptr<Objective<Real> >       obj_;
-    ROL::Ptr<BoundConstraint<Real> > con_;
-    ROL::Ptr<Secant<Real> >          secant_;
+  Real dirDeriv(const Vector<Real> &x, const Vector<Real> &d, Real &tol) { return obj_->dirDeriv(x, d, tol); }
 
-    ROL::Ptr<ROL::Vector<Real> > primalV_;
-    ROL::Ptr<ROL::Vector<Real> > dualV_;
-    bool isInitialized_;
-
-    bool useSecantPrecond_;
-    bool useSecantHessVec_;
-    Real eps_;
-
-  public:
-    ProjectedObjective( Objective<Real> &obj, BoundConstraint<Real> &con,
-                        ROL::Ptr<Secant<Real> > &secant,
-                        bool useSecantPrecond = false,
-                        bool useSecantHessVec = false,
-                        Real eps = 0.0 )
-      : isInitialized_(false), useSecantPrecond_(useSecantPrecond),
-        useSecantHessVec_(useSecantHessVec), eps_(eps) {
-      obj_    = ROL::makePtrFromRef(obj);
-      con_    = ROL::makePtrFromRef(con);
-      secant_ = secant;
+  void hessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+    if (useSecantHessVec_) {
+      secant_->applyB(Hv, v);
     }
-
-    void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {
-      obj_->update(x,flag,iter);
-      con_->update(x,flag,iter);
+    else {
+      obj_->hessVec(Hv, v, x, tol);
     }
+  }
 
-    Real value( const Vector<Real> &x, Real &tol ) {
-      return obj_->value(x,tol);
+  void invHessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+    if (useSecantHessVec_) {
+      secant_->applyH(Hv, v);
     }
-
-    void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
-      obj_->gradient(g,x,tol);
+    else {
+      obj_->invHessVec(Hv, v, x, tol);
     }
+  }
 
-    Real dirDeriv( const Vector<Real> &x, const Vector<Real> &d, Real &tol ) {
-      return obj_->dirDeriv(x,d,tol);
+  void precond(Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+    if (useSecantPrecond_) {
+      secant_->applyH(Mv, v);
     }
-
-    void hessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-      if ( useSecantHessVec_ ) {
-        secant_->applyB( Hv, v );
-      }
-      else {
-        obj_->hessVec( Hv, v, x, tol );
-      }
+    else {
+      obj_->precond(Mv, v, x, tol);
     }
+  }
 
-    void invHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-      if ( useSecantHessVec_ ) {
-        secant_->applyH(Hv,v);
-      }
-      else {
-        obj_->invHessVec(Hv,v,x,tol);
-      }
-    }
-
-    void precond( Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-      if ( useSecantPrecond_ ) {
-        secant_->applyH( Mv, v );
-      }
-      else {
-        obj_->precond( Mv, v, x, tol );
-      }
-    }
-
-    /** \brief Apply the reduced Hessian to a vector, v.
+  /** \brief Apply the reduced Hessian to a vector, v.
                The reduced Hessian first removes elements of v
                corresponding to the feasible indices from
                the point p in the direction -d.
@@ -291,37 +272,41 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p,
-                         const Vector<Real> &d, const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        primalV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*primalV_,d,p,eps_);
-        // Apply full Hessian to reduced vector
-        hessVec(Hv,*primalV_,x,tol);
-        // Remove elements of Hv corresponding to binding set
-        con_->pruneActive(Hv,d,p,eps_);
-        // Set vnew to v
-        primalV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*primalV_,d,p,eps_);
-        dualV_->set(primalV_->dual());
-        con_->pruneInactive(*dualV_,d,p,eps_);
-        // Fill complement of binding set elements in Hp with v
-        Hv.plus(*dualV_);
+  void reducedHessVec(Vector<Real> &Hv,
+                      const Vector<Real> &v,
+                      const Vector<Real> &p,
+                      const Vector<Real> &d,
+                      const Vector<Real> &x,
+                      Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        hessVec(Hv,v,x,tol);
-      }
+      // Set vnew to v
+      primalV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*primalV_, d, p, eps_);
+      // Apply full Hessian to reduced vector
+      hessVec(Hv, *primalV_, x, tol);
+      // Remove elements of Hv corresponding to binding set
+      con_->pruneActive(Hv, d, p, eps_);
+      // Set vnew to v
+      primalV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*primalV_, d, p, eps_);
+      dualV_->set(primalV_->dual());
+      con_->pruneInactive(*dualV_, d, p, eps_);
+      // Fill complement of binding set elements in Hp with v
+      Hv.plus(*dualV_);
     }
- 
-    /** \brief Apply the reduced Hessian to a vector, v.
+    else {
+      hessVec(Hv, v, x, tol);
+    }
+  }
+
+  /** \brief Apply the reduced Hessian to a vector, v.
                The reduced Hessian first removes elements of v
                corresponding to the feasible indices from
                the point p.
@@ -331,37 +316,37 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p,
-                         const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        primalV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*primalV_,p,eps_);
-        // Apply full Hessian to reduced vector
-        hessVec(Hv,*primalV_,x,tol);
-        // Remove elements of Hv corresponding to binding set
-        con_->pruneActive(Hv,p,eps_);
-        // Set vnew to v
-        primalV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*primalV_,p,eps_);
-        dualV_->set(primalV_->dual());
-        con_->pruneInactive(*dualV_,p,eps_);
-        // Fill complement of binding set elements in Hp with v
-        Hv.plus(*dualV_);
+  void
+  reducedHessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p, const Vector<Real> &x, Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        hessVec(Hv,v,x,tol);
-      }
+      // Set vnew to v
+      primalV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*primalV_, p, eps_);
+      // Apply full Hessian to reduced vector
+      hessVec(Hv, *primalV_, x, tol);
+      // Remove elements of Hv corresponding to binding set
+      con_->pruneActive(Hv, p, eps_);
+      // Set vnew to v
+      primalV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*primalV_, p, eps_);
+      dualV_->set(primalV_->dual());
+      con_->pruneInactive(*dualV_, p, eps_);
+      // Fill complement of binding set elements in Hp with v
+      Hv.plus(*dualV_);
     }
+    else {
+      hessVec(Hv, v, x, tol);
+    }
+  }
 
-    /** \brief Apply the reduced inverse Hessian to a vector, v.  
+  /** \brief Apply the reduced inverse Hessian to a vector, v.  
                The reduced inverse Hessian first removes elements 
                of v corresponding to the feasible indices from 
                the point p in the direction -d.
@@ -372,37 +357,41 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedInvHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p, 
-                            const Vector<Real> &d, const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*dualV_,d,p,eps_);
-        // Apply full Hessian to reduced vector
-        invHessVec(Hv,*dualV_,x,tol);
-        // Remove elements of Hv corresponding to binding set
-        con_->pruneActive(Hv,d,p,eps_);
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*dualV_,d,p,eps_);
-        primalV_->set(dualV_->dual());
-        con_->pruneInactive(*primalV_,d,p,eps_);
-        // Fill complement of binding set elements in Hv with v
-        Hv.plus(*primalV_);
+  void reducedInvHessVec(Vector<Real> &Hv,
+                         const Vector<Real> &v,
+                         const Vector<Real> &p,
+                         const Vector<Real> &d,
+                         const Vector<Real> &x,
+                         Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        invHessVec(Hv,v,x,tol);
-      }
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*dualV_, d, p, eps_);
+      // Apply full Hessian to reduced vector
+      invHessVec(Hv, *dualV_, x, tol);
+      // Remove elements of Hv corresponding to binding set
+      con_->pruneActive(Hv, d, p, eps_);
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*dualV_, d, p, eps_);
+      primalV_->set(dualV_->dual());
+      con_->pruneInactive(*primalV_, d, p, eps_);
+      // Fill complement of binding set elements in Hv with v
+      Hv.plus(*primalV_);
     }
+    else {
+      invHessVec(Hv, v, x, tol);
+    }
+  }
 
-    /** \brief Apply the reduced inverse Hessian to a vector, v.  
+  /** \brief Apply the reduced inverse Hessian to a vector, v.  
                The reduced inverse Hessian first removes elements 
                of v corresponding to the feasible indices from 
                the point p.
@@ -412,37 +401,37 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedInvHessVec( Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p, 
-                            const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*dualV_,p,eps_);
-        // Apply full Hessian to reduced vector
-        invHessVec(Hv,*dualV_,x,tol);
-        // Remove elements of Hv corresponding to binding set
-        con_->pruneActive(Hv,p,eps_);
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*dualV_,p,eps_);
-        primalV_->set(dualV_->dual());
-        con_->pruneInactive(*primalV_,p,eps_);
-        // Fill complement of binding set elements in Hv with v
-        Hv.plus(*primalV_);
+  void
+  reducedInvHessVec(Vector<Real> &Hv, const Vector<Real> &v, const Vector<Real> &p, const Vector<Real> &x, Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        invHessVec(Hv,v,x,tol);
-      }
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*dualV_, p, eps_);
+      // Apply full Hessian to reduced vector
+      invHessVec(Hv, *dualV_, x, tol);
+      // Remove elements of Hv corresponding to binding set
+      con_->pruneActive(Hv, p, eps_);
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*dualV_, p, eps_);
+      primalV_->set(dualV_->dual());
+      con_->pruneInactive(*primalV_, p, eps_);
+      // Fill complement of binding set elements in Hv with v
+      Hv.plus(*primalV_);
     }
+    else {
+      invHessVec(Hv, v, x, tol);
+    }
+  }
 
-    /** \brief Apply the reduced preconditioner to a vector, v.  
+  /** \brief Apply the reduced preconditioner to a vector, v.  
                The reduced preconditioner first removes elements 
                of v corresponding to the feasible indices from 
                the point p in the direction -d.
@@ -453,37 +442,41 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedPrecond( Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &p, 
-                         const Vector<Real> &d, const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*dualV_,d,p,eps_);
-        // Apply full Hessian to reduced vector
-        precond(Mv,*dualV_,x,tol);
-        // Remove elements of Mv corresponding to binding set
-        con_->pruneActive(Mv,d,p,eps_);
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*dualV_,d,p,eps_);
-        primalV_->set(dualV_->dual());
-        con_->pruneInactive(*primalV_,d,p,eps_);
-        // Fill complement of binding set elements in Mv with v
-        Mv.plus(*primalV_);
+  void reducedPrecond(Vector<Real> &Mv,
+                      const Vector<Real> &v,
+                      const Vector<Real> &p,
+                      const Vector<Real> &d,
+                      const Vector<Real> &x,
+                      Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        precond(Mv,v,x,tol);
-      }
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*dualV_, d, p, eps_);
+      // Apply full Hessian to reduced vector
+      precond(Mv, *dualV_, x, tol);
+      // Remove elements of Mv corresponding to binding set
+      con_->pruneActive(Mv, d, p, eps_);
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*dualV_, d, p, eps_);
+      primalV_->set(dualV_->dual());
+      con_->pruneInactive(*primalV_, d, p, eps_);
+      // Fill complement of binding set elements in Mv with v
+      Mv.plus(*primalV_);
     }
+    else {
+      precond(Mv, v, x, tol);
+    }
+  }
 
-    /** \brief Apply the reduced preconditioner to a vector, v.  
+  /** \brief Apply the reduced preconditioner to a vector, v.  
                The reduced preconditioner first removes elements 
                of v corresponding to the feasible indices from 
                the point p.
@@ -493,69 +486,55 @@ namespace ROL {
                    x    current iteration vector
                    tol  objective function tolerance
     */
-    void reducedPrecond( Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &p, 
-                         const Vector<Real> &x, Real &tol ) {
-      if ( con_->isActivated() ) {
-        if (!isInitialized_) {
-          primalV_ = x.clone();
-          dualV_   = x.dual().clone();
-          isInitialized_ = true;
-        }
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove elements of vnew corresponding to binding set
-        con_->pruneActive(*dualV_,p,eps_);
-        // Apply full Hessian to reduced vector
-        precond(Mv,*dualV_,x,tol);
-        // Remove elements of Mv corresponding to binding set
-        con_->pruneActive(Mv,p,eps_);
-        // Set vnew to v
-        dualV_->set(v);
-        // Remove Elements of vnew corresponding to complement of binding set
-        con_->pruneInactive(*dualV_,p,eps_);
-        primalV_->set(dualV_->dual());
-        con_->pruneInactive(*primalV_,p,eps_);
-        // Fill complement of binding set elements in Mv with v
-        Mv.plus(*primalV_);
+  void
+  reducedPrecond(Vector<Real> &Mv, const Vector<Real> &v, const Vector<Real> &p, const Vector<Real> &x, Real &tol) {
+    if (con_->isActivated()) {
+      if (!isInitialized_) {
+        primalV_ = x.clone();
+        dualV_ = x.dual().clone();
+        isInitialized_ = true;
       }
-      else {
-        precond(Mv,v,x,tol);
-      }
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove elements of vnew corresponding to binding set
+      con_->pruneActive(*dualV_, p, eps_);
+      // Apply full Hessian to reduced vector
+      precond(Mv, *dualV_, x, tol);
+      // Remove elements of Mv corresponding to binding set
+      con_->pruneActive(Mv, p, eps_);
+      // Set vnew to v
+      dualV_->set(v);
+      // Remove Elements of vnew corresponding to complement of binding set
+      con_->pruneInactive(*dualV_, p, eps_);
+      primalV_->set(dualV_->dual());
+      con_->pruneInactive(*primalV_, p, eps_);
+      // Fill complement of binding set elements in Mv with v
+      Mv.plus(*primalV_);
     }
-
-    void project( Vector<Real> &x ) {
-      con_->project(x);
-    } 
-
-    void pruneActive( Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x ) {
-      con_->pruneActive(v,g,x,eps_);
+    else {
+      precond(Mv, v, x, tol);
     }
+  }
 
-    void pruneActive( Vector<Real> &v, const Vector<Real> &x ) {
-      con_->pruneActive(v,x,eps_);
-    }
+  void project(Vector<Real> &x) { con_->project(x); }
 
-    void pruneInactive( Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x ) {
-      con_->pruneInactive(v,g,x,eps_);
-    }
+  void pruneActive(Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x) { con_->pruneActive(v, g, x, eps_); }
 
-    void pruneInactive( Vector<Real> &v, const Vector<Real> &x ) {
-      con_->pruneInactive(v,x,eps_);
-    }
+  void pruneActive(Vector<Real> &v, const Vector<Real> &x) { con_->pruneActive(v, x, eps_); }
 
-    bool isFeasible( const Vector<Real> &v ) {
-      return con_->isFeasible(v);
-    }
+  void pruneInactive(Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x) {
+    con_->pruneInactive(v, g, x, eps_);
+  }
 
-    bool isConActivated(void) {
-      return con_->isActivated();
-    }
+  void pruneInactive(Vector<Real> &v, const Vector<Real> &x) { con_->pruneInactive(v, x, eps_); }
 
-    void computeProjectedStep( Vector<Real> &v, const Vector<Real> &x ) {
-      con_->computeProjectedStep(v,x);
-    } 
-  }; 
+  bool isFeasible(const Vector<Real> &v) { return con_->isFeasible(v); }
+
+  bool isConActivated(void) { return con_->isActivated(); }
+
+  void computeProjectedStep(Vector<Real> &v, const Vector<Real> &x) { con_->computeProjectedStep(v, x); }
+};
 
 } // namespace ROL
 
-#endif 
+#endif

@@ -17,13 +17,13 @@
 
 namespace ROL {
 
-template <class Real, class Key=std::vector<Real>>
+template<class Real, class Key = std::vector<Real>>
 class VectorController {
 private:
   // Storage
-  std::map<Key,int>               indices_, indices_trial_, indices_temp_;
-  std::vector<bool>               flags_, flags_trial_, flags_temp_;
-  std::vector<Ptr<Vector<Real>>>  vectors_, vectors_trial_, vectors_temp_;
+  std::map<Key, int> indices_, indices_trial_, indices_temp_;
+  std::vector<bool> flags_, flags_trial_, flags_temp_;
+  std::vector<Ptr<Vector<Real>>> vectors_, vectors_trial_, vectors_temp_;
   int maxIndex_, maxIndex_trial_, maxIndex_temp_;
 
   // Update flags
@@ -84,7 +84,7 @@ public:
 
   /** \brief Push the contents of *this into another VectorController.
   */
-  void push(VectorController<Real,Key> &to) const;
+  void push(VectorController<Real, Key> &to) const;
 
 private:
 
@@ -92,30 +92,42 @@ private:
 
   void resetTemp(void);
 
-  bool isNull(const Key &param, const std::map<Key,int> &indices) const;
+  bool isNull(const Key &param, const std::map<Key, int> &indices) const;
 
-  bool isComputed(const Key &param, const std::map<Key,int> &indices,
-           const std::vector<bool> &flags) const;
+  bool isComputed(const Key &param, const std::map<Key, int> &indices, const std::vector<bool> &flags) const;
 
-  void allocate(const Vector<Real> &x, const Key &param,
-           std::map<Key,int> &indices, std::vector<bool> &flags,
-           std::vector<Ptr<Vector<Real>>> &vectors, int &maxIndex) const;
+  void allocate(const Vector<Real> &x,
+                const Key &param,
+                std::map<Key, int> &indices,
+                std::vector<bool> &flags,
+                std::vector<Ptr<Vector<Real>>> &vectors,
+                int &maxIndex) const;
 
   const Ptr<const Vector<Real>> get(const Key &param,
-           const std::map<Key,int> &indices, const std::vector<bool> &flags,
-           const std::vector<Ptr<Vector<Real>>> &vectors, const int &maxIndex) const;
+                                    const std::map<Key, int> &indices,
+                                    const std::vector<bool> &flags,
+                                    const std::vector<Ptr<Vector<Real>>> &vectors,
+                                    const int &maxIndex) const;
 
   const Ptr<Vector<Real>> set(const Key &param,
-           std::map<Key,int> &indices, std::vector<bool> &flags,
-           std::vector<Ptr<Vector<Real>>> &vectors, int &maxIndex) const;
+                              std::map<Key, int> &indices,
+                              std::vector<bool> &flags,
+                              std::vector<Ptr<Vector<Real>>> &vectors,
+                              int &maxIndex) const;
 
-  bool get(Vector<Real> &x, const Key &param,
-           std::map<Key,int> &indices, std::vector<bool> &flags,
-           std::vector<Ptr<Vector<Real>>> &vectors, int &maxIndex) const;
+  bool get(Vector<Real> &x,
+           const Key &param,
+           std::map<Key, int> &indices,
+           std::vector<bool> &flags,
+           std::vector<Ptr<Vector<Real>>> &vectors,
+           int &maxIndex) const;
 
-  void set(const Vector<Real> &x, const Key &param,
-           std::map<Key,int> &indices, std::vector<bool> &flags,
-           std::vector<Ptr<Vector<Real>>> &vectors, int &maxIndex) const;
+  void set(const Vector<Real> &x,
+           const Key &param,
+           std::map<Key, int> &indices,
+           std::vector<bool> &flags,
+           std::vector<Ptr<Vector<Real>>> &vectors,
+           int &maxIndex) const;
 
   void accept(void);
 }; // class VectorController

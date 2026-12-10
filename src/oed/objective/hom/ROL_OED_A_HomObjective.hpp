@@ -17,7 +17,7 @@ namespace OED {
 namespace Hom {
 
 template<typename Real>
-class A_Objective : public ObjectiveBase<Real,std::vector<Real>> {
+class A_Objective : public ObjectiveBase<Real, std::vector<Real>> {
 private:
   std::vector<Real> weight_;
   Ptr<Vector<Real>> g_;
@@ -26,15 +26,15 @@ private:
   void initialize(const Vector<Real> &p);
 
 public:
-  A_Objective( const Ptr<BilinearConstraint<Real>> &con,
-               const Ptr<LinearObjective<Real>>  &obj,
-               const Ptr<Vector<Real>>           &state,
-               const std::vector<Real>           &weight,
-               bool storage = true);
+  A_Objective(const Ptr<BilinearConstraint<Real>> &con,
+              const Ptr<LinearObjective<Real>> &obj,
+              const Ptr<Vector<Real>> &state,
+              const std::vector<Real> &weight,
+              bool storage = true);
 
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
 };
 
 } // END Hom Namespace

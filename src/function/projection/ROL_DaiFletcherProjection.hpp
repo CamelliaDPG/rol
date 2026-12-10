@@ -37,29 +37,29 @@ private:
   using PolyhedralProjection<Real>::mul_;
   using PolyhedralProjection<Real>::res_;
 
-  void initialize(const Vector<Real>               &xprim,
-                  const Vector<Real>               &xdual,
+  void initialize(const Vector<Real> &xprim,
+                  const Vector<Real> &xdual,
                   const Ptr<BoundConstraint<Real>> &bnd,
-                  const Ptr<Constraint<Real>>      &con,
-                  const Vector<Real>               &mul,
-                  const Vector<Real>               &res);
+                  const Ptr<Constraint<Real>> &con,
+                  const Vector<Real> &mul,
+                  const Vector<Real> &res);
 
 public:
 
-  DaiFletcherProjection(const Vector<Real>               &xprim,
-                        const Vector<Real>               &xdual,
+  DaiFletcherProjection(const Vector<Real> &xprim,
+                        const Vector<Real> &xdual,
                         const Ptr<BoundConstraint<Real>> &bnd,
-                        const Ptr<Constraint<Real>>      &con,
-                        const Vector<Real>               &mul,
-                        const Vector<Real>               &res);
+                        const Ptr<Constraint<Real>> &con,
+                        const Vector<Real> &mul,
+                        const Vector<Real> &res);
 
-  DaiFletcherProjection(const Vector<Real>               &xprim,
-                        const Vector<Real>               &xdual,
+  DaiFletcherProjection(const Vector<Real> &xprim,
+                        const Vector<Real> &xdual,
                         const Ptr<BoundConstraint<Real>> &bnd,
-                        const Ptr<Constraint<Real>>      &con,
-                        const Vector<Real>               &mul,
-                        const Vector<Real>               &res,
-                        ParameterList                    &list);
+                        const Ptr<Constraint<Real>> &con,
+                        const Vector<Real> &mul,
+                        const Vector<Real> &res,
+                        ParameterList &list);
 
   void project(Vector<Real> &x, std::ostream &stream = std::cout) override;
 

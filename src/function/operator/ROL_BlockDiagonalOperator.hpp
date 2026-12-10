@@ -31,12 +31,12 @@ private:
   const unsigned numOp_;
 
 public:
-  BlockDiagonalOperator( const std::vector<Ptr<LinearOperator<Real>>> &diag );
+  BlockDiagonalOperator(const std::vector<Ptr<LinearOperator<Real>>> &diag);
   const Ptr<LinearOperator<Real>> get(unsigned i) const;
-  void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const override;
-  void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const override;
-  void applyAdjoint( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const override;
-  void applyAdjointInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const override;
+  void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const override;
+  void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const override;
+  void applyAdjoint(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const override;
+  void applyAdjointInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const override;
 
 }; // class BlockDiagonalOperator
 

@@ -33,10 +33,8 @@
 
 namespace ROL {
 
-template <class Real>
-class PinTVector
- : public Vector<Real>
-{
+template<class Real>
+class PinTVector : public Vector<Real> {
 
 protected:
   // Class to build all the communciators
@@ -67,188 +65,163 @@ protected:
 
   Ptr<const PinTVectorCommunication<Real>> vectorComm_;
 
-
   // Using parallel communication and a linear decomposition
   // determine where this processor lives in the global
   // scheme of things
-  void computeStepStartEnd()
-  {
+  void computeStepStartEnd() {
     int numRanks = communicators_->getTimeSize();
-    int myRank   = communicators_->getTimeRank();
+    int myRank = communicators_->getTimeRank();
 
     bool stepOff = false;
 
-    if(localSteps_<0 && globalSteps_>=0) {
+    if (localSteps_ < 0 && globalSteps_ >= 0) {
 
       // determine which steps are owned by this processor
       int stepsPerRank = globalSteps_ / numRanks;
-      int remainder    = globalSteps_ % numRanks; 
+      int remainder = globalSteps_ % numRanks;
 
       stepStart_ = 0;
 
-      if(myRank<remainder) {
-        stepStart_ = myRank*(stepsPerRank+1);
-        stepEnd_   = (myRank+1)*(stepsPerRank+1);
+      if (myRank < remainder) {
+        stepStart_ = myRank * (stepsPerRank + 1);
+        stepEnd_ = (myRank + 1) * (stepsPerRank + 1);
       }
-      else if(myRank==remainder) {
-        stepStart_ = myRank*(stepsPerRank+1);
-        stepEnd_   = (myRank+1)*stepsPerRank + myRank;
+      else if (myRank == remainder) {
+        stepStart_ = myRank * (stepsPerRank + 1);
+        stepEnd_ = (myRank + 1) * stepsPerRank + myRank;
       }
-      else if(myRank>remainder) {
-        stepStart_ = myRank*stepsPerRank + remainder;
-        stepEnd_   = (myRank+1)*stepsPerRank + remainder;
+      else if (myRank > remainder) {
+        stepStart_ = myRank * stepsPerRank + remainder;
+        stepEnd_ = (myRank + 1) * stepsPerRank + remainder;
       }
 
-      localSteps_ = stepEnd_-stepStart_;
+      localSteps_ = stepEnd_ - stepStart_;
     }
 
-   //  else if(localSteps_>=0) 
+    //  else if(localSteps_>=0)
     {
       stepOff = true;
 
       int foundTotalSteps = 0;
-      MPI_Allreduce(&localSteps_,&foundTotalSteps,1,MPI_INT,MPI_SUM,communicators_->getTimeCommunicator());
+      MPI_Allreduce(&localSteps_, &foundTotalSteps, 1, MPI_INT, MPI_SUM, communicators_->getTimeCommunicator());
 
-      if(globalSteps_>=0) 
-        assert(foundTotalSteps==globalSteps_);
-      else 
+      if (globalSteps_ >= 0)
+        assert(foundTotalSteps == globalSteps_);
+      else
         globalSteps_ = foundTotalSteps;
 
       stepStart_ = 0;
-      MPI_Exscan(&localSteps_,&stepStart_,1,MPI_INT,MPI_SUM,communicators_->getTimeCommunicator());
-      if(myRank==0) stepStart_ = 0;
+      MPI_Exscan(&localSteps_, &stepStart_, 1, MPI_INT, MPI_SUM, communicators_->getTimeCommunicator());
+      if (myRank == 0)
+        stepStart_ = 0;
 
-      stepEnd_ = stepStart_+localSteps_;
+      stepEnd_ = stepStart_ + localSteps_;
     }
 
     // else {
     //   std::stringstream ss;
-    //   ss << "ROL::PinTVector::must assign positive number to one of local or global steps: found local = " 
+    //   ss << "ROL::PinTVector::must assign positive number to one of local or global steps: found local = "
     //      << localSteps_ << ", global = " << globalSteps_;
     //   throw std::logic_error(ss.str());
     // }
- 
-    int input = stepEnd_>globalSteps_;
-    int test = 0;
-    MPI_Allreduce(&input,&test,1,MPI_INT,MPI_SUM,communicators_->getTimeCommunicator());
 
-    if(test) {
-      std::cout << "P" << myRank << ". step range = " << stepStart_ << " " << stepEnd_ << " of " << globalSteps_ << " " << stepOff << std::endl;
+    int input = stepEnd_ > globalSteps_;
+    int test = 0;
+    MPI_Allreduce(&input, &test, 1, MPI_INT, MPI_SUM, communicators_->getTimeCommunicator());
+
+    if (test) {
+      std::cout << "P" << myRank << ". step range = " << stepStart_ << " " << stepEnd_ << " of " << globalSteps_ << " "
+                << stepOff << std::endl;
     }
   }
 
-  void allocateBoundaryExchangeVectors(int sz)
-  {
+  void allocateBoundaryExchangeVectors(int sz) {
     bufferVectors_.resize(sz);
 
-    for(int i=0;i<sz;i++) {
-      bufferVectors_[i]  = localVector_->clone();
-      bufferVectors_[i]->set(*localVector_);      // make sure each subvector is initialized
+    for (int i = 0; i < sz; i++) {
+      bufferVectors_[i] = localVector_->clone();
+      bufferVectors_[i]->set(*localVector_); // make sure each subvector is initialized
     }
   }
 
 public:
-  
-  typedef enum {SEND_AND_RECV, SEND_ONLY, RECV_ONLY} ESendRecv;
+
+  typedef enum { SEND_AND_RECV, SEND_ONLY, RECV_ONLY } ESendRecv;
 
   PinTVector()
-    : isInitialized_(false)
-    , globalSteps_(-1)
-    , localSteps_(-1)
-    , stepStart_(-1)
-    , stepEnd_(-1)
-    , replicate_(-1)
-    , bufferSize_(-1)
-  {}
+      : isInitialized_(false), globalSteps_(-1), localSteps_(-1), stepStart_(-1), stepEnd_(-1), replicate_(-1),
+        bufferSize_(-1) {}
 
-  PinTVector(const PinTVector & v)
-    : isInitialized_(false)
-    , globalSteps_(-1)
-    , localSteps_(-1)
-    , stepStart_(-1)
-    , stepEnd_(-1)
-    , replicate_(-1)
-    , bufferSize_(-1)
-  {
-    initialize(v.communicators_,v.vectorComm_,v.localVector_,v.globalSteps_,v.localSteps_,v.bufferSize_/v.replicate_,v.replicate_,v.stepStart_,v.stepEnd_);
+  PinTVector(const PinTVector &v)
+      : isInitialized_(false), globalSteps_(-1), localSteps_(-1), stepStart_(-1), stepEnd_(-1), replicate_(-1),
+        bufferSize_(-1) {
+    initialize(v.communicators_, v.vectorComm_, v.localVector_, v.globalSteps_, v.localSteps_,
+               v.bufferSize_ / v.replicate_, v.replicate_, v.stepStart_, v.stepEnd_);
   }
 
-  PinTVector(const Ptr<const PinTCommunicators> & comm,
-             const Ptr<const PinTVectorCommunication<Real>> & vectorComm,
-             const Ptr<Vector<Real>> & localVector,
+  PinTVector(const Ptr<const PinTCommunicators> &comm,
+             const Ptr<const PinTVectorCommunication<Real>> &vectorComm,
+             const Ptr<Vector<Real>> &localVector,
              int steps,
-             const std::vector<int> & stencil,
-             int replicate=1)
-    : isInitialized_(false)
-    , globalSteps_(-1)
-    , localSteps_(-1)
-    , stepStart_(-1)
-    , stepEnd_(-1)
-    , replicate_(-1)
-    , bufferSize_(-1)
-  {
-    initialize(comm,vectorComm,localVector,steps,-1,1,replicate,-1,-1);
+             const std::vector<int> &stencil,
+             int replicate = 1)
+      : isInitialized_(false), globalSteps_(-1), localSteps_(-1), stepStart_(-1), stepEnd_(-1), replicate_(-1),
+        bufferSize_(-1) {
+    initialize(comm, vectorComm, localVector, steps, -1, 1, replicate, -1, -1);
     TEUCHOS_ASSERT(false);
   }
 
-  PinTVector(const Ptr<const PinTCommunicators> & comm,
-             const Ptr<const PinTVectorCommunication<Real>> & vectorComm,
-             const Ptr<Vector<Real>> & localVector,
+  PinTVector(const Ptr<const PinTCommunicators> &comm,
+             const Ptr<const PinTVectorCommunication<Real>> &vectorComm,
+             const Ptr<Vector<Real>> &localVector,
              int globalSteps,
              int localSteps,
              int bufferSize,
-             int replicate=1)
-    : isInitialized_(false)
-    , globalSteps_(-1)
-    , localSteps_(-1)
-    , stepStart_(-1)
-    , stepEnd_(-1)
-    , replicate_(-1)
-    , bufferSize_(-1)
-  {
-    initialize(comm,vectorComm,localVector,globalSteps,localSteps,bufferSize,replicate,-1,-1);
+             int replicate = 1)
+      : isInitialized_(false), globalSteps_(-1), localSteps_(-1), stepStart_(-1), stepEnd_(-1), replicate_(-1),
+        bufferSize_(-1) {
+    initialize(comm, vectorComm, localVector, globalSteps, localSteps, bufferSize, replicate, -1, -1);
   }
 
   virtual ~PinTVector() {}
 
-  void initialize(const Ptr<const PinTCommunicators> & comm,
-                  const Ptr<const PinTVectorCommunication<Real>> & vectorComm,
-                  const Ptr<Vector<Real>> & localVector,
+  void initialize(const Ptr<const PinTCommunicators> &comm,
+                  const Ptr<const PinTVectorCommunication<Real>> &vectorComm,
+                  const Ptr<Vector<Real>> &localVector,
                   int globalSteps,
                   int localSteps,
                   int bufferSize,
                   int replicate,
                   int stepStart,
-                  int stepEnd)
-  {
-    replicate_     = replicate;
-    bufferSize_    = bufferSize*replicate;
+                  int stepEnd) {
+    replicate_ = replicate;
+    bufferSize_ = bufferSize * replicate;
     communicators_ = comm;
-    localVector_   = localVector;
-    globalSteps_   = globalSteps;
-    localSteps_    = localSteps;
-    vectorComm_    = vectorComm; // makePtr<PinTVectorCommunication_StdVector<Real>>();
+    localVector_ = localVector;
+    globalSteps_ = globalSteps;
+    localSteps_ = localSteps;
+    vectorComm_ = vectorComm; // makePtr<PinTVectorCommunication_StdVector<Real>>();
 
-    if(stepStart<0)
+    if (stepStart < 0)
       computeStepStartEnd();
     else {
       stepStart_ = stepStart;
       stepEnd_ = stepEnd;
     }
 
-    assert(stepStart_>=0);
-    assert(stepEnd_>stepStart_);
-    assert(stepEnd_<=globalSteps_);
+    assert(stepStart_ >= 0);
+    assert(stepEnd_ > stepStart_);
+    assert(stepEnd_ <= globalSteps_);
 
     allocateBoundaryExchangeVectors(bufferSize_);
 
     std::vector<Ptr<Vector<Real>>> stepVectors;
-    stepVectors.resize(replicate*(stepEnd_ - stepStart_));
+    stepVectors.resize(replicate * (stepEnd_ - stepStart_));
 
     // build up local vectors
-    for(int i=0;i<(int) stepVectors.size();i++) {
-      stepVectors[i]  = localVector_->clone();
-      stepVectors[i]->set(*localVector_);      // make sure each subvector is initialized
+    for (int i = 0; i < (int)stepVectors.size(); i++) {
+      stepVectors[i] = localVector_->clone();
+      stepVectors[i]->set(*localVector_); // make sure each subvector is initialized
     }
 
     stepVectors_ = makePtr<PartitionedVector<Real>>(stepVectors);
@@ -263,10 +236,7 @@ public:
       this processor belongs to a sub group of processors. All processors
       in that sub group will return the same number of owned vectors.
     */
-  int numOwnedVectors() const 
-  { 
-    return stepVectors_->numVectors(); 
-  }
+  int numOwnedVectors() const { return stepVectors_->numVectors(); }
 
   /** How many steps are "owned" by this processor. 
       
@@ -274,13 +244,9 @@ public:
       this processor belongs to a sub group of processors. All processors
       in that sub group will return the same number of owned steps.
     */
-  int numOwnedSteps() const 
-  { 
-    return numOwnedVectors()/replicate_;
-  }
+  int numOwnedSteps() const { return numOwnedVectors() / replicate_; }
 
-  std::pair<int,int> ownedStepRange() const
-  { return std::make_pair(stepStart_,stepEnd_); }
+  std::pair<int, int> ownedStepRange() const { return std::make_pair(stepStart_, stepEnd_); }
 
   /** What is the stencil used to build this vector?
  
@@ -288,11 +254,11 @@ public:
       vector with. Its used by ROL algorithms and constraints to ensure
       the communication patterns are understood.
     */
-  const std::vector<int> & stencil() const { return stencil_; }
+  const std::vector<int> &stencil() const { return stencil_; }
 
   /** What is the communicators object used to build this vector?
     */
-  const PinTCommunicators & communicators() const { return *communicators_; }
+  const PinTCommunicators &communicators() const { return *communicators_; }
 
   /** What is the communicators object used to build this vector?
     */
@@ -304,9 +270,8 @@ public:
 
   /** \brief Determine if an index is valid.
    */
-  bool isValidIndex(int i) const
-  {
-    if(i<0 || i>=numOwnedVectors()) 
+  bool isValidIndex(int i) const {
+    if (i < 0 || i >= numOwnedVectors())
       return false;
 
     return true;
@@ -314,9 +279,8 @@ public:
 
   /** Get a vector pointer. 
    */
-  Ptr<Vector<Real>> getVectorPtr(int i) const
-  {
-    if(not isValidIndex(i))
+  Ptr<Vector<Real>> getVectorPtr(int i) const {
+    if (not isValidIndex(i))
       return nullPtr;
 
     return stepVectors_->get(i);
@@ -324,9 +288,8 @@ public:
 
   /** Get a vector pointer to the local buffer. 
    */
-  Ptr<Vector<Real>> getRemoteBufferPtr(int i) const
-  {
-    assert( 0<=i || i < static_cast<int>(bufferVectors_.size()) );
+  Ptr<Vector<Real>> getRemoteBufferPtr(int i) const {
+    assert(0 <= i || i < static_cast<int>(bufferVectors_.size()));
 
     return bufferVectors_[i];
   }
@@ -339,15 +302,14 @@ public:
       \note This method is const because it doesn't change the behavior
             of the vector. It does ensure the components are correct on processor.
   */
-  void boundaryExchangeLeftToRight(ESendRecv   send_recv=SEND_AND_RECV) const
-  {
-    // build the send buffer 
+  void boundaryExchangeLeftToRight(ESendRecv send_recv = SEND_AND_RECV) const {
+    // build the send buffer
     std::vector<Ptr<Vector<Real>>> sendBuffer;
-    for(int i=0;i<bufferSize_;i++) {
-        sendBuffer.push_back(getVectorPtr(numOwnedVectors()-bufferSize_+i));
+    for (int i = 0; i < bufferSize_; i++) {
+      sendBuffer.push_back(getVectorPtr(numOwnedVectors() - bufferSize_ + i));
     }
 
-    boundaryExchangeLeftToRight(sendBuffer,send_recv);
+    boundaryExchangeLeftToRight(sendBuffer, send_recv);
   }
 
   /** \brief Exchange unknowns with neighboring processors.
@@ -358,40 +320,39 @@ public:
       \note This method is const because it doesn't change the behavior
             of the vector. It does ensure the components are correct on processor.
   */
-  void boundaryExchangeLeftToRight(const std::vector<Ptr<Vector<Real>>> & sendBuffer,
-                                   ESendRecv   send_recv=SEND_AND_RECV) const
-  {
+  void boundaryExchangeLeftToRight(const std::vector<Ptr<Vector<Real>>> &sendBuffer,
+                                   ESendRecv send_recv = SEND_AND_RECV) const {
     auto timer = Teuchos::TimeMonitor::getStackedTimer();
     timer->start("PinTVector::boundaryExchangeLeftToRight");
 
-    assert( static_cast<int>(sendBuffer.size()) <= bufferSize_ );
+    assert(static_cast<int>(sendBuffer.size()) <= bufferSize_);
 
     MPI_Comm timeComm = communicators_->getTimeCommunicator();
-    int      myRank   = communicators_->getTimeRank();
+    int myRank = communicators_->getTimeRank();
 
-    bool sendToRight   = stepEnd_ < globalSteps_;
+    bool sendToRight = stepEnd_ < globalSteps_;
     bool recvFromLeft = stepStart_ > 0;
 
     // this allows finer granularity of control of send recieve
     // and will permit some blocking communication
-    if(send_recv==SEND_ONLY) {
-     recvFromLeft = false;
+    if (send_recv == SEND_ONLY) {
+      recvFromLeft = false;
     }
-    if(send_recv==RECV_ONLY) {
-     sendToRight = false;
+    if (send_recv == RECV_ONLY) {
+      sendToRight = false;
     }
-    // do nothing if(send_recv==SEND_AND_RECV) 
-    
+    // do nothing if(send_recv==SEND_AND_RECV)
+
     // send from left to right
     int bufferSize = int(sendBuffer.size());
-    for(int i=0;i<bufferSize;i++) {
+    for (int i = 0; i < bufferSize; i++) {
 
-      if(sendToRight) {
-        vectorComm_->send(timeComm,myRank+1,*sendBuffer[i],i); // this is "owned"
+      if (sendToRight) {
+        vectorComm_->send(timeComm, myRank + 1, *sendBuffer[i], i); // this is "owned"
       }
-      
-      if(recvFromLeft) {
-        vectorComm_->recv(timeComm,myRank-1,*getRemoteBufferPtr(i),false,i);                  
+
+      if (recvFromLeft) {
+        vectorComm_->recv(timeComm, myRank - 1, *getRemoteBufferPtr(i), false, i);
       }
     }
 
@@ -406,15 +367,14 @@ public:
       \note This method is const because it doesn't change the behavior
             of the vector. It does ensure the components are correct on processor.
   */
-  void boundaryExchangeRightToLeft(ESendRecv   send_recv=SEND_AND_RECV) const
-  {
-    // build the send buffer 
+  void boundaryExchangeRightToLeft(ESendRecv send_recv = SEND_AND_RECV) const {
+    // build the send buffer
     std::vector<Ptr<Vector<Real>>> sendBuffer;
-    for(int i=0;i<bufferSize_;i++) {
-        sendBuffer.push_back(getVectorPtr(i));
+    for (int i = 0; i < bufferSize_; i++) {
+      sendBuffer.push_back(getVectorPtr(i));
     }
 
-    boundaryExchangeRightToLeft(sendBuffer,send_recv);
+    boundaryExchangeRightToLeft(sendBuffer, send_recv);
   }
 
   /** \brief Exchange unknowns with neighboring processors.
@@ -425,36 +385,35 @@ public:
       \note This method is const because it doesn't change the behavior
             of the vector. It does ensure the components are correct on processor.
   */
-  void boundaryExchangeRightToLeft(const std::vector<Ptr<Vector<Real>>> & sendBuffer,
-                                   ESendRecv   send_recv=SEND_AND_RECV) const
-  {
+  void boundaryExchangeRightToLeft(const std::vector<Ptr<Vector<Real>>> &sendBuffer,
+                                   ESendRecv send_recv = SEND_AND_RECV) const {
     auto timer = Teuchos::TimeMonitor::getStackedTimer();
     timer->start("PinTVector::boundaryExchangeRightToLeft");
 
     MPI_Comm timeComm = communicators_->getTimeCommunicator();
-    int      myRank   = communicators_->getTimeRank();
+    int myRank = communicators_->getTimeRank();
 
     bool recvFromRight = stepEnd_ < globalSteps_;
-    bool sendToLeft   = stepStart_ > 0;
+    bool sendToLeft = stepStart_ > 0;
 
     // this allows finer granularity of control of send recieve
     // and will permit some blocking communication
-    if(send_recv==SEND_ONLY) {
+    if (send_recv == SEND_ONLY) {
       recvFromRight = false;
     }
-    if(send_recv==RECV_ONLY) {
+    if (send_recv == RECV_ONLY) {
       sendToLeft = false;
     }
-    // do nothing if(send_recv==SEND_AND_RECV) 
+    // do nothing if(send_recv==SEND_AND_RECV)
 
     // send from right to left
     int bufferSize = int(sendBuffer.size());
-    for(int i=0;i<bufferSize;i++) {
-      if(sendToLeft)
-        vectorComm_->send(timeComm,myRank-1,*sendBuffer[i],i); // this is "owned"
+    for (int i = 0; i < bufferSize; i++) {
+      if (sendToLeft)
+        vectorComm_->send(timeComm, myRank - 1, *sendBuffer[i], i); // this is "owned"
 
-      if(recvFromRight)
-        vectorComm_->recv(timeComm,myRank+1,*getRemoteBufferPtr(i),false,i);
+      if (recvFromRight)
+        vectorComm_->recv(timeComm, myRank + 1, *getRemoteBufferPtr(i), false, i);
     }
 
     timer->stop("PinTVector::boundaryExchangeRightToLeft");
@@ -468,53 +427,52 @@ public:
       \note This method is const because it doesn't change the behavior
             of the vector. It does ensure the components are correct on processor.
   */
-  void boundaryExchange(ESendRecv   send_recv=SEND_AND_RECV) const
-  {
+  void boundaryExchange(ESendRecv send_recv = SEND_AND_RECV) const {
     MPI_Comm timeComm = communicators_->getTimeCommunicator();
-    int      myRank   = communicators_->getTimeRank();
+    int myRank = communicators_->getTimeRank();
 
-    bool sendToRight   = stepEnd_ < globalSteps_;
+    bool sendToRight = stepEnd_ < globalSteps_;
     bool recvFromRight = stepEnd_ < globalSteps_;
 
-    bool sendToLeft   = stepStart_ > 0;
+    bool sendToLeft = stepStart_ > 0;
     bool recvFromLeft = stepStart_ > 0;
 
     // this allows finer granularity of control of send recieve
     // and will permit some blocking communication
-    if(send_recv==SEND_ONLY) {
-     recvFromRight = false;
-     recvFromLeft = false;
+    if (send_recv == SEND_ONLY) {
+      recvFromRight = false;
+      recvFromLeft = false;
     }
-    if(send_recv==RECV_ONLY) {
-     sendToRight = false;
-     sendToLeft = false;
+    if (send_recv == RECV_ONLY) {
+      sendToRight = false;
+      sendToLeft = false;
     }
-    // do nothing if(send_recv==SEND_AND_RECV) 
-    
+    // do nothing if(send_recv==SEND_AND_RECV)
+
     // send from left to right
-    for(std::size_t i=0;i<stencil_.size();i++) {
+    for (std::size_t i = 0; i < stencil_.size(); i++) {
       int offset = stencil_[i];
-      if(offset >= 0)
+      if (offset >= 0)
         continue;
 
-      if(sendToRight)
-        vectorComm_->send(timeComm,myRank+1,*getVectorPtr(numOwnedVectors()+offset)); // this is "owned"
-      
-      if(recvFromLeft)
-        vectorComm_->recv(timeComm,myRank-1,*getRemoteBufferPtr(offset),false);                  
+      if (sendToRight)
+        vectorComm_->send(timeComm, myRank + 1, *getVectorPtr(numOwnedVectors() + offset)); // this is "owned"
+
+      if (recvFromLeft)
+        vectorComm_->recv(timeComm, myRank - 1, *getRemoteBufferPtr(offset), false);
     }
 
     // send from right to left
-    for(std::size_t i=0;i<stencil_.size();i++) {
+    for (std::size_t i = 0; i < stencil_.size(); i++) {
       int offset = stencil_[i];
-      if(offset <= 0)
+      if (offset <= 0)
         continue;
 
-      if(sendToLeft)
-        vectorComm_->send(timeComm,myRank-1,*getVectorPtr(offset-1)); // this is "owned"
-      
-      if(recvFromRight)
-        vectorComm_->recv(timeComm,myRank+1,*getRemoteBufferPtr(numOwnedSteps()+offset-1),false);
+      if (sendToLeft)
+        vectorComm_->send(timeComm, myRank - 1, *getVectorPtr(offset - 1)); // this is "owned"
+
+      if (recvFromRight)
+        vectorComm_->recv(timeComm, myRank + 1, *getRemoteBufferPtr(numOwnedSteps() + offset - 1), false);
     }
   }
 
@@ -526,55 +484,54 @@ public:
       \note This method is not const because it does change the behavior
             of the vector.
   */
-  void boundaryExchangeSumInto(ESendRecv   send_recv=SEND_AND_RECV)
-  {
+  void boundaryExchangeSumInto(ESendRecv send_recv = SEND_AND_RECV) {
     MPI_Comm timeComm = communicators_->getTimeCommunicator();
-    int      myRank   = communicators_->getTimeRank();
+    int myRank = communicators_->getTimeRank();
 
-    bool sendToRight   = stepEnd_ < globalSteps_;
+    bool sendToRight = stepEnd_ < globalSteps_;
     bool recvFromRight = stepEnd_ < globalSteps_;
 
-    bool sendToLeft   = stepStart_ > 0;
+    bool sendToLeft = stepStart_ > 0;
     bool recvFromLeft = stepStart_ > 0;
 
     // this allows finer granularity of control of send recieve
     // and will permit some blocking communication
-    if(send_recv==SEND_ONLY) {
-     recvFromRight = false;
-     recvFromLeft = false;
+    if (send_recv == SEND_ONLY) {
+      recvFromRight = false;
+      recvFromLeft = false;
     }
-    if(send_recv==RECV_ONLY) {
-     sendToRight = false;
-     sendToLeft = false;
+    if (send_recv == RECV_ONLY) {
+      sendToRight = false;
+      sendToLeft = false;
     }
-    // do nothing if(send_recv==SEND_AND_RECV) 
+    // do nothing if(send_recv==SEND_AND_RECV)
 
     // send from left to right
-    for(std::size_t i=0;i<stencil_.size();i++) {
+    for (std::size_t i = 0; i < stencil_.size(); i++) {
       int offset = stencil_[i];
-      if(offset >= 0)
+      if (offset >= 0)
         continue;
 
-      if(recvFromRight) {
-        vectorComm_->recv(timeComm,myRank+1,*getVectorPtr(numOwnedSteps()+offset),true); // this is "owned"
+      if (recvFromRight) {
+        vectorComm_->recv(timeComm, myRank + 1, *getVectorPtr(numOwnedSteps() + offset), true); // this is "owned"
       }
-      
-      if(sendToLeft) {
-        vectorComm_->send(timeComm,myRank-1,*getRemoteBufferPtr(offset));                  
+
+      if (sendToLeft) {
+        vectorComm_->send(timeComm, myRank - 1, *getRemoteBufferPtr(offset));
       }
     }
 
     // send from right to left
-    for(std::size_t i=0;i<stencil_.size();i++) {
+    for (std::size_t i = 0; i < stencil_.size(); i++) {
       int offset = stencil_[i];
-      if(offset <= 0)
+      if (offset <= 0)
         continue;
 
-      if(recvFromLeft)
-        vectorComm_->recv(timeComm,myRank-1,*getVectorPtr(offset-1),true); // this is "owned"
-      
-      if(sendToRight)
-        vectorComm_->send(timeComm,myRank+1,*getRemoteBufferPtr(numOwnedSteps()+offset-1));
+      if (recvFromLeft)
+        vectorComm_->recv(timeComm, myRank - 1, *getVectorPtr(offset - 1), true); // this is "owned"
+
+      if (sendToRight)
+        vectorComm_->send(timeComm, myRank + 1, *getRemoteBufferPtr(numOwnedSteps() + offset - 1));
     }
   }
 
@@ -588,14 +545,12 @@ public:
 
              ---
   */
-  virtual void plus( const Vector<Real> &x ) override
-  {
+  virtual void plus(const Vector<Real> &x) override {
     typedef PinTVector<Real> lPinTVector;
-    const lPinTVector &xs = dynamic_cast<const lPinTVector&>(x);
+    const lPinTVector &xs = dynamic_cast<const lPinTVector &>(x);
 
     stepVectors_->plus(*xs.stepVectors_);
   }
-
 
   /** \brief Compute \f$y \leftarrow \alpha y\f$ where \f$y = \mathtt{*this}\f$.
 
@@ -605,11 +560,7 @@ public:
 
              ---
   */
-  virtual void scale( const Real alpha ) override
-  {
-    stepVectors_->scale(alpha);
-  }
-
+  virtual void scale(const Real alpha) override { stepVectors_->scale(alpha); }
 
   /** \brief Compute \f$ \langle y,x \rangle \f$ where \f$y = \mathtt{*this}\f$.
 
@@ -618,21 +569,21 @@ public:
 
              ---
   */
-  virtual Real dot( const Vector<Real> &x ) const override
-  {
+  virtual Real dot(const Vector<Real> &x) const override {
     // this is probably very inefficient way to do this... oh well!
     typedef PinTVector<Real> lPinTVector;
-    const lPinTVector &xs = dynamic_cast<const lPinTVector&>(x);
+    const lPinTVector &xs = dynamic_cast<const lPinTVector &>(x);
 
     // this won't work for Real!=double...oh well!
     Real subdot = stepVectors_->dot(*xs.stepVectors_);
-    if(communicators_->getSpaceRank()!=0)  // the space vectors compute the right 'dot', but we need to get rid of them
+    if (communicators_->getSpaceRank() !=
+        0) // the space vectors compute the right 'dot', but we need to get rid of them
       subdot = 0.0;
 
     // NOTE: it might be cheaper to use the TimeCommunicator on the all reduce and then
     //       broadcast to the space communicator
     Real dot = 0;
-    MPI_Allreduce(&subdot,&dot,1,MPI_DOUBLE,MPI_SUM,communicators_->getParentCommunicator());
+    MPI_Allreduce(&subdot, &dot, 1, MPI_DOUBLE, MPI_SUM, communicators_->getParentCommunicator());
 
     return dot;
   }
@@ -643,8 +594,7 @@ public:
 
              ---
   */
-  virtual Real norm() const override
-  {
+  virtual Real norm() const override {
     // this is probably very inefficient way to do this... oh well!
     return std::sqrt(this->dot(*this));
   }
@@ -657,13 +607,12 @@ public:
 
              ---             
   */
-  virtual ROL::Ptr<Vector<Real>> clone() const override
-  {
+  virtual ROL::Ptr<Vector<Real>> clone() const override {
     auto timer = Teuchos::TimeMonitor::getStackedTimer();
     timer->start("PinTVector::clone");
 
     auto v = clonePinT();
-    
+
     timer->stop("PinTVector::clone");
 
     return v;
@@ -673,19 +622,11 @@ public:
 
              @return         A reference-counted pointer to the cloned vector.
   */
-  ROL::Ptr<PinTVector<Real>> clonePinT() const
-  {
-    return makePtr<PinTVector<Real>>(*this);
-  }
+  ROL::Ptr<PinTVector<Real>> clonePinT() const { return makePtr<PinTVector<Real>>(*this); }
 
-  virtual void print( std::ostream &outStream) const override
-  {
-    stepVectors_->print(outStream);
-  }
+  virtual void print(std::ostream &outStream) const override { stepVectors_->print(outStream); }
 
-  virtual void applyUnary( const Elementwise::UnaryFunction<Real> &f ) override {
-    stepVectors_->applyUnary(f);
-  }
+  virtual void applyUnary(const Elementwise::UnaryFunction<Real> &f) override { stepVectors_->applyUnary(f); }
 
   /** \brief Set \f$y \leftarrow x\f$ where \f$y = \mathtt{*this}\f$.
 
@@ -697,9 +638,9 @@ public:
 
              ---
   */
-  virtual void set( const Vector<Real> &x ) override {
+  virtual void set(const Vector<Real> &x) override {
     typedef PinTVector<Real> lPinTVector;
-    const lPinTVector &xs = dynamic_cast<const lPinTVector&>(x);
+    const lPinTVector &xs = dynamic_cast<const lPinTVector &>(x);
 
     stepVectors_->set(*xs.stepVectors_);
   }
@@ -715,20 +656,19 @@ public:
 
              ---
   */
-  virtual void axpy( const Real alpha, const Vector<Real> &x ) override {
+  virtual void axpy(const Real alpha, const Vector<Real> &x) override {
     typedef PinTVector<Real> lPinTVector;
-    const lPinTVector &xs = dynamic_cast<const lPinTVector&>(x);
+    const lPinTVector &xs = dynamic_cast<const lPinTVector &>(x);
 
-    stepVectors_->axpy(alpha,*xs.stepVectors_);
+    stepVectors_->axpy(alpha, *xs.stepVectors_);
   }
 
   /** \brief Zeros all entries of the vector, including boundary exchange fields.
    */
-  virtual void zeroAll() 
-  {
+  virtual void zeroAll() {
     stepVectors_->zero();
 
-    for(std::size_t i=0;i<bufferVectors_.size();i++)
+    for (std::size_t i = 0; i < bufferVectors_.size(); i++)
       bufferVectors_[i]->zero();
   }
 

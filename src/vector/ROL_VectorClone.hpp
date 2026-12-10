@@ -41,11 +41,11 @@ public:
 
   VectorClone() : vec_(nullPtr), is_allocated_(false) {}
 
-  Ptr<Vector<Real>> operator() ( const Vector<Real>& x ) {
-    if( is_allocated_ ) {
-      if( typeid(x) != typeid(*vec_) )
+  Ptr<Vector<Real>> operator()(const Vector<Real> &x) {
+    if (is_allocated_) {
+      if (typeid(x) != typeid(*vec_))
         throw std::logic_error("Argument and member vector types are different!");
-      if( x.dimension() != vec_->dimension() )
+      if (x.dimension() != vec_->dimension())
         throw std::logic_error("Argument and member vector types have different dimensions!");
     }
     else {
@@ -55,11 +55,11 @@ public:
     return vec_;
   }
 
-  Ptr<Vector<Real>> operator() ( const Ptr<const Vector<Real>>& x ) {
-    if( is_allocated_ ) {
-      if( typeid(*x) != typeid(*vec_) )
+  Ptr<Vector<Real>> operator()(const Ptr<const Vector<Real>> &x) {
+    if (is_allocated_) {
+      if (typeid(*x) != typeid(*vec_))
         throw std::logic_error("Argument and member vector types are different!");
-      if( x->dimension() != vec_->dimension() )
+      if (x->dimension() != vec_->dimension())
         throw std::logic_error("Argument and member vector types have different dimensions!");
     }
     else {
@@ -70,28 +70,25 @@ public:
   }
 }; // VectorClone
 
-
-
 /** @ingroup la_group
     \class ROL::VectorCloneMap
     \brief Container for wrapping a collection of uniquely-named reusable cloned vectors,
            which in are stored in a map. Uses string-valued ids for keys by default. 
 */
 
-
-template<typename Real, typename KeyType=const char*>
+template<typename Real, typename KeyType = const char *>
 class VectorCloneMap {
 private:
   std::map<KeyType, VectorClone<Real>> clones_;
- 
-  template<typename First, typename...Rest>
-  void Constructor_Impl( First first, Rest... rest ) {
+
+  template<typename First, typename... Rest>
+  void Constructor_Impl(First first, Rest... rest) {
     clones_[static_cast<KeyType>(first)] = VectorClone<Real>();
-    Constructor_Impl( rest... );
+    Constructor_Impl(rest...);
   }
 
   template<typename First>
-  void Constructor_Impl( First first ) {
+  void Constructor_Impl(First first) {
     clones_[static_cast<KeyType>(first)] = VectorClone<Real>();
   }
 
@@ -99,22 +96,14 @@ public:
 
   /** \brief Preallocate keys if desired */
   template<typename... Keys>
-  VectorCloneMap( Keys&&...keys ) {
-    Constructor_Impl( keys... );
+  VectorCloneMap(Keys &&...keys) {
+    Constructor_Impl(keys...);
   }
 
-  Ptr<Vector<Real>> operator() ( const Vector<Real>& x, KeyType key ) {
-    return clones_[key](x);
-  }
+  Ptr<Vector<Real>> operator()(const Vector<Real> &x, KeyType key) { return clones_[key](x); }
 
-   Ptr<Vector<Real>> operator() ( const Ptr<const Vector<Real>>& x, KeyType key ) {
-    return clones_[key](x);
-  }
+  Ptr<Vector<Real>> operator()(const Ptr<const Vector<Real>> &x, KeyType key) { return clones_[key](x); }
 }; // VectorCloneMap
-
-
-
-
 
 } // namespace details
 
@@ -123,6 +112,4 @@ using details::VectorCloneMap;
 
 } // namespace ROL
 
-
 #endif // ROL_VECTORCLONE_HPP
-

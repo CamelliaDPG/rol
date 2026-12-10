@@ -29,7 +29,6 @@
     ---
 */
 
-
 namespace ROL {
 
 template<typename Real>
@@ -39,13 +38,11 @@ private:
   const Ptr<Vector<Real>> x_, g_, pwa_, dwa_;
 
 public:
-  PQNObjective(const Ptr<Secant<Real>> &secant,
-               const Vector<Real> &x,
-               const Vector<Real> &g);
+  PQNObjective(const Ptr<Secant<Real>> &secant, const Vector<Real> &x, const Vector<Real> &g);
 
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
   void setAnchor(const Vector<Real> &x, const Vector<Real> &g);
 }; // class PQNObjective

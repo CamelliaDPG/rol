@@ -30,13 +30,13 @@ private:
 
   ParameterList ppa_list_;
 
-  std::unordered_map<std::string,Ptr<Objective<Real>>> INPUT_obj_;
-  Ptr<Objective<Real>>                                 INPUT_nobj_; 
-  Ptr<Vector<Real>>                                    INPUT_xprim_;
-  Ptr<Vector<Real>>                                    INPUT_xdual_;
-  Ptr<BoundConstraint<Real>>                           INPUT_bnd_;
-  std::unordered_map<std::string,ConstraintData<Real>> INPUT_con_;
-  std::unordered_map<std::string,ConstraintData<Real>> INPUT_linear_con_;
+  std::unordered_map<std::string, Ptr<Objective<Real>>> INPUT_obj_;
+  Ptr<Objective<Real>> INPUT_nobj_;
+  Ptr<Vector<Real>> INPUT_xprim_;
+  Ptr<Vector<Real>> INPUT_xdual_;
+  Ptr<BoundConstraint<Real>> INPUT_bnd_;
+  std::unordered_map<std::string, ConstraintData<Real>> INPUT_con_;
+  std::unordered_map<std::string, ConstraintData<Real>> INPUT_linear_con_;
 
   std::vector<Ptr<Objective<Real>>> obj_;
   std::vector<ParetoData<Real>> solution_vec_;
@@ -45,16 +45,18 @@ private:
   bool isObjInit_;
 
   void addConstraintsToProblem(Ptr<Problem<Real>> &problem);
-  void computeUtopia(ParameterList &parlist, std::ostream &outStream,
-                     bool initGuess=false,
-                     const Ptr<Vector<Real>>& x0=nullPtr,
-                     const Ptr<StatusTest<Real>>& status=nullPtr,
-                     bool combineStatus=true);
-  void initializeObjectives(ParameterList &parlist, std::ostream &outStream,
-                            bool initGuess=false,
-                            const Ptr<Vector<Real>>& x0=nullPtr,
-                            const Ptr<StatusTest<Real>>& status=nullPtr,
-                            bool combineStatus=true);
+  void computeUtopia(ParameterList &parlist,
+                     std::ostream &outStream,
+                     bool initGuess = false,
+                     const Ptr<Vector<Real>> &x0 = nullPtr,
+                     const Ptr<StatusTest<Real>> &status = nullPtr,
+                     bool combineStatus = true);
+  void initializeObjectives(ParameterList &parlist,
+                            std::ostream &outStream,
+                            bool initGuess = false,
+                            const Ptr<Vector<Real>> &x0 = nullPtr,
+                            const Ptr<StatusTest<Real>> &status = nullPtr,
+                            bool combineStatus = true);
 
 public:
   virtual ~MultiObjectiveFactory() {}
@@ -64,8 +66,7 @@ public:
       @param[in] x    primal optimization space vector
       @param[in] g    dual optimization space vector
   */
-  MultiObjectiveFactory(const Ptr<Vector<Real>> &x,
-                        const Ptr<Vector<Real>> &g = nullPtr);
+  MultiObjectiveFactory(const Ptr<Vector<Real>> &x, const Ptr<Vector<Real>> &g = nullPtr);
 
   /***************************************************************************/
   /*** Set and remove methods for constraints ********************************/
@@ -76,9 +77,7 @@ public:
       @param[in] name  the unique objective function identifier
       @param[in] obj   objective function object
   */
-  void addObjective(std::string                 name,
-                    const Ptr<Objective<Real>> &obj,
-                    bool                        reset = false);
+  void addObjective(std::string name, const Ptr<Objective<Real>> &obj, bool reset = false);
 
   /** \brief Remove an objective function.
   */
@@ -102,11 +101,11 @@ public:
       @param[in] eres   primal constraint space vector
       @param[in] reset  whether or not to clear constraint container
   */
-  void addConstraint(std::string                  name,
+  void addConstraint(std::string name,
                      const Ptr<Constraint<Real>> &econ,
-                     const Ptr<Vector<Real>>     &emul,
-                     const Ptr<Vector<Real>>     &eres = nullPtr,
-                     bool                         reset = false);
+                     const Ptr<Vector<Real>> &emul,
+                     const Ptr<Vector<Real>> &eres = nullPtr,
+                     bool reset = false);
 
   /** \brief Add an inequality constraint.
 
@@ -117,12 +116,12 @@ public:
       @param[in] ires   primal constraint space vector
       @param[in] reset  whether or not to clear constraint container
   */
-  void addConstraint(std::string                       name,
-                     const Ptr<Constraint<Real>>      &icon,
-                     const Ptr<Vector<Real>>          &imul,
+  void addConstraint(std::string name,
+                     const Ptr<Constraint<Real>> &icon,
+                     const Ptr<Vector<Real>> &imul,
                      const Ptr<BoundConstraint<Real>> &ibnd,
-                     const Ptr<Vector<Real>>          &ires = nullPtr,
-                     bool                              reset = false);
+                     const Ptr<Vector<Real>> &ires = nullPtr,
+                     bool reset = false);
 
   /** \brief Remove an existing constraint.
 
@@ -138,11 +137,11 @@ public:
       @param[in] linear_eres  primal constraint space vector
       @param[in] reset        whether or not to clear linear constraint container
   */
-  void addLinearConstraint(std::string                  name,
+  void addLinearConstraint(std::string name,
                            const Ptr<Constraint<Real>> &linear_econ,
-                           const Ptr<Vector<Real>>     &linear_emul,
-                           const Ptr<Vector<Real>>     &linear_eres = nullPtr,
-                           bool                         reset = false);
+                           const Ptr<Vector<Real>> &linear_emul,
+                           const Ptr<Vector<Real>> &linear_eres = nullPtr,
+                           bool reset = false);
 
   /** \brief Add a linear inequality constraint.
 
@@ -153,12 +152,12 @@ public:
       @param[in] linear_ires  primal constraint space vector
       @param[in] reset        whether or not to clear linear constraint container
   */
-  void addLinearConstraint(std::string                       name,
-                           const Ptr<Constraint<Real>>      &linear_icon,
-                           const Ptr<Vector<Real>>          &linear_imul,
+  void addLinearConstraint(std::string name,
+                           const Ptr<Constraint<Real>> &linear_icon,
+                           const Ptr<Vector<Real>> &linear_imul,
                            const Ptr<BoundConstraint<Real>> &linear_ibnd,
-                           const Ptr<Vector<Real>>          &linear_ires = nullPtr,
-                           bool                              reset = false);
+                           const Ptr<Vector<Real>> &linear_ires = nullPtr,
+                           bool reset = false);
 
   /** \brief Remove an existing linear constraint.
 
@@ -171,14 +170,14 @@ public:
       @param[in] ppa  polyhedral projection algorithm
   */
   void setProjectionAlgorithm(ParameterList &parlist);
-  
+
   /** Set Proximable objective function
   */
-  void addProximableObjective(const Ptr<Objective<Real>> &nobj); 
-  
+  void addProximableObjective(const Ptr<Objective<Real>> &nobj);
+
   /** Remove Proximable objective function
   */
-  void removeProximableObjective(); 
+  void removeProximableObjective();
 
   /***************************************************************************/
   /*** Accessor methods ******************************************************/
@@ -192,9 +191,11 @@ public:
       @param[in] initGuess  boolean whether or not to use provided initial guess
       @param[in] x0         initial guess (optimization space vector)
   */
-  Ptr<Problem<Real>> getScalarProblem(unsigned ind, ParameterList& parlist,
-                                      std::ostream& outStream=std::cout,
-                                      bool initGuess=false, const Ptr<Vector<Real>>& x0=nullPtr);
+  Ptr<Problem<Real>> getScalarProblem(unsigned ind,
+                                      ParameterList &parlist,
+                                      std::ostream &outStream = std::cout,
+                                      bool initGuess = false,
+                                      const Ptr<Vector<Real>> &x0 = nullPtr);
 
   /** \brief Get optimization problem corresponding to a single objective.
 
@@ -204,9 +205,11 @@ public:
       @param[in] initGuess  boolean whether or not to use provided initial guess
       @param[in] x0         initial guess (optimization space vector)
   */
-  Ptr<Problem<Real>> getScalarProblem(std::string name, ParameterList& parlist,
-                                      std::ostream& outStream=std::cout,
-                                      bool initGuess=false, const Ptr<Vector<Real>>& x0=nullPtr);
+  Ptr<Problem<Real>> getScalarProblem(std::string name,
+                                      ParameterList &parlist,
+                                      std::ostream &outStream = std::cout,
+                                      bool initGuess = false,
+                                      const Ptr<Vector<Real>> &x0 = nullPtr);
 
   /** \brief Make optimization problem corresponding to a scalarization method.
 
@@ -216,11 +219,13 @@ public:
       @param[in] initGuess  boolean whether or not to use provided initial guess
       @param[in] x0         initial guess (optimization space vector)
   */
-  Ptr<Problem<Real>> makeScalarProblem(const std::vector<Real>& lam, ParameterList& parlist,
-                                       std::ostream& outStream=std::cout,
-                                       bool initGuess=false, const Ptr<Vector<Real>>& x0=nullPtr,
-                                       const Ptr<StatusTest<Real>>& status=nullPtr,
-                                       bool combineStatus=true);
+  Ptr<Problem<Real>> makeScalarProblem(const std::vector<Real> &lam,
+                                       ParameterList &parlist,
+                                       std::ostream &outStream = std::cout,
+                                       bool initGuess = false,
+                                       const Ptr<Vector<Real>> &x0 = nullPtr,
+                                       const Ptr<StatusTest<Real>> &status = nullPtr,
+                                       bool combineStatus = true);
 
   /** \brief Return number of objective functions.
   */
@@ -239,12 +244,12 @@ public:
       @param[in] x         evaluation point (optimization space vector)
   */
   std::vector<Real> evaluateObjectiveVector(const Vector<Real> &x) const {
-    const Real tol = 1e-2*std::sqrt(ROL_EPSILON<Real>());
+    const Real tol = 1e-2 * std::sqrt(ROL_EPSILON<Real>());
     std::vector<Real> val;
     for (auto it = INPUT_obj_.begin(); it != INPUT_obj_.end(); ++it) {
       Real tol0 = tol;
-      it->second->update(x,UpdateType::Temp);
-      val.push_back(it->second->value(x,tol0));
+      it->second->update(x, UpdateType::Temp);
+      val.push_back(it->second->value(x, tol0));
     }
     return val;
   }
@@ -254,13 +259,13 @@ public:
       @param[in] parlist    parameter list (contains bool to normalize objective)
       @param[in] outStream  out stream for printing diagnostic information
   */
-  const std::vector<ParetoData<Real>>& getEndPoints(ParameterList& parlist,
-                                                    std::ostream& outStream=std::cout,
-                                                    bool initGuess=false,
-                                                    const Ptr<Vector<Real>>& x0=nullPtr,
-                                                    const Ptr<StatusTest<Real>>& status=nullPtr,
-                                                    bool combineStatus=true) {
-    computeUtopia(parlist,outStream,initGuess,x0,status,combineStatus);
+  const std::vector<ParetoData<Real>> &getEndPoints(ParameterList &parlist,
+                                                    std::ostream &outStream = std::cout,
+                                                    bool initGuess = false,
+                                                    const Ptr<Vector<Real>> &x0 = nullPtr,
+                                                    const Ptr<StatusTest<Real>> &status = nullPtr,
+                                                    bool combineStatus = true) {
+    computeUtopia(parlist, outStream, initGuess, x0, status, combineStatus);
     return solution_vec_;
   }
 
@@ -273,7 +278,7 @@ public:
 
 }; // class MultiObjectiveFactory
 
-}  // namespace ROL
+} // namespace ROL
 
 #include "ROL_MultiObjectiveFactory_Def.hpp"
 

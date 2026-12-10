@@ -16,7 +16,6 @@
     \brief Provides an interface to check two status tests of optimization algorithms.
 */
 
-
 namespace ROL {
 
 template<typename Real>
@@ -25,26 +24,21 @@ private:
   std::vector<Ptr<StatusTest<Real>>> status_;
 
 public:
-  CombinedStatusTest(void) {
-    status_.clear();
-  }
+  CombinedStatusTest(void) { status_.clear(); }
 
-  void reset(void) {
-    status_.clear();
-  }
+  void reset(void) { status_.clear(); }
 
-  void add(const Ptr<StatusTest<Real>> &status) {
-    status_.push_back(status);
-  }
+  void add(const Ptr<StatusTest<Real>> &status) { status_.push_back(status); }
 
-  bool check( AlgorithmState<Real> &state ) {
-    ROL_TEST_FOR_EXCEPTION(status_.empty(),std::logic_error,
-      ">>> ROL::CombinedStatusTest::check : No status test has been added!");
+  bool check(AlgorithmState<Real> &state) {
+    ROL_TEST_FOR_EXCEPTION(status_.empty(), std::logic_error,
+                           ">>> ROL::CombinedStatusTest::check : No status test has been added!");
 
     bool flag = true;
-    for (const auto & status : status_) {
+    for (const auto &status : status_) {
       flag = status->check(state);
-      if (!flag) break;
+      if (!flag)
+        break;
     }
 
     // true  = "continue iteration"

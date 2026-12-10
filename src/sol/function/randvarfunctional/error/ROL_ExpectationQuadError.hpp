@@ -48,7 +48,6 @@
     the parameter \f$t\f$, then minimizes jointly for \f$(x_0,t)\f$.
 */
 
-
 namespace ROL {
 
 template<class Real>
@@ -71,78 +70,67 @@ private:
   using RandVarFunctional<Real>::computeHessVec;
 
 public:
-  ExpectationQuadError(const Ptr<ExpectationQuad<Real>> & eq)
-    : RandVarFunctional<Real>(), eq_(eq) {}
+  ExpectationQuadError(const Ptr<ExpectationQuad<Real>> &eq) : RandVarFunctional<Real>(), eq_(eq) {}
 
   /** \brief Run derivative tests for the scalar error function.
   */
-  void checkRegret(void) {
-    eq_->check();
+  void checkRegret(void) { eq_->check(); }
+
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * eq_->error(val, 0);
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    val_ += weight_ * eq_->error(val,0);
-  }
-
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real r   = eq_->error(val,1);
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real r = eq_->error(val, 1);
     if (std::abs(r) >= ROL_EPSILON<Real>()) {
-      computeGradient(*dualVector_,obj,x,tol);
-      g_->axpy(weight_*r,*dualVector_);
+      computeGradient(*dualVector_, obj, x, tol);
+      g_->axpy(weight_ * r, *dualVector_);
     }
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real r1  = eq_->error(val,1);
-    Real r2  = eq_->error(val,2);
+                     Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real r1 = eq_->error(val, 1);
+    Real r2 = eq_->error(val, 2);
     if (std::abs(r2) >= ROL_EPSILON<Real>()) {
-      Real gv = computeGradVec(*dualVector_,obj,v,x,tol);
-      hv_->axpy(weight_*r2*gv,*dualVector_);
+      Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+      hv_->axpy(weight_ * r2 * gv, *dualVector_);
     }
     if (std::abs(r1) >= ROL_EPSILON<Real>()) {
-      computeHessVec(*dualVector_,obj,v,x,tol);
-      hv_->axpy(weight_*r1,*dualVector_);
+      computeHessVec(*dualVector_, obj, v, x, tol);
+      hv_->axpy(weight_ * r1, *dualVector_);
     }
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real val(0);
-    sampler.sumAll(&val_,&val,1);
+    sampler.sumAll(&val_, &val, 1);
     return val;
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*g_,g);
+                   SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*g_, g);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*hv_,hv);
+                  SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*hv_, hv);
   }
 };
 

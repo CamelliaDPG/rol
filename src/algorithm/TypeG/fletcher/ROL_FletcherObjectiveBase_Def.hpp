@@ -20,22 +20,18 @@ FletcherObjectiveBase<Real>::FletcherObjectiveBase(const Ptr<Objective<Real>> &o
                                                    const Vector<Real> &cprim,
                                                    const Vector<Real> &cdual,
                                                    ParameterList &parlist)
-  : obj_(obj), con_(con), nfval_(0), ngval_(0), ncval_(0),
-    fPhi_(makePtr<ScalarController<Real,int>>()),
-    gPhi_(makePtr<VectorController<Real,int>>()),
-    y_   (makePtr<VectorController<Real,int>>()),
-    fval_(makePtr<ScalarController<Real,int>>()),
-    g_   (makePtr<VectorController<Real,int>>()),
-    c_   (makePtr<VectorController<Real,int>>()),
-    multSolverError_(0), gradSolveError_(0),
-    iterKrylov_(0), flagKrylov_(0) {
-  gL_      = xdual.clone();
-  gLdual_  = xprim.clone();
+    : obj_(obj), con_(con), nfval_(0), ngval_(0), ncval_(0), fPhi_(makePtr<ScalarController<Real, int>>()),
+      gPhi_(makePtr<VectorController<Real, int>>()), y_(makePtr<VectorController<Real, int>>()),
+      fval_(makePtr<ScalarController<Real, int>>()), g_(makePtr<VectorController<Real, int>>()),
+      c_(makePtr<VectorController<Real, int>>()), multSolverError_(0), gradSolveError_(0), iterKrylov_(0),
+      flagKrylov_(0) {
+  gL_ = xdual.clone();
+  gLdual_ = xprim.clone();
   scaledc_ = cprim.clone();
-  xprim_   = xprim.clone();
-  xdual_   = xdual.clone();
-  cprim_   = cprim.clone();
-  cdual_   = cdual.clone();
+  xprim_ = xprim.clone();
+  xdual_ = xdual.clone();
+  cprim_ = cprim.clone();
+  cdual_ = cdual.clone();
 
   v1_ = xprim.clone();
   v2_ = cdual.clone();
@@ -49,11 +45,11 @@ FletcherObjectiveBase<Real>::FletcherObjectiveBase(const Ptr<Objective<Real>> &o
   b2_ = cprim.clone();
   bb_ = makePtr<PartitionedVector<Real>>(std::vector<Ptr<Vector<Real>>>({b1_, b2_}));
 
-  ParameterList& sublist = parlist.sublist("Step").sublist("Fletcher");
-  HessianApprox_         = sublist.get("Level of Hessian Approximation",           0);
-  quadPenaltyParameter_  = sublist.get("Quadratic Penalty Parameter",              Real(0));
-  useInexact_            = sublist.get("Inexact Solves",                           false);
-  
+  ParameterList &sublist = parlist.sublist("Step").sublist("Fletcher");
+  HessianApprox_ = sublist.get("Level of Hessian Approximation", 0);
+  quadPenaltyParameter_ = sublist.get("Quadratic Penalty Parameter", Real(0));
+  useInexact_ = sublist.get("Inexact Solves", false);
+
   ROL::ParameterList krylovList;
   Real atol = static_cast<Real>(1e-12);
   Real rtol = static_cast<Real>(1e-2);
@@ -65,9 +61,9 @@ FletcherObjectiveBase<Real>::FletcherObjectiveBase(const Ptr<Objective<Real>> &o
 }
 
 template<typename Real>
-void FletcherObjectiveBase<Real>::update( const Vector<Real> &x, UpdateType type, int iter ) {
-  obj_->update(x,type,iter);
-  con_->update(x,type,iter);
+void FletcherObjectiveBase<Real>::update(const Vector<Real> &x, UpdateType type, int iter) {
+  obj_->update(x, type, iter);
+  con_->update(x, type, iter);
   fPhi_->objectiveUpdate(type);
   gPhi_->objectiveUpdate(type);
   y_->objectiveUpdate(type);
@@ -78,7 +74,7 @@ void FletcherObjectiveBase<Real>::update( const Vector<Real> &x, UpdateType type
 
 // Accessors
 template<typename Real>
-Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getLagrangianGradient(const Vector<Real>& x) {
+Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getLagrangianGradient(const Vector<Real> &x) {
   // TODO: Figure out reasonable tolerance
   Real tol = static_cast<Real>(1e-12);
   computeMultipliers(*cdual_, *gLdual_, x, *xdual_, *cprim_, tol);
@@ -87,14 +83,14 @@ Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getLagrangianGradient(const
 }
 
 template<typename Real>
-Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getConstraintVec(const Vector<Real>& x) {
+Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getConstraintVec(const Vector<Real> &x) {
   Real tol = std::sqrt(ROL_EPSILON<Real>());
-  conValue(*cprim_, x, tol);  
+  conValue(*cprim_, x, tol);
   return cprim_;
 }
 
 template<typename Real>
-Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getMultiplierVec(const Vector<Real>& x) {
+Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getMultiplierVec(const Vector<Real> &x) {
   // TODO: Figure out reasonable tolerance
   Real tol = static_cast<Real>(1e-12);
   computeMultipliers(*cdual_, *gLdual_, x, *xdual_, *cprim_, tol);
@@ -102,7 +98,7 @@ Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getMultiplierVec(const Vect
 }
 
 template<typename Real>
-Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getGradient(const Vector<Real>& x) {
+Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getGradient(const Vector<Real> &x) {
   // TODO: Figure out reasonable tolerance
   Real tol = static_cast<Real>(1e-12);
   this->gradient(*xdual_, x, tol);
@@ -110,7 +106,7 @@ Ptr<const Vector<Real>> FletcherObjectiveBase<Real>::getGradient(const Vector<Re
 }
 
 template<typename Real>
-Real FletcherObjectiveBase<Real>::getObjectiveValue(const Vector<Real>& x) {
+Real FletcherObjectiveBase<Real>::getObjectiveValue(const Vector<Real> &x) {
   Real tol = std::sqrt(ROL_EPSILON<Real>());
   return objValue(x, tol);
 }
@@ -118,12 +114,12 @@ Real FletcherObjectiveBase<Real>::getObjectiveValue(const Vector<Real>& x) {
 template<typename Real>
 int FletcherObjectiveBase<Real>::getNumberFunctionEvaluations() const {
   return nfval_;
-} 
+}
 
 template<typename Real>
 int FletcherObjectiveBase<Real>::getNumberGradientEvaluations() const {
   return ngval_;
-} 
+}
 
 template<typename Real>
 int FletcherObjectiveBase<Real>::getNumberConstraintEvaluations() const {
@@ -139,55 +135,62 @@ void FletcherObjectiveBase<Real>::reset(Real sigma, Real delta) {
 }
 
 template<typename Real>
-Real FletcherObjectiveBase<Real>::objValue(const Vector<Real>& x, Real &tol) {
+Real FletcherObjectiveBase<Real>::objValue(const Vector<Real> &x, Real &tol) {
   Real val(0);
   int key(0);
-  bool isComputed = fval_->get(val,key);
-  if( !isComputed ) {
-    val = obj_->value(x,tol); nfval_++;
-    fval_->set(val,key);
+  bool isComputed = fval_->get(val, key);
+  if (!isComputed) {
+    val = obj_->value(x, tol);
+    nfval_++;
+    fval_->set(val, key);
   }
   return val;
 }
 
 template<typename Real>
-void FletcherObjectiveBase<Real>::objGrad(Vector<Real> &g, const Vector<Real>& x, Real &tol) {
+void FletcherObjectiveBase<Real>::objGrad(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
   int key(0);
-  bool isComputed = g_->get(g,key);
-  if( !isComputed ) {
-    obj_->gradient(g, x, tol); ngval_++;
-    g_->set(g,key);
+  bool isComputed = g_->get(g, key);
+  if (!isComputed) {
+    obj_->gradient(g, x, tol);
+    ngval_++;
+    g_->set(g, key);
   }
 }
 
 template<typename Real>
-void FletcherObjectiveBase<Real>::conValue(Vector<Real> &c, const Vector<Real>&x, Real &tol) {
+void FletcherObjectiveBase<Real>::conValue(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
   int key(0);
-  bool isComputed = c_->get(c,key);
-  if( !isComputed ) {
-    con_->value(c, x, tol); ncval_++;
-    c_->set(c,key);
+  bool isComputed = c_->get(c, key);
+  if (!isComputed) {
+    con_->value(c, x, tol);
+    ncval_++;
+    c_->set(c, key);
   }
 }
 
 template<typename Real>
-void FletcherObjectiveBase<Real>::computeMultipliers(Vector<Real> &y, Vector<Real> &gL, const Vector<Real> &x, Vector<Real> &g, Vector<Real> &c, Real tol) {
+void FletcherObjectiveBase<Real>::computeMultipliers(
+    Vector<Real> &y, Vector<Real> &gL, const Vector<Real> &x, Vector<Real> &g, Vector<Real> &c, Real tol) {
   int key(0);
-  bool isComputed = y_->get(y,key);
-  if (isComputed && multSolverError_ <= tol) return;
+  bool isComputed = y_->get(y, key);
+  if (isComputed && multSolverError_ <= tol)
+    return;
   if (!isComputed) {
     Real tol2 = tol;
-    objGrad(g, x, tol2); tol2 = tol;
+    objGrad(g, x, tol2);
+    tol2 = tol;
     conValue(c, x, tol2);
-    scaledc_->set(c); scaledc_->scale(sigma_);
+    scaledc_->set(c);
+    scaledc_->scale(sigma_);
     cnorm_ = c.norm();
   }
 
   bool refine = isComputed;
   multSolverError_ = tol;
-  solveAugmentedSystem(gL,y,g,*scaledc_,x,multSolverError_,refine);
+  solveAugmentedSystem(gL, y, g, *scaledc_, x, multSolverError_, refine);
 
-  y_->set(y,key);
+  y_->set(y, key);
 }
 
 } // namespace ROL

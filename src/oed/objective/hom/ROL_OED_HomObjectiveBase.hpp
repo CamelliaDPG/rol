@@ -44,21 +44,21 @@ template<typename Real, typename Key>
 class ObjectiveBase : public BaseObjective<Real> {
 private:
   // Storage for state variables
-  const Ptr<VectorController<Real,Key>> stateStore_;
+  const Ptr<VectorController<Real, Key>> stateStore_;
 
   // OED Objective and Constraints
   Ptr<BilinearConstraint<Real>> con_;
-  Ptr<LinearObjective<Real>>  obj_;
+  Ptr<LinearObjective<Real>> obj_;
 
   // Vector storage
   Ptr<Vector<Real>> state_, state_sens_, res_;
 
   // Update information
   UpdateType updateType_;
-  int  updateIter_;
+  int updateIter_;
 
   // Storage for state variables
-  bool storage_;             
+  bool storage_;
   bool doUpdate_;
 
 protected:
@@ -71,36 +71,31 @@ protected:
   const Ptr<LinearObjective<Real>> getObjective() const;
   const Ptr<Vector<Real>> getState() const;
   const Ptr<Vector<Real>> getStateSens() const;
-  void solve_state_equation(const Key &param,
-                            const Vector<Real> &z,
-                                  Real &tol);
-  void solve_state_sensitivity(const Vector<Real> &v,
-                               const Vector<Real> &z,
-                                     Real &tol);
+  void solve_state_equation(const Key &param, const Vector<Real> &z, Real &tol);
+  void solve_state_sensitivity(const Vector<Real> &v, const Vector<Real> &z, Real &tol);
 
 public:
   ObjectiveBase();
 
-  virtual void update( const Vector<Real> &z,
-                       UpdateType type,
-                       int iter = -1 );
+  virtual void update(const Vector<Real> &z, UpdateType type, int iter = -1);
 
-  virtual void setParameter( const std::vector<Real> &param );
+  virtual void setParameter(const std::vector<Real> &param);
 
-  virtual void summarize(std::ostream &stream,
-                   const Ptr<BatchManager<Real>> &bman = nullPtr) const {
-    if (obj_!=nullPtr) {
-      obj_->summarize(stream,bman);
-      stream << std::string(80,'-') << std::endl;
+  virtual void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const {
+    if (obj_ != nullPtr) {
+      obj_->summarize(stream, bman);
+      stream << std::string(80, '-') << std::endl;
     }
-    if (con_!=nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      con_->summarize(stream,bman);
+    if (con_ != nullPtr) {
+      stream << std::string(80, '-') << std::endl;
+      con_->summarize(stream, bman);
     }
   }
   virtual void reset() override {
-    if (obj_!=nullPtr) obj_->reset();
-    if (con_!=nullPtr) con_->reset();
+    if (obj_ != nullPtr)
+      obj_->reset();
+    if (con_ != nullPtr)
+      con_->reset();
   }
 };
 

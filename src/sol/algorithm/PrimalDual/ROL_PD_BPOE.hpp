@@ -45,13 +45,13 @@ private:
   using PD_RandVarFunctional<Real>::ppf;
 
   void initializeStorage(void) {
-    values_    = makePtr<ScalarController<Real>>();
-    gradvecs_  = makePtr<ScalarController<Real>>();
+    values_ = makePtr<ScalarController<Real>>();
+    gradvecs_ = makePtr<ScalarController<Real>>();
     gradients_ = makePtr<VectorController<Real>>();
-    hessvecs_  = makePtr<VectorController<Real>>();
+    hessvecs_ = makePtr<VectorController<Real>>();
 
-    RandVarFunctional<Real>::setStorage(values_,gradients_);
-    RandVarFunctional<Real>::setHessVecStorage(gradvecs_,hessvecs_);
+    RandVarFunctional<Real>::setStorage(values_, gradients_);
+    RandVarFunctional<Real>::setHessVecStorage(gradvecs_, hessvecs_);
   }
 
   void clear(void) {
@@ -59,91 +59,78 @@ private:
     hessvecs_->reset();
   }
 
-  void checkInputs(void) {
-    initializeStorage();
-  }
+  void checkInputs(void) { initializeStorage(); }
 
 public:
-  PD_BPOE(const Real thresh)
-    : PD_RandVarFunctional<Real>(), thresh_(thresh) {
-    checkInputs();
-  }
+  PD_BPOE(const Real thresh) : PD_RandVarFunctional<Real>(), thresh_(thresh) { checkInputs(); }
 
   void setStorage(const Ptr<ScalarController<Real>> &value_storage,
                   const Ptr<VectorController<Real>> &gradient_storage) {
-    values_    = value_storage;
+    values_ = value_storage;
     gradients_ = gradient_storage;
-    PD_RandVarFunctional<Real>::setStorage(values_,gradients_);
+    PD_RandVarFunctional<Real>::setStorage(values_, gradients_);
   }
 
   void setHessVecStorage(const Ptr<ScalarController<Real>> &gradvec_storage,
                          const Ptr<VectorController<Real>> &hessvec_storage) {
     gradvecs_ = gradvec_storage;
     hessvecs_ = hessvec_storage;
-    PD_RandVarFunctional<Real>::setHessVecStorage(gradvecs_,hessvecs_);
+    PD_RandVarFunctional<Real>::setHessVecStorage(gradvecs_, hessvecs_);
   }
- 
+
   void initialize(const Vector<Real> &x) {
     PD_RandVarFunctional<Real>::initialize(x);
     clear();
   }
-  
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
+
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     const Real one(1);
     Real lam(0);
     getMultiplier(lam, point_);
     Real val = computeValue(obj, x, tol);
     Real arg = xstat[0] * (val - thresh_) + one;
-    Real  pf = ppf(arg, lam, getPenaltyParameter(), 0);
-    val_  += weight_ * pf;
+    Real pf = ppf(arg, lam, getPenaltyParameter(), 0);
+    val_ += weight_ * pf;
     setValue(arg, point_);
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real ev(0);
     sampler.sumAll(&val_, &ev, 1);
     return ev;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     const Real zero(0), one(1);
     Real lam(0);
     getMultiplier(lam, point_);
     Real val = computeValue(obj, x, tol);
     Real arg = xstat[0] * (val - thresh_) + one;
-    Real  pf = ppf(arg, lam, getPenaltyParameter(), 1);
-    if ( pf > zero ) {
+    Real pf = ppf(arg, lam, getPenaltyParameter(), 1);
+    if (pf > zero) {
       computeGradient(*dualVector_, obj, x, tol);
       val_ += weight_ * pf * (val - thresh_);
       g_->axpy(weight_ * pf * xstat[0], *dualVector_);
     }
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     Real ev(0);
     sampler.sumAll(&val_, &ev, 1);
     sampler.sumAll(*g_, g);
     gstat[0] = ev;
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
+                     Real &tol) {
     const Real zero(0), one(1);
     Real lam(0);
     getMultiplier(lam, point_);
@@ -151,30 +138,30 @@ public:
     Real arg = xstat[0] * (val - thresh_) + one;
     Real pf1 = ppf(arg, lam, getPenaltyParameter(), 1);
     Real pf2 = ppf(arg, lam, getPenaltyParameter(), 2);
-    if ( pf1 > zero ) {
+    if (pf1 > zero) {
       Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
-      val_   += weight_ * pf1 * gv;
+      val_ += weight_ * pf1 * gv;
       hv_->axpy(weight_ * pf1 * vstat[0], *dualVector_);
       computeHessVec(*dualVector_, obj, v, x, tol);
       hv_->axpy(weight_ * pf1 * xstat[0], *dualVector_);
     }
-    if ( pf2 > zero ) {
+    if (pf2 > zero) {
       Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
       Real c1 = pf2 * (val - thresh_) * xstat[0];
       Real c2 = pf2 * (val - thresh_) * (val - thresh_);
       Real c3 = pf2 * xstat[0] * xstat[0];
-      val_   += weight_ * (c1 * gv + c2 * vstat[0]);
+      val_ += weight_ * (c1 * gv + c2 * vstat[0]);
       hv_->axpy(weight_ * (c3 * gv + c1 * vstat[0]), *dualVector_);
     }
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     Real ev(0);
     sampler.sumAll(&val_, &ev, 1);
     sampler.sumAll(*hv_, hv);

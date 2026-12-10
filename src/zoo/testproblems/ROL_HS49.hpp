@@ -12,7 +12,6 @@
     \author Created by D. P. Kouri
  */
 
-
 #ifndef ROL_HS49_HPP
 #define ROL_HS49_HPP
 
@@ -34,66 +33,63 @@ namespace ZOO {
 template<class Real>
 class Objective_HS49 : public StdObjective<Real> {
 public:
-  Real value( const std::vector<Real> &x, Real &tol ) {
+  Real value(const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2), c4(4), c6(6);
-    return std::pow(x[0]-x[1],c2) + std::pow(x[2]-c1,c2)
-         + std::pow(x[3]-c1,c4) + std::pow(x[4]-c1,c6);
+    return std::pow(x[0] - x[1], c2) + std::pow(x[2] - c1, c2) + std::pow(x[3] - c1, c4) + std::pow(x[4] - c1, c6);
   }
 
-  void gradient( std::vector<Real> &g, const std::vector<Real> &x, Real &tol ) {
+  void gradient(std::vector<Real> &g, const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2), c3(3), c4(4), c5(5), c6(6);
-    g[0] = c2*(x[0]-x[1]);
-    g[1] = c2*(x[1]-x[0]);
-    g[2] = c2*(x[2]-c1);
-    g[3] = c4*std::pow(x[3]-c1,c3);
-    g[4] = c6*std::pow(x[4]-c1,c5);
+    g[0] = c2 * (x[0] - x[1]);
+    g[1] = c2 * (x[1] - x[0]);
+    g[2] = c2 * (x[2] - c1);
+    g[3] = c4 * std::pow(x[3] - c1, c3);
+    g[4] = c6 * std::pow(x[4] - c1, c5);
   }
 
-  void hessVec( std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol ) {
+  void hessVec(std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2), c3(3), c4(4), c5(5), c6(6);
-    hv[0] = c2*v[0] - c2*v[1];
-    hv[1] = c2*v[1] - c2*v[0];
-    hv[2] = c2*v[2];
-    hv[3] = c4*c3*std::pow(x[3]-c1,c2)*v[3];
-    hv[4] = c6*c5*std::pow(x[4]-c1,c4)*v[4];
-  } 
+    hv[0] = c2 * v[0] - c2 * v[1];
+    hv[1] = c2 * v[1] - c2 * v[0];
+    hv[2] = c2 * v[2];
+    hv[3] = c4 * c3 * std::pow(x[3] - c1, c2) * v[3];
+    hv[4] = c6 * c5 * std::pow(x[4] - c1, c4) * v[4];
+  }
 };
 
 template<class Real>
 class Constraint_HS49 : public StdConstraint<Real> {
 public:
   Constraint_HS49(void) {}
- 
-  void value( std::vector<Real> &c, const std::vector<Real> &x, Real &tol ) {
-    const Real c4(4), c5(5), c6(6), c7(7);
-    c[0] = x[0]+x[1]+x[2]+c4*x[3]-c7;
-    c[1] = x[2]+c5*x[4]-c6;
-  }  
 
-  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v,
-                     const std::vector<Real> &x, Real &tol) {
-    const Real c4(4), c5(5);
-    jv[0] = v[0]+v[1]+v[2]+c4*v[3];
-    jv[1] = v[2]+c5*v[4];
+  void value(std::vector<Real> &c, const std::vector<Real> &x, Real &tol) {
+    const Real c4(4), c5(5), c6(6), c7(7);
+    c[0] = x[0] + x[1] + x[2] + c4 * x[3] - c7;
+    c[1] = x[2] + c5 * x[4] - c6;
   }
 
-  void applyAdjointJacobian( std::vector<Real> &ajv, const std::vector<Real> &v,
-                             const std::vector<Real> &x, Real &tol ) {
+  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
+    const Real c4(4), c5(5);
+    jv[0] = v[0] + v[1] + v[2] + c4 * v[3];
+    jv[1] = v[2] + c5 * v[4];
+  }
+
+  void applyAdjointJacobian(std::vector<Real> &ajv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c4(4), c5(5);
     ajv[0] = v[0];
     ajv[1] = v[0];
     ajv[2] = v[0] + v[1];
-    ajv[3] = c4*v[0];
-    ajv[4] = c5*v[1];
+    ajv[3] = c4 * v[0];
+    ajv[4] = c5 * v[1];
   }
 
-  void applyAdjointHessian(std::vector<Real> &ahuv, const std::vector<Real> &u,
-                           const std::vector<Real> &v, const std::vector<Real> &x,
+  void applyAdjointHessian(std::vector<Real> &ahuv,
+                           const std::vector<Real> &u,
+                           const std::vector<Real> &v,
+                           const std::vector<Real> &x,
                            Real &tol) {
-    ahuv.assign(ahuv.size(),static_cast<Real>(0));
+    ahuv.assign(ahuv.size(), static_cast<Real>(0));
   }
-
-
 };
 
 template<class Real>
@@ -101,13 +97,11 @@ class getHS49 : public TestProblem<Real> {
 public:
   getHS49(void) {}
 
-  Ptr<Objective<Real>> getObjective(void) const {
-    return ROL::makePtr<Objective_HS49<Real>>();
-  }
+  Ptr<Objective<Real>> getObjective(void) const { return ROL::makePtr<Objective_HS49<Real>>(); }
 
   Ptr<Vector<Real>> getInitialGuess(void) const {
     int n = 5;
-    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n,0.0);
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
     (*xp)[0] = static_cast<Real>(10);
     (*xp)[1] = static_cast<Real>(7);
     (*xp)[2] = static_cast<Real>(2);
@@ -118,16 +112,14 @@ public:
 
   Ptr<Vector<Real>> getSolution(const int i = 0) const {
     int n = 5;
-    return ROL::makePtr<StdVector<Real>>(n,1.0);
+    return ROL::makePtr<StdVector<Real>>(n, 1.0);
   }
 
-  Ptr<Constraint<Real>> getEqualityConstraint(void) const {
-    return ROL::makePtr<Constraint_HS49<Real>>();
-  }
+  Ptr<Constraint<Real>> getEqualityConstraint(void) const { return ROL::makePtr<Constraint_HS49<Real>>(); }
 
   Ptr<Vector<Real>> getEqualityMultiplier(void) const {
     int n = 2;
-    return ROL::makePtr<StdVector<Real>>(n,0.0);
+    return ROL::makePtr<StdVector<Real>>(n, 0.0);
   }
 };
 

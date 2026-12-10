@@ -16,7 +16,7 @@
 
 #include "pde_navier-stokes.hpp"
 
-template <class Real>
+template<class Real>
 class SteadyPDE_NavierStokes : public PDE<Real> {
 private:
   // Cell node information
@@ -43,17 +43,17 @@ private:
 public:
   SteadyPDE_NavierStokes(Teuchos::ParameterList &parlist) {
     pde_ = ROL::makePtr<PDE_NavierStokes<Real>>(parlist);
-    useParabolicInflow_     = parlist.sublist("Problem").get("Use Parabolic Inflow", true);
+    useParabolicInflow_ = parlist.sublist("Problem").get("Use Parabolic Inflow", true);
     useNonPenetratingWalls_ = parlist.sublist("Problem").get("Use Non-Penetrating Walls", false);
     cx_ = static_cast<Real>(-3);
     cy_ = static_cast<Real>(0);
   }
 
-  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> & res,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
-    int  d = feVel_->gradN()->dimension(3);
+  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> &res,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
+    int d = feVel_->gradN()->dimension(3);
     pde_->residual(res, u_coeff, z_coeff, z_param);
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> U, R;
     fieldHelper_->splitFieldCoeff(U, u_coeff);
@@ -65,7 +65,7 @@ public:
       // APPLY DIRICHLET CONDITIONS
       for (int i = 0; i < numSideSets; ++i) {
         // Apply dirichlet conditions on inflow, top and bottom wall
-        if (i==0 || i==2) {
+        if (i == 0 || i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -74,12 +74,12 @@ public:
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
                 if (useNonPenetratingWalls_) {
-                  (*R[1])(cidx,fvidx_[j][l]) = (*U[1])(cidx,fvidx_[j][l]);
+                  (*R[1])(cidx, fvidx_[j][l]) = (*U[1])(cidx, fvidx_[j][l]);
                 }
                 else {
-                  for (int m=0; m < d; ++m) {
-                    bv = (*bdryCellDofValues_[i][j])(k,fvidx_[j][l],m);
-                    (*R[m])(cidx,fvidx_[j][l]) = (*U[m])(cidx,fvidx_[j][l]) - bv;
+                  for (int m = 0; m < d; ++m) {
+                    bv = (*bdryCellDofValues_[i][j])(k, fvidx_[j][l], m);
+                    (*R[m])(cidx, fvidx_[j][l]) = (*U[m])(cidx, fvidx_[j][l]) - bv;
                   }
                 }
               }
@@ -87,7 +87,7 @@ public:
           }
         }
         // Apply dirichlet conditions on inflow, top and bottom wall
-        if (i==3) {
+        if (i == 3) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -95,16 +95,16 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < d; ++m) {
-                  bv = (*bdryCellDofValues_[i][j])(k,fvidx_[j][l],m);
-                  (*R[m])(cidx,fvidx_[j][l]) = (*U[m])(cidx,fvidx_[j][l]) - bv;
+                for (int m = 0; m < d; ++m) {
+                  bv = (*bdryCellDofValues_[i][j])(k, fvidx_[j][l], m);
+                  (*R[m])(cidx, fvidx_[j][l]) = (*U[m])(cidx, fvidx_[j][l]) - bv;
                 }
               }
             }
           }
         }
         // Apply Dirichlet control on cylinder
-        if (i==4) {
+        if (i == 4) {
           Real omega(0);
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
@@ -113,8 +113,8 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < d; ++m) {
-                  (*R[m])(cidx,fvidx_[j][l]) = (*U[m])(cidx,fvidx_[j][l]);
+                for (int m = 0; m < d; ++m) {
+                  (*R[m])(cidx, fvidx_[j][l]) = (*U[m])(cidx, fvidx_[j][l]);
                 }
               }
             }
@@ -126,14 +126,14 @@ public:
     fieldHelper_->combineFieldCoeff(res, R);
   }
 
-  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     const Real zero(0), one(1);
     int fv = feVel_->gradN()->dimension(1);
     int fp = fePrs_->gradN()->dimension(1);
-    int d  = feVel_->gradN()->dimension(3);
+    int d = feVel_->gradN()->dimension(3);
     pde_->Jacobian_1(jac, u_coeff, z_coeff, z_param);
     std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> J;
     fieldHelper_->splitFieldCoeff(J, jac);
@@ -141,7 +141,7 @@ public:
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==0 || i==2) {
+        if (i == 0 || i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -149,29 +149,29 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < fv; ++m) {
+                for (int m = 0; m < fv; ++m) {
                   if (useNonPenetratingWalls_) {
-                    for (int p=0; p < d; ++p) {
-                      (*J[1][p])(cidx,fvidx_[j][l],m) = zero;
+                    for (int p = 0; p < d; ++p) {
+                      (*J[1][p])(cidx, fvidx_[j][l], m) = zero;
                     }
-                    (*J[1][1])(cidx,fvidx_[j][l],fvidx_[j][l]) = one;
+                    (*J[1][1])(cidx, fvidx_[j][l], fvidx_[j][l]) = one;
                   }
                   else {
-                    for (int n=0; n < d; ++n) {
-                      for (int p=0; p < d; ++p) {
-                        (*J[n][p])(cidx,fvidx_[j][l],m) = zero;
+                    for (int n = 0; n < d; ++n) {
+                      for (int p = 0; p < d; ++p) {
+                        (*J[n][p])(cidx, fvidx_[j][l], m) = zero;
                       }
-                      (*J[n][n])(cidx,fvidx_[j][l],fvidx_[j][l]) = one;
+                      (*J[n][n])(cidx, fvidx_[j][l], fvidx_[j][l]) = one;
                     }
                   }
                 }
-                for (int m=0; m < fp; ++m) {
+                for (int m = 0; m < fp; ++m) {
                   if (useNonPenetratingWalls_) {
-                    (*J[1][2])(cidx,fvidx_[j][l],m) = zero;
+                    (*J[1][2])(cidx, fvidx_[j][l], m) = zero;
                   }
                   else {
-                    for (int n=0; n < d; ++n) {
-                      (*J[n][2])(cidx,fvidx_[j][l],m) = zero;
+                    for (int n = 0; n < d; ++n) {
+                      (*J[n][2])(cidx, fvidx_[j][l], m) = zero;
                     }
                   }
                 }
@@ -179,7 +179,7 @@ public:
             }
           }
         }
-        if (i==3 || i==4) {
+        if (i == 3 || i == 4) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -187,17 +187,17 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < fv; ++m) {
-                  for (int n=0; n < d; ++n) {
-                    for (int p=0; p < d; ++p) {
-                      (*J[n][p])(cidx,fvidx_[j][l],m) = zero;
+                for (int m = 0; m < fv; ++m) {
+                  for (int n = 0; n < d; ++n) {
+                    for (int p = 0; p < d; ++p) {
+                      (*J[n][p])(cidx, fvidx_[j][l], m) = zero;
                     }
-                    (*J[n][n])(cidx,fvidx_[j][l],fvidx_[j][l]) = one;
+                    (*J[n][n])(cidx, fvidx_[j][l], fvidx_[j][l]) = one;
                   }
                 }
-                for (int m=0; m < fp; ++m) {
-                  for (int n=0; n < d; ++n) {
-                    (*J[n][2])(cidx,fvidx_[j][l],m) = zero;
+                for (int m = 0; m < fp; ++m) {
+                  for (int n = 0; n < d; ++n) {
+                    (*J[n][2])(cidx, fvidx_[j][l], m) = zero;
                   }
                 }
               }
@@ -210,28 +210,27 @@ public:
     fieldHelper_->combineFieldCoeff(jac, J);
   }
 
-
-  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Jacobian_2): Jacobian is zero.");
   }
 
-  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Jacobian_3): Jacobian is zero.");
   }
 
-  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     const Real zero(0);
-    int d  = feVel_->gradN()->dimension(3);
+    int d = feVel_->gradN()->dimension(3);
     std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> L;
     ROL::Ptr<Intrepid::FieldContainer<Real>> l0_coeff;
     fieldHelper_->splitFieldCoeff(L, l_coeff);
@@ -239,7 +238,7 @@ public:
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==0 || i==2) {
+        if (i == 0 || i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -248,18 +247,18 @@ public:
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
                 if (useNonPenetratingWalls_) {
-                  (*L[1])(cidx,fvidx_[j][l]) = zero;
+                  (*L[1])(cidx, fvidx_[j][l]) = zero;
                 }
                 else {
-                  for (int m=0; m < d; ++m) {
-                    (*L[m])(cidx,fvidx_[j][l]) = zero;
+                  for (int m = 0; m < d; ++m) {
+                    (*L[m])(cidx, fvidx_[j][l]) = zero;
                   }
                 }
               }
             }
           }
         }
-        if (i==3 || i==4) {
+        if (i == 3 || i == 4) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -267,8 +266,8 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < d; ++m) {
-                  (*L[m])(cidx,fvidx_[j][l]) = zero;
+                for (int m = 0; m < d; ++m) {
+                  (*L[m])(cidx, fvidx_[j][l]) = zero;
                 }
               }
             }
@@ -280,88 +279,82 @@ public:
     pde_->Hessian_11(hess, l0_coeff, u_coeff, z_coeff, z_param);
   }
 
-  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_12): Hessian is zero.");
   }
 
-  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_13): Hessian is zero.");
   }
 
-  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_21): Hessian is zero.");
   }
 
-  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_22): Hessian is zero.");
   }
 
-  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_23): Hessian is zero.");
   }
 
-  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_31): Hessian is zero.");
   }
 
-  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_32): Hessian is zero.");
   }
 
-  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (SteadyPDE_NavierStokes::Hessian_33): Hessian is zero.");
   }
 
-  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
-    pde_->RieszMap_1(riesz);
-  }
+  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) { pde_->RieszMap_1(riesz); }
 
-  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
-    pde_->RieszMap_2(riesz);
-  }
+  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) { pde_->RieszMap_2(riesz); }
 
-  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields() {
-    return pde_->getFields();
-  }
+  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields() { return pde_->getFields(); }
 
   void setCellNodes(const ROL::Ptr<Intrepid::FieldContainer<Real>> &volCellNodes,
                     const std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &bdryCellNodes,
                     const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds) {
-    pde_->setCellNodes(volCellNodes,bdryCellNodes,bdryCellLocIds);
+    pde_->setCellNodes(volCellNodes, bdryCellNodes, bdryCellLocIds);
     bdryCellLocIds_ = bdryCellLocIds;
-    bdryCellNodes_  = bdryCellNodes;
+    bdryCellNodes_ = bdryCellNodes;
     feVel_ = pde_->getVelocityFE();
     fePrs_ = pde_->getPressureFE();
     fvidx_ = feVel_->getBoundaryDofs();
@@ -369,42 +362,34 @@ public:
     computeDirichlet();
   }
 
-  void setFieldPattern(const std::vector<std::vector<int>> & fieldPattern) {
+  void setFieldPattern(const std::vector<std::vector<int>> &fieldPattern) {
     pde_->setFieldPattern(fieldPattern);
     fieldHelper_ = pde_->getFieldHelper();
   }
 
-  const ROL::Ptr<FE<Real>> getVelocityFE(void) const {
-    return feVel_;
-  }
+  const ROL::Ptr<FE<Real>> getVelocityFE(void) const { return feVel_; }
 
-  const ROL::Ptr<FE<Real>> getPressureFE(void) const {
-    return fePrs_;
-  }
+  const ROL::Ptr<FE<Real>> getPressureFE(void) const { return fePrs_; }
 
-  const std::vector<ROL::Ptr<FE<Real>>> getVelocityBdryFE(void) const {
-    return pde_->getVelocityBdryFE();
-  }
+  const std::vector<ROL::Ptr<FE<Real>>> getVelocityBdryFE(void) const { return pde_->getVelocityBdryFE(); }
 
   const std::vector<std::vector<int>> getBdryCellLocIds(const int sideset = -1) const {
     return pde_->getBdryCellLocIds(sideset);
   }
 
-  const ROL::Ptr<FieldHelper<Real>> getFieldHelper(void) const {
-    return fieldHelper_;
-  }
+  const ROL::Ptr<FieldHelper<Real>> getFieldHelper(void) const { return fieldHelper_; }
 
 private:
-  Real DirichletFunc(const std::vector<Real> & coords, int sideset, int locSideId, int dir) const {
+  Real DirichletFunc(const std::vector<Real> &coords, int sideset, int locSideId, int dir) const {
     const Real one(1);
     const Real x = coords[0], y = coords[1];
     Real val(0);
-    if ((sideset!=4) && (dir==0)) {
+    if ((sideset != 4) && (dir == 0)) {
       val = (useParabolicInflow_ ? (one + y) * (one - y) : one);
     }
-    if (sideset==4) {
-      Real tx = y-cy_, ty = cx_-x;
-      val = (dir==0 ? tx : ty);
+    if (sideset == 4) {
+      Real tx = y - cy_, ty = cx_ - x;
+      val = (dir == 0 ? tx : ty);
     }
     return val;
   }
@@ -414,25 +399,24 @@ private:
     int d = feVel_->gradN()->dimension(3);
     int numSidesets = bdryCellLocIds_.size();
     bdryCellDofValues_.resize(numSidesets);
-    for (int i=0; i<numSidesets; ++i) {
+    for (int i = 0; i < numSidesets; ++i) {
       int numLocSides = bdryCellLocIds_[i].size();
       bdryCellDofValues_[i].resize(numLocSides);
-      for (int j=0; j<numLocSides; ++j) {
+      for (int j = 0; j < numLocSides; ++j) {
         int c = bdryCellLocIds_[i][j].size();
         int f = (pde_->getFields())[0]->getCardinality();
         bdryCellDofValues_[i][j] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, d);
-        ROL::Ptr<Intrepid::FieldContainer<Real> > coords =
-          ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, d);
+        ROL::Ptr<Intrepid::FieldContainer<Real>> coords = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, d);
         if (c > 0) {
           feVel_->computeDofCoords(coords, bdryCellNodes_[i][j]);
         }
-        for (int k=0; k<c; ++k) {
-          for (int l=0; l<f; ++l) {
+        for (int k = 0; k < c; ++k) {
+          for (int l = 0; l < f; ++l) {
             std::vector<Real> dofpoint(d);
-            for (int m=0; m<d; ++m) {
+            for (int m = 0; m < d; ++m) {
               dofpoint[m] = (*coords)(k, l, m);
             }
-            for (int m=0; m<d; ++m) {
+            for (int m = 0; m < d; ++m) {
               (*bdryCellDofValues_[i][j])(k, l, m) = DirichletFunc(dofpoint, i, j, m);
             }
           }

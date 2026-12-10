@@ -45,33 +45,33 @@
 #include "model.hpp"
 
 template<typename Real>
-void solve(const ROL::Ptr<ROL::OED::Factory<Real>>    &factory,
+void solve(const ROL::Ptr<ROL::OED::Factory<Real>> &factory,
            const ROL::Ptr<ROL::SampleGenerator<Real>> &dsampler,
            const ROL::Ptr<ROL::SampleGenerator<Real>> &osampler,
-           ROL::ParameterList                         &list,
-           const std::string                          &dtype,
-           std::ostream                               &stream     = std::cout,
-           const bool                                  useUIG     = true,
-           const bool                                  checkDeriv = false) {
+           ROL::ParameterList &list,
+           const std::string &dtype,
+           std::ostream &stream = std::cout,
+           const bool useUIG = true,
+           const bool checkDeriv = false) {
   int nsampd = dsampler->numGlobalSamples();
   if (useUIG) {
-    factory->setDesign(1.0/static_cast<Real>(nsampd));
+    factory->setDesign(1.0 / static_cast<Real>(nsampd));
   }
   else {
     std::stringstream dfile;
     dfile << dtype << "_optimal_design.txt";
-    int err = factory->loadDesign(dfile.str(),2,nsampd);
+    int err = factory->loadDesign(dfile.str(), 2, nsampd);
     stream << "  Factory::loadDesign exited with error " << err << std::endl;
   }
   stream << "  Solve " << dtype << "-optimal design problem." << std::endl;
   std::clock_t timer = std::clock();
-  ROL::Ptr<ROL::Problem<Real>> problem = factory->get(list,osampler);
+  ROL::Ptr<ROL::Problem<Real>> problem = factory->get(list, osampler);
   problem->setProjectionAlgorithm(list);
-  problem->finalize(false,true,stream);
-  std::string type = list.sublist("OED").get("Optimality Type","I");
-  bool usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm",false);
-  if (type=="R" && usePD) {
-    ROL::PrimalDualRisk<Real> solver(problem,osampler,list);
+  problem->finalize(false, true, stream);
+  std::string type = list.sublist("OED").get("Optimality Type", "I");
+  bool usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm", false);
+  if (type == "R" && usePD) {
+    ROL::PrimalDualRisk<Real> solver(problem, osampler, list);
     // Commented out because check uses random vectors that do not respect bounds
     //if (checkDeriv) {
     //  //factory->check(stream);
@@ -82,7 +82,7 @@ void solve(const ROL::Ptr<ROL::OED::Factory<Real>>    &factory,
     solver.run(stream);
   }
   else {
-    ROL::Solver<Real> solver(problem,list);
+    ROL::Solver<Real> solver(problem, list);
     // Commented out because check uses random vectors that do not respect bounds
     //if (checkDeriv) {
     //  //factory->check(stream);
@@ -91,30 +91,30 @@ void solve(const ROL::Ptr<ROL::OED::Factory<Real>>    &factory,
     //}
     solver.solve(stream);
   }
-  stream << "  " << dtype << "-optimal design time:      "
-    << static_cast<Real>(std::clock()-timer)/static_cast<Real>(CLOCKS_PER_SEC)
-    << " seconds" << std::endl;
+  stream << "  " << dtype
+         << "-optimal design time:      " << static_cast<Real>(std::clock() - timer) / static_cast<Real>(CLOCKS_PER_SEC)
+         << " seconds" << std::endl;
   factory->profile(stream);
   factory->reset();
   std::stringstream dname, pname;
   dname << dtype << "_optimal_design";
   factory->printDesign(dname.str());
   pname << dtype << "_optimal_prediction_variance_samples";
-  factory->printPredictionVariance(osampler,pname.str());
+  factory->printPredictionVariance(osampler, pname.str());
 }
 
 using RealT = double;
 using DeviceT = Kokkos::HostSpace;
 
 int main(int argc, char *argv[]) {
-//  feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+  //  feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 
   /*** Initialize communicator. ***/
   ROL::GlobalMPISession mpiSession(&argc, &argv);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
   ROL::Ptr<const Teuchos::Comm<int>> dcomm, ocomm;
 #ifdef HAVE_MPI
-  OED_SplitComm<int,Teuchos::MpiComm<int>> splitcomm(1);
+  OED_SplitComm<int, Teuchos::MpiComm<int>> splitcomm(1);
   dcomm = splitcomm.getDesignComm();
   ocomm = splitcomm.getSampleComm();
 #else
@@ -126,62 +126,66 @@ int main(int argc, char *argv[]) {
   const int orank = ocomm->getRank();
   bool iprint = (argc > 1) && (drank == 0) && (orank == 0);
   iprint = ((argc > 2) ? true : iprint);
-  auto outStream = ROL::makeStreamPtr( std::cout, iprint );
+  auto outStream = ROL::makeStreamPtr(std::cout, iprint);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
-    RealT tol(1e-8);// one(1);
+    RealT tol(1e-8); // one(1);
 
     /*************************************************************************/
     /******* BUILD LINEAR REGRESSION MODEL BASED ON HELMHOLTZ ****************/
     /*************************************************************************/
     /*** Read in XML input ***/
     auto parlist = ROL::getParametersFromXmlFile("input.xml");
-    int   numSpeakers = 8;
-    bool   checkDeriv = parlist->sublist("Problem").get("Check Derivatives",  false);
-    int     verbosity = parlist->sublist("General").get("Print Verbosity",0);
-    bool      alPrint = parlist->sublist("Step").sublist("Augmented Lagrangian").get("Print Intermediate Optimization History",false);
-    verbosity         = (iprint ? verbosity : 0);
-    alPrint           = (iprint ? alPrint : false);
-    parlist->sublist("General").set("Print Verbosity",verbosity);
-    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Print Intermediate Optimization History",alPrint);
+    int numSpeakers = 8;
+    bool checkDeriv = parlist->sublist("Problem").get("Check Derivatives", false);
+    int verbosity = parlist->sublist("General").get("Print Verbosity", 0);
+    bool alPrint =
+        parlist->sublist("Step").sublist("Augmented Lagrangian").get("Print Intermediate Optimization History", false);
+    verbosity = (iprint ? verbosity : 0);
+    alPrint = (iprint ? alPrint : false);
+    parlist->sublist("General").set("Print Verbosity", verbosity);
+    parlist->sublist("Step").sublist("Augmented Lagrangian").set("Print Intermediate Optimization History", alPrint);
 
     // Initialize PDE describing Helmholtz equation.
-    auto meshMgr = ROL::makePtr<MeshReader<RealT,DeviceT>>(*parlist);
-    auto pde = ROL::makePtr<PDE_Helmholtz_OCT<RealT,DeviceT>>(*parlist);
-    auto con = ROL::makePtr<Linear_PDE_Constraint<RealT,DeviceT>>(pde,meshMgr,dcomm,*parlist,*outStream);
+    auto meshMgr = ROL::makePtr<MeshReader<RealT, DeviceT>>(*parlist);
+    auto pde = ROL::makePtr<PDE_Helmholtz_OCT<RealT, DeviceT>>(*parlist);
+    auto con = ROL::makePtr<Linear_PDE_Constraint<RealT, DeviceT>>(pde, meshMgr, dcomm, *parlist, *outStream);
     auto assembler = con->getAssembler();
     con->printMeshData(*outStream);
 
     // Create state vector.
     auto u_ptr = assembler->createStateVector();
     auto r_ptr = assembler->createResidualVector();
-    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(u_ptr,pde,assembler,*parlist);
-    auto rp = ROL::makePtr<PDE_DualSimVector<RealT,DeviceT>>(r_ptr,pde,assembler,*parlist);
+    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, assembler, *parlist);
+    auto rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, assembler, *parlist);
     auto zp = ROL::makePtr<ROL::StdVector<RealT>>(numSpeakers);
 
     // Create observation function
-    auto qoi = ROL::makePtr<QoI_Helmholtz_Observation<RealT,DeviceT>>(pde->getFE(),*parlist);
-    auto obs = ROL::makePtr<PDE_Objective<RealT,DeviceT>>(qoi,assembler);
+    auto qoi = ROL::makePtr<QoI_Helmholtz_Observation<RealT, DeviceT>>(pde->getFE(), *parlist);
+    auto obs = ROL::makePtr<PDE_Objective<RealT, DeviceT>>(qoi, assembler);
 
     // Run derivative checks
-    if ( checkDeriv ) {
-      up->randomize();  zp->randomize();
-      auto dup = up->clone(); dup->randomize();
-      auto dzp = zp->clone(); dzp->randomize();
-      ROL::Vector_SimOpt<RealT> uz(up,zp), duz(dup,dzp);
-      std::vector<RealT> param(2,0);
+    if (checkDeriv) {
+      up->randomize();
+      zp->randomize();
+      auto dup = up->clone();
+      dup->randomize();
+      auto dzp = zp->clone();
+      dzp->randomize();
+      ROL::Vector_SimOpt<RealT> uz(up, zp), duz(dup, dzp);
+      std::vector<RealT> param(2, 0);
       obs->setParameter(param);
       *outStream << "\n\nCheck Jacobian_1 of PDE Constraint\n";
-      con->checkApplyJacobian_1(*up,*zp,*dup,*rp,true,*outStream);
+      con->checkApplyJacobian_1(*up, *zp, *dup, *rp, true, *outStream);
       *outStream << "\n\nCheck Jacobian_2 of PDE Constraint\n";
-      con->checkApplyJacobian_2(*up,*zp,*dzp,*rp,true,*outStream);
+      con->checkApplyJacobian_2(*up, *zp, *dzp, *rp, true, *outStream);
       *outStream << "\n\nCheck Gradient of Full Objective Function\n";
-      obs->checkGradient(uz,duz,true,*outStream);
+      obs->checkGradient(uz, duz, true, *outStream);
       *outStream << "\n\nCheck Hessian of Full Objective Function\n";
-      obs->checkHessVec(uz,duz,true,*outStream);
+      obs->checkHessVec(uz, duz, true, *outStream);
     }
 
     // Compute states for factor decompostion and build regression model
@@ -190,57 +194,57 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < numSpeakers; ++i) {
       // Solve real part for speaker i
       std::clock_t time_r = std::clock();
-      con->solve(*rp,*up,*zp->basis(i),tol);
-      state[i] = up->clone(); state[i]->set(*up);
+      con->solve(*rp, *up, *zp->basis(i), tol);
+      state[i] = up->clone();
+      state[i]->set(*up);
       std::stringstream real;
       real << "state_" << i << ".txt";
-      con->outputTpetraVector(u_ptr,real.str());
-      *outStream
-        << "  Solve " << i << " time:      "
-        << static_cast<RealT>(std::clock()-time_r)/static_cast<RealT>(CLOCKS_PER_SEC)
-        << std::endl;
+      con->outputTpetraVector(u_ptr, real.str());
+      *outStream << "  Solve " << i
+                 << " time:      " << static_cast<RealT>(std::clock() - time_r) / static_cast<RealT>(CLOCKS_PER_SEC)
+                 << std::endl;
     }
     *outStream << "End: PDE Solves" << std::endl << std::endl;
 
     // Build nonlinear model and parameter vector
-    auto theta = ROL::makePtr<ROL::StdVector<RealT>>(numSpeakers,1);
-    auto model = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obs,con,up,theta,up,false);
-    auto obsv  = ROL::makePtr<ROL::SingletonVector<RealT>>(1);
+    auto theta = ROL::makePtr<ROL::StdVector<RealT>>(numSpeakers, 1);
+    auto model = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obs, con, up, theta, up, false);
+    auto obsv = ROL::makePtr<ROL::SingletonVector<RealT>>(1);
 
     /*************************************************************************/
     /******* BUILD EXPERIMENTAL DESIGN PROBLEM AND SOLVE *********************/
     /*************************************************************************/
     // Build samplers for experiment space
-    std::string pd = parlist->sublist("Problem").sublist("Design").get("Points File",          "points_5000.txt");
-    std::string wd = parlist->sublist("Problem").sublist("Design").get("Weights File",         "weights_5000.txt");
-    int nsampd     = parlist->sublist("Problem").sublist("Design").get("Number of Samples",    5000);
-    std::string po = parlist->sublist("Problem").sublist("Objective").get("Points File",       "points_200.txt");
-    std::string wo = parlist->sublist("Problem").sublist("Objective").get("Weights File",      "weights_200.txt");
-    int nsampo     = parlist->sublist("Problem").sublist("Objective").get("Number of Samples", 200);
+    std::string pd = parlist->sublist("Problem").sublist("Design").get("Points File", "points_5000.txt");
+    std::string wd = parlist->sublist("Problem").sublist("Design").get("Weights File", "weights_5000.txt");
+    int nsampd = parlist->sublist("Problem").sublist("Design").get("Number of Samples", 5000);
+    std::string po = parlist->sublist("Problem").sublist("Objective").get("Points File", "points_200.txt");
+    std::string wo = parlist->sublist("Problem").sublist("Objective").get("Weights File", "weights_200.txt");
+    int nsampo = parlist->sublist("Problem").sublist("Objective").get("Number of Samples", 200);
     *outStream << std::endl;
     *outStream << "  Design Points File:     " << pd << std::endl;
     *outStream << "  Design Weights File:    " << wd << std::endl;
     *outStream << "  Objective Points File:  " << po << std::endl;
     *outStream << "  Objective Weights File: " << wo << std::endl;
     *outStream << std::endl;
-    auto dbman  = ROL::makePtr<ROL::StdTeuchosBatchManager<RealT,int>>(dcomm);
-    auto obman  = ROL::makePtr<ROL::StdTeuchosBatchManager<RealT,int>>(ocomm);
-    auto dsampler  = ROL::makePtr<ROL::UserInputGenerator<RealT>>(pd,wd,nsampd,2,dbman);
-    auto osampler  = ROL::makePtr<ROL::UserInputGenerator<RealT>>(po,wo,nsampo,2,obman);
+    auto dbman = ROL::makePtr<ROL::StdTeuchosBatchManager<RealT, int>>(dcomm);
+    auto obman = ROL::makePtr<ROL::StdTeuchosBatchManager<RealT, int>>(ocomm);
+    auto dsampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>(pd, wd, nsampd, 2, dbman);
+    auto osampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>(po, wo, nsampo, 2, obman);
 
     // Build OED problem factory.
     bool useUIG, homNoise;
     std::string regType, dtype;
-    homNoise = parlist->sublist("Problem").get("Homoscedastic Noise",true);
-    regType  = parlist->sublist("Problem").get("Regression Type","Least Squares"); 
-    auto type     = ROL::OED::StringToRegressionType(regType);
-    auto noise    = ROL::makePtr<Helmholtz_Noise<RealT>>();
-    auto cov      = ROL::makePtr<ROL::OED::StdMomentOperator<RealT>>(type,homNoise ? ROL::nullPtr : noise);
-    auto factory  = ROL::makePtr<ROL::OED::Factory<RealT>>(model,dsampler,theta,cov,*parlist);
+    homNoise = parlist->sublist("Problem").get("Homoscedastic Noise", true);
+    regType = parlist->sublist("Problem").get("Regression Type", "Least Squares");
+    auto type = ROL::OED::StringToRegressionType(regType);
+    auto noise = ROL::makePtr<Helmholtz_Noise<RealT>>();
+    auto cov = ROL::makePtr<ROL::OED::StdMomentOperator<RealT>>(type, homNoise ? ROL::nullPtr : noise);
+    auto factory = ROL::makePtr<ROL::OED::Factory<RealT>>(model, dsampler, theta, cov, *parlist);
     obman->barrier();
 
     // Print factors
-    bool printFactors = parlist->sublist("Problem").get("Print Factors",false);
+    bool printFactors = parlist->sublist("Problem").get("Print Factors", false);
     if (printFactors) {
       std::stringstream factName_d, noisName_d, factName_o, noisName_o;
       std::ofstream factFile_d, noisFile_d, factFile_o, noisFile_o;
@@ -256,7 +260,7 @@ int main(int argc, char *argv[]) {
       auto factors = factory->getFactors(theta);
       for (int i = 0; i < dsampler->numMySamples(); ++i) {
         pt = dsampler->getMyPoint(i);
-        factors->applyAdjoint(*Fp,*obsv,pt);
+        factors->applyAdjoint(*Fp, *obsv, pt);
         for (int j = 0; j < numSpeakers; ++j) {
           factFile_d << std::right << std::setw(25)
                      << (*ROL::dynamicPtrCast<ROL::StdVector<RealT>>(Fp)->getVector())[j];
@@ -277,7 +281,7 @@ int main(int argc, char *argv[]) {
       noisFile_o << std::scientific << std::setprecision(15);
       for (int i = 0; i < osampler->numMySamples(); ++i) {
         pt = osampler->getMyPoint(i);
-        factors->applyAdjoint(*Fp,*obsv,pt);
+        factors->applyAdjoint(*Fp, *obsv, pt);
         for (int j = 0; j < numSpeakers; ++j) {
           factFile_o << std::right << std::setw(25)
                      << (*ROL::dynamicPtrCast<ROL::StdVector<RealT>>(Fp)->getVector())[j];
@@ -292,17 +296,16 @@ int main(int argc, char *argv[]) {
     }
 
     // Solve OED problem
-    dtype = parlist->sublist("OED").get("Optimality Type","A");
+    dtype = parlist->sublist("OED").get("Optimality Type", "A");
     useUIG = parlist->sublist("Problem").get("Uniform Initial Guess", false);
-    solve<RealT>(factory,dsampler,osampler,*parlist,dtype,*outStream,useUIG,checkDeriv);
+    solve<RealT>(factory, dsampler, osampler, *parlist, dtype, *outStream, useUIG, checkDeriv);
 
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
   catch (std::logic_error &err) {
-    std::cout << "Design MPI Rank = " << drank
-              << "  Objective MPI Rank = " << orank
-              << std::endl << err.what() << std::endl; 
+    std::cout << "Design MPI Rank = " << drank << "  Objective MPI Rank = " << orank << std::endl
+              << err.what() << std::endl;
     errorFlag = -1000;
   }; // end try
 

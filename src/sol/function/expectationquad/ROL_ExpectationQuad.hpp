@@ -46,7 +46,6 @@
     the parameter \f$t\f$, then minimizes jointly for \f$(x_0,t)\f$.
 */
 
-
 namespace ROL {
 
 template<class Real>
@@ -73,8 +72,8 @@ public:
   */
   virtual Real error(Real x, int deriv = 0) {
     const Real one(1), zero(0);
-    Real X = (deriv==0 ? x : (deriv==1 ? one : zero));
-    return regret(x,deriv) - X;
+    Real X = (deriv == 0 ? x : (deriv == 1 ? one : zero));
+    return regret(x, deriv) - X;
   }
 
   /** \brief Run default derivative tests for the scalar regret function.
@@ -83,25 +82,20 @@ public:
     Real zero(0), half(0.5), two(2), one(1), oem3(1.e-3), fem4(5.e-4), p1(0.1);
     // Check v(0) = 0
     Real x = zero;
-    Real vx = regret(x,0);
+    Real vx = regret(x, 0);
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v(0) = 0? \n";
     std::cout << std::right << std::setw(20) << "v(0)" << "\n";
-    std::cout << std::scientific << std::setprecision(11) << std::right 
-              << std::setw(20) << std::abs(vx) 
-              << "\n";
+    std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << std::abs(vx) << "\n";
     std::cout << "\n";
     // Check v(x) > x
     Real scale = two;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: x < v(x) for |x| > 0? \n";
-    std::cout << std::right << std::setw(20) << "x"
-              << std::right << std::setw(20) << "v(x)"
+    std::cout << std::right << std::setw(20) << "x" << std::right << std::setw(20) << "v(x)"
               << "\n";
     for (int i = 0; i < 10; i++) {
-      x = scale*(Real)rand()/(Real)RAND_MAX - scale*half;
-      vx = regret(x,0);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << x 
-                << std::setw(20) << vx 
+      x = scale * (Real)rand() / (Real)RAND_MAX - scale * half;
+      vx = regret(x, 0);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << x << std::setw(20) << vx
                 << "\n";
       scale *= two;
     }
@@ -111,78 +105,63 @@ public:
     Real vy = zero;
     Real z = zero;
     Real vz = zero;
-    Real l = zero; 
+    Real l = zero;
     scale = two;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v(x) is convex? \n";
-    std::cout << std::right << std::setw(20) << "v(l*x+(1-l)*y)" 
-                            << std::setw(20) << "l*v(x)+(1-l)*v(y)" 
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "v(l*x+(1-l)*y)" << std::setw(20) << "l*v(x)+(1-l)*v(y)"
+              << "\n";
     for (int i = 0; i < 10; i++) {
-      x = scale*(Real)rand()/(Real)RAND_MAX - scale*half;
-      vx = regret(x,0);
-      y = scale*(Real)rand()/(Real)RAND_MAX - scale*half;
-      vy = regret(y,0);
-      l = (Real)rand()/(Real)RAND_MAX;
-      z = l*x + (one-l)*y;
-      vz = regret(z,0);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << vz 
-                << std::setw(20) << l*vx + (one-l)*vy 
-                << "\n";
+      x = scale * (Real)rand() / (Real)RAND_MAX - scale * half;
+      vx = regret(x, 0);
+      y = scale * (Real)rand() / (Real)RAND_MAX - scale * half;
+      vy = regret(y, 0);
+      l = (Real)rand() / (Real)RAND_MAX;
+      z = l * x + (one - l) * y;
+      vz = regret(z, 0);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << vz << std::setw(20)
+                << l * vx + (one - l) * vy << "\n";
       scale *= two;
     }
     std::cout << "\n";
     // Check v'(x)
-    x = oem3*(Real)rand()/(Real)RAND_MAX - fem4;
-    vx = regret(x,0);
-    Real dv = regret(x,1);
+    x = oem3 * (Real)rand() / (Real)RAND_MAX - fem4;
+    vx = regret(x, 0);
+    Real dv = regret(x, 1);
     Real t = one;
     Real diff = zero;
     Real err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v'(x) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v'(x)"
-                            << std::setw(20) << "(v(x+t)-v(x))/t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v'(x)" << std::setw(20) << "(v(x+t)-v(x))/t"
+              << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
       y = x + t;
-      vy = regret(y,0);
-      diff = (vy-vx)/t;
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right 
-                << std::setw(20) << t
-                << std::setw(20) << dv 
-                << std::setw(20) << diff 
-                << std::setw(20) << err 
-                << "\n";
+      vy = regret(y, 0);
+      diff = (vy - vx) / t;
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
     std::cout << "\n";
     // Check v''(x)
-    x = oem3*(Real)rand()/(Real)RAND_MAX - fem4;
-    vx = regret(x,1);
-    dv = regret(x,2);
+    x = oem3 * (Real)rand() / (Real)RAND_MAX - fem4;
+    vx = regret(x, 1);
+    dv = regret(x, 2);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v''(x) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v''(x)"
-                            << std::setw(20) << "(v'(x+t)-v'(x))/t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v''(x)" << std::setw(20) << "(v'(x+t)-v'(x))/t"
+              << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
       y = x + t;
-      vy = regret(y,1);
-      diff = (vy-vx)/t;
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right 
-                << std::setw(20) << t
-                << std::setw(20) << dv 
-                << std::setw(20) << diff 
-                << std::setw(20) << err 
-                << "\n";
+      vy = regret(y, 1);
+      diff = (vy - vx) / t;
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
     std::cout << "\n";

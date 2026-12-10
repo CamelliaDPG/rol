@@ -20,211 +20,211 @@
 #include "ROL_TimeStamp.hpp"
 #include "pde.hpp"
 
-template <class Real>
+template<class Real>
 class DynamicPDE {
 public:
   virtual ~DynamicPDE() {}
 
-  virtual void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> & res,
+  virtual void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> &res,
                         const ROL::TimeStamp<Real> &ts,
-                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                        const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) = 0;
+                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                        const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                        const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) = 0;
 
-  virtual void Jacobian_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
+  virtual void Jacobian_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
                            const ROL::TimeStamp<Real> &ts,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                           const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                           const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Jacobian_uo not implemented.");
   }
 
-  virtual void Jacobian_un(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
+  virtual void Jacobian_un(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
                            const ROL::TimeStamp<Real> &ts,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                           const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                           const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Jacobian_un not implemented.");
   }
 
-  virtual void Jacobian_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> & jac,
+  virtual void Jacobian_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
                            const ROL::TimeStamp<Real> &ts,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                           const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                           const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Jacobian_zf not implemented.");
   }
 
-  virtual void Jacobian_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & jac,
+  virtual void Jacobian_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &jac,
                            const ROL::TimeStamp<Real> &ts,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                           const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                           const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                           const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Jacobian_3 not implemented.");
   }
 
-  virtual void Hessian_uo_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_uo_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_uo_uo not implemented.");
   }
 
-  virtual void Hessian_uo_un(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_uo_un(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_uo_un not implemented.");
   }
 
-  virtual void Hessian_uo_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_uo_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_uo_zf not implemented.");
   }
 
-  virtual void Hessian_uo_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_uo_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_uo_zp not implemented.");
   }
 
-  virtual void Hessian_un_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_un_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_un_uo not implemented.");
   }
 
-  virtual void Hessian_un_un(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_un_un(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_un_un not implemented.");
   }
 
-  virtual void Hessian_un_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_un_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_un_zf not implemented.");
   }
 
-  virtual void Hessian_un_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_un_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_un_zp not implemented.");
   }
 
-  virtual void Hessian_zf_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_zf_uo(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zf_uo not implemented.");
   }
 
-  virtual void Hessian_zf_un(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_zf_un(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zf_un not implemented.");
   }
 
-  virtual void Hessian_zf_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
+  virtual void Hessian_zf_zf(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zf_zf not implemented.");
   }
 
-  virtual void Hessian_zf_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_zf_zp(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zf_zp not implemented.");
   }
 
-  virtual void Hessian_zp_uo(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_zp_uo(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zp_uo not implemented.");
   }
 
-  virtual void Hessian_zp_un(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_zp_un(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zp_un not implemented.");
   }
 
-  virtual void Hessian_zp_zf(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
+  virtual void Hessian_zp_zf(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zp_zf not implemented.");
   }
 
-  virtual void Hessian_zp_zp(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> & hess,
+  virtual void Hessian_zp_zp(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &hess,
                              const ROL::TimeStamp<Real> &ts,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & uo_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & un_coeff,
-                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &uo_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &un_coeff,
+                             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::NotImplemented(">>> Hessian_zp_zp not implemented.");
   }
 
@@ -255,14 +255,10 @@ private:
   std::vector<Real> param_;
 
 protected:
-  std::vector<Real> getParameter(void) const {
-    return param_;
-  }
+  std::vector<Real> getParameter(void) const { return param_; }
 
 public:
-  void setParameter(const std::vector<Real> &param) {
-    param_.assign(param.begin(),param.end());
-  }
+  void setParameter(const std::vector<Real> &param) { param_.assign(param.begin(), param.end()); }
 
 }; // DynamicPDE
 

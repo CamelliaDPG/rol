@@ -21,7 +21,7 @@
 namespace ROL {
 
 template<typename Real>
-class BoundToConstraint : public Constraint<Real> { 
+class BoundToConstraint : public Constraint<Real> {
 private:
   Ptr<Constraint<Real>> lo_;
   Ptr<Constraint<Real>> up_;
@@ -34,8 +34,8 @@ public:
   void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) override;
   void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
   void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
-  void applyAdjointHessian(Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v,
-                     const Vector<Real> &x, Real &tol) override;
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 };
 
 }

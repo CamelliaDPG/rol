@@ -22,10 +22,10 @@ namespace ROL {
 template<typename Real>
 class PolyhedralProjection : public Projection<Real> {
 protected:
-  const Ptr<BoundConstraint<Real>>   bnd_;
-  const Ptr<Constraint<Real>>        con_;
-  Ptr<ReducedLinearConstraint<Real>> rcon_;  // con_ restricted to current active variables
-  Ptr<NullSpaceOperator<Real>>       ns_;    // null space projection onto reduced equality constraint
+  const Ptr<BoundConstraint<Real>> bnd_;
+  const Ptr<Constraint<Real>> con_;
+  Ptr<ReducedLinearConstraint<Real>> rcon_; // con_ restricted to current active variables
+  Ptr<NullSpaceOperator<Real>> ns_; // null space projection onto reduced equality constraint
   Ptr<Vector<Real>> xprim_, xdual_, mul_, res_;
 
 public:
@@ -33,12 +33,12 @@ public:
 
   PolyhedralProjection(const Ptr<BoundConstraint<Real>> &bnd);
 
-  PolyhedralProjection(const Vector<Real>               &xprim,
-                       const Vector<Real>               &xdual,
+  PolyhedralProjection(const Vector<Real> &xprim,
+                       const Vector<Real> &xdual,
                        const Ptr<BoundConstraint<Real>> &bnd,
-                       const Ptr<Constraint<Real>>      &con,
-                       const Vector<Real>               &mul,
-                       const Vector<Real>               &res);
+                       const Ptr<Constraint<Real>> &con,
+                       const Vector<Real> &mul,
+                       const Vector<Real> &res);
 
   virtual void project(Vector<Real> &x, std::ostream &stream = std::cout);
 

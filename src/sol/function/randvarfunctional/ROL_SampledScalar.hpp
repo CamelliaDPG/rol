@@ -12,20 +12,20 @@
 
 namespace ROL {
 
-template <class Real, class Key=std::vector<Real>>
+template<class Real, class Key = std::vector<Real>>
 class SampledScalar {
 private:
   // Storage
   std::map<Key, int> indices_;
-  std::vector<bool>  flags_;
-  std::vector<Real>  scalars_;
+  std::vector<bool> flags_;
+  std::vector<Real> scalars_;
   int maxIndex_;
 
   // Update flags
   bool updated_;
 
   void reset(const bool flag = true) {
-    if ( flag ) {
+    if (flag) {
       typename std::map<Key, int>::iterator it;
       for (it = indices_.begin(); it != indices_.end(); ++it) {
         flags_[it->second] = false;
@@ -36,8 +36,7 @@ private:
 public:
   /** \brief Constructor.
   */
-  SampledScalar(void)
-    : maxIndex_(0), updated_(false) { 
+  SampledScalar(void) : maxIndex_(0), updated_(false) {
     indices_.clear();
     flags_.clear();
     scalars_.clear();
@@ -59,7 +58,7 @@ public:
     if (count) {
       typename std::map<Key, int>::iterator it = indices_.find(param);
       index = it->second;
-      flag  = flags_[index];
+      flag = flags_[index];
       if (flag) {
         x = scalars_[index];
       }
@@ -67,7 +66,7 @@ public:
     else {
       indices_.insert(std::pair<Key, int>(param, index));
       flags_.push_back(false);
-      scalars_.push_back(static_cast<Real>(0)); 
+      scalars_.push_back(static_cast<Real>(0));
       maxIndex_++;
     }
     return flag;
@@ -87,7 +86,7 @@ public:
     else {
       indices_.insert(std::pair<Key, int>(param, index));
       flags_.push_back(true);
-      scalars_.push_back(x); 
+      scalars_.push_back(x);
       maxIndex_++;
     }
   }

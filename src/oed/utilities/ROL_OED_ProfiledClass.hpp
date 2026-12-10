@@ -18,19 +18,17 @@ namespace OED {
 template<typename Real, typename Key>
 class ProfiledClass {
 private:
-  const Ptr<Timer<Real,Key>> timer_;
+  const Ptr<Timer<Real, Key>> timer_;
 
 public:
   virtual ~ProfiledClass() {}
-  ProfiledClass(std::string name = "Default")
-    : timer_(makePtr<Timer<Real,Key>>(name)) {}
+  ProfiledClass(std::string name = "Default") : timer_(makePtr<Timer<Real, Key>>(name)) {}
   void startTimer(std::string name) const { timer_->start(name); }
   void stopTimer(std::string name) const { timer_->stop(name); }
   void rename(std::string name) const { timer_->rename(name); }
   virtual void reset() { timer_->reset(); }
-  virtual void summarize(std::ostream &stream,
-                   const Ptr<BatchManager<Real>> &bman = nullPtr) const {
-    timer_->summarize(stream,bman);
+  virtual void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const {
+    timer_->summarize(stream, bman);
   }
 };
 

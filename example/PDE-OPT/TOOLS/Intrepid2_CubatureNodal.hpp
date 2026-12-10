@@ -22,7 +22,6 @@
 #include "Intrepid2_Cubature.hpp"
 #include "Teuchos_Assert.hpp"
 
-
 namespace Intrepid2 {
 
 /** \class Intrepid::CubatureNodal
@@ -30,18 +29,23 @@ namespace Intrepid2 {
            lower-order integration or underintegration.  The use of this
            cubature with P1 elements yields a diagonal mass matrix.
 */
-template<typename DeviceType=void, typename PointValueType=double, typename WeightValueType=double>
-class CubatureNodal : public Cubature<DeviceType,PointValueType,WeightValueType> {
-  public:
-    using ExecSpaceType = typename DeviceType::execution_space;
-    using PointViewType             = Kokkos::DynRankView<PointValueType,Kokkos::LayoutStride,DeviceType>;
-    using WeightViewType            = Kokkos::DynRankView<WeightValueType,Kokkos::LayoutStride,DeviceType>;
+template<typename DeviceType = void, typename PointValueType = double, typename WeightValueType = double>
+class CubatureNodal : public Cubature<DeviceType, PointValueType, WeightValueType> {
+public:
+  using ExecSpaceType = typename DeviceType::execution_space;
+  using PointViewType = Kokkos::DynRankView<PointValueType, Kokkos::LayoutStride, DeviceType>;
+  using WeightViewType = Kokkos::DynRankView<WeightValueType, Kokkos::LayoutStride, DeviceType>;
 
-    using PointViewTypeAllocatable  = Kokkos::DynRankView<PointValueType,DeviceType>;  // uses default layout; allows us to allocate (in contrast to LayoutStride)
-    using WeightViewTypeAllocatable = Kokkos::DynRankView<WeightValueType,DeviceType>; // uses default layout; allows us to allocate (in contrast to LayoutStride)
-    using TensorPointDataType       = TensorPoints<PointValueType,DeviceType>;
-    using TensorWeightDataType      = TensorData<WeightValueType,DeviceType>;
-  private:
+  using PointViewTypeAllocatable =
+      Kokkos::DynRankView<PointValueType,
+                          DeviceType>; // uses default layout; allows us to allocate (in contrast to LayoutStride)
+  using WeightViewTypeAllocatable =
+      Kokkos::DynRankView<WeightValueType,
+                          DeviceType>; // uses default layout; allows us to allocate (in contrast to LayoutStride)
+  using TensorPointDataType = TensorPoints<PointValueType, DeviceType>;
+  using TensorWeightDataType = TensorData<WeightValueType, DeviceType>;
+
+private:
   /** \brief  Base topology of the cells for which the cubature is defined. See  the Shards package
               http://trilinos.sandia.gov/packages/shards for definition of base cell topology.
   */
@@ -52,14 +56,14 @@ class CubatureNodal : public Cubature<DeviceType,PointValueType,WeightValueType>
 
   WeightValueType weightVal_;
 
-  public:
+public:
 
   ~CubatureNodal() {}
 
   /** \brief Constructor.
        \param cellTopo             [in]        - Cell topology.
   */
-  CubatureNodal(const shards::CellTopology & cellTopo);
+  CubatureNodal(const shards::CellTopology &cellTopo);
 
   /** \brief Returns cubature points and weights
              (return arrays must be pre-sized/pre-allocated).
@@ -67,8 +71,7 @@ class CubatureNodal : public Cubature<DeviceType,PointValueType,WeightValueType>
       \param cubPoints       [out]     - Vector containing the cubature points.
       \param cubWeights      [out]     - Vector of corresponding cubature weights.
   */
-  virtual void getCubature(PointViewType cubPoints,
-                           WeightViewType cubWeights) const override;
+  virtual void getCubature(PointViewType cubPoints, WeightViewType cubWeights) const override;
 
   /** \brief Returns cubature points and weights.
               Method for physical space cubature, throws an exception.
@@ -77,9 +80,7 @@ class CubatureNodal : public Cubature<DeviceType,PointValueType,WeightValueType>
        \param cubWeights            [out]        - Array of corresponding cubature weights.
        \param cellCoords             [in]        - Array of cell coordinates
   */
-  virtual void getCubature(PointViewType cubPoints,
-                           WeightViewType cubWeights,
-                           PointViewType cellCoords) const override;
+  virtual void getCubature(PointViewType cubPoints, WeightViewType cubWeights, PointViewType cellCoords) const override;
 
   /** \brief Returns the number of cubature points.
   */
@@ -96,9 +97,7 @@ class CubatureNodal : public Cubature<DeviceType,PointValueType,WeightValueType>
 
 }; // end class CubatureNodal
 
-
 } // end namespace Intrepid
-
 
 // include templated definitions
 #include "Intrepid2_CubatureNodalDef.hpp"

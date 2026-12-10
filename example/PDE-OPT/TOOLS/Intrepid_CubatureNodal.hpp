@@ -23,7 +23,6 @@
 #include "Intrepid_Cubature.hpp"
 #include "Teuchos_Assert.hpp"
 
-
 namespace Intrepid {
 
 /** \class Intrepid::CubatureNodal
@@ -32,8 +31,8 @@ namespace Intrepid {
            cubature with P1 elements yields a diagonal mass matrix.
 */
 template<class Scalar, class ArrayPoint = FieldContainer<Scalar>, class ArrayWeight = ArrayPoint>
-class CubatureNodal : public Intrepid::Cubature<Scalar,ArrayPoint,ArrayWeight> {
-  private:
+class CubatureNodal : public Intrepid::Cubature<Scalar, ArrayPoint, ArrayWeight> {
+private:
   /** \brief  Base topology of the cells for which the cubature is defined. See  the Shards package
               http://trilinos.sandia.gov/packages/shards for definition of base cell topology.
   */
@@ -44,14 +43,14 @@ class CubatureNodal : public Intrepid::Cubature<Scalar,ArrayPoint,ArrayWeight> {
 
   Scalar weightVal_;
 
-  public:
+public:
 
   ~CubatureNodal() {}
 
   /** \brief Constructor.
        \param cellTopo             [in]        - Cell topology.
   */
-  CubatureNodal(const shards::CellTopology & cellTopo);
+  CubatureNodal(const shards::CellTopology &cellTopo);
 
   /** \brief Returns cubature points and weights
              (return arrays must be pre-sized/pre-allocated).
@@ -59,8 +58,7 @@ class CubatureNodal : public Intrepid::Cubature<Scalar,ArrayPoint,ArrayWeight> {
       \param cubPoints       [out]     - Vector containing the cubature points.
       \param cubWeights      [out]     - Vector of corresponding cubature weights.
   */
-  virtual void getCubature(ArrayPoint  & cubPoints,
-                           ArrayWeight & cubWeights) const override;
+  virtual void getCubature(ArrayPoint &cubPoints, ArrayWeight &cubWeights) const override;
 
   /** \brief Returns cubature points and weights.
               Method for physical space cubature, throws an exception.
@@ -69,9 +67,7 @@ class CubatureNodal : public Intrepid::Cubature<Scalar,ArrayPoint,ArrayWeight> {
        \param cubWeights            [out]        - Array of corresponding cubature weights.
        \param cellCoords             [in]        - Array of cell coordinates
   */
-  virtual void getCubature(ArrayPoint  & cubPoints,
-                           ArrayWeight & cubWeights,
-                           ArrayPoint  & cellCoords) const override;
+  virtual void getCubature(ArrayPoint &cubPoints, ArrayWeight &cubWeights, ArrayPoint &cellCoords) const override;
 
   /** \brief Returns the number of cubature points.
   */
@@ -84,13 +80,11 @@ class CubatureNodal : public Intrepid::Cubature<Scalar,ArrayPoint,ArrayWeight> {
   /** \brief Returns max. degree of polynomials that are integrated exactly.
              The return vector has the size of the degree_ vector.
   */
-  virtual void getAccuracy(std::vector<int> & degree) const override;
+  virtual void getAccuracy(std::vector<int> &degree) const override;
 
 }; // end class CubatureNodal
 
-
 } // end namespace Intrepid
-
 
 // include templated definitions
 #include "Intrepid_CubatureNodalDef.hpp"

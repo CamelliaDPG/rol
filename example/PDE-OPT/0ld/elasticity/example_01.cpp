@@ -35,13 +35,13 @@ typedef double RealT;
 int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  ROL::Ptr<const Teuchos::Comm<int> > comm = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -50,29 +50,28 @@ int main(int argc, char *argv[]) {
     outStream = ROL::makePtrFromRef(bhs);
   }
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
-    ROL::Ptr<ElasticityData<RealT> > data = ROL::makePtr<ElasticityData<RealT>>(comm, parlist, outStream);
-    ROL::Ptr<Tpetra::MultiVector<RealT> > rhs = data->getVecF();
+    ROL::Ptr<ElasticityData<RealT>> data = ROL::makePtr<ElasticityData<RealT>>(comm, parlist, outStream);
+    ROL::Ptr<Tpetra::MultiVector<RealT>> rhs = data->getVecF();
     data->getSolver()->setB(rhs);
-    ROL::Ptr<Tpetra::MultiVector<RealT> > sol = ROL::makePtr<Tpetra::MultiVector<RealT>>(rhs->getMap(), 1, true);
+    ROL::Ptr<Tpetra::MultiVector<RealT>> sol = ROL::makePtr<Tpetra::MultiVector<RealT>>(rhs->getMap(), 1, true);
     //sol->putScalar(0.0);
     data->getSolver()->setX(sol);
     data->getSolver()->solve();
     //std::cout<<sol->getData(0)(0, 100)<<std::endl;
     data->outputTpetraVector(sol, "state.txt");
-  
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

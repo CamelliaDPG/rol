@@ -32,10 +32,10 @@ namespace ROL {
 template<typename Real>
 class ReducedLinearConstraint : public Constraint<Real> {
 private:
-  const Ptr<Constraint<Real>>      con_;
+  const Ptr<Constraint<Real>> con_;
   const Ptr<BoundConstraint<Real>> bnd_;
-  Ptr<const Vector<Real>>          x_;
-  const Ptr<Vector<Real>>          prim_;
+  Ptr<const Vector<Real>> x_;
+  const Ptr<Vector<Real>> prim_;
 
 public:
   ReducedLinearConstraint(const Ptr<Constraint<Real>> &con,
@@ -47,8 +47,8 @@ public:
   void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) override;
   void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
   void applyAdjointJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
-  void applyAdjointHessian(Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v,
-                           const Vector<Real> &x, Real &tol) override;
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 }; // class ReducedLinearConstraint
 
 } // namespace ROL

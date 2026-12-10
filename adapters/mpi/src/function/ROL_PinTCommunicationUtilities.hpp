@@ -24,30 +24,32 @@ namespace ROL {
 namespace PinT { // a utilities namespace for PinT
 
 //! Used for serialization of a vector of time stamps so it can be moved using MPI
-template <typename RealT>
-void serializeTimeStamps(const std::vector<ROL::TimeStamp<RealT>> & stamps,std::vector<double> & serialized,int startIndex) 
-{
+template<typename RealT>
+void serializeTimeStamps(const std::vector<ROL::TimeStamp<RealT>> &stamps,
+                         std::vector<double> &serialized,
+                         int startIndex) {
   serialized.clear();
-    
+
   // note that initial step ignores the false step
-  for(size_t i=startIndex;i<stamps.size();i++) { 
-    const ROL::TimeStamp<RealT> & ts = stamps[i];
+  for (size_t i = startIndex; i < stamps.size(); i++) {
+    const ROL::TimeStamp<RealT> &ts = stamps[i];
 
     // only thing that works now
-    assert(ts.t.size()==2);
+    assert(ts.t.size() == 2);
 
     serialized.push_back(ts.t.at(0));
     serialized.push_back(ts.t.at(1));
   }
 
   // sanity check of post condition
-  assert(serialized.size()==(stamps.size()-startIndex)*2); 
+  assert(serialized.size() == (stamps.size() - startIndex) * 2);
 }
 
 //! Used for serialization of a vector of time stamps so it can be moved using MPI
-template <typename RealT>
-void deserializeTimeStamps(const std::vector<double> & serialized,std::vector<ROL::TimeStamp<RealT>> & stamps,int startIndex) 
-{
+template<typename RealT>
+void deserializeTimeStamps(const std::vector<double> &serialized,
+                           std::vector<ROL::TimeStamp<RealT>> &stamps,
+                           int startIndex) {
   stamps.clear();
 
   // sanity check
@@ -55,18 +57,18 @@ void deserializeTimeStamps(const std::vector<double> & serialized,std::vector<RO
 
   // allocate space
   stamps.resize(serialized.size() / 2 - startIndex);
-    
+
   // note that initial step ignores the false step
-  for(size_t i=startIndex,ind=2*startIndex;i<stamps.size();i++,ind+=2) { 
-    ROL::TimeStamp<RealT> & ts = stamps[i];
+  for (size_t i = startIndex, ind = 2 * startIndex; i < stamps.size(); i++, ind += 2) {
+    ROL::TimeStamp<RealT> &ts = stamps[i];
 
     ts.t.resize(2);
     ts.t[0] = serialized[ind];
-    ts.t[1] = serialized[ind+1];
+    ts.t[1] = serialized[ind + 1];
   }
 
   // sanity check of post condition
-  assert(serialized.size()==(stamps.size()-startIndex)*2); 
+  assert(serialized.size() == (stamps.size() - startIndex) * 2);
 }
 
 /**
@@ -82,46 +84,45 @@ void deserializeTimeStamps(const std::vector<double> & serialized,std::vector<RO
  *
  * \note I use the phrase export because its going from fine to coarse and is called from the
  *       fine level. That is the communicators that are being used are the fine PinTCommunicators.
- */ 
-template <typename RealT>
-bool exportToCoarseDistribution_TimeStamps(const std::vector<ROL::TimeStamp<RealT>> & fineDistrStamps,
-                                           std::vector<ROL::TimeStamp<RealT>> & coarseDistrStamps,
-                                           const ROL::PinTCommunicators & communicators,
-                                           int startIndex)
-{
+ */
+template<typename RealT>
+bool exportToCoarseDistribution_TimeStamps(const std::vector<ROL::TimeStamp<RealT>> &fineDistrStamps,
+                                           std::vector<ROL::TimeStamp<RealT>> &coarseDistrStamps,
+                                           const ROL::PinTCommunicators &communicators,
+                                           int startIndex) {
   MPI_Comm comm = communicators.getTimeCommunicator();
-  int myRank    = communicators.getTimeRank();
-  int procSize  = communicators.getTimeSize();
+  int myRank = communicators.getTimeRank();
+  int procSize = communicators.getTimeSize();
 
   std::vector<RealT> serialized;
-  serializeTimeStamps(fineDistrStamps,serialized,startIndex);
+  serializeTimeStamps(fineDistrStamps, serialized, startIndex);
 
   // send to your lower processor
-  if(myRank % 2 ==0) {
-    MPI_Send(const_cast<RealT*>(&serialized[0]),int(serialized.size()),MPI_DOUBLE,myRank/2,0,comm);
+  if (myRank % 2 == 0) {
+    MPI_Send(const_cast<RealT *>(&serialized[0]), int(serialized.size()), MPI_DOUBLE, myRank / 2, 0, comm);
   }
   else {
-    MPI_Send(const_cast<RealT*>(&serialized[0]),int(serialized.size()),MPI_DOUBLE,(myRank-1)/2,0,comm);
+    MPI_Send(const_cast<RealT *>(&serialized[0]), int(serialized.size()), MPI_DOUBLE, (myRank - 1) / 2, 0, comm);
   }
 
-  if(myRank < procSize / 2) {
+  if (myRank < procSize / 2) {
     std::vector<double> newSerialized;
 
     int count = 0;
     MPI_Status status;
-    std::vector<double> buffer(2*serialized.size());
+    std::vector<double> buffer(2 * serialized.size());
 
     // recieve first block
-    MPI_Recv(&buffer[0],int(buffer.size()),MPI_DOUBLE,2*myRank,0,comm,&status);
-    MPI_Get_count(&status,MPI_DOUBLE,&count);
-    newSerialized.insert(newSerialized.end(),buffer.begin(),buffer.begin()+count); 
+    MPI_Recv(&buffer[0], int(buffer.size()), MPI_DOUBLE, 2 * myRank, 0, comm, &status);
+    MPI_Get_count(&status, MPI_DOUBLE, &count);
+    newSerialized.insert(newSerialized.end(), buffer.begin(), buffer.begin() + count);
 
     // recieve second block
-    MPI_Recv(&buffer[0],int(buffer.size()),MPI_DOUBLE,2*myRank+1,0,comm,&status);
-    MPI_Get_count(&status,MPI_DOUBLE,&count);
-    newSerialized.insert(newSerialized.end(),buffer.begin(),buffer.begin()+count); 
+    MPI_Recv(&buffer[0], int(buffer.size()), MPI_DOUBLE, 2 * myRank + 1, 0, comm, &status);
+    MPI_Get_count(&status, MPI_DOUBLE, &count);
+    newSerialized.insert(newSerialized.end(), buffer.begin(), buffer.begin() + count);
 
-    deserializeTimeStamps(newSerialized,coarseDistrStamps,0);
+    deserializeTimeStamps(newSerialized, coarseDistrStamps, 0);
 
     return true;
   }
@@ -141,26 +142,26 @@ bool exportToCoarseDistribution_TimeStamps(const std::vector<ROL::TimeStamp<Real
  * \param[in] vectorComm Object that encapsulates vector communication
  * \param[in] communicators Object that seperates spatial parallelism from temporal parallelism
  */
-template <typename RealT>
-void sendToCoarseDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<RealT>>> & fineVectors,
-                                     const ROL::PinTVectorCommunication<RealT> & vectorComm,
-                                     const ROL::PinTCommunicators & communicators)
-{
+template<typename RealT>
+void sendToCoarseDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<RealT>>> &fineVectors,
+                                     const ROL::PinTVectorCommunication<RealT> &vectorComm,
+                                     const ROL::PinTCommunicators &communicators) {
   MPI_Comm comm = communicators.getTimeCommunicator();
-  int myRank    = communicators.getTimeRank();
+  int myRank = communicators.getTimeRank();
 
   int targetRank = -1;
-  if(myRank % 2 == 0) {
-    targetRank = myRank/2;
-  } else {
-    targetRank = (myRank-1)/2;
+  if (myRank % 2 == 0) {
+    targetRank = myRank / 2;
+  }
+  else {
+    targetRank = (myRank - 1) / 2;
   }
 
   // send to your lower processor
-  for(size_t i=0;i<fineVectors.size();i++) {
-    auto & vec = *fineVectors[i];
+  for (size_t i = 0; i < fineVectors.size(); i++) {
+    auto &vec = *fineVectors[i];
     // std::cout << "    sending " << myRank << "/" << communicators.getTimeSize() << " " << fineVectors[i] << std::endl;
-    vectorComm.send(comm,targetRank,vec,i);
+    vectorComm.send(comm, targetRank, vec, i);
   }
 }
 
@@ -178,27 +179,26 @@ void sendToCoarseDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<Real
  *
  * \note This asserts the coarseVectors size is "size_a + size_b"
  */
-template <typename RealT>
-void recvFromFineDistribution_Vector(std::vector<ROL::Ptr<ROL::Vector<RealT>>> & coarseVectors,
-                                     const ROL::PinTVectorCommunication<RealT> & vectorComm,
-                                     const ROL::PinTCommunicators & communicators,
+template<typename RealT>
+void recvFromFineDistribution_Vector(std::vector<ROL::Ptr<ROL::Vector<RealT>>> &coarseVectors,
+                                     const ROL::PinTVectorCommunication<RealT> &vectorComm,
+                                     const ROL::PinTCommunicators &communicators,
                                      int size_a,
-                                     int size_b)
-{
+                                     int size_b) {
   MPI_Comm comm = communicators.getTimeCommunicator();
-  int myRank    = communicators.getTimeRank();
-  int procSize  = communicators.getTimeSize();
+  int myRank = communicators.getTimeRank();
+  int procSize = communicators.getTimeSize();
 
-  assert(int(coarseVectors.size())==size_a+size_b); // this is the expected size
+  assert(int(coarseVectors.size()) == size_a + size_b); // this is the expected size
 
   // only if this is in the right set
-  if(myRank < procSize / 2) {
+  if (myRank < procSize / 2) {
     // recieve from previously sent processors
-    for(int i=0;i<std::max(size_a,size_b);i++) {
-      if(i<size_a)
-        vectorComm.recv(comm,2*myRank,*coarseVectors[i],i);
-      if(i<size_b)
-        vectorComm.recv(comm,2*myRank+1,*coarseVectors[size_a+i],i);
+    for (int i = 0; i < std::max(size_a, size_b); i++) {
+      if (i < size_a)
+        vectorComm.recv(comm, 2 * myRank, *coarseVectors[i], i);
+      if (i < size_b)
+        vectorComm.recv(comm, 2 * myRank + 1, *coarseVectors[size_a + i], i);
     }
   }
   else {
@@ -223,22 +223,21 @@ void recvFromFineDistribution_Vector(std::vector<ROL::Ptr<ROL::Vector<RealT>>> &
  *
  * \note This asserts the coarseVectors size is "size_a + size_b"
  */
-template <typename RealT>
-void sendToFineDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<RealT>>> & coarseVectors_a,
-                                   const std::vector<ROL::Ptr<ROL::Vector<RealT>>> & coarseVectors_b,
-                                   const ROL::PinTVectorCommunication<RealT> & vectorComm,
-                                   const ROL::PinTCommunicators & communicators)
-{
+template<typename RealT>
+void sendToFineDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<RealT>>> &coarseVectors_a,
+                                   const std::vector<ROL::Ptr<ROL::Vector<RealT>>> &coarseVectors_b,
+                                   const ROL::PinTVectorCommunication<RealT> &vectorComm,
+                                   const ROL::PinTCommunicators &communicators) {
   MPI_Comm comm = communicators.getTimeCommunicator();
-  int myRank    = communicators.getTimeRank();
+  int myRank = communicators.getTimeRank();
 
   // send to your lower processor
-  for(size_t i=0;i<coarseVectors_a.size();i++) {
-    vectorComm.send(comm,2*myRank,*coarseVectors_a[i],i);
+  for (size_t i = 0; i < coarseVectors_a.size(); i++) {
+    vectorComm.send(comm, 2 * myRank, *coarseVectors_a[i], i);
   }
 
-  for(size_t i=0;i<coarseVectors_b.size();i++) {
-    vectorComm.send(comm,2*myRank+1,*coarseVectors_b[i],i);
+  for (size_t i = 0; i < coarseVectors_b.size(); i++) {
+    vectorComm.send(comm, 2 * myRank + 1, *coarseVectors_b[i], i);
   }
 }
 
@@ -252,28 +251,28 @@ void sendToFineDistribution_Vector(const std::vector<ROL::Ptr<ROL::Vector<RealT>
  * \param[in] vectorComm Object that encapsulates vector communication
  * \param[in] communicators Object that seperates spatial parallelism from temporal parallelism
  */
-template <typename RealT>
-void recvFromCoarseDistribution_Vector(std::vector<ROL::Ptr<ROL::Vector<RealT>>> & fineVectors,
-                                     const ROL::PinTVectorCommunication<RealT> & vectorComm,
-                                     const ROL::PinTCommunicators & communicators)
-{
+template<typename RealT>
+void recvFromCoarseDistribution_Vector(std::vector<ROL::Ptr<ROL::Vector<RealT>>> &fineVectors,
+                                       const ROL::PinTVectorCommunication<RealT> &vectorComm,
+                                       const ROL::PinTCommunicators &communicators) {
   MPI_Comm comm = communicators.getTimeCommunicator();
-  int myRank    = communicators.getTimeRank();
+  int myRank = communicators.getTimeRank();
 
   int targetRank = -1;
-  if(myRank % 2 == 0) {
-    targetRank = myRank/2;
-  } else {
-    targetRank = (myRank-1)/2;
+  if (myRank % 2 == 0) {
+    targetRank = myRank / 2;
+  }
+  else {
+    targetRank = (myRank - 1) / 2;
   }
 
   // send to your lower processor
-  for(int i=0;i<int(fineVectors.size());i++) {
-    vectorComm.recv(comm,targetRank,*fineVectors[i],i);
+  for (int i = 0; i < int(fineVectors.size()); i++) {
+    vectorComm.recv(comm, targetRank, *fineVectors[i], i);
   }
 }
 
 } // namespace PinT
-} // namespace ROL 
+} // namespace ROL
 
-#endif 
+#endif

@@ -50,7 +50,7 @@ private:
   void checkInputs(void) const {
     Real zero(0);
     ROL_TEST_FOR_EXCEPTION((coeff_ <= zero), std::invalid_argument,
-      ">>> ERROR (ROL::EntropicRisk): Rate must be positive!");
+                           ">>> ERROR (ROL::EntropicRisk): Rate must be positive!");
   }
 
 public:
@@ -58,10 +58,7 @@ public:
 
       @param[in]     coeff    is the scale parameter \f$\lambda\f$
   */
-  EntropicRisk(const Real coeff = 1)
-    : RandVarFunctional<Real>(), coeff_(coeff) {
-    checkInputs();
-  }
+  EntropicRisk(const Real coeff = 1) : RandVarFunctional<Real>(), coeff_(coeff) { checkInputs(); }
 
   /** \brief Constructor.
 
@@ -71,88 +68,78 @@ public:
       and withing the "Entropic Risk" sublist should have
       \li "Rate" (greater than 0).
   */
-  EntropicRisk(ROL::ParameterList &parlist)
-    : RandVarFunctional<Real>() {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("Entropic Risk");
+  EntropicRisk(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("Entropic Risk");
     coeff_ = list.get<Real>("Rate");
     checkInputs();
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    val_    += weight_ * std::exp(coeff_*val);
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * std::exp(coeff_ * val);
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real ev(0);
-    sampler.sumAll(&val_,&ev,1);
-    return std::log(ev)/coeff_;
+    sampler.sumAll(&val_, &ev, 1);
+    return std::log(ev) / coeff_;
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real ev  = std::exp(coeff_*val);
-    val_    += weight_ * ev;
-    computeGradient(*dualVector_,obj,x,tol);
-    g_->axpy(weight_*ev,*dualVector_);
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real ev = std::exp(coeff_ * val);
+    val_ += weight_ * ev;
+    computeGradient(*dualVector_, obj, x, tol);
+    g_->axpy(weight_ * ev, *dualVector_);
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     Real ev(0), one(1);
-    sampler.sumAll(&val_,&ev,1);
-    sampler.sumAll(*g_,g);
-    g.scale(one/ev);
+    sampler.sumAll(&val_, &ev, 1);
+    sampler.sumAll(*g_, g);
+    g.scale(one / ev);
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real ev  = std::exp(coeff_*val);
-    val_    += weight_ * ev;
-    Real gv  = computeGradVec(*dualVector_,obj,v,x,tol);
-    gv_     -= weight_ * ev * gv;
-    g_->axpy(weight_*ev,*dualVector_);
-    hv_->axpy(weight_*coeff_*ev*gv,*dualVector_);
-    computeHessVec(*dualVector_,obj,v,x,tol);
-    hv_->axpy(weight_*ev,*dualVector_);
+                     Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real ev = std::exp(coeff_ * val);
+    val_ += weight_ * ev;
+    Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+    gv_ -= weight_ * ev * gv;
+    g_->axpy(weight_ * ev, *dualVector_);
+    hv_->axpy(weight_ * coeff_ * ev * gv, *dualVector_);
+    computeHessVec(*dualVector_, obj, v, x, tol);
+    hv_->axpy(weight_ * ev, *dualVector_);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     Real one(1);
     std::vector<Real> myval(2), val(2);
     myval[0] = val_;
     myval[1] = gv_;
-    sampler.sumAll(&myval[0],&val[0],2);
+    sampler.sumAll(&myval[0], &val[0], 2);
 
-    sampler.sumAll(*hv_,hv);
-    hv.scale(one/val[0]);
+    sampler.sumAll(*hv_, hv);
+    hv.scale(one / val[0]);
 
     dualVector_->zero();
-    sampler.sumAll(*g_,*dualVector_);
-    hv.axpy(coeff_*val[1]/(val[0]*val[0]),*dualVector_);
+    sampler.sumAll(*g_, *dualVector_);
+    hv.axpy(coeff_ * val[1] / (val[0] * val[0]), *dualVector_);
   }
 };
 

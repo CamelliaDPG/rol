@@ -30,7 +30,7 @@ private:
 
   const Real scale_;
   const Real feasTol_;
-  
+
   using BoundConstraint<Real>::lower_;
   using BoundConstraint<Real>::upper_;
 
@@ -38,7 +38,7 @@ private:
 
   inline Real buildC(int i) const {
     const Real zeta(0.5), kappa(1);
-    return std::min(zeta*(x_up_[i] - x_lo_[i]), kappa);
+    return std::min(zeta * (x_up_[i] - x_lo_[i]), kappa);
   }
 
   inline Real sgn(Real x) const {
@@ -59,26 +59,34 @@ public:
                      Real scale = Real(1),
                      const Real feasTol = std::sqrt(ROL_EPSILON<Real>()));
 
-  void project( Vector<Real> &x ) override;
+  void project(Vector<Real> &x) override;
 
-  void projectInterior( Vector<Real> &x ) override;
+  void projectInterior(Vector<Real> &x) override;
 
   void pruneUpperActive(Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0)) override;
 
-  void pruneUpperActive(Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) override;
+  void pruneUpperActive(
+      Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) override;
 
-  void pruneLowerActive(Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) override;
+  void pruneLowerActive(
+      Vector<Real> &v, const Vector<Real> &g, const Vector<Real> &x, Real xeps = Real(0), Real geps = Real(0)) override;
 
   void pruneLowerActive(Vector<Real> &v, const Vector<Real> &x, Real eps = Real(0)) override;
 
-  bool isFeasible( const Vector<Real> &v ) override;
+  bool isFeasible(const Vector<Real> &v) override;
 
-  void applyInverseScalingFunction( Vector<Real> &dv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &g) const override;
+  void applyInverseScalingFunction(Vector<Real> &dv,
+                                   const Vector<Real> &v,
+                                   const Vector<Real> &x,
+                                   const Vector<Real> &g) const override;
 
-  void applyScalingFunctionJacobian(Vector<Real> &dv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &g) const override;
+  void applyScalingFunctionJacobian(Vector<Real> &dv,
+                                    const Vector<Real> &v,
+                                    const Vector<Real> &x,
+                                    const Vector<Real> &g) const override;
 };
 
-}// End ROL Namespace
+} // End ROL Namespace
 
 #include "ROL_StdBoundConstraint_Def.hpp"
 

@@ -15,38 +15,35 @@
 
 namespace ROL {
 
-template<class Real> 
+template<class Real>
 class BatchManager {
 public:
   virtual ~BatchManager() {}
 
-  virtual int batchID() {
-    return 0;
+  virtual int batchID() { return 0; }
+
+  virtual int numBatches() { return 1; }
+
+  virtual void sumAll(Real *input, Real *output, int dim) {
+    for (int i = 0; i < dim; ++i)
+      output[i] = input[i];
   }
 
-  virtual int numBatches() {
-    return 1;
-  }
+  virtual void sumAll(Vector<Real> &input, Vector<Real> &output) { output.set(input); }
 
-  virtual void sumAll(Real* input, Real* output, int dim) {
-    for (int i=0; i<dim; ++i) output[i] = input[i];
-  }
-
-  virtual void sumAll(Vector<Real> &input, Vector<Real> &output) {
-    output.set(input);
-  }
-
-  virtual void reduceAll(Real *input, Real* output, int dim,
-                         const Elementwise::ReductionOp<Real> &r) {
-    for (int i = 0; i < dim; ++i) output[i] = input[i];
+  virtual void reduceAll(Real *input, Real *output, int dim, const Elementwise::ReductionOp<Real> &r) {
+    for (int i = 0; i < dim; ++i)
+      output[i] = input[i];
   }
 
   virtual void gatherAll(const Real *send, const int ssize, Real *receive, int const rsize) const {
-    for (int i = 0; i < rsize; ++i) receive[i] = send[i];
+    for (int i = 0; i < rsize; ++i)
+      receive[i] = send[i];
   }
 
-  virtual void gather(const Real* send, int ssize, Real* receive, int rsize, int root) const {
-    for (int i = 0; i < rsize; ++i) receive[i] = send[i];
+  virtual void gather(const Real *send, int ssize, Real *receive, int rsize, int root) const {
+    for (int i = 0; i < rsize; ++i)
+      receive[i] = send[i];
   }
 
   virtual void broadcast(Real *input, int cnt, int root) {}

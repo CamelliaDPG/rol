@@ -14,7 +14,6 @@
 #include "ROL_BoundConstraint.hpp"
 #include "ROL_Elementwise_Function.hpp"
 
-
 namespace ROL {
 
 /** @ingroup la_group
@@ -26,10 +25,10 @@ namespace ROL {
 
 */
 
-template<class Real> 
-void RandomizeVector( Vector<Real> &x, const Real &lower=0.0, const Real &upper=1.0 ) {
+template<class Real>
+void RandomizeVector(Vector<Real> &x, const Real &lower = 0.0, const Real &upper = 1.0) {
 
-  Elementwise::UniformlyRandom<Real> ur(lower,upper);
+  Elementwise::UniformlyRandom<Real> ur(lower, upper);
   x.applyUnary(ur);
 }
 
@@ -42,18 +41,17 @@ void RandomizeVector( Vector<Real> &x, const Real &lower=0.0, const Real &upper=
 */
 
 template<class Real>
-void RandomizeFeasibleVector( Vector<Real> &x, BoundConstraint<Real> &bnd ) {
-  const ROL::Ptr<const Vector<Real> > u = bnd.getUpperBound();
-  const ROL::Ptr<const Vector<Real> > l = bnd.getLowerBound();
+void RandomizeFeasibleVector(Vector<Real> &x, BoundConstraint<Real> &bnd) {
+  const ROL::Ptr<const Vector<Real>> u = bnd.getUpperBound();
+  const ROL::Ptr<const Vector<Real>> l = bnd.getLowerBound();
 
   Elementwise::UniformlyRandomMultiply<Real> urm;
-  
+
   x.set(*u);
-  x.axpy(-1.0,*l);
+  x.axpy(-1.0, *l);
   x.applyUnary(urm);
   x.plus(*l);
 }
-
 
 } // namespace ROL
 

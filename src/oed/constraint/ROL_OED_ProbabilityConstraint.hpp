@@ -25,25 +25,21 @@ private:
   /***************************************************************************/
   /* Begin Accessor Functions                                                */
   /***************************************************************************/
-  std::vector<Real>& getData(Vector<Real> &x) const;
-  const std::vector<Real>& getConstData(const Vector<Real> &x) const;
+  std::vector<Real> &getData(Vector<Real> &x) const;
+  const std::vector<Real> &getConstData(const Vector<Real> &x) const;
   void sumAll(Real *input, Real *output, int size, const Vector<Real> &x) const;
   /***************************************************************************/
   /* End Accessor Functions                                                  */
   /***************************************************************************/
 
 public:
-  ProbabilityConstraint(const Vector<Real> &p,
-                        bool useScale = true,
-                        Real scale = Real(-1));
+  ProbabilityConstraint(const Vector<Real> &p, bool useScale = true, Real scale = Real(-1));
 
-  void value(Vector<Real> &c,const Vector<Real> &x,Real &tol) override;
-  void applyJacobian(Vector<Real> &jv,const Vector<Real> &v,
-                     const Vector<Real> &x,Real &tol) override;
-  void applyAdjointJacobian(Vector<Real> &ajv,const Vector<Real> &v,
-                            const Vector<Real> &x,Real &tol) override;
-  void applyAdjointHessian(Vector<Real> &ahuv,const Vector<Real> &u,
-                           const Vector<Real> &v,const Vector<Real> &x,Real &tol) override;
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) override;
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 };
 
 } // End OED Namespace

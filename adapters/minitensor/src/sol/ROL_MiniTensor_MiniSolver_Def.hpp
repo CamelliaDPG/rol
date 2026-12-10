@@ -26,11 +26,8 @@ using Index = minitensor::Index;
 //
 //
 template<typename T, Index N>
-MiniTensor_Minimizer<T, N>::
-MiniTensor_Minimizer()
-{
-  constexpr bool
-  is_fad = Sacado::IsADType<T>::value == true;
+MiniTensor_Minimizer<T, N>::MiniTensor_Minimizer() {
+  constexpr bool is_fad = Sacado::IsADType<T>::value == true;
 
   static_assert(is_fad == false, "AD types not allowed for type T");
 
@@ -42,45 +39,34 @@ MiniTensor_Minimizer()
 //
 template<typename T, Index N>
 template<typename FN>
-void
-MiniTensor_Minimizer<T, N>::
-solve(
-    std::string const & algoname,
-    Teuchos::ParameterList & params,
-    FN & fn,
-    minitensor::Vector<T, N> & soln)
-{
+void MiniTensor_Minimizer<T, N>::solve(std::string const &algoname,
+                                       Teuchos::ParameterList &params,
+                                       FN &fn,
+                                       minitensor::Vector<T, N> &soln) {
   step_method_name = algoname.c_str();
   function_name = FN::NAME;
   initial_guess = soln;
 
-  minitensor::Vector<T, N>
-  resi = fn.gradient(soln);
+  minitensor::Vector<T, N> resi = fn.gradient(soln);
 
   initial_value = fn.value(soln);
   previous_value = initial_value;
   failed = failed || fn.get_failed();
-  if (fn.get_failed() == true) failure_message = fn.get_failure_message();
+  if (fn.get_failed() == true)
+    failure_message = fn.get_failure_message();
   initial_norm = minitensor::norm(resi);
 
   // Define algorithm.
-  ROL::MiniTensor_Objective<FN, T, N>
-  obj(fn);
+  ROL::MiniTensor_Objective<FN, T, N> obj(fn);
 
-  ROL::StepFactory<T>
-  stepFactory;
-  ROL::Ptr<ROL::Step<T>>
-  step = stepFactory.getStep(algoname, params);
-  ROL::StatusTestFactory<T>
-  statusFactory;
-  ROL::Ptr<ROL::StatusTest<T>>
-  status = statusFactory.getStatusTest(algoname, params);
-  ROL::Algorithm<T>
-  algo(step,status,false);
+  ROL::StepFactory<T> stepFactory;
+  ROL::Ptr<ROL::Step<T>> step = stepFactory.getStep(algoname, params);
+  ROL::StatusTestFactory<T> statusFactory;
+  ROL::Ptr<ROL::StatusTest<T>> status = statusFactory.getStatusTest(algoname, params);
+  ROL::Algorithm<T> algo(step, status, false);
 
   // Set Initial Guess
-  ROL::MiniTensorVector<T, N>
-  x(soln);
+  ROL::MiniTensorVector<T, N> x(soln);
 
   // Run Algorithm
   algo.run(x, obj, verbose);
@@ -89,13 +75,11 @@ solve(
 
   resi = fn.gradient(soln);
 
-  T const
-  norm_resi = minitensor::norm(resi);
+  T const norm_resi = minitensor::norm(resi);
 
   updateConvergenceCriterion(norm_resi);
 
-  ROL::AlgorithmState<T> &
-  state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
+  ROL::AlgorithmState<T> &state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
 
   converged = status->check(state) == false;
   recordFinals(fn, soln);
@@ -108,56 +92,39 @@ solve(
 //
 template<typename T, Index N>
 template<typename FN, typename BC>
-void
-MiniTensor_Minimizer<T, N>::
-solve(
-    std::string const & algoname,
-    Teuchos::ParameterList & params,
-    FN & fn,
-    BC & bc,
-    minitensor::Vector<T, N> & soln)
-{
+void MiniTensor_Minimizer<T, N>::solve(
+    std::string const &algoname, Teuchos::ParameterList &params, FN &fn, BC &bc, minitensor::Vector<T, N> &soln) {
   step_method_name = algoname.c_str();
   function_name = FN::NAME;
   initial_guess = soln;
 
-  minitensor::Vector<T, N>
-  resi = fn.gradient(soln);
+  minitensor::Vector<T, N> resi = fn.gradient(soln);
 
   initial_value = fn.value(soln);
   previous_value = initial_value;
   failed = failed || fn.get_failed();
-  if (fn.get_failed() == true) failure_message = fn.get_failure_message();
+  if (fn.get_failed() == true)
+    failure_message = fn.get_failure_message();
   initial_norm = minitensor::norm(resi);
 
   // Define algorithm.
-  ROL::MiniTensor_Objective<FN, T, N>
-  obj(fn);
+  ROL::MiniTensor_Objective<FN, T, N> obj(fn);
 
-  MiniTensorVector<T, N>
-  lo(bc.lower);
+  MiniTensorVector<T, N> lo(bc.lower);
 
-  MiniTensorVector<T, N>
-  hi(bc.upper);
+  MiniTensorVector<T, N> hi(bc.upper);
 
   // Define bound constraint
-  ROL::MiniTensor_BoundConstraint<T, N>
-  bound_constr(lo, hi);
+  ROL::MiniTensor_BoundConstraint<T, N> bound_constr(lo, hi);
 
-  ROL::StepFactory<T>
-  stepFactory;
-  ROL::Ptr<ROL::Step<T>>
-  step = stepFactory.getStep(algoname, params);
-  ROL::StatusTestFactory<T>
-  statusFactory;
-  ROL::Ptr<ROL::StatusTest<T>>
-  status = statusFactory.getStatusTest(algoname, params);
-  ROL::Algorithm<T>
-  algo(step,status,false);
+  ROL::StepFactory<T> stepFactory;
+  ROL::Ptr<ROL::Step<T>> step = stepFactory.getStep(algoname, params);
+  ROL::StatusTestFactory<T> statusFactory;
+  ROL::Ptr<ROL::StatusTest<T>> status = statusFactory.getStatusTest(algoname, params);
+  ROL::Algorithm<T> algo(step, status, false);
 
   // Set initial guess
-  ROL::MiniTensorVector<T, N>
-  x(soln);
+  ROL::MiniTensorVector<T, N> x(soln);
 
   // Run Algorithm
   algo.run(x, obj, bound_constr, verbose);
@@ -166,13 +133,11 @@ solve(
 
   resi = fn.gradient(soln);
 
-  T const
-  norm_resi = minitensor::norm(resi);
+  T const norm_resi = minitensor::norm(resi);
 
   updateConvergenceCriterion(norm_resi);
 
-  ROL::AlgorithmState<T> &
-  state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
+  ROL::AlgorithmState<T> &state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
 
   converged = status->check(state) == false;
   recordFinals(fn, soln);
@@ -185,59 +150,46 @@ solve(
 //
 template<typename T, Index N>
 template<typename FN, typename EIC, Index NC>
-void
-MiniTensor_Minimizer<T, N>::
-solve(
-    std::string const & algoname,
-    Teuchos::ParameterList & params,
-    FN & fn,
-    EIC & eic,
-    minitensor::Vector<T, N> & soln,
-    minitensor::Vector<T, NC> & cv)
-{
+void MiniTensor_Minimizer<T, N>::solve(std::string const &algoname,
+                                       Teuchos::ParameterList &params,
+                                       FN &fn,
+                                       EIC &eic,
+                                       minitensor::Vector<T, N> &soln,
+                                       minitensor::Vector<T, NC> &cv) {
   step_method_name = algoname.c_str();
   function_name = FN::NAME;
   initial_guess = soln;
 
-  minitensor::Vector<T, N>
-  resi = fn.gradient(soln);
+  minitensor::Vector<T, N> resi = fn.gradient(soln);
 
   initial_value = fn.value(soln);
   previous_value = initial_value;
   failed = failed || fn.get_failed();
-  if (fn.get_failed() == true) failure_message = fn.get_failure_message();
+  if (fn.get_failed() == true)
+    failure_message = fn.get_failure_message();
   initial_norm = minitensor::norm(resi);
 
   // Define algorithm.
-  ROL::MiniTensor_Objective<FN, T, N>
-  obj(fn);
+  ROL::MiniTensor_Objective<FN, T, N> obj(fn);
 
   // Define constraint
-  using MTCONSTR = typename std::conditional<EIC::IS_EQUALITY,
-      ROL::MiniTensor_EqualityConstraint<EIC, T, NC, N>,
-      ROL::MiniTensor_InequalityConstraint<EIC, T, NC, N>>::type;
+  using MTCONSTR = typename std::conditional<EIC::IS_EQUALITY, ROL::MiniTensor_EqualityConstraint<EIC, T, NC, N>,
+                                             ROL::MiniTensor_InequalityConstraint<EIC, T, NC, N>>::type;
 
   MTCONSTR
   constr(eic);
 
-  ROL::StepFactory<T>
-  stepFactory;
-  ROL::Ptr<ROL::Step<T>>
-  step = stepFactory.getStep(algoname, params);
-  ROL::StatusTestFactory<T>
-  statusFactory;
-  ROL::Ptr<ROL::StatusTest<T>>
-  status = statusFactory.getStatusTest(algoname, params);
-  ROL::Algorithm<T>
-  algo(step,status,false);
+  ROL::StepFactory<T> stepFactory;
+  ROL::Ptr<ROL::Step<T>> step = stepFactory.getStep(algoname, params);
+  ROL::StatusTestFactory<T> statusFactory;
+  ROL::Ptr<ROL::StatusTest<T>> status = statusFactory.getStatusTest(algoname, params);
+  ROL::Algorithm<T> algo(step, status, false);
 
   // Set Initial Guess
-  ROL::MiniTensorVector<T, N>
-  x(soln);
+  ROL::MiniTensorVector<T, N> x(soln);
 
   // Set constraint vector
-  ROL::MiniTensorVector<T, NC>
-  c(cv);
+  ROL::MiniTensorVector<T, NC> c(cv);
 
   // Run Algorithm
   algo.run(x, c, obj, constr, verbose);
@@ -246,13 +198,11 @@ solve(
 
   resi = fn.gradient(soln);
 
-  T const
-  norm_resi = minitensor::norm(resi);
+  T const norm_resi = minitensor::norm(resi);
 
   updateConvergenceCriterion(norm_resi);
 
-  ROL::AlgorithmState<T> &
-  state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
+  ROL::AlgorithmState<T> &state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
 
   converged = status->check(state) == false;
 
@@ -266,70 +216,54 @@ solve(
 //
 template<typename T, Index N>
 template<typename FN, typename EIC, typename BC, Index NC>
-void
-MiniTensor_Minimizer<T, N>::
-solve(
-    std::string const & algoname,
-    Teuchos::ParameterList & params,
-    FN & fn,
-    EIC & eic,
-    BC & bc,
-    minitensor::Vector<T, N> & soln,
-    minitensor::Vector<T, NC> & cv)
-{
+void MiniTensor_Minimizer<T, N>::solve(std::string const &algoname,
+                                       Teuchos::ParameterList &params,
+                                       FN &fn,
+                                       EIC &eic,
+                                       BC &bc,
+                                       minitensor::Vector<T, N> &soln,
+                                       minitensor::Vector<T, NC> &cv) {
   step_method_name = algoname.c_str();
   function_name = FN::NAME;
   initial_guess = soln;
 
-  minitensor::Vector<T, N>
-  resi = fn.gradient(soln);
+  minitensor::Vector<T, N> resi = fn.gradient(soln);
 
   initial_value = fn.value(soln);
   previous_value = initial_value;
   failed = failed || fn.get_failed();
-  if (fn.get_failed() == true) failure_message = fn.get_failure_message();
+  if (fn.get_failed() == true)
+    failure_message = fn.get_failure_message();
   initial_norm = minitensor::norm(resi);
 
   // Define algorithm.
-  ROL::MiniTensor_Objective<FN, T, N>
-  obj(fn);
+  ROL::MiniTensor_Objective<FN, T, N> obj(fn);
 
-  MiniTensorVector<T, N>
-  lo(bc.lower);
+  MiniTensorVector<T, N> lo(bc.lower);
 
-  MiniTensorVector<T, N>
-  hi(bc.upper);
+  MiniTensorVector<T, N> hi(bc.upper);
 
   // Define bound constraint
-  ROL::MiniTensor_BoundConstraint<T, N>
-  bound_constr(lo, hi);
+  ROL::MiniTensor_BoundConstraint<T, N> bound_constr(lo, hi);
 
   // Define equality/inequality constraint
-  using MTCONSTR = typename std::conditional<EIC::IS_EQUALITY,
-      ROL::MiniTensor_EqualityConstraint<EIC, T, NC, N>,
-      ROL::MiniTensor_InequalityConstraint<EIC, T, NC, N>>::type;
+  using MTCONSTR = typename std::conditional<EIC::IS_EQUALITY, ROL::MiniTensor_EqualityConstraint<EIC, T, NC, N>,
+                                             ROL::MiniTensor_InequalityConstraint<EIC, T, NC, N>>::type;
 
   MTCONSTR
   eqineq_constr(eic);
 
-  ROL::StepFactory<T>
-  stepFactory;
-  ROL::Ptr<ROL::Step<T>>
-  step = stepFactory.getStep(algoname, params);
-  ROL::StatusTestFactory<T>
-  statusFactory;
-  ROL::Ptr<ROL::StatusTest<T>>
-  status = statusFactory.getStatusTest(algoname, params);
-  ROL::Algorithm<T>
-  algo(step,status,false);
+  ROL::StepFactory<T> stepFactory;
+  ROL::Ptr<ROL::Step<T>> step = stepFactory.getStep(algoname, params);
+  ROL::StatusTestFactory<T> statusFactory;
+  ROL::Ptr<ROL::StatusTest<T>> status = statusFactory.getStatusTest(algoname, params);
+  ROL::Algorithm<T> algo(step, status, false);
 
   // Set Initial Guess
-  ROL::MiniTensorVector<T, N>
-  x(soln);
+  ROL::MiniTensorVector<T, N> x(soln);
 
   // Set constraint vector
-  ROL::MiniTensorVector<T, NC>
-  c(cv);
+  ROL::MiniTensorVector<T, NC> c(cv);
 
   // Run Algorithm
   algo.run(x, c, obj, eqineq_constr, bound_constr, verbose);
@@ -338,13 +272,11 @@ solve(
 
   resi = fn.gradient(soln);
 
-  T const
-  norm_resi = minitensor::norm(resi);
+  T const norm_resi = minitensor::norm(resi);
 
   updateConvergenceCriterion(norm_resi);
 
-  ROL::AlgorithmState<T> &
-  state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
+  ROL::AlgorithmState<T> &state = const_cast<ROL::AlgorithmState<T> &>(*(algo.getState()));
 
   converged = status->check(state) == false;
 
@@ -356,12 +288,8 @@ solve(
 //
 //
 template<typename T, Index N>
-void
-MiniTensor_Minimizer<T, N>::
-printReport(std::ostream & os)
-{
-  char const * const
-  converged_string = converged == true ? "YES" : "NO";
+void MiniTensor_Minimizer<T, N>::printReport(std::ostream &os) {
+  char const *const converged_string = converged == true ? "YES" : "NO";
 
   // Happy / frowny face
   //char const * const
@@ -394,18 +322,13 @@ printReport(std::ostream & os)
 //
 //
 template<typename T, Index N>
-void
-MiniTensor_Minimizer<T, N>::
-updateConvergenceCriterion(T const ae)
-{
+void MiniTensor_Minimizer<T, N>::updateConvergenceCriterion(T const ae) {
   abs_error = ae;
   rel_error = initial_norm > 0.0 ? abs_error / initial_norm : T(0.0);
 
-  bool const
-  converged_absolute = abs_error <= abs_tol;
+  bool const converged_absolute = abs_error <= abs_tol;
 
-  bool const
-  converged_relative = rel_error <= rel_tol;
+  bool const converged_relative = rel_error <= rel_tol;
 
   converged = converged_absolute || converged_relative;
 
@@ -416,10 +339,7 @@ updateConvergenceCriterion(T const ae)
 //
 //
 template<typename T, Index N>
-void
-MiniTensor_Minimizer<T, N>::
-updateDivergenceCriterion(T const fn_value)
-{
+void MiniTensor_Minimizer<T, N>::updateDivergenceCriterion(T const fn_value) {
   monotonic = fn_value <= previous_value;
 
   if (enforce_monotonicity == true && monotonic == false) {
@@ -442,10 +362,7 @@ updateDivergenceCriterion(T const fn_value)
 //
 template<typename T, Index N>
 template<typename FN>
-void
-MiniTensor_Minimizer<T, N>::
-recordFinals(FN & fn, minitensor::Vector<T, N> const & x)
-{
+void MiniTensor_Minimizer<T, N>::recordFinals(FN &fn, minitensor::Vector<T, N> const &x) {
   final_soln = x;
   final_value = fn.value(x);
   final_gradient = fn.gradient(x);

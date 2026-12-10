@@ -11,7 +11,6 @@
     \brief Test Tpetra_MultiVector interface.
 */
 
-
 #include "ROL_ScaledTpetraMultiVector.hpp"
 #include "ROL_StdVector.hpp"
 
@@ -34,12 +33,12 @@ typedef ROL::Ptr<Vec> VP;
 
 int main(int argc, char *argv[]) {
 
-  ROL::GlobalMPISession mpiSession(&argc, &argv,0);
-  ROL::Ptr<const Teuchos::Comm<int> > comm = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, 0);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
 
   int iprint = argc - 1;
   ROL::nullstream bhs; // outputs nothing
-  std::ostream& outStream = (iprint > 0) ? std::cout : bhs;
+  std::ostream &outStream = (iprint > 0) ? std::cout : bhs;
 
   int errorFlag = 0;
 
@@ -48,14 +47,14 @@ int main(int argc, char *argv[]) {
   try {
     // Dimension of the optimization vector
 
-    int dim = 10; 
-  
-    ROL::Ptr<Map> map = ROL::makePtr<Map>(dim,0,comm);
+    int dim = 10;
 
-    // Create Tpetra::MultiVectors (single vectors) 
-    MVP x_ptr = ROL::makePtr<MV>(map,1,true); 
-    MVP y_ptr = ROL::makePtr<MV>(map,1,true); 
-    VP W_ptr = ROL::makePtr<Vec>(map,true);
+    ROL::Ptr<Map> map = ROL::makePtr<Map>(dim, 0, comm);
+
+    // Create Tpetra::MultiVectors (single vectors)
+    MVP x_ptr = ROL::makePtr<MV>(map, 1, true);
+    MVP y_ptr = ROL::makePtr<MV>(map, 1, true);
+    VP W_ptr = ROL::makePtr<Vec>(map, true);
 
     // Random elements
     //x_ptr->randomize();
@@ -67,22 +66,21 @@ int main(int argc, char *argv[]) {
     W_ptr->putScalar(2.0);
 
     // Create ROL vectors
-    ROL::PrimalScaledTpetraMultiVector<RealT,LO,GO,Node> x(x_ptr,W_ptr);
-    ROL::DualScaledTpetraMultiVector<RealT,LO,GO,Node>   y(y_ptr,W_ptr);
+    ROL::PrimalScaledTpetraMultiVector<RealT, LO, GO, Node> x(x_ptr, W_ptr);
+    ROL::DualScaledTpetraMultiVector<RealT, LO, GO, Node> y(y_ptr, W_ptr);
 
-//    const ROL::Vector<RealT> &g = x.dual();
-//    const ROL::Vector<RealT> &h = x.dual();
-//    RealT hnorm = h.norm();
-//    RealT gnorm = g.norm();
+    //    const ROL::Vector<RealT> &g = x.dual();
+    //    const ROL::Vector<RealT> &h = x.dual();
+    //    RealT hnorm = h.norm();
+    //    RealT gnorm = g.norm();
 
     RealT xy = x.dot(y.dual());
     RealT yx = y.dot(x.dual());
 
-    outStream << "\nAbsolute error between x.dot(y.dual()) and y.dot(x.dual()): "
-              << std::abs(xy-yx) << "\n";
+    outStream << "\nAbsolute error between x.dot(y.dual()) and y.dot(x.dual()): " << std::abs(xy - yx) << "\n";
     outStream << "x.dot(y.dual()): " << xy << "\n";
     outStream << "y.dot(x.dual()): " << yx << "\n";
-    if ( std::abs(xy-yx) > errtol ) {
+    if (std::abs(xy - yx) > errtol) {
       outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     }
@@ -90,51 +88,49 @@ int main(int argc, char *argv[]) {
     RealT xx = std::sqrt(x.dot(x)), xnorm = x.norm();
     RealT yy = std::sqrt(y.dot(y)), ynorm = y.norm();
 
-    outStream << "\nAbsolute error between sqrt(x.dot(x)) and x.norm(): "
-              << std::abs(xx-xnorm) << "\n";
+    outStream << "\nAbsolute error between sqrt(x.dot(x)) and x.norm(): " << std::abs(xx - xnorm) << "\n";
     outStream << "sqrt(x.dot(x)): " << xx << "\n";
     outStream << "x.norm():       " << xnorm << "\n";
-    if ( std::abs(xx-xnorm) > errtol ) {
+    if (std::abs(xx - xnorm) > errtol) {
       outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     }
 
-    outStream << "\nAbsolute error between sqrt(y.dot(y)) and y.norm(): "
-              << std::abs(yy-ynorm) << "\n";
+    outStream << "\nAbsolute error between sqrt(y.dot(y)) and y.norm(): " << std::abs(yy - ynorm) << "\n";
     outStream << "sqrt(y.dot(y)): " << yy << "\n";
     outStream << "y.norm():       " << ynorm << "\n";
-    if ( std::abs(yy-ynorm) > errtol ) {
+    if (std::abs(yy - ynorm) > errtol) {
       outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     }
 
     // clone z from x, deep copy x into z, norm of z
-    ROL::Ptr<ROL::Vector<RealT> > z = x.clone();
+    ROL::Ptr<ROL::Vector<RealT>> z = x.clone();
     z->set(x);
     RealT znorm = z->norm();
     outStream << "\nNorm of ROL::Vector z (clone of x): " << znorm << "\n";
-    if ( std::abs(xnorm - znorm) > errtol ) {
+    if (std::abs(xnorm - znorm) > errtol) {
       outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     }
-    ROL::Ptr<ROL::Vector<RealT> > w = y.clone();
+    ROL::Ptr<ROL::Vector<RealT>> w = y.clone();
     w = y.clone();
     w->set(y);
     RealT wnorm = w->norm();
     outStream << "\nNorm of ROL::Vector w (clone of y): " << wnorm << "\n";
-    if ( std::abs(ynorm - wnorm) > errtol ) {
+    if (std::abs(ynorm - wnorm) > errtol) {
       outStream << "---> POSSIBLE ERROR ABOVE!\n";
       errorFlag++;
     }
 
     // Standard tests.
-    // Create Tpetra::MultiVectors (single vectors) 
-    MVP x1_ptr = ROL::makePtr<MV>(map,1,true); 
-    MVP y1_ptr = ROL::makePtr<MV>(map,1,true); 
-    MVP z1_ptr = ROL::makePtr<MV>(map,1,true); 
-    ROL::PrimalScaledTpetraMultiVector<RealT,LO,GO,Node> x1(x1_ptr,W_ptr);
-    ROL::PrimalScaledTpetraMultiVector<RealT,LO,GO,Node> y1(y1_ptr,W_ptr);
-    ROL::PrimalScaledTpetraMultiVector<RealT,LO,GO,Node> z1(z1_ptr,W_ptr);
+    // Create Tpetra::MultiVectors (single vectors)
+    MVP x1_ptr = ROL::makePtr<MV>(map, 1, true);
+    MVP y1_ptr = ROL::makePtr<MV>(map, 1, true);
+    MVP z1_ptr = ROL::makePtr<MV>(map, 1, true);
+    ROL::PrimalScaledTpetraMultiVector<RealT, LO, GO, Node> x1(x1_ptr, W_ptr);
+    ROL::PrimalScaledTpetraMultiVector<RealT, LO, GO, Node> y1(y1_ptr, W_ptr);
+    ROL::PrimalScaledTpetraMultiVector<RealT, LO, GO, Node> z1(z1_ptr, W_ptr);
     x1_ptr->randomize();
     y1_ptr->randomize();
     z1_ptr->randomize();
@@ -144,10 +140,9 @@ int main(int argc, char *argv[]) {
     if (checkvec.norm() > std::sqrt(errtol)) {
       errorFlag++;
     }
-
   }
 
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

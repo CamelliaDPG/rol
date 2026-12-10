@@ -17,25 +17,28 @@
 namespace ROL::OED {
 
 template<typename Real>
-class BinaryPenaltyTransformation : public StdConstraint<Real>, public ProfiledClass<Real,std::string> {
+class BinaryPenaltyTransformation : public StdConstraint<Real>, public ProfiledClass<Real, std::string> {
 private:
   Real pmin_, ppow_;
   const int type_;
 
-  using ProfiledClass<Real,std::string>::startTimer;
-  using ProfiledClass<Real,std::string>::stopTimer;
+  using ProfiledClass<Real, std::string>::startTimer;
+  using ProfiledClass<Real, std::string>::stopTimer;
 
 public:
-  BinaryPenaltyTransformation(ParameterList& parlist);
+  BinaryPenaltyTransformation(ParameterList &parlist);
 
-  void value(std::vector<Real> &c,const std::vector<Real> &x,Real &tol) override;
-  void applyJacobian(std::vector<Real> &jv,const std::vector<Real> &v,
-                     const std::vector<Real> &x,Real &tol) override;
-  void applyAdjointJacobian(std::vector<Real> &ajv,const std::vector<Real> &v,
-                            const std::vector<Real> &x,Real &tol) override;
-  void applyAdjointHessian(std::vector<Real> &ahwv,const std::vector<Real> &w,
+  void value(std::vector<Real> &c, const std::vector<Real> &x, Real &tol) override;
+  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) override;
+  void applyAdjointJacobian(std::vector<Real> &ajv,
+                            const std::vector<Real> &v,
+                            const std::vector<Real> &x,
+                            Real &tol) override;
+  void applyAdjointHessian(std::vector<Real> &ahwv,
+                           const std::vector<Real> &w,
                            const std::vector<Real> &v,
-                           const std::vector<Real> &x,Real &tol) override;
+                           const std::vector<Real> &x,
+                           Real &tol) override;
 }; // class BinaryPenaltyTransformation
 
 } // End ROL::OED Namespace

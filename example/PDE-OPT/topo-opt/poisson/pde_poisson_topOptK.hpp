@@ -28,21 +28,22 @@
 
 #include "ROL_Ptr.hpp"
 
-template <class Real, class DeviceType>
-class PDE_Poisson_TopOpt : public PDE<Real,DeviceType> {
+template<class Real, class DeviceType>
+class PDE_Poisson_TopOpt : public PDE<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
-  using basis_ptr   = Intrepid2::BasisPtr<DeviceType, Real, Real>;
-  using fe_type     = FE<Real,DeviceType>;
-  using fst         = Intrepid2::FunctionSpaceTools<DeviceType>;
-  using ct          = Intrepid2::CellTools<DeviceType>;
-  using rst         = Intrepid2::RealSpaceTools<DeviceType>;
+  using basis_ptr = Intrepid2::BasisPtr<DeviceType, Real, Real>;
+  using fe_type = FE<Real, DeviceType>;
+  using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
+  using ct = Intrepid2::CellTools<DeviceType>;
+  using rst = Intrepid2::RealSpaceTools<DeviceType>;
+
 private:
   // Finite element basis information
   basis_ptr basisPtr_, basisPtrDens_;
   std::vector<basis_ptr> basisPtrs_, basisPtrsDens_;
   // Cell cubature information
-  ROL::Ptr<Intrepid2::Cubature<DeviceType,Real,Real>> cellCub_;
+  ROL::Ptr<Intrepid2::Cubature<DeviceType, Real, Real>> cellCub_;
   // Cell node information
   scalar_view volCellNodes_;
   std::vector<std::vector<scalar_view>> bdryCellNodes_;
@@ -60,47 +61,47 @@ private:
   Real minConductivity_, SIMPpower_;
   bool getFields2called_;
 
-  Real ForceFunc(const std::vector<Real> &x) const {
-    return static_cast<Real>(0.01);
-  }
+  Real ForceFunc(const std::vector<Real> &x) const { return static_cast<Real>(0.01); }
 
-  Real dirichletFunc(const std::vector<Real> & coords, const int sideset, const int locSideId) const {
+  Real dirichletFunc(const std::vector<Real> &coords, const int sideset, const int locSideId) const {
     return static_cast<Real>(0);
   }
 
 public:
   PDE_Poisson_TopOpt(Teuchos::ParameterList &parlist) : getFields2called_(false) {
     // Finite element fields.
-    int basisOrder     = parlist.sublist("Problem").get("Order of FE discretization",1);
-    int basisOrderDens = parlist.sublist("Problem").get("Density Basis Order",0);
+    int basisOrder = parlist.sublist("Problem").get("Order of FE discretization", 1);
+    int basisOrderDens = parlist.sublist("Problem").get("Density Basis Order", 0);
     TEUCHOS_TEST_FOR_EXCEPTION(basisOrder > 2 || basisOrder < 1, std::invalid_argument,
-      ">>> PDE-OPT/topopt/poisson/pde_poisson_topOpt.hpp: Basis order is not 1 or 2!");
+                               ">>> PDE-OPT/topopt/poisson/pde_poisson_topOpt.hpp: Basis order is not 1 or 2!");
     TEUCHOS_TEST_FOR_EXCEPTION(basisOrderDens > 1 || basisOrderDens < 0, std::invalid_argument,
-      ">>> PDE-OPT/topopt/poisson/pde_poisson_topOpt.hpp: Basis order is not 0 or 1!");
+                               ">>> PDE-OPT/topopt/poisson/pde_poisson_topOpt.hpp: Basis order is not 0 or 1!");
     if (basisOrder == 1)
-      basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType,Real,Real>>();
+      basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType, Real, Real>>();
     else if (basisOrder == 2)
-      basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C2_FEM<DeviceType,Real,Real>>();
-    shards::CellTopology cellType = basisPtr_->getBaseCellTopology();        // get the cell type from any basis
+      basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C2_FEM<DeviceType, Real, Real>>();
+    shards::CellTopology cellType = basisPtr_->getBaseCellTopology(); // get the cell type from any basis
     if (basisOrderDens == 1)
-      basisPtrDens_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType,Real,Real>>();
+      basisPtrDens_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType, Real, Real>>();
     else
-      basisPtrDens_ = ROL::makePtr<Intrepid2::Basis_HVOL_C0_FEM<DeviceType,Real,Real>>(cellType);
-    basisPtrs_.clear();     basisPtrs_.push_back(basisPtr_);
-    basisPtrsDens_.clear(); basisPtrsDens_.push_back(basisPtrDens_); // Density component
+      basisPtrDens_ = ROL::makePtr<Intrepid2::Basis_HVOL_C0_FEM<DeviceType, Real, Real>>(cellType);
+    basisPtrs_.clear();
+    basisPtrs_.push_back(basisPtr_);
+    basisPtrsDens_.clear();
+    basisPtrsDens_.push_back(basisPtrDens_); // Density component
     // Quadrature rules.
-    Intrepid2::DefaultCubatureFactory cubFactory;                            // create cubature factory
-    int cubDegree = parlist.sublist("Problem").get("Cubature Degree",2);     // set cubature degree, e.g., 2
-    cellCub_ = cubFactory.create<DeviceType,Real,Real>(cellType, cubDegree); // create default cubature
+    Intrepid2::DefaultCubatureFactory cubFactory; // create cubature factory
+    int cubDegree = parlist.sublist("Problem").get("Cubature Degree", 2); // set cubature degree, e.g., 2
+    cellCub_ = cubFactory.create<DeviceType, Real, Real>(cellType, cubDegree); // create default cubature
 
-    minConductivity_ = parlist.sublist("Problem").get("Minimum Conductivity",1.e-3);
-    SIMPpower_       = parlist.sublist("Problem").get("SIMP Power",3.0);
+    minConductivity_ = parlist.sublist("Problem").get("Minimum Conductivity", 1.e-3);
+    SIMPpower_ = parlist.sublist("Problem").get("SIMP Power", 3.0);
   }
 
-  void residual(scalar_view & res,
+  void residual(scalar_view &res,
                 const scalar_view u_coeff,
                 const scalar_view z_coeff = scalar_view(),
-                const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1);
     // Get dimensions
     const int c = fe_vol_->gradN().extent_int(0);
@@ -108,31 +109,30 @@ public:
     const int p = fe_vol_->gradN().extent_int(2);
     const int d = fe_vol_->gradN().extent_int(3);
     // Initialize residual storage
-    res = scalar_view("res",c,f);
+    res = scalar_view("res", c, f);
     // Temporary storage
-    scalar_view valZ_eval("valZ_eval",c,p);
-    scalar_view gradU_eval("gradU_eval",c,p,d);
-    scalar_view KgradU("KgradU",c,p,d);
+    scalar_view valZ_eval("valZ_eval", c, p);
+    scalar_view gradU_eval("gradU_eval", c, p, d);
+    scalar_view KgradU("KgradU", c, p, d);
     // Build SIMP density at cubature points
     fe_dens_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = minConductivity_
-          + (one - minConductivity_) * std::pow(valZ_eval(i,j),SIMPpower_);
+        valZ_eval(i, j) = minConductivity_ + (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_);
       }
     }
     // Build flux function
     fe_vol_->evaluateGradient(gradU_eval, u_coeff);
-    fst::scalarMultiplyDataData(KgradU,valZ_eval,gradU_eval);
+    fst::scalarMultiplyDataData(KgradU, valZ_eval, gradU_eval);
     // Integrate stiffness term
-    fst::integrate(res,KgradU,fe_vol_->gradNdetJ(),false);
+    fst::integrate(res, KgradU, fe_vol_->gradNdetJ(), false);
     // Add force term
-    fst::integrate(res,nforce_eval_,fe_vol_->NdetJ(),true);
+    fst::integrate(res, nforce_eval_, fe_vol_->NdetJ(), true);
     // Apply Dirichlet boundary conditions
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -140,7 +140,7 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                res(cidx,fidx_[j][l]) = u_coeff(cidx,fidx_[j][l]) - (bdryCellDofValues_[i][j])(k,fidx_[j][l]);
+                res(cidx, fidx_[j][l]) = u_coeff(cidx, fidx_[j][l]) - (bdryCellDofValues_[i][j])(k, fidx_[j][l]);
               }
             }
           }
@@ -149,10 +149,10 @@ public:
     }
   }
 
-  void Jacobian_1(scalar_view & jac,
+  void Jacobian_1(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1);
     // Get dimensions
     const int c = fe_vol_->gradN().extent_int(0);
@@ -167,20 +167,19 @@ public:
     fe_dens_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = minConductivity_
-          + (one - minConductivity_) * std::pow(valZ_eval(i,j),SIMPpower_);
+        valZ_eval(i, j) = minConductivity_ + (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_);
       }
     }
     // Build flux function
-    fst::scalarMultiplyDataField(KgradN,valZ_eval,fe_vol_->gradN());
+    fst::scalarMultiplyDataField(KgradN, valZ_eval, fe_vol_->gradN());
     // Integrate stiffness term
-    fst::integrate(jac,KgradN,fe_vol_->gradNdetJ(),false);
+    fst::integrate(jac, KgradN, fe_vol_->gradNdetJ(), false);
 
     // Apply Dirichlet boundary conditions
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -189,9 +188,9 @@ public:
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
                 for (int m = 0; m < f; ++m) {
-                  jac(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+                  jac(cidx, fidx_[j][l], m) = static_cast<Real>(0);
                 }
-                jac(cidx,fidx_[j][l],fidx_[j][l]) = static_cast<Real>(1);
+                jac(cidx, fidx_[j][l], fidx_[j][l]) = static_cast<Real>(1);
               }
             }
           }
@@ -200,17 +199,17 @@ public:
     }
   }
 
-  void Jacobian_2(scalar_view & jac,
+  void Jacobian_2(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1);
     // Get dimensions
-    const int c  = fe_vol_->gradN().extent_int(0);
-    const int f  = fe_vol_->gradN().extent_int(1);
+    const int c = fe_vol_->gradN().extent_int(0);
+    const int f = fe_vol_->gradN().extent_int(1);
     const int fd = fe_dens_->gradN().extent_int(1);
-    const int p  = fe_vol_->gradN().extent_int(2);
-    const int d  = fe_vol_->gradN().extent_int(3);
+    const int p = fe_vol_->gradN().extent_int(2);
+    const int d = fe_vol_->gradN().extent_int(3);
     // Initialize Jacobian storage
     jac = scalar_view("jac", c, f, fd);
     // Temporary storage
@@ -222,22 +221,21 @@ public:
     fe_dens_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = SIMPpower_*(one - minConductivity_)
-          * std::pow(valZ_eval(i,j),SIMPpower_-one);
+        valZ_eval(i, j) = SIMPpower_ * (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_ - one);
       }
     }
     // Build derivative of conductivity function
-    fst::scalarMultiplyDataField(dKN,valZ_eval,fe_dens_->N());
+    fst::scalarMultiplyDataField(dKN, valZ_eval, fe_dens_->N());
     // Integrate stiffness term
     fe_vol_->evaluateGradient(gradU_eval, u_coeff);
-    fst::dotMultiplyDataField(gradUgradN,gradU_eval,fe_vol_->gradNdetJ());
-    fst::integrate(jac,gradUgradN,dKN,false);
+    fst::dotMultiplyDataField(gradUgradN, gradU_eval, fe_vol_->gradNdetJ());
+    fst::integrate(jac, gradUgradN, dKN, false);
 
     // Apply Dirichlet boundary conditions
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -245,37 +243,37 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                for (int m=0; m < f; ++m) {
-                  jac(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+                for (int m = 0; m < f; ++m) {
+                  jac(cidx, fidx_[j][l], m) = static_cast<Real>(0);
                 }
               }
             }
           }
-	}
+        }
       }
     }
   }
 
-  void Hessian_11(scalar_view & hess,
+  void Hessian_11(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Poisson_TopOpt::Hessian_11): Zero Hessian.");
   }
 
-  void Hessian_12(scalar_view & hess,
+  void Hessian_12(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1);
     // Get dimensions
-    const int c  = fe_vol_->gradN().extent_int(0);
-    const int f  = fe_vol_->gradN().extent_int(1);
+    const int c = fe_vol_->gradN().extent_int(0);
+    const int f = fe_vol_->gradN().extent_int(1);
     const int fd = fe_dens_->gradN().extent_int(1);
-    const int p  = fe_vol_->gradN().extent_int(2);
-    const int d  = fe_vol_->gradN().extent_int(3);
+    const int p = fe_vol_->gradN().extent_int(2);
+    const int d = fe_vol_->gradN().extent_int(3);
     // Initialize Hessian storage
     hess = scalar_view("hess", c, fd, f);
     // Temporary storage
@@ -288,16 +286,15 @@ public:
     fe_dens_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = SIMPpower_*(one - minConductivity_)
-          * std::pow(valZ_eval(i,j),SIMPpower_-one);
+        valZ_eval(i, j) = SIMPpower_ * (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_ - one);
       }
     }
     // Apply Dirichlet conditions to the multipliers.
-    Kokkos::deep_copy(l0_coeff,l_coeff);
+    Kokkos::deep_copy(l0_coeff, l_coeff);
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -305,7 +302,7 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                l0_coeff(cidx,fidx_[j][l]) = static_cast<Real>(0);
+                l0_coeff(cidx, fidx_[j][l]) = static_cast<Real>(0);
               }
             }
           }
@@ -313,25 +310,25 @@ public:
       }
     }
     // Build derivative of conductivity function
-    fst::scalarMultiplyDataField(dKN,valZ_eval,fe_dens_->N());
+    fst::scalarMultiplyDataField(dKN, valZ_eval, fe_dens_->N());
     // Integrate stiffness term
     fe_vol_->evaluateGradient(gradL_eval, l0_coeff);
-    fst::dotMultiplyDataField(gradLgradN,gradL_eval,fe_vol_->gradNdetJ());
-    fst::integrate(hess,dKN,gradLgradN,false);
+    fst::dotMultiplyDataField(gradLgradN, gradL_eval, fe_vol_->gradNdetJ());
+    fst::integrate(hess, dKN, gradLgradN, false);
   }
 
-  void Hessian_21(scalar_view & hess,
+  void Hessian_21(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1);
     // Get dimensions
-    const int c  = fe_vol_->gradN().extent_int(0);
-    const int f  = fe_vol_->gradN().extent_int(1);
+    const int c = fe_vol_->gradN().extent_int(0);
+    const int f = fe_vol_->gradN().extent_int(1);
     const int fd = fe_dens_->gradN().extent_int(1);
-    const int p  = fe_vol_->gradN().extent_int(2);
-    const int d  = fe_vol_->gradN().extent_int(3);
+    const int p = fe_vol_->gradN().extent_int(2);
+    const int d = fe_vol_->gradN().extent_int(3);
     // Initialize Hessian storage
     hess = scalar_view("hess", c, f, fd);
     // Temporary storage
@@ -344,16 +341,15 @@ public:
     fe_vol_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = SIMPpower_*(one - minConductivity_)
-          * std::pow(valZ_eval(i,j),SIMPpower_-one);
+        valZ_eval(i, j) = SIMPpower_ * (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_ - one);
       }
     }
     // Apply Dirichlet conditions to the multipliers.
-    Kokkos::deep_copy(l0_coeff,l_coeff);
+    Kokkos::deep_copy(l0_coeff, l_coeff);
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -361,7 +357,7 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                l0_coeff(cidx,fidx_[j][l]) = static_cast<Real>(0);
+                l0_coeff(cidx, fidx_[j][l]) = static_cast<Real>(0);
               }
             }
           }
@@ -369,25 +365,25 @@ public:
       }
     }
     // Build derivative of conductivity function
-    fst::scalarMultiplyDataField(dKN,valZ_eval,fe_dens_->N());
+    fst::scalarMultiplyDataField(dKN, valZ_eval, fe_dens_->N());
     // Integrate stiffness term
     fe_vol_->evaluateGradient(gradL_eval, l0_coeff);
-    fst::dotMultiplyDataField(gradLgradN,gradL_eval,fe_vol_->gradNdetJ());
-    fst::integrate(hess,gradLgradN,dKN,false);
+    fst::dotMultiplyDataField(gradLgradN, gradL_eval, fe_vol_->gradNdetJ());
+    fst::integrate(hess, gradLgradN, dKN, false);
   }
 
-  void Hessian_22(scalar_view & hess,
+  void Hessian_22(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     const Real one(1), two(2);
     // Get dimensions
-    const int c  = fe_vol_->gradN().extent_int(0);
-    const int f  = fe_vol_->gradN().extent_int(1);
+    const int c = fe_vol_->gradN().extent_int(0);
+    const int f = fe_vol_->gradN().extent_int(1);
     const int fd = fe_dens_->gradN().extent_int(1);
-    const int p  = fe_vol_->gradN().extent_int(2);
-    const int d  = fe_vol_->gradN().extent_int(3);
+    const int p = fe_vol_->gradN().extent_int(2);
+    const int d = fe_vol_->gradN().extent_int(3);
     // Initialize Hessian storage
     hess = scalar_view("hess", c, fd, fd);
     // Temporary storage
@@ -402,16 +398,16 @@ public:
     fe_dens_->evaluateValue(valZ_eval, z_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        valZ_eval(i,j) = SIMPpower_ * (SIMPpower_ - one)*(one - minConductivity_)
-          * std::pow(valZ_eval(i,j),SIMPpower_-two);
+        valZ_eval(i, j) =
+            SIMPpower_ * (SIMPpower_ - one) * (one - minConductivity_) * std::pow(valZ_eval(i, j), SIMPpower_ - two);
       }
     }
     // Apply Dirichlet conditions to the multipliers.
-    Kokkos::deep_copy(l0_coeff,l_coeff);
+    Kokkos::deep_copy(l0_coeff, l_coeff);
     int numSideSets = bdryCellLocIds_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        if (i==2) {
+        if (i == 2) {
           int numLocalSideIds = bdryCellLocIds_[i].size();
           for (int j = 0; j < numLocalSideIds; ++j) {
             int numCellsSide = bdryCellLocIds_[i][j].size();
@@ -419,7 +415,7 @@ public:
             for (int k = 0; k < numCellsSide; ++k) {
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
-                l0_coeff(cidx,fidx_[j][l]) = static_cast<Real>(0);
+                l0_coeff(cidx, fidx_[j][l]) = static_cast<Real>(0);
               }
             }
           }
@@ -427,46 +423,44 @@ public:
       }
     }
     // Build derivative of conductivity function
-    fst::scalarMultiplyDataField(dKN,valZ_eval,fe_dens_->N());
+    fst::scalarMultiplyDataField(dKN, valZ_eval, fe_dens_->N());
     // Integrate stiffness term
     fe_vol_->evaluateGradient(gradU_eval, u_coeff);
     fe_vol_->evaluateGradient(gradL_eval, l0_coeff);
-    fst::dotMultiplyDataData(gradUgradL,gradU_eval,gradL_eval);
-    fst::scalarMultiplyDataField(NgradUgradL,gradUgradL,fe_dens_->NdetJ());
-    fst::integrate(hess,dKN,NgradUgradL,false);
+    fst::dotMultiplyDataData(gradUgradL, gradU_eval, gradL_eval);
+    fst::scalarMultiplyDataField(NgradUgradL, gradUgradL, fe_dens_->NdetJ());
+    fst::integrate(hess, dKN, NgradUgradL, false);
   }
 
-  void RieszMap_1(scalar_view & riesz) override {
+  void RieszMap_1(scalar_view &riesz) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
     // INITIALIZE RIESZ
     riesz = scalar_view("riesz", c, f, f);
-    Kokkos::deep_copy(riesz,fe_vol_->stiffMat());
-    rst::add(riesz,fe_vol_->massMat());
+    Kokkos::deep_copy(riesz, fe_vol_->stiffMat());
+    rst::add(riesz, fe_vol_->massMat());
   }
 
-  void RieszMap_2(scalar_view & riesz) override {
+  void RieszMap_2(scalar_view &riesz) override {
     // GET DIMENSIONS
     int c = fe_dens_->N().extent_int(0);
     int f = fe_dens_->N().extent_int(1);
     // INITIALIZE RIESZ
     riesz = scalar_view("riesz", c, f, f);
-    Kokkos::deep_copy(riesz,fe_dens_->massMat());
+    Kokkos::deep_copy(riesz, fe_dens_->massMat());
   }
 
   // This must be called before getFields2
   void setDensityFields(const std::vector<basis_ptr> &basisPtrs) {
     TEUCHOS_TEST_FOR_EXCEPTION(getFields2called_, std::invalid_argument,
-      ">>> PDE-OPT/topo-opt/elasticity/src/pde_elasticity.hpp: Must call before getFields2!");
+                               ">>> PDE-OPT/topo-opt/elasticity/src/pde_elasticity.hpp: Must call before getFields2!");
 
-    basisPtrDens_  = basisPtrs[0];
+    basisPtrDens_ = basisPtrs[0];
     basisPtrsDens_ = basisPtrs;
   }
 
-  std::vector<basis_ptr> getFields() override {
-    return basisPtrs_;
-  }
+  std::vector<basis_ptr> getFields() override { return basisPtrs_; }
 
   std::vector<basis_ptr> getFields2() override {
     getFields2called_ = true;
@@ -480,8 +474,8 @@ public:
     bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
     // Finite element definition.
-    fe_vol_  = ROL::makePtr<fe_type>(volCellNodes_,basisPtr_,cellCub_);
-    fe_dens_ = ROL::makePtr<fe_type>(volCellNodes_,basisPtrDens_,cellCub_,false);
+    fe_vol_ = ROL::makePtr<fe_type>(volCellNodes_, basisPtr_, cellCub_);
+    fe_dens_ = ROL::makePtr<fe_type>(volCellNodes_, basisPtrDens_, cellCub_, false);
     fidx_ = fe_vol_->getBoundaryDofs();
     computeForce();
     computeDirichlet();
@@ -491,16 +485,16 @@ public:
     int c = fe_vol_->cubPts().extent_int(0);
     int p = fe_vol_->cubPts().extent_int(1);
     int d = fe_vol_->cubPts().extent_int(2);
-    std::vector<Real> pt(d,0);
-    force_eval_ = scalar_view("force_eval_",c,p);
-    nforce_eval_ = scalar_view("nforce_eval_",c,p);
+    std::vector<Real> pt(d, 0);
+    force_eval_ = scalar_view("force_eval_", c, p);
+    nforce_eval_ = scalar_view("nforce_eval_", c, p);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         for (int k = 0; k < d; ++k) {
-          pt[k] = (fe_vol_->cubPts())(i,j,k);
+          pt[k] = (fe_vol_->cubPts())(i, j, k);
         }
-        force_eval_(i,j)  = ForceFunc(pt);
-        nforce_eval_(i,j) = -force_eval_(i,j);
+        force_eval_(i, j) = ForceFunc(pt);
+        nforce_eval_(i, j) = -force_eval_(i, j);
       }
     }
   }
@@ -510,23 +504,23 @@ public:
     int d = basisPtr_->getBaseCellTopology().getDimension();
     int numSidesets = bdryCellLocIds_.size();
     bdryCellDofValues_.resize(numSidesets);
-    for (int i=0; i<numSidesets; ++i) {
+    for (int i = 0; i < numSidesets; ++i) {
       int numLocSides = bdryCellLocIds_[i].size();
       bdryCellDofValues_[i].resize(numLocSides);
-      for (int j=0; j<numLocSides; ++j) {
+      for (int j = 0; j < numLocSides; ++j) {
         int c = bdryCellLocIds_[i][j].size();
         int f = basisPtr_->getCardinality();
-	std::stringstream name;
-	name << "bdryCellDofValues" << i << j;
+        std::stringstream name;
+        name << "bdryCellDofValues" << i << j;
         bdryCellDofValues_[i][j] = scalar_view(name.str(), c, f);
         scalar_view coords("coords", c, f, d);
         if (c > 0) {
           fe_vol_->computeDofCoords(coords, bdryCellNodes_[i][j]);
         }
-        for (int k=0; k<c; ++k) {
-          for (int l=0; l<f; ++l) {
+        for (int k = 0; k < c; ++k) {
+          for (int l = 0; l < f; ++l) {
             std::vector<Real> dofpoint(d);
-            for (int m=0; m<d; ++m) {
+            for (int m = 0; m < d; ++m) {
               dofpoint[m] = coords(k, l, m);
             }
             (bdryCellDofValues_[i][j])(k, l) = dirichletFunc(dofpoint, i, j);
@@ -536,17 +530,11 @@ public:
     }
   }
 
-  const ROL::Ptr<fe_type> getFE(void) const {
-    return fe_vol_;
-  }
+  const ROL::Ptr<fe_type> getFE(void) const { return fe_vol_; }
 
-  const ROL::Ptr<fe_type> getDensityFE(void) const {
-    return fe_dens_;
-  }
+  const ROL::Ptr<fe_type> getDensityFE(void) const { return fe_dens_; }
 
-  const scalar_view getForce(void) const {
-    return force_eval_;
-  }
+  const scalar_view getForce(void) const { return force_eval_; }
 
 }; // PDE_Poisson
 

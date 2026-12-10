@@ -23,22 +23,20 @@
 template<class Real, class ScalarT>
 class Coefficient {
 
-  typedef std::vector<Real>                 vec;
-  typedef Intrepid::FieldContainer<Real>    FC;
+  typedef std::vector<Real> vec;
+  typedef Intrepid::FieldContainer<Real> FC;
   typedef Intrepid::FieldContainer<ScalarT> FCT;
 
-  public:
- 
-    virtual ~Coefficient() {}
+public:
 
-    virtual void reaction(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param)  = 0;
- 
-    virtual void advection(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) = 0;
+  virtual ~Coefficient() {}
 
-    virtual void diffusion(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) = 0;
+  virtual void reaction(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) = 0;
 
+  virtual void advection(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) = 0;
+
+  virtual void diffusion(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) = 0;
 };
-
 
 // A particular instance of a coefficient class where
 //
@@ -47,59 +45,55 @@ class Coefficient {
 // react(u,z,x) = u^2*z^2-1
 
 template<class Real, class ScalarT>
-class ExampleCoefficient : public Coefficient<Real,ScalarT> {
+class ExampleCoefficient : public Coefficient<Real, ScalarT> {
 
- 
-  typedef std::vector<Real>                   vec;
-  typedef Intrepid::FieldContainer<Real>      FC;
-  typedef Intrepid::FieldContainer<ScalarT>   FCT;
+  typedef std::vector<Real> vec;
+  typedef Intrepid::FieldContainer<Real> FC;
+  typedef Intrepid::FieldContainer<ScalarT> FCT;
 
-  public:
+public:
 
-    ExampleCoefficient() {}
-    ~ExampleCoefficient() {}
+  ExampleCoefficient() {}
+  ~ExampleCoefficient() {}
 
-    void reaction(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
+  void reaction(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
 
-      int numCells  = x.dimension(0);
-      int numCubPts = x.dimension(1);
+    int numCells = x.dimension(0);
+    int numCubPts = x.dimension(1);
 
-      for(int c=0; c<numCells; ++c) {
-        for(int p=0; p<numCubPts; ++p) {
-          result(c,p) = z(c,p)*z(c,p)*u(c,p)*u(c,p)-1.0;
+    for (int c = 0; c < numCells; ++c) {
+      for (int p = 0; p < numCubPts; ++p) {
+        result(c, p) = z(c, p) * z(c, p) * u(c, p) * u(c, p) - 1.0;
+      }
+    }
+  }
+
+  void advection(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
+
+    int numCells = x.dimension(0);
+    int numCubPts = x.dimension(1);
+    int spaceDim = x.dimension(2);
+
+    for (int c = 0; c < numCells; ++c) {
+      for (int p = 0; p < numCubPts; ++p) {
+        for (int d = 0; d < spaceDim; ++d) {
+          result(c, p, d) = ScalarT(0.0);
         }
       }
     }
+  }
 
-    void advection(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
+  void diffusion(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
 
-      int numCells  = x.dimension(0);
-      int numCubPts = x.dimension(1);
-      int spaceDim  = x.dimension(2);
+    int numCells = x.dimension(0);
+    int numCubPts = x.dimension(1);
 
-      for(int c=0; c<numCells; ++c) {
-        for(int p=0; p<numCubPts; ++p) {
-          for(int d=0; d<spaceDim; ++d) {
-            result(c,p,d) = ScalarT(0.0);
-          }
-        }
+    for (int c = 0; c < numCells; ++c) {
+      for (int p = 0; p < numCubPts; ++p) {
+        result(c, p) = ScalarT(1.0);
       }
     }
-
-    void diffusion(FCT &result, const FC &x, const FCT &u, const FCT &z, const vec &param) {
-
-      int numCells  = x.dimension(0);
-      int numCubPts = x.dimension(1);
-
-      for(int c=0; c<numCells; ++c) {
-        for(int p=0; p<numCubPts; ++p) {
-          result(c,p) = ScalarT(1.0);
-        }
-      }
-    }
-
+  }
 };
 
-
 #endif // COEFFICIENT
-

@@ -30,41 +30,43 @@ private:
 
 public:
 
-  LinMoreModel(Objective<Real> &obj, BoundConstraint<Real> &bnd,
-            const Vector<Real> &x, const Vector<Real> &g,
-            const Ptr<Secant<Real>> &secant = nullPtr,
-            const bool useSecantPrecond = false, const bool useSecantHessVec = false)
-    : TrustRegionModel<Real>::TrustRegionModel(obj,bnd,x,g,secant,useSecantPrecond,useSecantHessVec) {
+  LinMoreModel(Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               const Vector<Real> &x,
+               const Vector<Real> &g,
+               const Ptr<Secant<Real>> &secant = nullPtr,
+               const bool useSecantPrecond = false,
+               const bool useSecantHessVec = false)
+      : TrustRegionModel<Real>::TrustRegionModel(obj, bnd, x, g, secant, useSecantPrecond, useSecantHessVec) {
     pwa_ = x.clone();
     dwa_ = g.clone();
   }
 
   void applyFullHessian(Vector<Real> &hv, const Vector<Real> &v, Real &tol) {
-    TrustRegionModel<Real>::applyHessian(hv,v,tol);
+    TrustRegionModel<Real>::applyHessian(hv, v, tol);
   }
 
   void applyFreeHessian(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     const Real zero(0);
     pwa_->set(v);
-    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(*pwa_,x,zero);
-    applyFullHessian(hv,*pwa_,tol);
-    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(hv,x,zero);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(*pwa_, x, zero);
+    applyFullHessian(hv, *pwa_, tol);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(hv, x, zero);
   }
 
   void applyFullPrecond(Vector<Real> &pv, const Vector<Real> &v, Real &tol) {
-    TrustRegionModel<Real>::applyPrecond(pv,v,tol);
+    TrustRegionModel<Real>::applyPrecond(pv, v, tol);
   }
 
   void applyFreePrecond(Vector<Real> &pv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     const Real zero(0);
     dwa_->set(v);
-    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(*dwa_,x,zero);
-    applyFullPrecond(pv,*dwa_,tol);
-    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(pv,x,zero);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(*dwa_, x, zero);
+    applyFullPrecond(pv, *dwa_, tol);
+    TrustRegionModel<Real>::getBoundConstraint()->pruneActive(pv, x, zero);
   }
-
 };
 
 } // namespace ROL
 
-#endif 
+#endif

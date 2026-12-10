@@ -78,62 +78,53 @@ template<typename Real>
 class RayleighQuotient : public ROL::Objective<Real> {
 public:
 
-  using V = ROL::StdVector<Real,std::complex<Real>>;
+  using V = ROL::StdVector<Real, std::complex<Real>>;
 
-  RayleighQuotient( HermitianMatrix<Real> A_in ) : 
-    A_(A_in), y_(A_in.size()) {}
+  RayleighQuotient(HermitianMatrix<Real> A_in) : A_(A_in), y_(A_in.size()) {}
 
-  Real value( const ROL::Vector<Real>& z, Real& tol ) override {
+  Real value(const ROL::Vector<Real> &z, Real &tol) override {
 
-    A_.apply(y_,z,tol);   
+    A_.apply(y_, z, tol);
     auto p = z.dot(y_);
     auto q = z.dot(z);
-    return p/q;    
+    return p / q;
   }
 
-  void gradient(       ROL::Vector<Real>& g, 
-                 const ROL::Vector<Real>& z, 
-                 Real& tol ) override {
-    
-    A_.apply(g,z,tol);      // y = Az
+  void gradient(ROL::Vector<Real> &g, const ROL::Vector<Real> &z, Real &tol) override {
+
+    A_.apply(g, z, tol); // y = Az
     auto p = z.dot(g);
     auto q = z.dot(z);
-    g.axpy(-p/q,z);         // g = Az - rho * z
-    g.scale(2/q);           // g = (Az - rho * z)/q
+    g.axpy(-p / q, z); // g = Az - rho * z
+    g.scale(2 / q); // g = (Az - rho * z)/q
   }
 
-  void hessVec(       ROL::Vector<Real>& Hv, 
-                const ROL::Vector<Real>& v, 
-                const ROL::Vector<Real>& z, 
-                Real& tol ) override {
+  void hessVec(ROL::Vector<Real> &Hv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol) override {
 
-    A_.apply(y_,z,tol);     // y = Az
-    A_.apply(Hv,v,tol);
+    A_.apply(y_, z, tol); // y = Az
+    A_.apply(Hv, v, tol);
 
-    auto p     = z.dot(y_);    
-    auto q     = z.dot(z);  
-    auto alpha = z.dot(v);  
-    auto beta  = z.dot(Hv);  // beta  = Re[(Az,v)]
-    auto rho   = p/q;           
+    auto p = z.dot(y_);
+    auto q = z.dot(z);
+    auto alpha = z.dot(v);
+    auto beta = z.dot(Hv); // beta  = Re[(Az,v)]
+    auto rho = p / q;
 
     Hv.scale(q);
-    Hv.axpy(-2*alpha,y_);
-    Hv.axpy(-p,v);
-    Hv.axpy(4*rho*alpha-2*beta,z);
-    Hv.scale(2/(q*q));
+    Hv.axpy(-2 * alpha, y_);
+    Hv.axpy(-p, v);
+    Hv.axpy(4 * rho * alpha - 2 * beta, z);
+    Hv.scale(2 / (q * q));
   }
 
 private:
-  HermitianMatrix<Real>                   A_;
-  ROL::StdVector<Real,std::complex<Real>> y_;
-
+  HermitianMatrix<Real> A_;
+  ROL::StdVector<Real, std::complex<Real>> y_;
 };
 
 template<typename Real>
-inline ROL::Ptr<RayleighQuotient<Real>> 
-make_RayleighQuotient( HermitianMatrix<Real> A ) {
+inline ROL::Ptr<RayleighQuotient<Real>> make_RayleighQuotient(HermitianMatrix<Real> A) {
   return ROL::makePtr<RayleighQuotient<Real>>(A);
 }
 
 #endif //RAYLEIGHQUOTIENT_HPP
-

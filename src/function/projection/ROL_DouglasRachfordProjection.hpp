@@ -39,20 +39,20 @@ private:
 
 public:
 
-  DouglasRachfordProjection(const Vector<Real>               &xprim,
-                    const Vector<Real>               &xdual,
-                    const Ptr<BoundConstraint<Real>> &bnd,
-                    const Ptr<Constraint<Real>>      &con,
-                    const Vector<Real>               &mul,
-                    const Vector<Real>               &res);
+  DouglasRachfordProjection(const Vector<Real> &xprim,
+                            const Vector<Real> &xdual,
+                            const Ptr<BoundConstraint<Real>> &bnd,
+                            const Ptr<Constraint<Real>> &con,
+                            const Vector<Real> &mul,
+                            const Vector<Real> &res);
 
-  DouglasRachfordProjection(const Vector<Real>               &xprim,
-                    const Vector<Real>               &xdual,
-                    const Ptr<BoundConstraint<Real>> &bnd,
-                    const Ptr<Constraint<Real>>      &con,
-                    const Vector<Real>               &mul,
-                    const Vector<Real>               &res,
-                    ParameterList                    &list);
+  DouglasRachfordProjection(const Vector<Real> &xprim,
+                            const Vector<Real> &xdual,
+                            const Ptr<BoundConstraint<Real>> &bnd,
+                            const Ptr<Constraint<Real>> &con,
+                            const Vector<Real> &mul,
+                            const Vector<Real> &res,
+                            ParameterList &list);
 
   void project(Vector<Real> &x, std::ostream &stream = std::cout) override;
 

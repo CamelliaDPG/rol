@@ -17,7 +17,7 @@
 #include "../../../TOOLS/qoi.hpp"
 #include "../../../TOOLS/fe.hpp"
 
-template <class Real>
+template<class Real>
 class QoI_Volume_TopoOpt : public QoI<Real> {
 private:
   const ROL::Ptr<FE<Real>> fe_;
@@ -25,22 +25,20 @@ private:
   ROL::Ptr<Intrepid::FieldContainer<Real>> volFrac_;
 
 public:
-  QoI_Volume_TopoOpt(const ROL::Ptr<FE<Real>> &fe,
-                     const Real v0 = Real(0))
-  : fe_(fe) {
+  QoI_Volume_TopoOpt(const ROL::Ptr<FE<Real>> &fe, const Real v0 = Real(0)) : fe_(fe) {
     // Get relevant dimensions
     int c = fe_->cubPts()->dimension(0);
     int p = fe_->cubPts()->dimension(1);
-    ones_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
-    volFrac_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+    ones_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    volFrac_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     ones_->initialize(static_cast<Real>(1));
     volFrac_->initialize(v0);
   }
 
-  Real value(ROL::Ptr<Intrepid::FieldContainer<Real>> & val,
-             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-             const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  Real value(ROL::Ptr<Intrepid::FieldContainer<Real>> &val,
+             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+             const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = fe_->gradN()->dimension(0);
     int p = fe_->gradN()->dimension(2);
@@ -48,27 +46,26 @@ public:
     // Initialize output val
     val = ROL::makePtr<Intrepid::FieldContainer<Real>>(c);
     // Evaluate on FE basis
-    ROL::Ptr<Intrepid::FieldContainer<Real>> valZ_eval
-      = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    ROL::Ptr<Intrepid::FieldContainer<Real>> valZ_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fe_->evaluateValue(valZ_eval, z_coeff);
-    Intrepid::RealSpaceTools<Real>::subtract(*valZ_eval,*volFrac_);
+    Intrepid::RealSpaceTools<Real>::subtract(*valZ_eval, *volFrac_);
 
     // Compute energy
-    fe_->computeIntegral(val,valZ_eval,ones_);
+    fe_->computeIntegral(val, valZ_eval, ones_);
     return static_cast<Real>(0);
   }
 
-  void gradient_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & grad,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void gradient_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &grad,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Volume_TopoOpt::gradient_1 is zero.");
   }
 
-  void gradient_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & grad,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void gradient_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &grad,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = fe_->gradN()->dimension(0);
     int f = fe_->gradN()->dimension(1);
@@ -77,42 +74,38 @@ public:
     grad = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
 
     // Compute gradient of energy
-    Intrepid::FunctionSpaceTools::integrate<Real>(*grad,
-                                                  *ones_,
-                                                  *fe_->NdetJ(),
-                                                  Intrepid::COMP_CPP, false);
-
+    Intrepid::FunctionSpaceTools::integrate<Real>(*grad, *ones_, *fe_->NdetJ(), Intrepid::COMP_CPP, false);
   }
 
-  void HessVec_11(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_11(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Volume_TopoOpt::HessVec_11 is zero.");
   }
 
-  void HessVec_12(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_12(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Volume_TopoOpt::HessVec_12 is zero.");
   }
 
-  void HessVec_21(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_21(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Volume_TopoOpt::HessVec_21 is zero.");
   }
 
-  void HessVec_22(ROL::Ptr<Intrepid::FieldContainer<Real>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & v_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  void HessVec_22(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &v_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Volume_TopoOpt::HessVec_22 is zero.");
   }
 

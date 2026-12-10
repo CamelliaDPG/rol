@@ -23,10 +23,10 @@ namespace ROL {
 
 template<typename Real>
 class Bundle_U {
-/***********************************************************************************************/
-/***************** BUNDLE STORAGE **************************************************************/
-/***********************************************************************************************/
-private: 
+  /***********************************************************************************************/
+  /***************** BUNDLE STORAGE **************************************************************/
+  /***********************************************************************************************/
+private:
   std::vector<Ptr<Vector<Real>>> subgradients_;
   std::vector<Real> linearizationErrors_;
   std::vector<Real> distanceMeasures_;
@@ -51,17 +51,14 @@ private:
   void remove(const std::vector<unsigned> &ind);
 
   void add(const Vector<Real> &g, const Real le, const Real dm);
-  
-/***********************************************************************************************/
-/***************** BUNDLE MODIFICATION AND ACCESS ROUTINES *************************************/
-/***********************************************************************************************/
+
+  /***********************************************************************************************/
+  /***************** BUNDLE MODIFICATION AND ACCESS ROUTINES *************************************/
+  /***********************************************************************************************/
 public:
   virtual ~Bundle_U(void) {}
 
-  Bundle_U(const unsigned maxSize = 10,
-           const Real coeff = 0.0,
-           const Real omega = 2.0,
-           const unsigned remSize = 2);
+  Bundle_U(const unsigned maxSize = 10, const Real coeff = 0.0, const Real omega = 2.0, const unsigned remSize = 2);
 
   virtual void initialize(const Vector<Real> &g);
 
@@ -71,10 +68,10 @@ public:
 
   const Real distanceMeasure(const unsigned i) const;
 
-  const Vector<Real> & subgradient(const unsigned i) const;
-  
+  const Vector<Real> &subgradient(const unsigned i) const;
+
   const Real getDualVariable(const unsigned i) const;
-  
+
   void setDualVariable(const unsigned i, const Real val);
 
   void resetDualVariables(void);
@@ -89,8 +86,7 @@ public:
 
   void reset(const Vector<Real> &g, const Real le, const Real dm);
 
-  void update(const bool flag, const Real linErr, const Real distMeas,
-              const Vector<Real> &g, const Vector<Real> &s);
+  void update(const bool flag, const Real linErr, const Real distMeas, const Vector<Real> &g, const Vector<Real> &s);
 
 protected:
   const Real GiGj(const unsigned i, const unsigned j) const;
@@ -105,7 +101,7 @@ protected:
 
   unsigned solveDual_dim2(const Real t, const unsigned maxit = 1000, const Real tol = 1.e-8);
 
-}; // class Bundle_U 
+}; // class Bundle_U
 
 } // namespace ROL
 

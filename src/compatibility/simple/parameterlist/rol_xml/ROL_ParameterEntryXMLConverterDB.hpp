@@ -12,11 +12,9 @@
 
 #include "ROL_StandardParameterEntryXMLConverters.hpp"
 
-
 /*! \file ROL_ParameterEntryXMLCoverterDB.hpp
  * \brief A database for ParameterEntryXMLConverters.
 */
-
 
 namespace ROL {
 
@@ -32,9 +30,8 @@ public:
    *
    * \param convertToAdd The converter to add to the database.
    */
-  static void addConverter(RCP<ParameterEntryXMLConverter> converterToAdd){
-    getConverterMap().insert(
-      ConverterPair(converterToAdd->getTypeAttributeValue(), converterToAdd));
+  static void addConverter(RCP<ParameterEntryXMLConverter> converterToAdd) {
+    getConverterMap().insert(ConverterPair(converterToAdd->getTypeAttributeValue(), converterToAdd));
   }
 
   //@}
@@ -42,20 +39,17 @@ public:
   /** \name Getter Functions */
   //@{
 
-
   /** \brief Get an appropriate ParameterEntryXMLConverter given a ParameterEntry.
    *
    * \param entry The ParameterEntry for which a converter is desired.
    */
-  static RCP<const ParameterEntryXMLConverter>
-    getConverter(RCP<const ParameterEntry> entry);
+  static RCP<const ParameterEntryXMLConverter> getConverter(RCP<const ParameterEntry> entry);
 
   /** \brief Get an appropriate ParameterEntryXMLConverter given a XMLObject.
    *
    * \param xmlObject The XMLObject for which a converter is desired.
    */
-  static RCP<const ParameterEntryXMLConverter>
-    getConverter(const XMLObject& xmlObject);
+  static RCP<const ParameterEntryXMLConverter> getConverter(const XMLObject &xmlObject);
 
   /** \brief Gets the default converter to be used on Parameter Entries */
   static RCP<const ParameterEntryXMLConverter> getDefaultConverter();
@@ -73,8 +67,7 @@ public:
   /**
    * \brief Converts XML to a ParameterEntry.
    */
-  static ParameterEntry convertXML(const XMLObject& xmlObj)
-  {
+  static ParameterEntry convertXML(const XMLObject &xmlObj) {
     return getConverter(xmlObj)->fromXMLtoParameterEntry(xmlObj);
   }
 
@@ -88,7 +81,7 @@ public:
    *
    * \param out Stream to which tags should be printed.
    */
-  static void printKnownConverters(std::ostream& out);
+  static void printKnownConverters(std::ostream &out);
   //@}
 
 private:
@@ -97,19 +90,16 @@ private:
   //@{
 
   /** \brief convience typedef */
-  typedef std::map<std::string, RCP<ParameterEntryXMLConverter> > ConverterMap;
+  typedef std::map<std::string, RCP<ParameterEntryXMLConverter>> ConverterMap;
 
   /** \brief convience typedef */
-  typedef std::pair<std::string, RCP<ParameterEntryXMLConverter> > ConverterPair;
+  typedef std::pair<std::string, RCP<ParameterEntryXMLConverter>> ConverterPair;
 
   //@}
 
   /** \brief Gets the map containing all the ParameterEntry converters. */
-  static ConverterMap& getConverterMap();
-
-
+  static ConverterMap &getConverterMap();
 };
-
 
 } // namespace ROL
 
@@ -117,13 +107,11 @@ private:
 // Helper Macros
 //
 
-
 /**
  * Add a converter of type T to map CONVERTER_MAP
  */
-#define TEUCHOS_ADD_TYPE_CONVERTER(T) \
-  \
-  ROL::ParameterEntryXMLConverterDB::addConverter( \
-    Teuchos::rcp(new ROL::StandardTemplatedParameterConverter< T >));
+#define TEUCHOS_ADD_TYPE_CONVERTER(T)                                                                                  \
+                                                                                                                       \
+  ROL::ParameterEntryXMLConverterDB::addConverter(Teuchos::rcp(new ROL::StandardTemplatedParameterConverter<T>));
 
 #endif // ROL_PARAMETERENTRYXMLCONVERTERDB_HPP

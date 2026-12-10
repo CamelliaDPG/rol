@@ -43,7 +43,7 @@ namespace ROL {
 template<class Real>
 class CVaR : public RandVarFunctional<Real> {
 private:
-  Ptr<PlusFunction<Real> > plusFunction_;
+  Ptr<PlusFunction<Real>> plusFunction_;
   Real prob_;
   Real coeff_;
 
@@ -64,11 +64,11 @@ private:
   void checkInputs(void) const {
     Real zero(0), one(1);
     ROL_TEST_FOR_EXCEPTION((prob_ <= zero) || (prob_ >= one), std::invalid_argument,
-      ">>> ERROR (ROL::CVaR): Confidence level must be between 0 and 1!");
+                           ">>> ERROR (ROL::CVaR): Confidence level must be between 0 and 1!");
     ROL_TEST_FOR_EXCEPTION((coeff_ < zero) || (coeff_ > one), std::invalid_argument,
-      ">>> ERROR (ROL::CVaR): Convex combination parameter must be positive!");
+                           ">>> ERROR (ROL::CVaR): Convex combination parameter must be positive!");
     ROL_TEST_FOR_EXCEPTION(plusFunction_ == nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::CVaR): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::CVaR): PlusFunction pointer is null!");
   }
 
 public:
@@ -81,9 +81,8 @@ public:
                              corresponds to the conditional value-at-risk)
       @param[in]     pf      is the plus function or an approximation
   */
-  CVaR( const Real prob, const Real coeff,
-        const Ptr<PlusFunction<Real> > &pf )
-    : RandVarFunctional<Real>(), plusFunction_(pf), prob_(prob), coeff_(coeff) {
+  CVaR(const Real prob, const Real coeff, const Ptr<PlusFunction<Real>> &pf)
+      : RandVarFunctional<Real>(), plusFunction_(pf), prob_(prob), coeff_(coeff) {
     checkInputs();
   }
 
@@ -97,12 +96,10 @@ public:
       \li "Convex Combination Parameter" (between 0 and 1)
       \li A sublist for plus function information.
   */
-  CVaR( ROL::ParameterList &parlist )
-    : RandVarFunctional<Real>() {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("CVaR");
+  CVaR(ROL::ParameterList &parlist) : RandVarFunctional<Real>() {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("CVaR");
     // Check CVaR inputs
-    prob_  = list.get<Real>("Confidence Level");
+    prob_ = list.get<Real>("Confidence Level");
     coeff_ = list.get<Real>("Convex Combination Parameter");
     // Build (approximate) plus function
     plusFunction_ = makePtr<PlusFunction<Real>>(list);
@@ -110,89 +107,81 @@ public:
     checkInputs();
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     Real one(1);
-    Real val = computeValue(obj,x,tol);
-    Real pf  = plusFunction_->evaluate(val-xstat[0],0);
-    val_ += weight_*((one-coeff_)*val + coeff_/(one-prob_)*pf);
+    Real val = computeValue(obj, x, tol);
+    Real pf = plusFunction_->evaluate(val - xstat[0], 0);
+    val_ += weight_ * ((one - coeff_) * val + coeff_ / (one - prob_) * pf);
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     Real one(1);
-    Real val = computeValue(obj,x,tol);
-    Real pf  = plusFunction_->evaluate(val-xstat[0],1);
-    val_    += weight_*pf;
-    Real c   = (one-coeff_) + coeff_/(one-prob_)*pf;
+    Real val = computeValue(obj, x, tol);
+    Real pf = plusFunction_->evaluate(val - xstat[0], 1);
+    val_ += weight_ * pf;
+    Real c = (one - coeff_) + coeff_ / (one - prob_) * pf;
     if (std::abs(c) >= ROL_EPSILON<Real>()) {
-      computeGradient(*dualVector_,obj,x,tol);
-      g_->axpy(weight_*c,*dualVector_);
+      computeGradient(*dualVector_, obj, x, tol);
+      g_->axpy(weight_ * c, *dualVector_);
     }
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
+                     Real &tol) {
     Real one(1);
-    Real val = computeValue(obj,x,tol);
-    Real pf1 = plusFunction_->evaluate(val-xstat[0],1);
-    Real pf2 = plusFunction_->evaluate(val-xstat[0],2);
+    Real val = computeValue(obj, x, tol);
+    Real pf1 = plusFunction_->evaluate(val - xstat[0], 1);
+    Real pf2 = plusFunction_->evaluate(val - xstat[0], 2);
     Real c(0);
     if (std::abs(pf2) >= ROL_EPSILON<Real>()) {
-      Real gv = computeGradVec(*dualVector_,obj,v,x,tol);
-      val_   += weight_*pf2*(vstat[0]-gv);
-      c       = pf2*coeff_/(one-prob_)*(gv-vstat[0]);
-      hv_->axpy(weight_*c,*dualVector_);
+      Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+      val_ += weight_ * pf2 * (vstat[0] - gv);
+      c = pf2 * coeff_ / (one - prob_) * (gv - vstat[0]);
+      hv_->axpy(weight_ * c, *dualVector_);
     }
-    c = (one-coeff_) + coeff_/(one-prob_)*pf1;
+    c = (one - coeff_) + coeff_ / (one - prob_) * pf1;
     if (std::abs(c) >= ROL_EPSILON<Real>()) {
-      computeHessVec(*dualVector_,obj,v,x,tol);
-      hv_->axpy(weight_*c,*dualVector_);
+      computeHessVec(*dualVector_, obj, v, x, tol);
+      hv_->axpy(weight_ * c, *dualVector_);
     }
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real cvar(0);
-    sampler.sumAll(&val_,&cvar,1);
-    cvar += coeff_*xstat[0];
+    sampler.sumAll(&val_, &cvar, 1);
+    cvar += coeff_ * xstat[0];
     return cvar;
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     Real var(0), one(1);
-    sampler.sumAll(&val_,&var,1);
-    var *= -coeff_/(one-prob_);
+    sampler.sumAll(&val_, &var, 1);
+    var *= -coeff_ / (one - prob_);
     var += coeff_;
     gstat[0] = var;
-    sampler.sumAll(*g_,g);
+    sampler.sumAll(*g_, g);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     Real var(0), one(1);
-    sampler.sumAll(&val_,&var,1);
-    var *= coeff_/(one-prob_);
+    sampler.sumAll(&val_, &var, 1);
+    var *= coeff_ / (one - prob_);
     hvstat[0] = var;
-    sampler.sumAll(*hv_,hv);
+    sampler.sumAll(*hv_, hv);
   }
 };
 

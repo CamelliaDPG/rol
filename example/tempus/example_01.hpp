@@ -34,8 +34,8 @@ public:
   SinCosModelEvaluator();
   Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> get_x_space() const;
   Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> get_f_space() const;
-  Thyra::ModelEvaluatorBase ::InArgs<Scalar>         getNominalValues() const;
-  Thyra::ModelEvaluatorBase::InArgs<Scalar>          createInArgs() const;
+  Thyra::ModelEvaluatorBase::InArgs<Scalar> getNominalValues() const;
+  Thyra::ModelEvaluatorBase::InArgs<Scalar> createInArgs() const;
 
 private:
 
@@ -52,12 +52,10 @@ private: // SinCos data members
   Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> x_space_;
   Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> f_space_;
   mutable bool isInitialized_;
-  mutable Thyra::ModelEvaluatorBase::InArgs<Scalar>  inArgs_;
+  mutable Thyra::ModelEvaluatorBase::InArgs<Scalar> inArgs_;
   mutable Thyra::ModelEvaluatorBase::OutArgs<Scalar> outArgs_;
-  mutable Thyra::ModelEvaluatorBase::InArgs<Scalar>  nominalValues_;
-
+  mutable Thyra::ModelEvaluatorBase::InArgs<Scalar> nominalValues_;
 };
-
 
 /********************
 ** IMPLEMENTATION. **
@@ -72,25 +70,21 @@ SinCosModelEvaluator<Scalar>::SinCosModelEvaluator() {
   f_space_ = Thyra::defaultSpmdVectorSpace<Scalar>(dim_);
 }
 
-
 template<class Scalar>
 Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> SinCosModelEvaluator<Scalar>::get_x_space() const {
   return x_space_;
 }
-
 
 template<class Scalar>
 Teuchos::RCP<const Thyra::VectorSpaceBase<Scalar>> SinCosModelEvaluator<Scalar>::get_f_space() const {
   return f_space_;
 }
 
-
 template<class Scalar>
 Thyra::ModelEvaluatorBase::InArgs<Scalar> SinCosModelEvaluator<Scalar>::getNominalValues() const {
-  TEUCHOS_TEST_FOR_EXCEPTION( !isInitialized_, std::logic_error,"Error, setupInOutArgs_ must be called first!\n");
+  TEUCHOS_TEST_FOR_EXCEPTION(!isInitialized_, std::logic_error, "Error, setupInOutArgs_ must be called first!\n");
   return nominalValues_;
 }
-
 
 template<class Scalar>
 Thyra::ModelEvaluatorBase::InArgs<Scalar> SinCosModelEvaluator<Scalar>::createInArgs() const {
@@ -98,34 +92,29 @@ Thyra::ModelEvaluatorBase::InArgs<Scalar> SinCosModelEvaluator<Scalar>::createIn
   return inArgs_;
 }
 
-
 template<class Scalar>
 Thyra::ModelEvaluatorBase::OutArgs<Scalar> SinCosModelEvaluator<Scalar>::createOutArgsImpl() const {
   setupInOutArgs_();
   return outArgs_;
 }
 
-
 template<class Scalar>
-void SinCosModelEvaluator<Scalar>::evalModelImpl(
-  const Thyra::ModelEvaluatorBase::InArgs<Scalar> &inArgs,
-  const Thyra::ModelEvaluatorBase::OutArgs<Scalar> &outArgs) const {
+void SinCosModelEvaluator<Scalar>::evalModelImpl(const Thyra::ModelEvaluatorBase::InArgs<Scalar> &inArgs,
+                                                 const Thyra::ModelEvaluatorBase::OutArgs<Scalar> &outArgs) const {
 
   using Teuchos::RCP;
-  TEUCHOS_TEST_FOR_EXCEPTION( !isInitialized_, std::logic_error,"Error, setupInOutArgs_ must be called first!\n");
+  TEUCHOS_TEST_FOR_EXCEPTION(!isInitialized_, std::logic_error, "Error, setupInOutArgs_ must be called first!\n");
 
   const Thyra::ConstDetachedVectorView<Scalar> x_in_view(inArgs.get_x());
-  const RCP<Thyra::VectorBase<Scalar> > f_out = outArgs.get_f();
+  const RCP<Thyra::VectorBase<Scalar>> f_out = outArgs.get_f();
 
   // Evaluate the Explicit ODE f(x,t) [= 0]
   if (!is_null(f_out)) {
-    Thyra::DetachedVectorView<Scalar> f_out_view( *f_out );
-    f_out_view[0] =  x_in_view[1];
+    Thyra::DetachedVectorView<Scalar> f_out_view(*f_out);
+    f_out_view[0] = x_in_view[1];
     f_out_view[1] = -x_in_view[0];
   }
-
 }
-
 
 template<class Scalar>
 void SinCosModelEvaluator<Scalar>::setupInOutArgs_() const {
@@ -136,15 +125,15 @@ void SinCosModelEvaluator<Scalar>::setupInOutArgs_() const {
   { // Set up prototypical InArgs.
     Thyra::ModelEvaluatorBase::InArgsSetup<Scalar> inArgs;
     inArgs.setModelEvalDescription(this->description());
-    inArgs.setSupports( Thyra::ModelEvaluatorBase::IN_ARG_t );
-    inArgs.setSupports( Thyra::ModelEvaluatorBase::IN_ARG_x );
+    inArgs.setSupports(Thyra::ModelEvaluatorBase::IN_ARG_t);
+    inArgs.setSupports(Thyra::ModelEvaluatorBase::IN_ARG_x);
     inArgs_ = inArgs;
   }
 
   { // Set up prototypical OutArgs,
     Thyra::ModelEvaluatorBase::OutArgsSetup<Scalar> outArgs;
     outArgs.setModelEvalDescription(this->description());
-    outArgs.setSupports( Thyra::ModelEvaluatorBase::OUT_ARG_f );
+    outArgs.setSupports(Thyra::ModelEvaluatorBase::OUT_ARG_f);
     outArgs_ = outArgs;
   }
 
@@ -152,7 +141,7 @@ void SinCosModelEvaluator<Scalar>::setupInOutArgs_() const {
   nominalValues_ = inArgs_;
   const Teuchos::RCP<Thyra::VectorBase<Scalar>> x_ic = createMember(x_space_);
   { // scope to delete DetachedVectorView
-    Thyra::DetachedVectorView<Scalar> x_ic_view( *x_ic );
+    Thyra::DetachedVectorView<Scalar> x_ic_view(*x_ic);
     x_ic_view[0] = 1.0;
     x_ic_view[1] = 1.0;
   }

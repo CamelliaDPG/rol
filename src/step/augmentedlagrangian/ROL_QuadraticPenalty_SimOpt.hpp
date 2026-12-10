@@ -50,25 +50,24 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class QuadraticPenalty_SimOpt : public Objective_SimOpt<Real> {
 private:
   // Required for quadratic penalty definition
-  const ROL::Ptr<Constraint_SimOpt<Real> > con_;
-  ROL::Ptr<Vector<Real> > multiplier_;
+  const ROL::Ptr<Constraint_SimOpt<Real>> con_;
+  ROL::Ptr<Vector<Real>> multiplier_;
   Real penaltyParameter_;
 
   // Auxiliary storage
-  ROL::Ptr<Vector<Real> > primalMultiplierVector_;
-  ROL::Ptr<Vector<Real> > dualSimVector_;
-  ROL::Ptr<Vector<Real> > dualOptVector_;
-  ROL::Ptr<Vector<Real> > primalConVector_;
+  ROL::Ptr<Vector<Real>> primalMultiplierVector_;
+  ROL::Ptr<Vector<Real>> dualSimVector_;
+  ROL::Ptr<Vector<Real>> dualOptVector_;
+  ROL::Ptr<Vector<Real>> primalConVector_;
 
   // Constraint evaluations
-  ROL::Ptr<Vector<Real> > conValue_;
+  ROL::Ptr<Vector<Real>> conValue_;
 
   // Evaluation counters
   int ncval_;
@@ -81,41 +80,42 @@ private:
   bool isConstraintComputed_;
 
   void evaluateConstraint(const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
-    if ( !isConstraintComputed_ ) {
+    if (!isConstraintComputed_) {
       // Evaluate constraint
-      con_->value(*conValue_,u,z,tol); ncval_++;
+      con_->value(*conValue_, u, z, tol);
+      ncval_++;
       isConstraintComputed_ = true;
     }
   }
 
 public:
-  QuadraticPenalty_SimOpt(const ROL::Ptr<Constraint_SimOpt<Real> > &con,
+  QuadraticPenalty_SimOpt(const ROL::Ptr<Constraint_SimOpt<Real>> &con,
                           const Vector<Real> &multiplier,
                           const Real penaltyParameter,
                           const Vector<Real> &simVec,
                           const Vector<Real> &optVec,
                           const Vector<Real> &conVec,
                           const bool useScaling = false,
-                          const int HessianApprox = 0 )
-    : con_(con), penaltyParameter_(penaltyParameter), ncval_(0),
-      useScaling_(useScaling), HessianApprox_(HessianApprox), isConstraintComputed_(false) {
+                          const int HessianApprox = 0)
+      : con_(con), penaltyParameter_(penaltyParameter), ncval_(0), useScaling_(useScaling),
+        HessianApprox_(HessianApprox), isConstraintComputed_(false) {
 
-    dualSimVector_          = simVec.dual().clone();
-    dualOptVector_          = optVec.dual().clone();
-    primalConVector_        = conVec.clone();
-    conValue_               = conVec.clone();
-    multiplier_             = multiplier.clone();
+    dualSimVector_ = simVec.dual().clone();
+    dualOptVector_ = optVec.dual().clone();
+    primalConVector_ = conVec.clone();
+    conValue_ = conVec.clone();
+    multiplier_ = multiplier.clone();
     primalMultiplierVector_ = multiplier.clone();
   }
 
-  virtual void update( const Vector<Real> &u, const Vector<Real> &z, bool flag = true, int iter = -1 ) {
-    con_->update(u,z,flag,iter);
-    isConstraintComputed_ = ( flag ? false : isConstraintComputed_ );
+  virtual void update(const Vector<Real> &u, const Vector<Real> &z, bool flag = true, int iter = -1) {
+    con_->update(u, z, flag, iter);
+    isConstraintComputed_ = (flag ? false : isConstraintComputed_);
   }
 
-  virtual Real value( const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual Real value(const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Evaluate constraint
-    evaluateConstraint(u,z,tol);
+    evaluateConstraint(u, z, tol);
     // Apply Lagrange multiplier to constraint
     Real cval = multiplier_->dot(conValue_->dual());
     // Compute penalty term
@@ -124,67 +124,67 @@ public:
     const Real half(0.5);
     Real val(0);
     if (useScaling_) {
-      val = cval/penaltyParameter_ + half*pval;
+      val = cval / penaltyParameter_ + half * pval;
     }
     else {
-      val = cval + half*penaltyParameter_*pval;
+      val = cval + half * penaltyParameter_ * pval;
     }
     return val;
   }
 
-  virtual void gradient_1( Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual void gradient_1(Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Evaluate constraint
-    evaluateConstraint(u,z,tol);
+    evaluateConstraint(u, z, tol);
     // Compute gradient of Augmented Lagrangian
     primalMultiplierVector_->set(conValue_->dual());
-    if ( useScaling_ ) {
-      primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+    if (useScaling_) {
+      primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
     }
     else {
       primalMultiplierVector_->scale(penaltyParameter_);
       primalMultiplierVector_->plus(*multiplier_);
     }
-    con_->applyAdjointJacobian_1(g,*primalMultiplierVector_,u,z,tol);
+    con_->applyAdjointJacobian_1(g, *primalMultiplierVector_, u, z, tol);
   }
 
-  virtual void gradient_2( Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol ) {
+  virtual void gradient_2(Vector<Real> &g, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Evaluate constraint
-    evaluateConstraint(u,z,tol);
+    evaluateConstraint(u, z, tol);
     // Compute gradient of Augmented Lagrangian
     primalMultiplierVector_->set(conValue_->dual());
-    if ( useScaling_ ) {
-      primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+    if (useScaling_) {
+      primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
     }
     else {
       primalMultiplierVector_->scale(penaltyParameter_);
       primalMultiplierVector_->plus(*multiplier_);
     }
-    con_->applyAdjointJacobian_2(g,*primalMultiplierVector_,u,z,tol);
+    con_->applyAdjointJacobian_2(g, *primalMultiplierVector_, u, z, tol);
   }
 
-  virtual void hessVec_11( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_11(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
     if (HessianApprox_ < 2) {
-      con_->applyJacobian_1(*primalConVector_,v,u,z,tol);
-      con_->applyAdjointJacobian_1(hv,primalConVector_->dual(),u,z,tol);
+      con_->applyJacobian_1(*primalConVector_, v, u, z, tol);
+      con_->applyAdjointJacobian_1(hv, primalConVector_->dual(), u, z, tol);
       if (!useScaling_) {
         hv.scale(penaltyParameter_);
       }
 
       if (HessianApprox_ == 0) {
         // Evaluate constraint
-        evaluateConstraint(u,z,tol);
+        evaluateConstraint(u, z, tol);
         // Apply Augmented Lagrangian Hessian to a vector
         primalMultiplierVector_->set(conValue_->dual());
-        if ( useScaling_ ) {
-          primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+        if (useScaling_) {
+          primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
         }
         else {
           primalMultiplierVector_->scale(penaltyParameter_);
           primalMultiplierVector_->plus(*multiplier_);
         }
-        con_->applyAdjointHessian_11(*dualSimVector_,*primalMultiplierVector_,v,u,z,tol);
+        con_->applyAdjointHessian_11(*dualSimVector_, *primalMultiplierVector_, v, u, z, tol);
         hv.plus(*dualSimVector_);
       }
     }
@@ -193,29 +193,29 @@ public:
     }
   }
 
-  virtual void hessVec_12( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_12(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
     if (HessianApprox_ < 2) {
-      con_->applyJacobian_2(*primalConVector_,v,u,z,tol);
-      con_->applyAdjointJacobian_1(hv,primalConVector_->dual(),u,z,tol);
+      con_->applyJacobian_2(*primalConVector_, v, u, z, tol);
+      con_->applyAdjointJacobian_1(hv, primalConVector_->dual(), u, z, tol);
       if (!useScaling_) {
         hv.scale(penaltyParameter_);
       }
 
       if (HessianApprox_ == 0) {
         // Evaluate constraint
-        evaluateConstraint(u,z,tol);
+        evaluateConstraint(u, z, tol);
         // Apply Augmented Lagrangian Hessian to a vector
         primalMultiplierVector_->set(conValue_->dual());
-        if ( useScaling_ ) {
-          primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+        if (useScaling_) {
+          primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
         }
         else {
           primalMultiplierVector_->scale(penaltyParameter_);
           primalMultiplierVector_->plus(*multiplier_);
         }
-        con_->applyAdjointHessian_21(*dualSimVector_,*primalMultiplierVector_,v,u,z,tol);
+        con_->applyAdjointHessian_21(*dualSimVector_, *primalMultiplierVector_, v, u, z, tol);
         hv.plus(*dualSimVector_);
       }
     }
@@ -224,29 +224,29 @@ public:
     }
   }
 
-  virtual void hessVec_21( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_21(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
     if (HessianApprox_ < 2) {
-      con_->applyJacobian_1(*primalConVector_,v,u,z,tol);
-      con_->applyAdjointJacobian_2(hv,primalConVector_->dual(),u,z,tol);
+      con_->applyJacobian_1(*primalConVector_, v, u, z, tol);
+      con_->applyAdjointJacobian_2(hv, primalConVector_->dual(), u, z, tol);
       if (!useScaling_) {
         hv.scale(penaltyParameter_);
       }
 
       if (HessianApprox_ == 0) {
         // Evaluate constraint
-        evaluateConstraint(u,z,tol);
+        evaluateConstraint(u, z, tol);
         // Apply Augmented Lagrangian Hessian to a vector
         primalMultiplierVector_->set(conValue_->dual());
-        if ( useScaling_ ) {
-          primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+        if (useScaling_) {
+          primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
         }
         else {
           primalMultiplierVector_->scale(penaltyParameter_);
           primalMultiplierVector_->plus(*multiplier_);
         }
-        con_->applyAdjointHessian_12(*dualOptVector_,*primalMultiplierVector_,v,u,z,tol);
+        con_->applyAdjointHessian_12(*dualOptVector_, *primalMultiplierVector_, v, u, z, tol);
         hv.plus(*dualOptVector_);
       }
     }
@@ -255,29 +255,29 @@ public:
     }
   }
 
-  virtual void hessVec_22( Vector<Real> &hv, const Vector<Real> &v,
-                     const Vector<Real> &u,  const Vector<Real> &z, Real &tol ) {
+  virtual void
+  hessVec_22(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &u, const Vector<Real> &z, Real &tol) {
     // Apply objective Hessian to a vector
     if (HessianApprox_ < 2) {
-      con_->applyJacobian_2(*primalConVector_,v,u,z,tol);
-      con_->applyAdjointJacobian_2(hv,primalConVector_->dual(),u,z,tol);
+      con_->applyJacobian_2(*primalConVector_, v, u, z, tol);
+      con_->applyAdjointJacobian_2(hv, primalConVector_->dual(), u, z, tol);
       if (!useScaling_) {
         hv.scale(penaltyParameter_);
       }
 
       if (HessianApprox_ == 0) {
         // Evaluate constraint
-        evaluateConstraint(u,z,tol);
+        evaluateConstraint(u, z, tol);
         // Apply Augmented Lagrangian Hessian to a vector
         primalMultiplierVector_->set(conValue_->dual());
-        if ( useScaling_ ) {
-          primalMultiplierVector_->axpy(static_cast<Real>(1)/penaltyParameter_,*multiplier_);
+        if (useScaling_) {
+          primalMultiplierVector_->axpy(static_cast<Real>(1) / penaltyParameter_, *multiplier_);
         }
         else {
           primalMultiplierVector_->scale(penaltyParameter_);
           primalMultiplierVector_->plus(*multiplier_);
         }
-        con_->applyAdjointHessian_22(*dualOptVector_,*primalMultiplierVector_,v,u,z,tol);
+        con_->applyAdjointHessian_22(*dualOptVector_, *primalMultiplierVector_, v, u, z, tol);
         hv.plus(*dualOptVector_);
       }
     }
@@ -290,14 +290,12 @@ public:
   virtual void getConstraintVec(Vector<Real> &c, const Vector<Real> &u, const Vector<Real> &z) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
     // Evaluate constraint
-    evaluateConstraint(u,z,tol);
+    evaluateConstraint(u, z, tol);
     c.set(*conValue_);
   }
 
   // Return total number of constraint evaluations
-  virtual int getNumberConstraintEvaluations(void) const {
-    return ncval_;
-  }
+  virtual int getNumberConstraintEvaluations(void) const { return ncval_; }
 
   // Reset with upated penalty parameter
   virtual void reset(const Vector<Real> &multiplier, const Real penaltyParameter) {

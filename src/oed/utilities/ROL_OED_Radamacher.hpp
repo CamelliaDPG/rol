@@ -22,7 +22,7 @@ private:
   using TraceSampler<Real>::stopTimer;
 
 public:
-  Radamacher(const Ptr<Vector<Real>> &theta,int size);
+  Radamacher(const Ptr<Vector<Real>> &theta, int size);
 
   void generate(Vector<Real> &g) const;
   void get(Vector<Real> &F, const std::vector<Real> &param);

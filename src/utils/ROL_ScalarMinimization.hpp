@@ -19,19 +19,23 @@
 #include "ROL_ScalarFunction.hpp"
 #include "ROL_ScalarMinimizationStatusTest.hpp"
 
-namespace ROL { 
+namespace ROL {
 
 template<class Real>
 class ScalarMinimization {
 public:
   virtual ~ScalarMinimization() {}
-  void run(Real &fx, Real &x, int &nfval, int &ngrad,
-           ScalarFunction<Real> &f, const Real A, const Real B) const {
+  void run(Real &fx, Real &x, int &nfval, int &ngrad, ScalarFunction<Real> &f, const Real A, const Real B) const {
     ScalarMinimizationStatusTest<Real> test;
-    run(fx,x,nfval,ngrad,f,A,B,test);
+    run(fx, x, nfval, ngrad, f, A, B, test);
   }
-  virtual void run(Real &fx, Real &x, int &nfval, int &ngrad,
-                   ScalarFunction<Real> &f, const Real A, const Real B,
+  virtual void run(Real &fx,
+                   Real &x,
+                   int &nfval,
+                   int &ngrad,
+                   ScalarFunction<Real> &f,
+                   const Real A,
+                   const Real B,
                    ScalarMinimizationStatusTest<Real> &test) const = 0;
 };
 

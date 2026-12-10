@@ -16,20 +16,16 @@
 
 namespace ROL {
 
-  inline std::ofstream openOfstream(std::string filename){
-    std::ofstream outdata;
-    outdata.open(filename);
-    return outdata;
-  }
+inline std::ofstream openOfstream(std::string filename) {
+  std::ofstream outdata;
+  outdata.open(filename);
+  return outdata;
+}
 
-  inline void closeOfstream(std::ofstream &outdata) {
-    outdata.close();
-  }
+inline void closeOfstream(std::ofstream &outdata) { outdata.close(); }
 
-  // A non-owning pointer to std::cout.
-  inline ROL::Ptr<std::ostream> getCout() {
-    return ROL::makePtrFromRef<std::ostream>(std::cout);
-  }
+// A non-owning pointer to std::cout.
+inline ROL::Ptr<std::ostream> getCout() { return ROL::makePtrFromRef<std::ostream>(std::cout); }
 }
 
 #endif // PYROL_STREAM

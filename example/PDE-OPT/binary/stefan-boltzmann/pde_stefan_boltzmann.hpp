@@ -29,7 +29,7 @@
 #include "ROL_Ptr.hpp"
 #include "Teuchos_LAPACK.hpp"
 
-template <class Real>
+template<class Real>
 class BinaryStefanBoltzmannPDE : public PDE<Real> {
 private:
 
@@ -56,20 +56,21 @@ private:
   bool useParam_;
   int nx_, ny_;
   Real dx_, dy_;
-  std::vector<std::multimap<int,int>> ctrlPts_;
+  std::vector<std::multimap<int, int>> ctrlPts_;
   std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> ctrlJac_;
 
 public:
 
   BinaryStefanBoltzmannPDE(Teuchos::ParameterList &parlist) {
-    kappa_ = parlist.sublist("Problem").get("Thermal Conductivity",    16.0);     // Watts/(meter Kelvin)
-    sigma_ = parlist.sublist("Problem").get("Radiation Constant",      1.92e-10); // W/(meter Kelvin^3) in 2D and W/(meter^2 Kelvin^4) in 3D
-    u0_    = parlist.sublist("Problem").get("Surrounding Temperature", 293.0);    // Kelvin
-    zpow_  = parlist.sublist("Problem").get("Control Power",           2500.0);   // Watts
+    kappa_ = parlist.sublist("Problem").get("Thermal Conductivity", 16.0); // Watts/(meter Kelvin)
+    sigma_ = parlist.sublist("Problem").get("Radiation Constant",
+                                            1.92e-10); // W/(meter Kelvin^3) in 2D and W/(meter^2 Kelvin^4) in 3D
+    u0_ = parlist.sublist("Problem").get("Surrounding Temperature", 293.0); // Kelvin
+    zpow_ = parlist.sublist("Problem").get("Control Power", 2500.0); // Watts
     // Finite element fields.
     int basisOrder = parlist.sublist("Problem").get("Order of FE Discretization", 1);
-    int cubDegree  = parlist.sublist("Problem").get("Cubature Degree",            4);
-    probDim_       = parlist.sublist("Problem").get("Problem Dimension",          2);
+    int cubDegree = parlist.sublist("Problem").get("Cubature Degree", 4);
+    probDim_ = parlist.sublist("Problem").get("Problem Dimension", 2);
     if (probDim_ == 2) {
       basisPtr2_ = ROL::makePtr<Intrepid::Basis_HGRAD_C0_FEM<Real, Intrepid::FieldContainer<Real>>>();
       if (basisOrder == 1)
@@ -84,40 +85,42 @@ public:
       else if (basisOrder == 2)
         basisPtr_ = ROL::makePtr<Intrepid::Basis_HGRAD_HEX_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
     }
-    basisPtrs_.clear(); basisPtrs_.push_back(basisPtr_);
-    basisPtrs2_.clear(); basisPtrs2_.push_back(basisPtr2_);
+    basisPtrs_.clear();
+    basisPtrs_.push_back(basisPtr_);
+    basisPtrs2_.clear();
+    basisPtrs2_.push_back(basisPtr2_);
     // Quadrature rules.
-    shards::CellTopology cellType = basisPtr_->getBaseCellTopology();        // get the cell type from any basis
-    Intrepid::DefaultCubatureFactory<Real> cubFactory;                       // create cubature factory
-    cellCub_ = cubFactory.create(cellType, cubDegree);                       // create default cubature
+    shards::CellTopology cellType = basisPtr_->getBaseCellTopology(); // get the cell type from any basis
+    Intrepid::DefaultCubatureFactory<Real> cubFactory; // create cubature factory
+    cellCub_ = cubFactory.create(cellType, cubDegree); // create default cubature
 
     int d = cellType.getDimension();
-    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d-1, 0);
-    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree",2); // set cubature degree, e.g., 2
+    shards::CellTopology bdryCellType = cellType.getCellTopologyData(d - 1, 0);
+    int bdryCubDegree = parlist.sublist("Problem").get("Boundary Cubature Degree", 2); // set cubature degree, e.g., 2
     bdryCub_ = cubFactory.create(bdryCellType, bdryCubDegree);
 
     // Nondimensionalize
     bool nondim = parlist.sublist("Problem").get("Nondimensionalize", true);
     if (nondim) {
-      Real T0 = parlist.sublist("Problem").get("Reference Temperature",1000.0);
-      u0_    /= T0;
-      sigma_ *= std::pow(T0,probDim_)/kappa_;
-      zpow_  /= T0*kappa_;
-      kappa_  = static_cast<Real>(1);
+      Real T0 = parlist.sublist("Problem").get("Reference Temperature", 1000.0);
+      u0_ /= T0;
+      sigma_ *= std::pow(T0, probDim_) / kappa_;
+      zpow_ /= T0 * kappa_;
+      kappa_ = static_cast<Real>(1);
     }
 
     // Parametric Control Information
-    useParam_ = parlist.sublist("Problem").get("Use Parametric Control",   true);
-    nx_       = parlist.sublist("Problem").get("Number X Control Patches", 4);
-    ny_       = parlist.sublist("Problem").get("Number Y Control Patches", 4);
-    dx_       = parlist.sublist("Problem").get("Width X Control Patches",  0.02);
-    dy_       = parlist.sublist("Problem").get("Width Y Control Patches",  0.02);
+    useParam_ = parlist.sublist("Problem").get("Use Parametric Control", true);
+    nx_ = parlist.sublist("Problem").get("Number X Control Patches", 4);
+    ny_ = parlist.sublist("Problem").get("Number Y Control Patches", 4);
+    dx_ = parlist.sublist("Problem").get("Width X Control Patches", 0.02);
+    dy_ = parlist.sublist("Problem").get("Width Y Control Patches", 0.02);
   }
-  
-  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>>             & res,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+
+  void residual(ROL::Ptr<Intrepid::FieldContainer<Real>> &res,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // GET DIMENSIONS
     const int c = fe_vol_->gradN()->dimension(0);
     const int f = fe_vol_->gradN()->dimension(1);
@@ -127,29 +130,23 @@ public:
     res = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
     // EVALUATE STATE ON FE BASIS
     ROL::Ptr<Intrepid::FieldContainer<Real>> valU_eval, gradU_eval, valZ_eval;
-    valU_eval  = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    valU_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     gradU_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p, d);
-    valZ_eval  = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
+    valZ_eval = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
     fe_vol_->evaluateValue(valU_eval, u_coeff);
     fe_vol_->evaluateGradient(gradU_eval, u_coeff);
     // INTEGRATE (kappa * grad(U)) . grad(N)
-    Intrepid::RealSpaceTools<Real>::scale(*gradU_eval,kappa_);
-    Intrepid::FunctionSpaceTools::integrate<Real>(*res,
-                                                  *gradU_eval,
-                                                  *fe_vol_->gradNdetJ(),
-                                                  Intrepid::COMP_CPP, false);
+    Intrepid::RealSpaceTools<Real>::scale(*gradU_eval, kappa_);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*res, *gradU_eval, *fe_vol_->gradNdetJ(), Intrepid::COMP_CPP, false);
     // INTEGRATE zpow * z
     if (useParam_) {
-      applyParametricControl(valZ_eval,z_param);
+      applyParametricControl(valZ_eval, z_param);
     }
     else {
       fe_ctrl_->evaluateValue(valZ_eval, z_coeff);
-      Intrepid::RealSpaceTools<Real>::scale(*valZ_eval,-zpow_);
+      Intrepid::RealSpaceTools<Real>::scale(*valZ_eval, -zpow_);
     }
-    Intrepid::FunctionSpaceTools::integrate<Real>(*res,
-                                                  *valZ_eval,
-                                                  *fe_vol_->NdetJ(),
-                                                  Intrepid::COMP_CPP, true);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*res, *valZ_eval, *fe_vol_->NdetJ(), Intrepid::COMP_CPP, true);
 
     // APPLY STEFAN-BOLTZMANN CONDITIONS
     const int numLocalSideIds = bdryCellLocIds_[0].size();
@@ -159,44 +156,40 @@ public:
       if (numCellsSide) {
         ROL::Ptr<Intrepid::FieldContainer<Real>> u_coeff_bdry, valU_eval_bdry, sb_valU, sbRes;
         valU_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_valU        = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sbRes          = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
+        sb_valU = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+        sbRes = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
         // Get U coefficients on Stefan-Boltzmann boundary
         u_coeff_bdry = getBoundaryCoeff(*u_coeff, 0, j);
         // Evaluate U on FE basis
         fe_bdry_[0][j]->evaluateValue(valU_eval_bdry, u_coeff_bdry);
         // Compute Stefan-Boltzmann residual
-        computeStefanBoltzmann(sb_valU,valU_eval_bdry,j,0);
-        Intrepid::FunctionSpaceTools::integrate<Real>(*sbRes,
-                                                      *sb_valU,
-                                                      *fe_bdry_[0][j]->NdetJ(),
-                                                      Intrepid::COMP_CPP, false);
+        computeStefanBoltzmann(sb_valU, valU_eval_bdry, j, 0);
+        Intrepid::FunctionSpaceTools::integrate<Real>(*sbRes, *sb_valU, *fe_bdry_[0][j]->NdetJ(), Intrepid::COMP_CPP,
+                                                      false);
         // Add Stefan-Boltzmann residual to volume residual
         for (int k = 0; k < numCellsSide; ++k) {
           int cidx = bdryCellLocIds_[0][j][k];
           for (int l = 0; l < f; ++l) {
-            (*res)(cidx,l) += (*sbRes)(k,l);
+            (*res)(cidx, l) += (*sbRes)(k, l);
           }
         }
       }
     }
   }
-  
-  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>>             & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+
+  void Jacobian_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // GET DIMENSIONS
     const int c = fe_vol_->gradN()->dimension(0);
     const int f = fe_vol_->gradN()->dimension(1);
     // INITILAIZE JACOBIAN
     jac = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, f);
     // INTEGRATE (kappa * grad(N)) . grad(N)
-    Intrepid::FunctionSpaceTools::integrate<Real>(*jac,
-                                                  *fe_vol_->gradN(),
-                                                  *fe_vol_->gradNdetJ(),
-                                                  Intrepid::COMP_CPP, false);
-    Intrepid::RealSpaceTools<Real>::scale(*jac,kappa_);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*jac, *fe_vol_->gradN(), *fe_vol_->gradNdetJ(), Intrepid::COMP_CPP,
+                                                  false);
+    Intrepid::RealSpaceTools<Real>::scale(*jac, kappa_);
 
     // APPLY STEFAN-BOLTZMANN CONDITIONS
     int numLocalSideIds = bdryCellLocIds_[0].size();
@@ -206,62 +199,55 @@ public:
       if (numCellsSide) {
         ROL::Ptr<Intrepid::FieldContainer<Real>> u_coeff_bdry, valU_eval_bdry, sb_derivU, sb_derivU_N, sbJac;
         valU_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_derivU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_derivU_N    = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, numCubPerSide);
-        sbJac          = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, f);
+        sb_derivU = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+        sb_derivU_N = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, numCubPerSide);
+        sbJac = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, f);
         // Get U coefficients on Stefan-Boltzmann boundary
         u_coeff_bdry = getBoundaryCoeff(*u_coeff, 0, j);
         // Evaluate U on FE basis
         fe_bdry_[0][j]->evaluateValue(valU_eval_bdry, u_coeff_bdry);
         // Compute Stefan-Boltzmann residual
-        computeStefanBoltzmann(sb_derivU,valU_eval_bdry,j,1);
-        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*sb_derivU_N,
-                                                                    *sb_derivU,
-                                                                    *fe_bdry_[0][j]->N());
-        Intrepid::FunctionSpaceTools::integrate<Real>(*sbJac,
-                                                      *sb_derivU_N,
-                                                      *fe_bdry_[0][j]->NdetJ(),
+        computeStefanBoltzmann(sb_derivU, valU_eval_bdry, j, 1);
+        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*sb_derivU_N, *sb_derivU, *fe_bdry_[0][j]->N());
+        Intrepid::FunctionSpaceTools::integrate<Real>(*sbJac, *sb_derivU_N, *fe_bdry_[0][j]->NdetJ(),
                                                       Intrepid::COMP_CPP, false);
         // Add Stefan-Boltzmann residual to volume residual
         for (int k = 0; k < numCellsSide; ++k) {
           int cidx = bdryCellLocIds_[0][j][k];
           for (int l = 0; l < f; ++l) {
             for (int m = 0; m < f; ++m) {
-              (*jac)(cidx,l,m) += (*sbJac)(k,l,m);
+              (*jac)(cidx, l, m) += (*sbJac)(k, l, m);
             }
           }
         }
       }
     }
   }
-  
-  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>>             & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+
+  void Jacobian_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (!useParam_) {
       // GET DIMENSIONS
-      const int c  = fe_vol_->N()->dimension(0);
+      const int c = fe_vol_->N()->dimension(0);
       const int f1 = fe_vol_->N()->dimension(1);
       const int f2 = fe_ctrl_->N()->dimension(1);
       // INITILAIZE JACOBIAN
       jac = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f1, f2);
       // INTEGRATE control Jacobian
-      Intrepid::FunctionSpaceTools::integrate<Real>(*jac,
-                                                    *fe_vol_->N(),
-                                                    *fe_ctrl_->NdetJ(),
-                                                    Intrepid::COMP_CPP, false);
-      Intrepid::RealSpaceTools<Real>::scale(*jac,-zpow_);
+      Intrepid::FunctionSpaceTools::integrate<Real>(*jac, *fe_vol_->N(), *fe_ctrl_->NdetJ(), Intrepid::COMP_CPP, false);
+      Intrepid::RealSpaceTools<Real>::scale(*jac, -zpow_);
     }
     else {
       throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Jacobian_2): Jacobian is zero.");
     }
   }
 
-  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & jac,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>               & z_param = ROL::nullPtr) {
+  void Jacobian_3(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &jac,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     if (useParam_) {
       // GET DIMENSIONS
       const int c = fe_vol_->gradN()->dimension(0);
@@ -269,11 +255,9 @@ public:
       // ADD CONTROL TERM TO RESIDUAL
       for (int i = 0; i < ny_; ++i) {
         for (int j = 0; j < nx_; ++j) {
-          int ind = j + i*nx_;
+          int ind = j + i * nx_;
           jac[ind] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f);
-          Intrepid::FunctionSpaceTools::integrate<Real>(*jac[ind],
-                                                        *ctrlJac_[ind],
-                                                        *fe_vol_->NdetJ(),
+          Intrepid::FunctionSpaceTools::integrate<Real>(*jac[ind], *ctrlJac_[ind], *fe_vol_->NdetJ(),
                                                         Intrepid::COMP_CPP, false);
         }
       }
@@ -283,11 +267,11 @@ public:
     }
   }
 
-  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>>             & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+  void Hessian_11(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // GET DIMENSIONS
     const int c = fe_vol_->gradN()->dimension(0);
     const int f = fe_vol_->gradN()->dimension(1);
@@ -303,10 +287,10 @@ public:
         ROL::Ptr<Intrepid::FieldContainer<Real>> sb_derivU, sb_derivU_L, sb_derivU_L_N, sbHess;
         valU_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
         valL_eval_bdry = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_derivU      = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_derivU_L    = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
-        sb_derivU_L_N  = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, numCubPerSide);
-        sbHess         = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, f);
+        sb_derivU = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+        sb_derivU_L = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, numCubPerSide);
+        sb_derivU_L_N = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, numCubPerSide);
+        sbHess = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f, f);
         // Get U coefficients on Stefan-Boltzmann boundary
         u_coeff_bdry = getBoundaryCoeff(*u_coeff, 0, j);
         l_coeff_bdry = getBoundaryCoeff(*l_coeff, 0, j);
@@ -314,23 +298,17 @@ public:
         fe_bdry_[0][j]->evaluateValue(valU_eval_bdry, u_coeff_bdry);
         fe_bdry_[0][j]->evaluateValue(valL_eval_bdry, l_coeff_bdry);
         // Compute Stefan-Boltzmann residual
-        computeStefanBoltzmann(sb_derivU,valU_eval_bdry,j,2);
-        Intrepid::FunctionSpaceTools::scalarMultiplyDataData<Real>(*sb_derivU_L,
-                                                                   *sb_derivU,
-                                                                   *valL_eval_bdry);
-        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*sb_derivU_L_N,
-                                                                    *sb_derivU_L,
-                                                                    *fe_bdry_[0][j]->N());
-        Intrepid::FunctionSpaceTools::integrate<Real>(*sbHess,
-                                                      *sb_derivU_L_N,
-                                                      *fe_bdry_[0][j]->NdetJ(),
+        computeStefanBoltzmann(sb_derivU, valU_eval_bdry, j, 2);
+        Intrepid::FunctionSpaceTools::scalarMultiplyDataData<Real>(*sb_derivU_L, *sb_derivU, *valL_eval_bdry);
+        Intrepid::FunctionSpaceTools::scalarMultiplyDataField<Real>(*sb_derivU_L_N, *sb_derivU_L, *fe_bdry_[0][j]->N());
+        Intrepid::FunctionSpaceTools::integrate<Real>(*sbHess, *sb_derivU_L_N, *fe_bdry_[0][j]->NdetJ(),
                                                       Intrepid::COMP_CPP, false);
         // Add Stefan-Boltzmann residual to volume residual
         for (int k = 0; k < numCellsSide; ++k) {
           int cidx = bdryCellLocIds_[0][j][k];
-          for (int l = 0; l < f; ++l) { 
-            for (int m = 0; m < f; ++m) { 
-              (*hess)(cidx,l,m) += (*sbHess)(k,l,m);
+          for (int l = 0; l < f; ++l) {
+            for (int m = 0; m < f; ++m) {
+              (*hess)(cidx, l, m) += (*sbHess)(k, l, m);
             }
           }
         }
@@ -338,81 +316,81 @@ public:
     }
   }
 
-  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>>             & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+  void Hessian_12(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_12): Hessian is zero.");
   }
 
-  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>               & z_param = ROL::nullPtr) {
+  void Hessian_13(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_13): Hessian is zero.");
   }
 
-  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>>             & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+  void Hessian_21(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_21): Hessian is zero.");
   }
 
-  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>>             & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>              & z_param = ROL::nullPtr) {
+  void Hessian_22(ROL::Ptr<Intrepid::FieldContainer<Real>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_22): Hessian is zero.");
   }
 
-  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>               & z_param = ROL::nullPtr) {
+  void Hessian_23(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_23): Hessian is zero.");
   }
 
-  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>               & z_param = ROL::nullPtr) {
+  void Hessian_31(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_31): Hessian is zero.");
   }
 
-  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>  & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>               & z_param = ROL::nullPtr) {
+  void Hessian_32(std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_32): Hessian is zero.");
   }
 
-  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> & hess,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>               & l_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>               & u_coeff,
-                  const ROL::Ptr<const Intrepid::FieldContainer<Real>>               & z_coeff = ROL::nullPtr,
-                  const ROL::Ptr<const std::vector<Real>>                            & z_param = ROL::nullPtr) {
+  void Hessian_33(std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &hess,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &l_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &u_coeff,
+                  const ROL::Ptr<const Intrepid::FieldContainer<Real>> &z_coeff = ROL::nullPtr,
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> (BinaryStefanBoltzmannPDE::Hessian_33): Hessian is zero.");
   }
 
-  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
+  void RieszMap_1(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) {
     // GET DIMENSIONS
     int c = fe_vol_->N()->dimension(0);
     int f = fe_vol_->N()->dimension(1);
     // INITIALIZE RIESZ
     riesz = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, f);
     *riesz = *fe_vol_->stiffMat();
-    Intrepid::RealSpaceTools<Real>::add(*riesz,*(fe_vol_->massMat()));
+    Intrepid::RealSpaceTools<Real>::add(*riesz, *(fe_vol_->massMat()));
   }
 
-  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> & riesz) {
+  void RieszMap_2(ROL::Ptr<Intrepid::FieldContainer<Real>> &riesz) {
     // GET DIMENSIONS
     int c = fe_vol_->N()->dimension(0);
     int f = fe_ctrl_->N()->dimension(1);
@@ -420,36 +398,35 @@ public:
     riesz = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, f, f);
     *riesz = *fe_ctrl_->massMat();
   }
- 
-  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields(void) {
-    return basisPtrs_;
-  }
- 
+
+  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields(void) { return basisPtrs_; }
+
   std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> getFields2(void) {
-    if (useParam_) return basisPtrs_;
+    if (useParam_)
+      return basisPtrs_;
     return basisPtrs2_;
   }
 
   void setCellNodes(const ROL::Ptr<Intrepid::FieldContainer<Real>> &volCellNodes,
-                    const std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &bdryCellNodes, 
-                    const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds ) {
-    volCellNodes_   = volCellNodes;
-    bdryCellNodes_  = bdryCellNodes;
+                    const std::vector<std::vector<ROL::Ptr<Intrepid::FieldContainer<Real>>>> &bdryCellNodes,
+                    const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds) {
+    volCellNodes_ = volCellNodes;
+    bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
     // Finite element definition
-    fe_vol_  = ROL::makePtr<FE<Real>>(volCellNodes_,basisPtr_,cellCub_);
+    fe_vol_ = ROL::makePtr<FE<Real>>(volCellNodes_, basisPtr_, cellCub_);
     //fe_ctrl_ = ROL::makePtr<FE<Real>>(volCellNodes_,basisPtr2_,cellCub_,false);
     // Set local boundary DOFs
     fidx_ = fe_vol_->getBoundaryDofs();
     // Construct boundary FEs
     const int numSidesets = bdryCellNodes.size();
     fe_bdry_.resize(numSidesets);
-    for(int i = 0; i < numSidesets; ++i) {
+    for (int i = 0; i < numSidesets; ++i) {
       int numLocSides = bdryCellNodes[i].size();
       fe_bdry_[i].resize(numLocSides);
       for (int j = 0; j < numLocSides; ++j) {
         if (bdryCellNodes_[i][j] != ROL::nullPtr) {
-          fe_bdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes_[i][j],basisPtr_,bdryCub_,j);
+          fe_bdry_[i][j] = ROL::makePtr<FE<Real>>(bdryCellNodes_[i][j], basisPtr_, bdryCub_, j);
         }
       }
     }
@@ -458,27 +435,29 @@ public:
       const int c = fe_vol_->N()->dimension(0);
       const int p = fe_vol_->N()->dimension(2);
       std::vector<Real> x(probDim_);
-      ctrlPts_.clear(); ctrlPts_.resize(nx_*ny_);
-      ctrlJac_.clear(); ctrlJac_.resize(nx_*ny_);
-      for (int i = 0; i < nx_*ny_; ++i) {
+      ctrlPts_.clear();
+      ctrlPts_.resize(nx_ * ny_);
+      ctrlJac_.clear();
+      ctrlJac_.resize(nx_ * ny_);
+      for (int i = 0; i < nx_ * ny_; ++i) {
         ctrlPts_[i].clear();
-        ctrlJac_[i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c,p);
+        ctrlJac_[i] = ROL::makePtr<Intrepid::FieldContainer<Real>>(c, p);
         ctrlJac_[i]->initialize();
       }
       for (int i = 0; i < c; ++i) {
         for (int j = 0; j < p; ++j) {
           for (int k = 0; k < probDim_; ++k) {
-            x[k] = (*fe_vol_->cubPts())(i,j,k);
+            x[k] = (*fe_vol_->cubPts())(i, j, k);
           }
           bool found = false;
           for (int l = 0; l < ny_ && !found; ++l) {
-            Real cy = static_cast<Real>(0.5)*static_cast<Real>(2*l+1)/static_cast<Real>(ny_);
-            if (std::abs(x[1]-cy)<=dy_) {
+            Real cy = static_cast<Real>(0.5) * static_cast<Real>(2 * l + 1) / static_cast<Real>(ny_);
+            if (std::abs(x[1] - cy) <= dy_) {
               for (int m = 0; m < nx_ && !found; ++m) {
-                Real cx = static_cast<Real>(0.5)*static_cast<Real>(2*m+1)/static_cast<Real>(nx_);
-                if (std::abs(x[0]-cx)<=dx_) {
-                  ctrlPts_[m+l*nx_].insert({i,j});
-                  (*ctrlJac_[m+l*nx_])(i,j) = -zpow_;
+                Real cx = static_cast<Real>(0.5) * static_cast<Real>(2 * m + 1) / static_cast<Real>(nx_);
+                if (std::abs(x[0] - cx) <= dx_) {
+                  ctrlPts_[m + l * nx_].insert({i, j});
+                  (*ctrlJac_[m + l * nx_])(i, j) = -zpow_;
                   found = true;
                 }
               }
@@ -489,32 +468,24 @@ public:
     }
   }
 
-  const ROL::Ptr<FE<Real>> getVolFE(void) const {
-    return fe_vol_;
-  }
+  const ROL::Ptr<FE<Real>> getVolFE(void) const { return fe_vol_; }
 
-  const ROL::Ptr<FE<Real>> getControlFE(void) const {
-    return fe_ctrl_;
-  }
+  const ROL::Ptr<FE<Real>> getControlFE(void) const { return fe_ctrl_; }
 
-  const std::vector<ROL::Ptr<FE<Real>>> getBdryFE(void) const {
-    return fe_bdry_[0];
-  }
+  const std::vector<ROL::Ptr<FE<Real>>> getBdryFE(void) const { return fe_bdry_[0]; }
 
-  const std::vector<std::vector<int>> getBdryCellLocIds(void) const {
-    return bdryCellLocIds_[0];
-  }
- 
+  const std::vector<std::vector<int>> getBdryCellLocIds(void) const { return bdryCellLocIds_[0]; }
+
 private:
 
   Real evaluateStefanBoltzmann(Real u, int locSideId, int deriv = 0) const {
-    if ( deriv == 1 ) {
-      return sigma_*static_cast<Real>(probDim_+1)*std::pow(u,probDim_);
+    if (deriv == 1) {
+      return sigma_ * static_cast<Real>(probDim_ + 1) * std::pow(u, probDim_);
     }
-    if ( deriv == 2 ) {
-      return sigma_*static_cast<Real>(probDim_+1)*static_cast<Real>(probDim_)*std::pow(u,probDim_-1);
+    if (deriv == 2) {
+      return sigma_ * static_cast<Real>(probDim_ + 1) * static_cast<Real>(probDim_) * std::pow(u, probDim_ - 1);
     }
-    return sigma_*(std::pow(std::abs(u),probDim_)*u-std::pow(u0_,probDim_+1));
+    return sigma_ * (std::pow(std::abs(u), probDim_) * u - std::pow(u0_, probDim_ + 1));
   }
 
   /***************************************************************************/
@@ -528,19 +499,19 @@ private:
     const int p = u->dimension(1);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        (*sb)(i,j) = evaluateStefanBoltzmann((*u)(i,j),locSideId,deriv);
+        (*sb)(i, j) = evaluateStefanBoltzmann((*u)(i, j), locSideId, deriv);
       }
     }
   }
 
   void applyParametricControl(ROL::Ptr<Intrepid::FieldContainer<Real>> &Bz,
-                              const ROL::Ptr<const std::vector<Real>>  &z) const {
+                              const ROL::Ptr<const std::vector<Real>> &z) const {
     Bz->initialize();
     for (int i = 0; i < ny_; ++i) {
       for (int j = 0; j < nx_; ++j) {
-        int ind = j + i*nx_;
+        int ind = j + i * nx_;
         for (auto it = ctrlPts_[ind].begin(); it != ctrlPts_[ind].end(); ++it) {
-          (*Bz)(it->first,it->second) = -zpow_*(*z)[ind];
+          (*Bz)(it->first, it->second) = -zpow_ * (*z)[ind];
         }
       }
     }
@@ -549,15 +520,13 @@ private:
   /***************************************************************************/
   /************** EXTRACT COEFFICIENTS ON BOUNDARY ***************************/
   /***************************************************************************/
-  ROL::Ptr<Intrepid::FieldContainer<Real>> getBoundaryCoeff(
-      const Intrepid::FieldContainer<Real> & cell_coeff,
-      int sideSet, int cell) const {
+  ROL::Ptr<Intrepid::FieldContainer<Real>>
+  getBoundaryCoeff(const Intrepid::FieldContainer<Real> &cell_coeff, int sideSet, int cell) const {
     std::vector<int> bdryCellLocId = bdryCellLocIds_[sideSet][cell];
     const int numCellsSide = bdryCellLocId.size();
     const int f = basisPtr_->getCardinality();
-    
-    ROL::Ptr<Intrepid::FieldContainer<Real > > bdry_coeff = 
-      ROL::makePtr<Intrepid::FieldContainer<Real >>(numCellsSide, f);
+
+    ROL::Ptr<Intrepid::FieldContainer<Real>> bdry_coeff = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCellsSide, f);
     for (int i = 0; i < numCellsSide; ++i) {
       for (int j = 0; j < f; ++j) {
         (*bdry_coeff)(i, j) = cell_coeff(bdryCellLocId[i], j);

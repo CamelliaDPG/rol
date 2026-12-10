@@ -23,29 +23,26 @@
     ---
 */
 
-
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class TpetraIntegerTransformation : public IntegerTransformation<Real> {
 private:
   Ptr<Tpetra::MultiVector<>> getData(Vector<Real> &x) const {
-    return dynamic_cast<TpetraMultiVector<Real>&>(x).getVector();
+    return dynamic_cast<TpetraMultiVector<Real> &>(x).getVector();
   }
 
- using IntegerTransformation<Real>::map_; 
+  using IntegerTransformation<Real>::map_;
 
 public:
-  TpetraIntegerTransformation(void)
-    : IntegerTransformation<Real>() {}
+  TpetraIntegerTransformation(void) : IntegerTransformation<Real>() {}
 
-  TpetraIntegerTransformation(const TpetraIntegerTransformation &T)
-    : IntegerTransformation<Real>(T) {}
+  TpetraIntegerTransformation(const TpetraIntegerTransformation &T) : IntegerTransformation<Real>(T) {}
 
   void fixValues(Vector<Real> &c, bool zero = false) const {
     Teuchos::ArrayView<Real> cview = (getData(c)->getDataNonConst(0))();
-    for (auto it=map_.begin(); it!=map_.end(); ++it) {
+    for (auto it = map_.begin(); it != map_.end(); ++it) {
       cview[it->first] = (zero ? static_cast<Real>(0) : it->second);
     }
   }

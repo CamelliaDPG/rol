@@ -32,14 +32,13 @@ int main(int argc, char *argv[]) {
 
   /*** Initialize communicator. ***/
   ROL::GlobalMPISession mpiSession(&argc, &argv);
-  ROL::Ptr<const Teuchos::Comm<int> > comm
-    = Tpetra::getDefaultComm();
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
   const int myRank = comm->getRank();
-  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr( std::cout, (argc > 1) && (myRank==0) );
+  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr(std::cout, (argc > 1) && (myRank == 0));
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -51,25 +50,25 @@ int main(int argc, char *argv[]) {
     /*************************************************************************/
     /***************** BUILD OPTIMIZATION PROBLEM ****************************/
     /*************************************************************************/
-    bool useQP = parlist->sublist("Problem").get("Use Quadratic Program",false);
+    bool useQP = parlist->sublist("Problem").get("Use Quadratic Program", false);
     ROL::Ptr<ROL::PEBBL::IntegerProblemFactory<RealT>> factory;
     ROL::Ptr<ROL::PEBBL::BranchHelper<RealT>> bHelper;
     if (!useQP) {
-      RealT intTol = parlist->sublist("Problem").get("Integrality Tolerance",1e-6);
-      int method = parlist->sublist("Problem").get("Branching Method",0);
-      factory = ROL::makePtr<BinaryAdvDiffFactory<RealT>>(*parlist,comm,outStream);
-      bHelper = ROL::makePtr<AdvDiffBranchHelper<RealT>>(intTol,method);
+      RealT intTol = parlist->sublist("Problem").get("Integrality Tolerance", 1e-6);
+      int method = parlist->sublist("Problem").get("Branching Method", 0);
+      factory = ROL::makePtr<BinaryAdvDiffFactory<RealT>>(*parlist, comm, outStream);
+      bHelper = ROL::makePtr<AdvDiffBranchHelper<RealT>>(intTol, method);
     }
     else {
-      factory = ROL::makePtr<BinaryAdvDiffQPFactory<RealT>>(*parlist,comm,outStream);
-      bHelper = ROL::makePtr<ROL::PEBBL::TeuchosBranchHelper<int,RealT>>();
+      factory = ROL::makePtr<BinaryAdvDiffQPFactory<RealT>>(*parlist, comm, outStream);
+      bHelper = ROL::makePtr<ROL::PEBBL::TeuchosBranchHelper<int, RealT>>();
     }
 
     /*************************************************************************/
     /***************** SOLVE OPTIMIZATION PROBLEM ****************************/
     /*************************************************************************/
-    ROL::PEBBL::BranchAndBound<RealT> pebbl(factory,parlist,bHelper,3,outStream);
-    pebbl.solve(argc,argv,*outStream);
+    ROL::PEBBL::BranchAndBound<RealT> pebbl(factory, parlist, bHelper, 3, outStream);
+    pebbl.solve(argc, argv, *outStream);
 
     //*outStream << "OPTIMAL CONTROLS" << std::endl;
     //for (int i=0; i<controlDim; ++i) {
@@ -77,7 +76,7 @@ int main(int argc, char *argv[]) {
     //}
     //*outStream << std::endl;
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

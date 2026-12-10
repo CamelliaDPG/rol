@@ -18,51 +18,45 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class BlockOperator2Determinant : public LinearOperator<Real> {
 
-  typedef Vector<Real>         V;
+  typedef Vector<Real> V;
   typedef LinearOperator<Real> OP;
- 
+
 private:
 
   ROL::Ptr<OP> A_, B_, C_, D_;
-  ROL::Ptr<V> scratch_;  
+  ROL::Ptr<V> scratch_;
 
 public:
 
-  BlockOperator2Determinant( ROL::Ptr<OP> &A, 
-                             ROL::Ptr<OP> &B, 
-                             ROL::Ptr<OP> &C, 
-                             ROL::Ptr<OP> &D,
-                             ROL::Ptr<V>  &scratch ) : 
-    A_(A), B_(B), C_(C), D_(D), scratch_(scratch) {}
+  BlockOperator2Determinant(ROL::Ptr<OP> &A, ROL::Ptr<OP> &B, ROL::Ptr<OP> &C, ROL::Ptr<OP> &D, ROL::Ptr<V> &scratch)
+      : A_(A), B_(B), C_(C), D_(D), scratch_(scratch) {}
 
-
-  virtual void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {
-    A_->update(x,flag,true);
-    B_->update(x,flag,true);
-    C_->update(x,flag,true);
-    D_->update(x,flag,true);
+  virtual void update(const Vector<Real> &x, bool flag = true, int iter = -1) {
+    A_->update(x, flag, true);
+    B_->update(x, flag, true);
+    C_->update(x, flag, true);
+    D_->update(x, flag, true);
   }
 
   // Apply the determinant \f$(A-BD^{-1}B)\f$
-  virtual void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const { 
-    B_->apply(*scratch_,v,tol);
-    D_->applyInverse(Hv,*scratch_,tol);
-    C_->apply(*scratch_,Hv,tol);
-    A_->apply(Hv,v,tol);
-    Hv.axpy(-1.0,*scratch_);  
+  virtual void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
+    B_->apply(*scratch_, v, tol);
+    D_->applyInverse(Hv, *scratch_, tol);
+    C_->apply(*scratch_, Hv, tol);
+    A_->apply(Hv, v, tol);
+    Hv.axpy(-1.0, *scratch_);
   }
 
-  virtual void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+  virtual void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
 
-    ROL_TEST_FOR_EXCEPTION( true , std::logic_error, 
-                                ">>> ERROR (ROL_BlockOperator2Determinant, applyInverse): "
-                                "Not implemented."); 
+    ROL_TEST_FOR_EXCEPTION(true, std::logic_error,
+                           ">>> ERROR (ROL_BlockOperator2Determinant, applyInverse): "
+                           "Not implemented.");
   }
 
 }; // class BlockOperator2Determinant

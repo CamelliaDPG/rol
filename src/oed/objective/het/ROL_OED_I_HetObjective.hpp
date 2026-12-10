@@ -17,34 +17,34 @@ namespace OED {
 namespace Het {
 
 template<typename Real>
-class I_Objective : public ObjectiveBase<Real,std::vector<Real>> {
+class I_Objective : public ObjectiveBase<Real, std::vector<Real>> {
 private:
   Ptr<Vector<Real>> dp_;
 
-  using ObjectiveBase<Real,std::vector<Real>>::setConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::setObjective;
-  using ObjectiveBase<Real,std::vector<Real>>::setStorage;
-  using ObjectiveBase<Real,std::vector<Real>>::initialize;
-  using ObjectiveBase<Real,std::vector<Real>>::getConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::getObjective;
-  using ObjectiveBase<Real,std::vector<Real>>::getState;
-  using ObjectiveBase<Real,std::vector<Real>>::getAdjoint;
-  using ObjectiveBase<Real,std::vector<Real>>::getStateSens;
-  using ObjectiveBase<Real,std::vector<Real>>::getAdjointSens;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_equation;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_adjoint_equation;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_sensitivity;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_adjoint_sensitivity;
+  using ObjectiveBase<Real, std::vector<Real>>::setConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::setObjective;
+  using ObjectiveBase<Real, std::vector<Real>>::setStorage;
+  using ObjectiveBase<Real, std::vector<Real>>::initialize;
+  using ObjectiveBase<Real, std::vector<Real>>::getConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::getObjective;
+  using ObjectiveBase<Real, std::vector<Real>>::getState;
+  using ObjectiveBase<Real, std::vector<Real>>::getAdjoint;
+  using ObjectiveBase<Real, std::vector<Real>>::getStateSens;
+  using ObjectiveBase<Real, std::vector<Real>>::getAdjointSens;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_equation;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_adjoint_equation;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_sensitivity;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_adjoint_sensitivity;
 
 public:
-  I_Objective( const Ptr<BilinearConstraint<Real>>   &con,
-               const Ptr<QuadraticObjective<Real>> &obj,
-               const Ptr<Vector<Real>>        &state,
-               bool storage = true);
+  I_Objective(const Ptr<BilinearConstraint<Real>> &con,
+              const Ptr<QuadraticObjective<Real>> &obj,
+              const Ptr<Vector<Real>> &state,
+              bool storage = true);
 
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
 };
 
 } // END Het Namespace

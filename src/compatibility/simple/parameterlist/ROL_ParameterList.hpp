@@ -24,72 +24,63 @@
 namespace ROL {
 
 #if __cplusplus >= 201703L
-template<class...B>
+template<class... B>
 inline constexpr bool disjunction_v = std::disjunction<B...>::value;
 #else
-template<class...> struct disjunction : std::false_type { };
-template<class B1> struct disjunction<B1> : B1 { };
+template<class...>
+struct disjunction : std::false_type {};
+template<class B1>
+struct disjunction<B1> : B1 {};
 template<class B1, class... Bn>
-struct disjunction<B1, Bn...>
-    : std::conditional_t<bool(B1::value), B1, disjunction<Bn...>>  {};
-template<class...B>
+struct disjunction<B1, Bn...> : std::conditional_t<bool(B1::value), B1, disjunction<Bn...>> {};
+template<class... B>
 constexpr bool disjunction_v = disjunction<B...>::value;
 #endif
 
 namespace detail {
 
 template<typename value_type>
-std::ostream& operator << ( std::ostream& os, const std::vector<value_type>& v ) {
+std::ostream &operator<<(std::ostream &os, const std::vector<value_type> &v) {
   os << "[ ";
-  for( std::size_t k=0; k<v.size()-1; ++k ) os << v[k] << ", ";
+  for (std::size_t k = 0; k < v.size() - 1; ++k)
+    os << v[k] << ", ";
   os << v.back() << " ]" << std::endl;
   return os;
 }
-
 
 template<typename ValueType>
 class PList {
 public:
 
-  using key_type   = std::string;
+  using key_type = std::string;
   using value_type = ValueType;
 
-  inline void set( key_type   key,
-                   value_type value ) {
-    values_[key] = value;
-  }
+  inline void set(key_type key, value_type value) { values_[key] = value; }
 
-  inline value_type get( key_type   key,
-                         value_type value ) {
-    if( values_.find(key) == values_.end() ) values_[key] = value;
+  inline value_type get(key_type key, value_type value) {
+    if (values_.find(key) == values_.end())
+      values_[key] = value;
     return values_.at(key);
   }
 
-  inline value_type get( key_type key ) const {
-    return values_.at(key);
-  }
+  inline value_type get(key_type key) const { return values_.at(key); }
 
   virtual int get_level() const = 0;
 
-  friend std::ostream& operator << ( std::ostream& os,
-                                     const PList& plist ) {
-    for( auto it=plist.values_.begin();
-              it != plist.values_.end(); ++it )
-      os << std::string(2*(plist.get_level()),' ') <<
-            it->first << " : " << it->second << std::endl;
+  friend std::ostream &operator<<(std::ostream &os, const PList &plist) {
+    for (auto it = plist.values_.begin(); it != plist.values_.end(); ++it)
+      os << std::string(2 * (plist.get_level()), ' ') << it->first << " : " << it->second << std::endl;
     return os;
   }
 
-  const std::map<key_type,value_type>& get_values() const { return values_; }
+  const std::map<key_type, value_type> &get_values() const { return values_; }
 
 private:
-  std::map<key_type,value_type> values_;
+  std::map<key_type, value_type> values_;
 
 }; // class detail::PList
 
-
-
-template<typename...ValueTypes>
+template<typename... ValueTypes>
 class ParameterList : public PList<ValueTypes>... {
 public:
 
@@ -97,56 +88,44 @@ public:
 
   // True if type can be converted to any of the ParameterList value types
   template<typename value_type>
-  static constexpr bool is_valid_type_v = disjunction_v<std::is_convertible<value_type,ValueTypes>...>;
+  static constexpr bool is_valid_type_v = disjunction_v<std::is_convertible<value_type, ValueTypes>...>;
 
-  ParameterList( int level = 0 ) : level_(level) {}
-
-  template<typename value_type>
-  inline void set( key_type   key,
-                   value_type value ) {
-    static_assert( is_valid_type_v<value_type>, "" );
-    static_cast<PList<value_type>&>(*this).set( key, value );
-  }
-
-  inline void set( key_type    key,
-                   const char* value ) {
-    set(key,key_type(value));
-  }
-
-  inline std::string get( key_type    key,
-                          const char* value ) {
-    return get(key,std::string(value));
-  }
+  ParameterList(int level = 0) : level_(level) {}
 
   template<typename value_type>
-  inline
-  std::enable_if_t<is_valid_type_v<value_type>,value_type>
-  get( key_type key ) const {
+  inline void set(key_type key, value_type value) {
+    static_assert(is_valid_type_v<value_type>, "");
+    static_cast<PList<value_type> &>(*this).set(key, value);
+  }
+
+  inline void set(key_type key, const char *value) { set(key, key_type(value)); }
+
+  inline std::string get(key_type key, const char *value) { return get(key, std::string(value)); }
+
+  template<typename value_type>
+  inline std::enable_if_t<is_valid_type_v<value_type>, value_type> get(key_type key) const {
     //static_assert( is_valid_type_v<value_type>, "" );
     return PList<value_type>::get(key);
   }
 
   template<typename value_type>
-  inline value_type get( key_type key, value_type value ) {
+  inline value_type get(key_type key, value_type value) {
     //static_assert( is_valid_type_v<value_type>, "" );
-    return PList<value_type>::get(key,value);
+    return PList<value_type>::get(key, value);
   }
-
 
 private:
   int level_ = 0;
 
 }; // class detail::ParameterList
 
-template<typename...ValueTypes>
-inline void display( std::ostream& os,
-                     const ParameterList<ValueTypes...>& parlist ) {
+template<typename... ValueTypes>
+inline void display(std::ostream &os, const ParameterList<ValueTypes...> &parlist) {
   using expander = int[];
-  (void)expander{0, (void( os << static_cast<const PList<ValueTypes>&>(parlist) ),0) ... };
+  (void)expander{0, (void(os << static_cast<const PList<ValueTypes> &>(parlist)), 0)...};
 }
 
 } // namespace detail
-
 
 class ParameterList : public detail::ParameterList<bool,
                                                    int,
@@ -166,22 +145,24 @@ public:
     std::size_t index_;
 
   public:
-    ConstIterator(const std::vector<std::string>& keys, std::size_t index)
-      : keys_(keys), index_(index) {}
+    ConstIterator(const std::vector<std::string> &keys, std::size_t index) : keys_(keys), index_(index) {}
 
-    ConstIterator& operator++() { ++index_; return *this; }
-    bool operator!=(const ConstIterator& other) const { return index_ != other.index_; }
-    bool operator==(const ConstIterator& other) const { return index_ == other.index_; }
+    ConstIterator &operator++() {
+      ++index_;
+      return *this;
+    }
+    bool operator!=(const ConstIterator &other) const { return index_ != other.index_; }
+    bool operator==(const ConstIterator &other) const { return index_ == other.index_; }
     std::size_t getIndex() const { return index_; }
   };
 
-  ParameterList( int level = 0 ) : level_(level) {}
+  ParameterList(int level = 0) : level_(level) {}
 
   // Constructor with name (for Teuchos compatibility) - name is ignored in simple implementation
-  ParameterList( const std::string& name, int level = 0 ) : level_(level) {}
+  ParameterList(const std::string &name, int level = 0) : level_(level) {}
 
   // Deep copy constructor
-  ParameterList( const ParameterList& other ) : level_(other.level_) {
+  ParameterList(const ParameterList &other) : level_(other.level_) {
     // Copy all parameter values from each base class
     copyValues<bool>(other);
     copyValues<int>(other);
@@ -192,7 +173,7 @@ public:
     copyValues<std::vector<std::string>>(other);
 
     // Deep copy all sublists
-    for (const auto& sublist_pair : other.sublists_) {
+    for (const auto &sublist_pair : other.sublists_) {
       sublists_[sublist_pair.first] = std::make_shared<ParameterList>(*sublist_pair.second);
     }
   }
@@ -200,34 +181,29 @@ public:
   //ParameterList& sublist( key_type key,
   //                        bool     mustAlreadyExist=false );
 
-  ParameterList& sublist( std::string key, 
-                          bool                    mustAlreadyExist=false ) {
-    if( !mustAlreadyExist ) 
-      if( !sublists_.count(key) ) 
-        sublists_[key] = std::make_unique<ParameterList>(1+get_level());
-    
+  ParameterList &sublist(std::string key, bool mustAlreadyExist = false) {
+    if (!mustAlreadyExist)
+      if (!sublists_.count(key))
+        sublists_[key] = std::make_unique<ParameterList>(1 + get_level());
+
     return *(sublists_.at(key));
   }
-//  template<typename value_type>
-//  inline value_type get( key_type key ) {
-//    static_assert( is_valid_type_v<value_type>, "" );
-//    return PList<value_type>::get( key );
-//  }
-//
-//  template<typename value_type>
-//  inline value_type get( key_type key, value_type default_value ) {
-//    static_assert( is_valid_type_v<value_type>, "" );
-//    return PList<value_type>::get( key,default_value );
-//  }
+  //  template<typename value_type>
+  //  inline value_type get( key_type key ) {
+  //    static_assert( is_valid_type_v<value_type>, "" );
+  //    return PList<value_type>::get( key );
+  //  }
+  //
+  //  template<typename value_type>
+  //  inline value_type get( key_type key, value_type default_value ) {
+  //    static_assert( is_valid_type_v<value_type>, "" );
+  //    return PList<value_type>::get( key,default_value );
+  //  }
 
-  inline bool isSublist( key_type key ) {
-    return sublists_.find(key) != sublists_.end();
-  }
+  inline bool isSublist(key_type key) { return sublists_.find(key) != sublists_.end(); }
 
   // Iterator methods for ParameterListConverters compatibility
-  ConstIterator begin() const {
-    return ConstIterator(getAllKeys(), 0);
-  }
+  ConstIterator begin() const { return ConstIterator(getAllKeys(), 0); }
 
   ConstIterator end() const {
     std::vector<std::string> keys = getAllKeys();
@@ -235,37 +211,30 @@ public:
   }
 
   // Get parameter name from iterator
-  std::string name(const ConstIterator& it) const {
+  std::string name(const ConstIterator &it) const {
     std::vector<std::string> keys = getAllKeys();
     return keys[it.getIndex()];
   }
 
   // Type checking methods
   template<typename T>
-  bool isType(const std::string& key) const {
+  bool isType(const std::string &key) const {
     return hasKey<T>(key);
   }
 
   // Check if parameter exists (any supported type)
-  bool isParameter(const std::string& key) const {
-    return hasKey<bool>(key) ||
-           hasKey<int>(key) ||
-           hasKey<double>(key) ||
-           hasKey<std::string>(key) ||
-           hasKey<std::vector<int>>(key) ||
-           hasKey<std::vector<double>>(key) ||
-           hasKey<std::vector<std::string>>(key);
+  bool isParameter(const std::string &key) const {
+    return hasKey<bool>(key) || hasKey<int>(key) || hasKey<double>(key) || hasKey<std::string>(key) ||
+           hasKey<std::vector<int>>(key) || hasKey<std::vector<double>>(key) || hasKey<std::vector<std::string>>(key);
   }
 
   int get_level() const override { return level_; }
 
-  friend std::ostream& operator << ( std::ostream&  os,
-                                     const ParameterList& parlist ) {
-    detail::display( os , parlist );
+  friend std::ostream &operator<<(std::ostream &os, const ParameterList &parlist) {
+    detail::display(os, parlist);
     os << std::endl;
-    for( auto it=parlist.sublists_.begin(); it != parlist.sublists_.end(); ++it )
-      os << std::string(2*parlist.get_level(),' ') <<
-           it->first << ":\n" << *(it->second);
+    for (auto it = parlist.sublists_.begin(); it != parlist.sublists_.end(); ++it)
+      os << std::string(2 * parlist.get_level(), ' ') << it->first << ":\n" << *(it->second);
     return os;
   }
 
@@ -286,37 +255,37 @@ private:
 
   // Helper template to collect keys for specific type
   template<typename T>
-  void collectKeys(std::vector<std::string>& keys) const {
-    const auto& values = static_cast<const detail::PList<T>&>(*this).get_values();
-    for (const auto& pair : values) {
+  void collectKeys(std::vector<std::string> &keys) const {
+    const auto &values = static_cast<const detail::PList<T> &>(*this).get_values();
+    for (const auto &pair : values) {
       keys.push_back(pair.first);
     }
   }
 
   // Helper template to check if key exists for specific type
   template<typename T>
-  bool hasKey(const std::string& key) const {
-    const auto& values = static_cast<const detail::PList<T>&>(*this).get_values();
+  bool hasKey(const std::string &key) const {
+    const auto &values = static_cast<const detail::PList<T> &>(*this).get_values();
     return values.find(key) != values.end();
   }
 
   // Helper template to copy values for specific type from another ParameterList
   template<typename T>
-  void copyValues(const ParameterList& other) {
-    const auto& other_values = static_cast<const detail::PList<T>&>(other).get_values();
-    for (const auto& pair : other_values) {
-      static_cast<detail::PList<T>&>(*this).set(pair.first, pair.second);
+  void copyValues(const ParameterList &other) {
+    const auto &other_values = static_cast<const detail::PList<T> &>(other).get_values();
+    for (const auto &pair : other_values) {
+      static_cast<detail::PList<T> &>(*this).set(pair.first, pair.second);
     }
   }
 
-  std::map<key_type,std::shared_ptr<ParameterList>> sublists_;
+  std::map<key_type, std::shared_ptr<ParameterList>> sublists_;
   int level_ = 0;
 
 }; // ParameterList
 
 // Array parsing utilities similar to Teuchos::getArrayFromStringParameter
 template<typename value_type>
-std::vector<value_type> fromStringToArray(const std::string& arrayStr) {
+std::vector<value_type> fromStringToArray(const std::string &arrayStr) {
   std::vector<value_type> result;
 
   // Remove braces and spaces
@@ -342,9 +311,11 @@ std::vector<value_type> fromStringToArray(const std::string& arrayStr) {
       if (!token.empty()) {
         if constexpr (std::is_same_v<value_type, int>) {
           result.push_back(std::stoi(token));
-        } else if constexpr (std::is_same_v<value_type, double>) {
+        }
+        else if constexpr (std::is_same_v<value_type, double>) {
           result.push_back(std::stod(token));
-        } else if constexpr (std::is_same_v<value_type, std::string>) {
+        }
+        else if constexpr (std::is_same_v<value_type, std::string>) {
           result.push_back(token);
         }
       }
@@ -355,48 +326,47 @@ std::vector<value_type> fromStringToArray(const std::string& arrayStr) {
 }
 
 template<typename value_type>
-std::vector<value_type> getArrayFromStringParameter(const ParameterList& parlist, const std::string& key) {
+std::vector<value_type> getArrayFromStringParameter(const ParameterList &parlist, const std::string &key) {
   // First try to get as vector directly
   try {
     return parlist.get<std::vector<value_type>>(key);
-  } catch (...) {
+  }
+  catch (...) {
     // If that fails, try to get as string and parse it
     try {
       std::string arrayStr = parlist.get<std::string>(key);
       return fromStringToArray<value_type>(arrayStr);
-    } catch (...) {
+    }
+    catch (...) {
       throw std::runtime_error("Parameter '" + key + "' not found or not convertible to array");
     }
   }
 }
 
-
-std::ostream& operator << ( std::ostream& os, const ParameterList& parlist );
+std::ostream &operator<<(std::ostream &os, const ParameterList &parlist);
 
 // Forward declaration for XML reader
 class XMLParameterListReader;
 
 /// \brief Create ParameterList from XML file using pugixml
-ROL::Ptr<ParameterList> getParametersFromXmlFile(const std::string& filename);
+ROL::Ptr<ParameterList> getParametersFromXmlFile(const std::string &filename);
 
 /// \brief Write ParameterList to XML file using pugixml
-void writeParameterListToXmlFile(const ParameterList& params, const std::string& filename);
-
-
+void writeParameterListToXmlFile(const ParameterList &params, const std::string &filename);
 
 } // namespace ROL
 
 #include "ROL_XMLReader.hpp"
 
-namespace ROL{
+namespace ROL {
 // Global function for compatibility
-inline ROL::Ptr<ParameterList> getParametersFromXmlFile(const std::string& filename) {
-    return XMLReader::readParametersFromFile(filename);
+inline ROL::Ptr<ParameterList> getParametersFromXmlFile(const std::string &filename) {
+  return XMLReader::readParametersFromFile(filename);
 }
 
 // Global function for writing parameters to XML
-inline void writeParameterListToXmlFile(const ParameterList& params, const std::string& filename) {
-    XMLWriter::writeParametersToFile(params, filename);
+inline void writeParameterListToXmlFile(const ParameterList &params, const std::string &filename) {
+  XMLWriter::writeParametersToFile(params, filename);
 }
 
 }

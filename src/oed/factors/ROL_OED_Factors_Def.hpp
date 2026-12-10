@@ -13,20 +13,18 @@
 namespace ROL::OED {
 
 template<typename Real>
-Factors<Real>::Factors(const Ptr<Constraint<Real>>& model,
-                       const Ptr<Vector<Real>>& theta,
-                       const Ptr<Vector<Real>>& obs,
-		       const Ptr<SampleGenerator<Real>>& sampler)
-  : ProfiledClass<Real,std::string>("OED::Factors"),
-    model_(model), theta_(theta), obs_(obs), sampler_(sampler),
-    fdim_(theta_->dimension()), odim_(obs_->dimension()) {}
+Factors<Real>::Factors(const Ptr<Constraint<Real>> &model,
+                       const Ptr<Vector<Real>> &theta,
+                       const Ptr<Vector<Real>> &obs,
+                       const Ptr<SampleGenerator<Real>> &sampler)
+    : ProfiledClass<Real, std::string>("OED::Factors"), model_(model), theta_(theta), obs_(obs), sampler_(sampler),
+      fdim_(theta_->dimension()), odim_(obs_->dimension()) {}
 
 template<typename Real>
-Factors<Real>::Factors(const Ptr<Objective<Real>>& model,
-                       const Ptr<Vector<Real>>& theta,
-		       const Ptr<SampleGenerator<Real>>& sampler)
-  : Factors<Real>(makePtr<ConstraintFromObjective<Real>>(model),
-      theta,makePtr<SingletonVector<Real>>(),sampler) {}
+Factors<Real>::Factors(const Ptr<Objective<Real>> &model,
+                       const Ptr<Vector<Real>> &theta,
+                       const Ptr<SampleGenerator<Real>> &sampler)
+    : Factors<Real>(makePtr<ConstraintFromObjective<Real>>(model), theta, makePtr<SingletonVector<Real>>(), sampler) {}
 
 // Create a vector in the parameter space
 template<typename Real>
@@ -37,14 +35,15 @@ Ptr<Vector<Real>> Factors<Real>::createParameterVector(bool dual) const {
 // Create a vector in the observation space
 template<typename Real>
 Ptr<Vector<Real>> Factors<Real>::createObservationVector(bool dual) const {
-  if (odim_==1) return makePtr<SingletonVector<Real>>();
+  if (odim_ == 1)
+    return makePtr<SingletonVector<Real>>();
   return dual ? obs_->dual().clone() : obs_->clone();
 }
 
 // Compute F[k] x
 template<typename Real>
-void Factors<Real>::apply(Vector<Real>& Jx, const Vector<Real> &x, int k) const {
-  apply(Jx,x,getSample(k));
+void Factors<Real>::apply(Vector<Real> &Jx, const Vector<Real> &x, int k) const {
+  apply(Jx, x, getSample(k));
   //startTimer("apply");
   //Real tol = std::sqrt(ROL_EPSILON<Real>());
   //model_->setParameter(getSample(k));
@@ -53,18 +52,18 @@ void Factors<Real>::apply(Vector<Real>& Jx, const Vector<Real> &x, int k) const 
 }
 
 template<typename Real>
-void Factors<Real>::apply(Vector<Real>& Jx, const Vector<Real> &x, const std::vector<Real>& pt) const {
+void Factors<Real>::apply(Vector<Real> &Jx, const Vector<Real> &x, const std::vector<Real> &pt) const {
   startTimer("apply");
   Real tol = std::sqrt(ROL_EPSILON<Real>());
   model_->setParameter(pt);
-  model_->applyJacobian(Jx,x,*theta_,tol);
+  model_->applyJacobian(Jx, x, *theta_, tol);
   stopTimer("apply");
 }
 
 // Compute F[k]* x
 template<typename Real>
-void Factors<Real>::applyAdjoint(Vector<Real>& Jx, const Vector<Real> &x, int k) const {
-  applyAdjoint(Jx,x,getSample(k));
+void Factors<Real>::applyAdjoint(Vector<Real> &Jx, const Vector<Real> &x, int k) const {
+  applyAdjoint(Jx, x, getSample(k));
   //startTimer("applyAdjoint");
   //Real tol = std::sqrt(ROL_EPSILON<Real>());
   //model_->setParameter(getSample(k));
@@ -73,11 +72,11 @@ void Factors<Real>::applyAdjoint(Vector<Real>& Jx, const Vector<Real> &x, int k)
 }
 
 template<typename Real>
-void Factors<Real>::applyAdjoint(Vector<Real>& Jx, const Vector<Real> &x, const std::vector<Real>& pt) const {
+void Factors<Real>::applyAdjoint(Vector<Real> &Jx, const Vector<Real> &x, const std::vector<Real> &pt) const {
   startTimer("applyAdjoint");
   Real tol = std::sqrt(ROL_EPSILON<Real>());
   model_->setParameter(pt);
-  model_->applyAdjointJacobian(Jx,x,*theta_,tol);
+  model_->applyAdjointJacobian(Jx, x, *theta_, tol);
   stopTimer("applyAdjoint");
 }
 

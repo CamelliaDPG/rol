@@ -28,7 +28,7 @@ template<typename Real>
 void LowerBoundToConstraint<Real>::value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
   const Real one(1);
   c.set(x);
-  c.axpy(-one,*lo_);
+  c.axpy(-one, *lo_);
 }
 
 template<typename Real>
@@ -48,11 +48,8 @@ void LowerBoundToConstraint<Real>::applyAdjointJacobian(Vector<Real> &ajv,
 }
 
 template<typename Real>
-void LowerBoundToConstraint<Real>::applyAdjointHessian(Vector<Real> &ahuv,
-                                                       const Vector<Real> &u,
-                                                       const Vector<Real> &v,
-                                                       const Vector<Real> &x,
-                                                       Real &tol) {
+void LowerBoundToConstraint<Real>::applyAdjointHessian(
+    Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
   ahuv.zero();
 }
 

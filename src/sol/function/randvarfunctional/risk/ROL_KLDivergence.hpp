@@ -51,8 +51,8 @@ private:
   Real gval_;
   Real gvval_;
   Real hval_;
-  ROL::Ptr<Vector<Real> > scaledGradient_;
-  ROL::Ptr<Vector<Real> > scaledHessVec_;
+  ROL::Ptr<Vector<Real>> scaledGradient_;
+  ROL::Ptr<Vector<Real>> scaledHessVec_;
 
   bool firstResetKLD_;
 
@@ -73,7 +73,7 @@ private:
   void checkInputs(void) const {
     Real zero(0);
     ROL_TEST_FOR_EXCEPTION((eps_ <= zero), std::invalid_argument,
-      ">>> ERROR (ROL::KLDivergence): Threshold must be positive!");
+                           ">>> ERROR (ROL::KLDivergence): Threshold must be positive!");
   }
 
 public:
@@ -81,10 +81,7 @@ public:
 
       @param[in]     eps    is the tolerance for the KL divergence constraint
   */
-  KLDivergence(const Real eps = 1.e-2)
-    : RandVarFunctional<Real>(), eps_(eps), firstResetKLD_(true) {
-    checkInputs();
-  }
+  KLDivergence(const Real eps = 1.e-2) : RandVarFunctional<Real>(), eps_(eps), firstResetKLD_(true) { checkInputs(); }
 
   /** \brief Constructor.
 
@@ -94,157 +91,149 @@ public:
       within the "KL Divergence" sublist should have the following parameters
       \li "Threshold" (greater than 0)
   */
-  KLDivergence(ROL::ParameterList &parlist)
-    : RandVarFunctional<Real>(), firstResetKLD_(true) {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("KL Divergence");
+  KLDivergence(ROL::ParameterList &parlist) : RandVarFunctional<Real>(), firstResetKLD_(true) {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("KL Divergence");
     eps_ = list.get<Real>("Threshold");
     checkInputs();
   }
 
   void initialize(const Vector<Real> &x) {
     RandVarFunctional<Real>::initialize(x);
-    if ( firstResetKLD_ ) {
+    if (firstResetKLD_) {
       scaledGradient_ = x.dual().clone();
-      scaledHessVec_  = x.dual().clone();
+      scaledHessVec_ = x.dual().clone();
       firstResetKLD_ = false;
     }
     const Real zero(0);
-    gval_ = zero; gvval_ = zero; hval_ = zero;
-    scaledGradient_->zero(); scaledHessVec_->zero();
+    gval_ = zero;
+    gvval_ = zero;
+    hval_ = zero;
+    scaledGradient_->zero();
+    scaledHessVec_->zero();
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real ev  = exponential(val,xstat[0]*eps_);
-    val_    += weight_ * ev;
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real ev = exponential(val, xstat[0] * eps_);
+    val_ += weight_ * ev;
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
-    if ( xstat[0] == static_cast<Real>(0) ) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
+    if (xstat[0] == static_cast<Real>(0)) {
       return ROL_INF<Real>();
     }
     Real ev(0);
-    sampler.sumAll(&val_,&ev,1);
-    return (static_cast<Real>(1) + std::log(ev)/eps_)/xstat[0];
+    sampler.sumAll(&val_, &ev, 1);
+    return (static_cast<Real>(1) + std::log(ev) / eps_) / xstat[0];
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real ev  = exponential(val,xstat[0]*eps_);
-    val_    += weight_ * ev;
-    gval_   += weight_ * ev * val;
-    computeGradient(*dualVector_,obj,x,tol);
-    g_->axpy(weight_*ev,*dualVector_);
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real ev = exponential(val, xstat[0] * eps_);
+    val_ += weight_ * ev;
+    gval_ += weight_ * ev * val;
+    computeGradient(*dualVector_, obj, x, tol);
+    g_->axpy(weight_ * ev, *dualVector_);
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     std::vector<Real> local(2), global(2);
     local[0] = val_;
     local[1] = gval_;
-    sampler.sumAll(&local[0],&global[0],2);
+    sampler.sumAll(&local[0], &global[0], 2);
     Real ev = global[0], egval = global[1];
 
-    sampler.sumAll(*g_,g);
-    g.scale(static_cast<Real>(1)/ev);
+    sampler.sumAll(*g_, g);
+    g.scale(static_cast<Real>(1) / ev);
 
-    if ( xstat[0] == static_cast<Real>(0) ) {
+    if (xstat[0] == static_cast<Real>(0)) {
       gstat[0] = ROL_INF<Real>();
     }
     else {
-      gstat[0] = -((static_cast<Real>(1) + std::log(ev)/eps_)/xstat[0]
-                 - egval/ev)/xstat[0];
+      gstat[0] = -((static_cast<Real>(1) + std::log(ev) / eps_) / xstat[0] - egval / ev) / xstat[0];
     }
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
-    Real ev  = exponential(val,xstat[0]*eps_);
-    Real gv  = computeGradVec(*dualVector_,obj,v,x,tol);
-    val_    += weight_ * ev;
-    gv_     += weight_ * ev * gv;
-    gval_   += weight_ * ev * val;
-    gvval_  += weight_ * ev * val * gv;
-    hval_   += weight_ * ev * val * val;
-    g_->axpy(weight_*ev,*dualVector_);
-    scaledGradient_->axpy(weight_*ev*gv,*dualVector_);
-    scaledHessVec_->axpy(weight_*ev*val,*dualVector_);
-    computeHessVec(*dualVector_,obj,v,x,tol);
-    hv_->axpy(weight_*ev,*dualVector_);
+                     Real &tol) {
+    Real val = computeValue(obj, x, tol);
+    Real ev = exponential(val, xstat[0] * eps_);
+    Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+    val_ += weight_ * ev;
+    gv_ += weight_ * ev * gv;
+    gval_ += weight_ * ev * val;
+    gvval_ += weight_ * ev * val * gv;
+    hval_ += weight_ * ev * val * val;
+    g_->axpy(weight_ * ev, *dualVector_);
+    scaledGradient_->axpy(weight_ * ev * gv, *dualVector_);
+    scaledHessVec_->axpy(weight_ * ev * val, *dualVector_);
+    computeHessVec(*dualVector_, obj, v, x, tol);
+    hv_->axpy(weight_ * ev, *dualVector_);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     std::vector<Real> local(5), global(5);
     local[0] = val_;
     local[1] = gv_;
     local[2] = gval_;
     local[3] = gvval_;
     local[4] = hval_;
-    sampler.sumAll(&local[0],&global[0],5);
-    Real ev     = global[0], egv   = global[1], egval = global[2];
+    sampler.sumAll(&local[0], &global[0], 5);
+    Real ev = global[0], egv = global[1], egval = global[2];
     Real egvval = global[3], ehval = global[4];
-    Real c0 = static_cast<Real>(1)/ev, c1 = c0*egval, c2 = c0*egv, c3 = eps_*c0;
+    Real c0 = static_cast<Real>(1) / ev, c1 = c0 * egval, c2 = c0 * egv, c3 = eps_ * c0;
 
-    sampler.sumAll(*hv_,hv);
+    sampler.sumAll(*hv_, hv);
     dualVector_->zero();
-    sampler.sumAll(*scaledGradient_,*dualVector_);
-    hv.axpy(xstat[0]*eps_,*dualVector_);
+    sampler.sumAll(*scaledGradient_, *dualVector_);
+    hv.axpy(xstat[0] * eps_, *dualVector_);
     hv.scale(c0);
 
     dualVector_->zero();
-    sampler.sumAll(*g_,*dualVector_);
-    hv.axpy(-c3*(vstat[0]*c1 + xstat[0]*c2),*dualVector_);
+    sampler.sumAll(*g_, *dualVector_);
+    hv.axpy(-c3 * (vstat[0] * c1 + xstat[0] * c2), *dualVector_);
 
     dualVector_->zero();
-    sampler.sumAll(*scaledHessVec_,*dualVector_);
-    hv.axpy(vstat[0]*c3,*dualVector_);
+    sampler.sumAll(*scaledHessVec_, *dualVector_);
+    hv.axpy(vstat[0] * c3, *dualVector_);
 
-    if ( xstat[0] == static_cast<Real>(0) ) {
+    if (xstat[0] == static_cast<Real>(0)) {
       hvstat[0] = ROL_INF<Real>();
     }
     else {
-      Real xstat2 = static_cast<Real>(2)/(xstat[0]*xstat[0]);
-      Real h11 = xstat2*((static_cast<Real>(1) + std::log(ev)/eps_)/xstat[0] - c1)
-                 + (c3*ehval - eps_*c1*c1)/xstat[0];
-      hvstat[0] = vstat[0] * h11 + (c3*egvval - eps_*c1*c2);
+      Real xstat2 = static_cast<Real>(2) / (xstat[0] * xstat[0]);
+      Real h11 = xstat2 * ((static_cast<Real>(1) + std::log(ev) / eps_) / xstat[0] - c1) +
+                 (c3 * ehval - eps_ * c1 * c1) / xstat[0];
+      hvstat[0] = vstat[0] * h11 + (c3 * egvval - eps_ * c1 * c2);
     }
   }
 
 private:
   Real exponential(const Real arg1, const Real arg2) const {
-    if ( arg1 < arg2 ) {
-      return power(exponential(arg1),arg2);
+    if (arg1 < arg2) {
+      return power(exponential(arg1), arg2);
     }
     else {
-      return power(exponential(arg2),arg1);
+      return power(exponential(arg2), arg1);
     }
   }
 
   Real exponential(const Real arg) const {
-    if ( arg >= std::log(ROL_INF<Real>()) ) {
+    if (arg >= std::log(ROL_INF<Real>())) {
       return ROL_INF<Real>();
     }
     else {
@@ -253,11 +242,11 @@ private:
   }
 
   Real power(const Real arg, const Real pow) const {
-    if ( arg >= std::pow(ROL_INF<Real>(),static_cast<Real>(1)/pow) ) {
+    if (arg >= std::pow(ROL_INF<Real>(), static_cast<Real>(1) / pow)) {
       return ROL_INF<Real>();
     }
     else {
-      return std::pow(arg,pow);
+      return std::pow(arg, pow);
     }
   }
 };

@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a
   // (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -42,13 +42,13 @@ int main(int argc, char *argv[]) {
   try {
     RealT tol = std::sqrt(ROL::ROL_EPSILON<RealT>());
     RealT cnorm(0);
-    ROL::Ptr<ROL::Vector<RealT>>     sol, mul, x, lam, l, u, c;
-    ROL::Ptr<ROL::Objective<RealT>>  obj;
+    ROL::Ptr<ROL::Vector<RealT>> sol, mul, x, lam, l, u, c;
+    ROL::Ptr<ROL::Objective<RealT>> obj;
     ROL::Ptr<ROL::Constraint<RealT>> con;
     ROL::Ptr<ROL::BoundConstraint<RealT>> bnd;
     ROL::Ptr<ROL::PolyhedralProjection<RealT>> proj;
     ROL::ParameterList list;
-    list.sublist("General").set("Output Level",2);
+    list.sublist("General").set("Output Level", 2);
     std::vector<RealT> data;
 
     *outStream << std::endl << "Hock and Schittkowski Problem #41" << std::endl << std::endl;
@@ -59,30 +59,32 @@ int main(int argc, char *argv[]) {
     mul = HS41.getEqualityMultiplier();
     bnd = HS41.getBoundConstraint();
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Dai-Fletcher");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Dai-Fletcher");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
     *outStream << "  Multiplier: l1 = " << data[0] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
@@ -96,30 +98,32 @@ int main(int argc, char *argv[]) {
     mul = HS41a.getEqualityMultiplier();
     bnd = HS41a.getBoundConstraint();
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Ridders");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Ridders");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
     *outStream << "  Multiplier: l1 = " << data[0] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
@@ -133,30 +137,32 @@ int main(int argc, char *argv[]) {
     mul = HS41b.getEqualityMultiplier();
     bnd = HS41b.getBoundConstraint();
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Brents");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Brents");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
     *outStream << "  Multiplier: l1 = " << data[0] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
@@ -170,33 +176,34 @@ int main(int argc, char *argv[]) {
     mul = HS53.getEqualityMultiplier();
     bnd = HS53.getBoundConstraint();
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Dykstra");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Dykstra");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
-    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1]
-               << "  l3 = " << data[2] << std::endl;
+    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1] << "  l3 = " << data[2] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
@@ -210,33 +217,34 @@ int main(int argc, char *argv[]) {
     mul = HS53a.getEqualityMultiplier();
     bnd = HS53a.getBoundConstraint();
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Douglas-Rachford");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Douglas-Rachford");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
-    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1]
-               << "  l3 = " << data[2] << std::endl;
+    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1] << "  l3 = " << data[2] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
@@ -256,42 +264,43 @@ int main(int argc, char *argv[]) {
     //HS55.get(problem,xt,xv);
     //problem->check(*outStream);
 
-    lam = mul->clone(); lam->set(*mul);
-    x   = sol->clone(); x->set(*sol);
-    l   = sol->clone(); l->zero();
-    u   = sol->clone(); u->setScalar(static_cast<RealT>(1));
-    c   = mul->dual().clone();
+    lam = mul->clone();
+    lam->set(*mul);
+    x = sol->clone();
+    x->set(*sol);
+    l = sol->clone();
+    l->zero();
+    u = sol->clone();
+    u->setScalar(static_cast<RealT>(1));
+    c = mul->dual().clone();
 
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
-    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol,sol->dual(),bnd,con,*lam,*c,list);
-    proj->project(*x,*outStream);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
+    proj = ROL::PolyhedralProjectionFactory<RealT>(*sol, sol->dual(), bnd, con, *lam, *c, list);
+    proj->project(*x, *outStream);
 
-    con->value(*c,*x,tol);
+    con->value(*c, *x, tol);
     cnorm = c->norm();
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << "  x6 = " << data[5] << std::endl;
+    *outStream << "  Initial:    x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << "  x6 = " << data[5] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(x)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << "  x6 = " << data[5] << std::endl;
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << "  x6 = " << data[5] << std::endl;
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(lam)->getVector();
-    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1]
-               << "  l3 = " << data[2] << "  l4 = " << data[3]
-               << "  l5 = " << data[4] << "  l6 = " << data[5] << std::endl;
+    *outStream << "  Multiplier: l1 = " << data[0] << "  l2 = " << data[1] << "  l3 = " << data[2]
+               << "  l4 = " << data[3] << "  l5 = " << data[4] << "  l6 = " << data[5] << std::endl;
 
     *outStream << std::endl;
-    *outStream << "  is equality feasible = " << (cnorm<=tol)        << std::endl
+    *outStream << "  is equality feasible = " << (cnorm <= tol) << std::endl
                << "  are bounds feasible  = " << bnd->isFeasible(*x) << std::endl;
     *outStream << std::endl;
 
     errorFlag += !bnd->isFeasible(*x);
     errorFlag += (cnorm > tol);
   }
-  
-  catch (std::logic_error& err) {
+
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -303,4 +312,3 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
-

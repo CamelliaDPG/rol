@@ -18,31 +18,29 @@
 
 namespace ROL {
 
-enum EMOType{
-  MOTYPE_CC = 0,
-  MOTYPE_NBI,
-  MOTYPE_LAST
-};
+enum EMOType { MOTYPE_CC = 0, MOTYPE_NBI, MOTYPE_LAST };
 
 inline std::string EMOTypeToString(EMOType tr) {
   std::string retString;
-  switch(tr) {
-    case MOTYPE_CC:   retString = "Convex Combination";           break;
-    case MOTYPE_NBI:  retString = "Normal Boundary Intersection"; break;
-    case MOTYPE_LAST: retString = "Last Type (Dummy)";            break;
-    default:          retString = "INVALID EMOType";
+  switch (tr) {
+  case MOTYPE_CC:
+    retString = "Convex Combination";
+    break;
+  case MOTYPE_NBI:
+    retString = "Normal Boundary Intersection";
+    break;
+  case MOTYPE_LAST:
+    retString = "Last Type (Dummy)";
+    break;
+  default:
+    retString = "INVALID EMOType";
   }
   return retString;
 }
 
-inline int isValidMOType(EMOType ls) {
-  return( (ls == MOTYPE_CC) ||
-          (ls == MOTYPE_NBI) );
-}
+inline int isValidMOType(EMOType ls) { return ((ls == MOTYPE_CC) || (ls == MOTYPE_NBI)); }
 
-inline EMOType & operator++(EMOType &type) {
-  return type = static_cast<EMOType>(type+1);
-}
+inline EMOType &operator++(EMOType &type) { return type = static_cast<EMOType>(type + 1); }
 
 inline EMOType operator++(EMOType &type, int) {
   EMOType oldval = type;
@@ -50,9 +48,7 @@ inline EMOType operator++(EMOType &type, int) {
   return oldval;
 }
 
-inline EMOType & operator--(EMOType &type) {
-  return type = static_cast<EMOType>(type-1);
-}
+inline EMOType &operator--(EMOType &type) { return type = static_cast<EMOType>(type - 1); }
 
 inline EMOType operator--(EMOType &type, int) {
   EMOType oldval = type;
@@ -62,8 +58,8 @@ inline EMOType operator--(EMOType &type, int) {
 
 inline EMOType StringToEMOType(std::string s) {
   s = removeStringFormat(s);
-  for ( EMOType st = MOTYPE_CC; st < MOTYPE_LAST; ++st ) {
-    if ( !s.compare(removeStringFormat(EMOTypeToString(st))) ) {
+  for (EMOType st = MOTYPE_CC; st < MOTYPE_LAST; ++st) {
+    if (!s.compare(removeStringFormat(EMOTypeToString(st)))) {
       return st;
     }
   }
@@ -74,11 +70,11 @@ template<typename Real>
 struct ParetoData {
 public:
   const Ptr<Vector<Real>> solution; // Solution vector
-  const std::vector<Real> lambda;   // Weight vector
-  const std::vector<Real> values;   // Objective function values
-  const EExitStatus exitstatus;     // Reason algorithm stopped
-  ParetoData(const Ptr<Vector<Real>>& x, const std::vector<Real>& l, const std::vector<Real>& v, EExitStatus s)
-    : solution(x), lambda(l), values(v), exitstatus(s) {}
+  const std::vector<Real> lambda; // Weight vector
+  const std::vector<Real> values; // Objective function values
+  const EExitStatus exitstatus; // Reason algorithm stopped
+  ParetoData(const Ptr<Vector<Real>> &x, const std::vector<Real> &l, const std::vector<Real> &v, EExitStatus s)
+      : solution(x), lambda(l), values(v), exitstatus(s) {}
 };
 
 }

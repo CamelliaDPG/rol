@@ -30,10 +30,9 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class LinearOperator {
 public:
 
@@ -46,7 +45,7 @@ public:
       @param[in]          flag   is true if the iterate has changed.
       @param[in]          iter   is the outer algorithm iterations count.
   */
-  virtual void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {}
+  virtual void update(const Vector<Real> &x, bool flag = true, int iter = -1) {}
 
   /** \brief Apply linear operator.
 
@@ -55,7 +54,7 @@ public:
       @param[in]          v   is the input vector.
       @param[in]          tol is a tolerance for inexact linear operator application.
   */
-  virtual void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const = 0;
+  virtual void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const = 0;
 
   /** \brief Apply inverse of linear operator.
 
@@ -64,9 +63,7 @@ public:
       @param[in]          v   is the input vector.
       @param[in]          tol is a tolerance for inexact linear operator application.
   */
-  virtual void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    Hv.set(v);
-  }
+  virtual void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { Hv.set(v); }
 
   /** \brief Apply adjoint of linear operator.
 
@@ -77,9 +74,7 @@ public:
       @param[in]          v   is the input vector.
       @param[in]          tol is a tolerance for inexact linear operator application.
   */
-  virtual void applyAdjoint( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    apply(Hv,v,tol);
-  }
+  virtual void applyAdjoint(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { apply(Hv, v, tol); }
 
   /** \brief Apply adjoint of the inverse linear operator.
 
@@ -90,8 +85,8 @@ public:
       @param[in]          tol is a tolerance for inexact linear operator application. 
 
   */
-  virtual void applyAdjointInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    applyInverse(Hv,v,tol);
+  virtual void applyAdjointInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
+    applyInverse(Hv, v, tol);
   }
 
 }; // class LinearOperator

@@ -17,15 +17,15 @@
 #include "../../TOOLS/qoiK.hpp"
 #include "pde_adv_diffK.hpp"
 
-template <class Real, class DeviceType>
-class QoI_State_Cost_adv_diff : public QoI<Real,DeviceType> {
+template<class Real, class DeviceType>
+class QoI_State_Cost_adv_diff : public QoI<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
-  using basis_ptr   = Intrepid2::BasisPtr<DeviceType, Real, Real>;
-  using fe_type     = FE<Real,DeviceType>;
-  using fst         = Intrepid2::FunctionSpaceTools<DeviceType>;
-  using ct          = Intrepid2::CellTools<DeviceType>;
-  using rst         = Intrepid2::RealSpaceTools<DeviceType>;
+  using basis_ptr = Intrepid2::BasisPtr<DeviceType, Real, Real>;
+  using fe_type = FE<Real, DeviceType>;
+  using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
+  using ct = Intrepid2::CellTools<DeviceType>;
+  using rst = Intrepid2::RealSpaceTools<DeviceType>;
 
 private:
   ROL::Ptr<fe_type> fe_;
@@ -33,10 +33,10 @@ private:
 public:
   QoI_State_Cost_adv_diff(const ROL::Ptr<fe_type> &fe) : fe_(fe) {}
 
-  Real value(scalar_view & val,
+  Real value(scalar_view &val,
              const scalar_view u_coeff,
              const scalar_view z_coeff = scalar_view(),
-             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fe_->gradN().extent_int(0);
     const int p = fe_->gradN().extent_int(2);
@@ -46,16 +46,16 @@ public:
     scalar_view valU_eval("valU_eval", c, p);
     fe_->evaluateValue(valU_eval, u_coeff);
     // Compute squared L2-norm of diff
-    fe_->computeIntegral(val,valU_eval,valU_eval);
+    fe_->computeIntegral(val, valU_eval, valU_eval);
     // Scale by one half
-    rst::scale(val,static_cast<Real>(0.5));
+    rst::scale(val, static_cast<Real>(0.5));
     return static_cast<Real>(0);
   }
 
-  void gradient_1(scalar_view & grad,
+  void gradient_1(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     const int c = fe_->gradN().extent_int(0);
     const int f = fe_->gradN().extent_int(1);
@@ -66,112 +66,112 @@ public:
     scalar_view valU_eval("valU_eval", c, p);
     fe_->evaluateValue(valU_eval, u_coeff);
     // Compute gradient of squared L2-norm of diff
-    fst::integrate(grad,valU_eval,fe_->NdetJ(),false);
+    fst::integrate(grad, valU_eval, fe_->NdetJ(), false);
   }
 
-  void gradient_2(scalar_view & grad,
+  void gradient_2(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::gradient_2 is zero.");
   }
 
-  std::vector<Real> gradient_3(std::vector<scalar_view> & grad,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> gradient_3(std::vector<scalar_view> &grad,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::gradient_3 is zero.");
   }
 
-  void HessVec_11(scalar_view & hess,
+  void HessVec_11(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     const int c = fe_->gradN().extent_int(0);
     const int f = fe_->gradN().extent_int(1);
     const int p = fe_->gradN().extent_int(2);
     scalar_view valV_eval("valV_eval", c, p);
     hess = scalar_view("hess", c, f);
     fe_->evaluateValue(valV_eval, v_coeff);
-    fst::integrate(hess,valV_eval,fe_->NdetJ(),false);
+    fst::integrate(hess, valV_eval, fe_->NdetJ(), false);
   }
 
-  void HessVec_12(scalar_view & hess,
+  void HessVec_12(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_12 is zero.");
   }
 
-  void HessVec_13(scalar_view & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
+  void HessVec_13(scalar_view &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_13 is zero.");
   }
 
-  void HessVec_21(scalar_view & hess,
+  void HessVec_21(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_21 is zero.");
   }
 
-  void HessVec_22(scalar_view & hess,
+  void HessVec_22(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_22 is zero.");
   }
 
-  void HessVec_23(scalar_view & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
+  void HessVec_23(scalar_view &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_23 is zero.");
   }
 
-  std::vector<Real> HessVec_31(std::vector<scalar_view> & hess,
-                  const scalar_view v_coeff,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_31(std::vector<scalar_view> &hess,
+                               const scalar_view v_coeff,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_31 is zero.");
   }
 
-  std::vector<Real> HessVec_32(std::vector<scalar_view> & hess,
-                  const scalar_view v_coeff,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_32(std::vector<scalar_view> &hess,
+                               const scalar_view v_coeff,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_32 is zero.");
   }
 
-  std::vector<Real> HessVec_33(std::vector<scalar_view> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_33(std::vector<scalar_view> &hess,
+                               const ROL::Ptr<const std::vector<Real>> &v_param,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_State_Cost_stoch_adv_diff::HessVec_33 is zero.");
   }
 
 }; // QoI_State_Cost
 
-template <class Real, class DeviceType>
-class QoI_Control_Cost_adv_diff : public QoI<Real,DeviceType> {
+template<class Real, class DeviceType>
+class QoI_Control_Cost_adv_diff : public QoI<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
-  using basis_ptr   = Intrepid2::BasisPtr<DeviceType, Real, Real>;
-  using fe_type     = FE<Real,DeviceType>;
-  using fst         = Intrepid2::FunctionSpaceTools<DeviceType>;
-  using ct          = Intrepid2::CellTools<DeviceType>;
-  using rst         = Intrepid2::RealSpaceTools<DeviceType>;
+  using basis_ptr = Intrepid2::BasisPtr<DeviceType, Real, Real>;
+  using fe_type = FE<Real, DeviceType>;
+  using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
+  using ct = Intrepid2::CellTools<DeviceType>;
+  using rst = Intrepid2::RealSpaceTools<DeviceType>;
 
 private:
   const Real budget_;
@@ -179,108 +179,109 @@ private:
 public:
   QoI_Control_Cost_adv_diff(const Real budget = 0.0) : budget_(budget) {}
 
-  Real value(scalar_view & val,
+  Real value(scalar_view &val,
              const scalar_view u_coeff,
              const scalar_view z_coeff = scalar_view(),
-             const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     Real sum(0);
-    for (const auto z : (*z_param)) sum += z;
+    for (const auto z : (*z_param))
+      sum += z;
     val = scalar_view();
-    return (sum-budget_);
+    return (sum - budget_);
   }
 
-  void gradient_1(scalar_view & grad,
+  void gradient_1(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::gradient_1 is zero.");
   }
 
-  void gradient_2(scalar_view & grad,
+  void gradient_2(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::gradient_2 is zero.");
   }
 
-  std::vector<Real> gradient_3(std::vector<scalar_view> & grad,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> gradient_3(std::vector<scalar_view> &grad,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     const int size = z_param->size();
-    std::vector<Real> g(size,static_cast<Real>(1));
+    std::vector<Real> g(size, static_cast<Real>(1));
     return g;
   }
 
-  void HessVec_11(scalar_view & hess,
+  void HessVec_11(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_11 is zero.");
   }
 
-  void HessVec_12(scalar_view & hess,
+  void HessVec_12(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_12 is zero.");
   }
 
-  void HessVec_13(std::vector<scalar_view> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
+  void HessVec_13(std::vector<scalar_view> &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_13 is zero.");
   }
 
-  void HessVec_21(scalar_view & hess,
+  void HessVec_21(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_21 is zero.");
   }
 
-  void HessVec_22(scalar_view & hess,
+  void HessVec_22(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_22 is zero.");
   }
 
-  void HessVec_23(std::vector<scalar_view> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
+  void HessVec_23(std::vector<scalar_view> &hess,
+                  const ROL::Ptr<const std::vector<Real>> &v_param,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_23 is zero.");
   }
 
-  std::vector<Real> HessVec_31(std::vector<scalar_view> & hess,
-                  const scalar_view v_coeff,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_31(std::vector<scalar_view> &hess,
+                               const scalar_view v_coeff,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_31 is zero.");
   }
 
-  std::vector<Real> HessVec_32(std::vector<scalar_view> & hess,
-                  const scalar_view v_coeff,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_32(std::vector<scalar_view> &hess,
+                               const scalar_view v_coeff,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_32 is zero.");
   }
 
-  std::vector<Real> HessVec_33(std::vector<scalar_view> & hess,
-                  const ROL::Ptr<const std::vector<Real>> & v_param,
-                  const scalar_view u_coeff,
-                  const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) {
+  std::vector<Real> HessVec_33(std::vector<scalar_view> &hess,
+                               const ROL::Ptr<const std::vector<Real>> &v_param,
+                               const scalar_view u_coeff,
+                               const scalar_view z_coeff = scalar_view(),
+                               const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_Control_Cost_stoch_adv_diff::HessVec_33 is zero.");
   }
 

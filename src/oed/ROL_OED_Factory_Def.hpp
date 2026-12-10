@@ -21,64 +21,62 @@ namespace ROL {
 namespace OED {
 
 template<typename Real>
-Factory<Real>::Factory(const Ptr<Objective<Real>>           &model,
-                       const Ptr<SampleGenerator<Real>>     &sampler,
-                       const Ptr<Vector<Real>>              &theta,
+Factory<Real>::Factory(const Ptr<Objective<Real>> &model,
+                       const Ptr<SampleGenerator<Real>> &sampler,
+                       const Ptr<Vector<Real>> &theta,
                        const Ptr<OED::MomentOperator<Real>> &cov,
-                             ParameterList                  &list)
-  : objArray_(makePtr<ObjectiveArray<Real>>(model,sampler,cov,list)),
-    sampler_(sampler), theta_(theta),
-    useStorage_(list.sublist("OED").get("Use Storage",true)),
-    useScale_(list.sublist("OED").get("Use Scaling",true)),
-    useL1_(list.sublist("OED").get("Use L1 Penalty",false)),
-    useDWP_(list.sublist("OED").get("Use Double-Well Penalty",false)),
-    useBPT_(list.sublist("OED").get("Use Binary Penalty Transformation",false)),
-    L1penParam_(list.sublist("OED").get("L1 Penalty Parameter",1.0)),
-    DWPparam_(list.sublist("OED").get("Double-Well Penalty Parameter",1.0)),
-    DWPtype_(list.sublist("OED").get("Double-Well Penalty Type",1)),
-    objScale_(list.sublist("OED").get("Objective Scaling",-1.0)),
-    conScale_(list.sublist("OED").get("Constraint Scaling",-1.0)),
-    useUpperBound_(list.sublist("OED").get("Use Design Upper Bound", false)),
-    useBudget_(false), equality_(false), usePF_(false), useDropout_(false) {
-  if (useDWP_ && DWPtype_==1u) useUpperBound_ = true;
+                       ParameterList &list)
+    : objArray_(makePtr<ObjectiveArray<Real>>(model, sampler, cov, list)), sampler_(sampler), theta_(theta),
+      useStorage_(list.sublist("OED").get("Use Storage", true)),
+      useScale_(list.sublist("OED").get("Use Scaling", true)), useL1_(list.sublist("OED").get("Use L1 Penalty", false)),
+      useDWP_(list.sublist("OED").get("Use Double-Well Penalty", false)),
+      useBPT_(list.sublist("OED").get("Use Binary Penalty Transformation", false)),
+      L1penParam_(list.sublist("OED").get("L1 Penalty Parameter", 1.0)),
+      DWPparam_(list.sublist("OED").get("Double-Well Penalty Parameter", 1.0)),
+      DWPtype_(list.sublist("OED").get("Double-Well Penalty Type", 1)),
+      objScale_(list.sublist("OED").get("Objective Scaling", -1.0)),
+      conScale_(list.sublist("OED").get("Constraint Scaling", -1.0)),
+      useUpperBound_(list.sublist("OED").get("Use Design Upper Bound", false)), useBudget_(false), equality_(false),
+      usePF_(false), useDropout_(false) {
+  if (useDWP_ && DWPtype_ == 1u)
+    useUpperBound_ = true;
   RegressionType regType;
   Ptr<Noise<Real>> noise;
-  cov->getRegressionInfo(regType,isHom_,noise);
+  cov->getRegressionInfo(regType, isHom_, noise);
 }
 
 template<typename Real>
-Factory<Real>::Factory(const Ptr<Constraint<Real>>          &model,
-                       const Ptr<SampleGenerator<Real>>     &sampler,
-                       const Ptr<Vector<Real>>              &theta,
-                       const Ptr<Vector<Real>>              &obs,
+Factory<Real>::Factory(const Ptr<Constraint<Real>> &model,
+                       const Ptr<SampleGenerator<Real>> &sampler,
+                       const Ptr<Vector<Real>> &theta,
+                       const Ptr<Vector<Real>> &obs,
                        const Ptr<OED::MomentOperator<Real>> &cov,
-                             ParameterList                  &list)
-  : objArray_(makePtr<ObjectiveArray<Real>>(model,obs,sampler,cov,list)),
-    sampler_(sampler), theta_(theta), obs_(obs),
-    useStorage_(list.sublist("OED").get("Use Storage",true)),
-    useScale_(list.sublist("OED").get("Use Scaling",true)),
-    useL1_(list.sublist("OED").get("Use L1 Penalty",false)),
-    useDWP_(list.sublist("OED").get("Use Double-Well Penalty",false)),
-    useBPT_(list.sublist("OED").get("Use Binary Penalty Transformation",false)),
-    L1penParam_(list.sublist("OED").get("L1 Penalty Parameter",1.0)),
-    DWPparam_(list.sublist("OED").get("Double-Well Penalty Parameter",1.0)),
-    DWPtype_(list.sublist("OED").get("Double-Well Penalty Type",1)),
-    objScale_(list.sublist("OED").get("Objective Scaling",-1.0)),
-    conScale_(list.sublist("OED").get("Constraint Scaling",-1.0)),
-    useUpperBound_(list.sublist("OED").get("Use Design Upper Bound", false)),
-    useBudget_(false), equality_(false), usePF_(false), useDropout_(false) {
-  if (useDWP_ && DWPtype_==1u) useUpperBound_ = true;
+                       ParameterList &list)
+    : objArray_(makePtr<ObjectiveArray<Real>>(model, obs, sampler, cov, list)), sampler_(sampler), theta_(theta),
+      obs_(obs), useStorage_(list.sublist("OED").get("Use Storage", true)),
+      useScale_(list.sublist("OED").get("Use Scaling", true)), useL1_(list.sublist("OED").get("Use L1 Penalty", false)),
+      useDWP_(list.sublist("OED").get("Use Double-Well Penalty", false)),
+      useBPT_(list.sublist("OED").get("Use Binary Penalty Transformation", false)),
+      L1penParam_(list.sublist("OED").get("L1 Penalty Parameter", 1.0)),
+      DWPparam_(list.sublist("OED").get("Double-Well Penalty Parameter", 1.0)),
+      DWPtype_(list.sublist("OED").get("Double-Well Penalty Type", 1)),
+      objScale_(list.sublist("OED").get("Objective Scaling", -1.0)),
+      conScale_(list.sublist("OED").get("Constraint Scaling", -1.0)),
+      useUpperBound_(list.sublist("OED").get("Use Design Upper Bound", false)), useBudget_(false), equality_(false),
+      usePF_(false), useDropout_(false) {
+  if (useDWP_ && DWPtype_ == 1u)
+    useUpperBound_ = true;
   RegressionType regType;
   Ptr<Noise<Real>> noise;
-  cov->getRegressionInfo(regType,isHom_,noise);
+  cov->getRegressionInfo(regType, isHom_, noise);
 }
 
 template<typename Real>
 void Factory<Real>::setBudgetConstraint(const Ptr<Vector<Real>> &cost, Real budget, bool equality) {
-  cost_      = cost;
-  budget_    = budget;
+  cost_ = cost;
+  budget_ = budget;
   useBudget_ = true;
-  equality_  = equality;
+  equality_ = equality;
 }
 
 template<typename Real>
@@ -95,53 +93,53 @@ Ptr<Problem<Real>> Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thet
   bool useMinMax = list.sublist("OED").get("Use Minimax Formulation", false);
   useDropout_ = list.sublist("OED").get("Use Drop Out Sampling", false);
 
-  if (useDropout_) objArray_->setTheta(theta_);
+  if (useDropout_)
+    objArray_->setTheta(theta_);
   for (unsigned i = 0u; i < thetas.size(); ++i)
-    objArray_->addObjective(thetas[i],c,weights[i]);
+    objArray_->addObjective(thetas[i], c, weights[i]);
 
   buildVector(useMinMax);
   buildBoundConstraint(useMinMax);
   buildEqualityConstraint(useMinMax);
   buildInequalityConstraint(useMinMax);
-  buildRobustObjective(list,useMinMax);
+  buildRobustObjective(list, useMinMax);
 
   // Build optimization problem
   Ptr<Problem<Real>> problem = makePtr<Problem<Real>>(obj_, vec_);
 
   // Add usual OED constraints
   problem->addBoundConstraint(bnd_);
-  if (icon_!=nullPtr && imul_!=nullPtr && ibnd_!=nullPtr)
-    problem->addLinearConstraint("Budget",icon_,imul_,ibnd_);
-  if (econ_!=nullPtr && emul_!=nullPtr) {
+  if (icon_ != nullPtr && imul_ != nullPtr && ibnd_ != nullPtr)
+    problem->addLinearConstraint("Budget", icon_, imul_, ibnd_);
+  if (econ_ != nullPtr && emul_ != nullPtr) {
     auto name = (useBudget_ && equality_) ? "Budget" : "Probability";
-    problem->addLinearConstraint(name,econ_,emul_);
+    problem->addLinearConstraint(name, econ_, emul_);
   }
 
   // Add MinMax constraint
   if (useMinMax) {
-    std::vector<Real> ibnd_vec(thetas.size(),static_cast<Real>(0));
-    auto                       icon = makePtr<RobustConstraint<Real>>(objArray_);
-    Ptr<BoundConstraint<Real>> ibnd = makePtr<StdBoundConstraint<Real>>(ibnd_vec,false);
-    Ptr<Vector<Real>>          imul = icon->buildRangeVector();
-    problem->addConstraint("Robust Constraint",icon,imul,ibnd);
+    std::vector<Real> ibnd_vec(thetas.size(), static_cast<Real>(0));
+    auto icon = makePtr<RobustConstraint<Real>>(objArray_);
+    Ptr<BoundConstraint<Real>> ibnd = makePtr<StdBoundConstraint<Real>>(ibnd_vec, false);
+    Ptr<Vector<Real>> imul = icon->buildRangeVector();
+    problem->addConstraint("Robust Constraint", icon, imul, ibnd);
   }
 
   return problem;
 }
 
 template<typename Real>
-Ptr<Problem<Real>> Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thetas,
-                                      const Ptr<Vector<Real>> &c,
-                                      ParameterList &list) {
+Ptr<Problem<Real>>
+Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thetas, const Ptr<Vector<Real>> &c, ParameterList &list) {
 
   unsigned N = thetas.size();
   std::vector<Real> weights(N, static_cast<Real>(1) / static_cast<Real>(N));
-  return Factory<Real>::get(thetas,weights,c,list);
+  return Factory<Real>::get(thetas, weights, c, list);
 }
 
 template<typename Real>
 Ptr<Problem<Real>> Factory<Real>::get(const Ptr<Vector<Real>> &c) {
-  objArray_->addObjective(theta_,c,static_cast<Real>(1));
+  objArray_->addObjective(theta_, c, static_cast<Real>(1));
   buildVector();
   buildBoundConstraint();
   buildEqualityConstraint();
@@ -150,35 +148,37 @@ Ptr<Problem<Real>> Factory<Real>::get(const Ptr<Vector<Real>> &c) {
   Ptr<Objective<Real>> obj0, obj1, obj;
   obj0 = objArray_->getObjective(0u);
   computeObjectiveScaling(obj0);
-  if (useScale_) obj1 = makePtr<ScaledObjective<Real>>(obj0,objScale_);
-  else           obj1 = obj0;
+  if (useScale_)
+    obj1 = makePtr<ScaledObjective<Real>>(obj0, objScale_);
+  else
+    obj1 = obj0;
   obj = obj1;
   if (useBPT_ && useBudget_) {
     ParameterList list;
     auto bpt = makePtr<BinaryPenaltyTransformation<Real>>(list);
-    obj = makePtr<ChainRuleObjective<Real>>(obj1,bpt,*p_,*p_);
+    obj = makePtr<ChainRuleObjective<Real>>(obj1, bpt, *p_, *p_);
   }
 
   std::vector<Ptr<Objective<Real>>> ovec;
   std::vector<Real> wvec;
-  buildPenalties(ovec,wvec);
+  buildPenalties(ovec, wvec);
   Ptr<Problem<Real>> problem;
   if (ovec.empty()) {
-    problem = makePtr<Problem<Real>>(obj,vec_);
+    problem = makePtr<Problem<Real>>(obj, vec_);
   }
   else {
     ovec.push_back(obj);
     wvec.push_back(static_cast<Real>(1));
-    auto penObj = makePtr<LinearCombinationObjective<Real>>(wvec,ovec);
-    problem = makePtr<Problem<Real>>(penObj,vec_);
+    auto penObj = makePtr<LinearCombinationObjective<Real>>(wvec, ovec);
+    problem = makePtr<Problem<Real>>(penObj, vec_);
   }
 
   problem->addBoundConstraint(bnd_);
-  if (icon_!=nullPtr && imul_!=nullPtr && ibnd_!=nullPtr)
-    problem->addLinearConstraint("Budget",icon_,imul_,ibnd_);
-  if (econ_!=nullPtr && emul_!=nullPtr) {
+  if (icon_ != nullPtr && imul_ != nullPtr && ibnd_ != nullPtr)
+    problem->addLinearConstraint("Budget", icon_, imul_, ibnd_);
+  if (econ_ != nullPtr && emul_ != nullPtr) {
     auto name = (useBudget_ && equality_) ? "Budget" : "Probability";
-    problem->addLinearConstraint(name,econ_,emul_);
+    problem->addLinearConstraint(name, econ_, emul_);
   }
   return problem;
 }
@@ -192,76 +192,92 @@ Ptr<Problem<Real>> Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thet
   bool useMinMax = list.sublist("OED").get("Use Minimax Formulation", false);
   useDropout_ = list.sublist("OED").get("Use Drop Out Sampling", false);
 
-  if (useDropout_) objArray_->setTheta(theta_);
+  if (useDropout_)
+    objArray_->setTheta(theta_);
   for (unsigned i = 0u; i < thetas.size(); ++i)
-    objArray_->addObjective(thetas[i],list,weights[i],sampler,predFun);
+    objArray_->addObjective(thetas[i], list, weights[i], sampler, predFun);
 
   buildVector(useMinMax);
   buildBoundConstraint(useMinMax);
   buildEqualityConstraint(useMinMax);
   buildInequalityConstraint(useMinMax);
-  buildRobustObjective(list,useMinMax);
+  buildRobustObjective(list, useMinMax);
 
   // Build optimization problem
   auto problem = makePtr<StochasticProblem<Real>>(obj_, vec_);
 
   // Add usual OED constraints
   problem->addBoundConstraint(bnd_);
-  if (icon_!=nullPtr && imul_!=nullPtr && ibnd_!=nullPtr)
-    problem->addLinearConstraint("Budget",icon_,imul_,ibnd_);
-  if (econ_!=nullPtr && emul_!=nullPtr) {
+  if (icon_ != nullPtr && imul_ != nullPtr && ibnd_ != nullPtr)
+    problem->addLinearConstraint("Budget", icon_, imul_, ibnd_);
+  if (econ_ != nullPtr && emul_ != nullPtr) {
     auto name = (useBudget_ && equality_) ? "Budget" : "Probability";
-    problem->addLinearConstraint(name,econ_,emul_);
+    problem->addLinearConstraint(name, econ_, emul_);
   }
 
   // Add MinMax constraint
   if (useMinMax) {
-    std::vector<Real> ibnd_vec(thetas.size(),static_cast<Real>(0));
-    auto                       icon = makePtr<RobustConstraint<Real>>(objArray_);
-    Ptr<BoundConstraint<Real>> ibnd = makePtr<StdBoundConstraint<Real>>(ibnd_vec,false);
-    Ptr<Vector<Real>>          imul = icon->buildRangeVector();
-    problem->addConstraint("Robust Constraint",icon,imul,ibnd);
+    std::vector<Real> ibnd_vec(thetas.size(), static_cast<Real>(0));
+    auto icon = makePtr<RobustConstraint<Real>>(objArray_);
+    Ptr<BoundConstraint<Real>> ibnd = makePtr<StdBoundConstraint<Real>>(ibnd_vec, false);
+    Ptr<Vector<Real>> imul = icon->buildRangeVector();
+    problem->addConstraint("Robust Constraint", icon, imul, ibnd);
   }
 
   //std::string type = list.sublist("OED").get("Optimality Type","I");
-  type_ = list.sublist("OED").get("Optimality Type","I");
-  bool useTrace = list.sublist("OED").sublist("I-Optimality").get("Use Trace Form",false);
-  if ((type_=="I" && !useTrace) || type_=="R") {
+  type_ = list.sublist("OED").get("Optimality Type", "I");
+  bool useTrace = list.sublist("OED").sublist("I-Optimality").get("Use Trace Form", false);
+  if ((type_ == "I" && !useTrace) || type_ == "R") {
     if (sampler != nullPtr) {
       ParameterList slist;
-      std::string sct = (type_=="I" ? "Risk Neutral" : "Risk Averse");
-      slist.sublist("SOL").sublist("Objective").set("Type",                             sct);
+      std::string sct = (type_ == "I" ? "Risk Neutral" : "Risk Averse");
+      slist.sublist("SOL").sublist("Objective").set("Type", sct);
       slist.sublist("SOL").sublist("Objective").set("Store Sampled Value and Gradient", useStorage_);
       bool usePD = false;
-      if (type_=="R")
-        usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm",false);
+      if (type_ == "R")
+        usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm", false);
       if (usePD && useMinMax)
-        throw Exception::NotImplemented(">>> OED::Factory : Primal-dual risk is currently not supported for minimax problem!");
+        throw Exception::NotImplemented(
+            ">>> OED::Factory : Primal-dual risk is currently not supported for minimax problem!");
       if (!usePD || useMinMax) {
-        if (type_=="R") {
+        if (type_ == "R") {
           std::string rm = "Generalized Moreau-Yosida CVaR";
-          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level",             0.9);
-          Real lam   = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
-          Real eps   = list.sublist("OED").sublist("R-Optimality").get("Smoothing Parameter",          1e-4);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").set("Name",rm);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Confidence Level",             alpha);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Convex Combination Parameter", lam);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Smoothing Parameter",          eps);
+          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level", 0.9);
+          Real lam = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
+          Real eps = list.sublist("OED").sublist("R-Optimality").get("Smoothing Parameter", 1e-4);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").set("Name", rm);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Confidence Level", alpha);
+          slist.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist(rm)
+              .set("Convex Combination Parameter", lam);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Smoothing Parameter", eps);
         }
-        if (useMinMax) problem->makeConstraintStochastic("Robust Constraint",slist,sampler);
+        if (useMinMax)
+          problem->makeConstraintStochastic("Robust Constraint", slist, sampler);
         else //          problem->makeObjectiveStochastic(slist,sampler);
-          throw Exception::NotImplemented(">>> OED::Factory : Trace-based type I and type R are currently not supported!");
+          throw Exception::NotImplemented(
+              ">>> OED::Factory : Trace-based type I and type R are currently not supported!");
       }
       else {
-        if (type_=="R") {
+        if (type_ == "R") {
           const Real one(1);
           std::string rm = "CVaR";
-          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level",                0.9);
-          Real lam   = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter",    0.0);
+          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level", 0.9);
+          Real lam = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
           list.sublist("SOL").sublist("Objective").set("Type", sct);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").get("Name",rm);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist("CVaR").get("Confidence Level",             alpha);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist("CVaR").get("Convex Combination Parameter", one-lam);
+          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").get("Name", rm);
+          list.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist("CVaR")
+              .get("Confidence Level", alpha);
+          list.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist("CVaR")
+              .get("Convex Combination Parameter", one - lam);
         }
       }
     }
@@ -269,7 +285,7 @@ Ptr<Problem<Real>> Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thet
       throw Exception::NotImplemented(">>> OED::Factory : Sampler is a null pointer!");
     }
   }
-  else if (type_=="A" || type_=="C" || type_=="D" || (type_=="I" && useTrace)) {
+  else if (type_ == "A" || type_ == "C" || type_ == "D" || (type_ == "I" && useTrace)) {
     // Do nothing
   }
   else {
@@ -286,14 +302,14 @@ Ptr<Problem<Real>> Factory<Real>::get(const std::vector<Ptr<Vector<Real>>> &thet
                                       const Ptr<Objective<Real>> &predFun) {
   unsigned N = thetas.size();
   std::vector<Real> weights(N, static_cast<Real>(1) / static_cast<Real>(N));
-  return Factory<Real>::get(thetas,weights,list,sampler,predFun);
+  return Factory<Real>::get(thetas, weights, list, sampler, predFun);
 }
 
 template<typename Real>
 Ptr<Problem<Real>> Factory<Real>::get(ParameterList &list,
-                                const Ptr<SampleGenerator<Real>> &sampler,
-                                const Ptr<Objective<Real>> &predFun) {
-  objArray_->addObjective(theta_,list,static_cast<Real>(1),sampler,predFun);
+                                      const Ptr<SampleGenerator<Real>> &sampler,
+                                      const Ptr<Objective<Real>> &predFun) {
+  objArray_->addObjective(theta_, list, static_cast<Real>(1), sampler, predFun);
   buildVector();
   buildBoundConstraint();
   buildEqualityConstraint();
@@ -302,71 +318,85 @@ Ptr<Problem<Real>> Factory<Real>::get(ParameterList &list,
   Ptr<Objective<Real>> obj0, obj1, obj;
   obj0 = objArray_->getObjective(0u);
   computeObjectiveScaling(obj0);
-  if (useScale_) obj1 = makePtr<ScaledObjective<Real>>(obj0,objScale_);
-  else           obj1 = obj0;
+  if (useScale_)
+    obj1 = makePtr<ScaledObjective<Real>>(obj0, objScale_);
+  else
+    obj1 = obj0;
   obj = obj1;
   if (useBPT_ && useBudget_) {
     auto bpt = makePtr<BinaryPenaltyTransformation<Real>>(list);
-    obj = makePtr<ChainRuleObjective<Real>>(obj1,bpt,*p_,*p_);
+    obj = makePtr<ChainRuleObjective<Real>>(obj1, bpt, *p_, *p_);
   }
 
   std::vector<Ptr<Objective<Real>>> ovec;
   std::vector<Real> wvec;
-  buildPenalties(ovec,wvec);
+  buildPenalties(ovec, wvec);
   Ptr<StochasticProblem<Real>> problem;
   if (ovec.empty()) {
-    problem = makePtr<StochasticProblem<Real>>(obj,vec_);
+    problem = makePtr<StochasticProblem<Real>>(obj, vec_);
   }
   else {
     ovec.push_back(obj);
     wvec.push_back(static_cast<Real>(1));
-    auto penObj = makePtr<LinearCombinationObjective<Real>>(wvec,ovec);
-    problem = makePtr<StochasticProblem<Real>>(penObj,vec_);
+    auto penObj = makePtr<LinearCombinationObjective<Real>>(wvec, ovec);
+    problem = makePtr<StochasticProblem<Real>>(penObj, vec_);
   }
 
   problem->addBoundConstraint(bnd_);
-  if (icon_!=nullPtr && imul_!=nullPtr && ibnd_!=nullPtr)
-    problem->addLinearConstraint("Budget",icon_,imul_,ibnd_);
-  if (econ_!=nullPtr && emul_!=nullPtr) {
+  if (icon_ != nullPtr && imul_ != nullPtr && ibnd_ != nullPtr)
+    problem->addLinearConstraint("Budget", icon_, imul_, ibnd_);
+  if (econ_ != nullPtr && emul_ != nullPtr) {
     auto name = (useBudget_ && equality_) ? "Budget" : "Probability";
-    problem->addLinearConstraint(name,econ_,emul_);
+    problem->addLinearConstraint(name, econ_, emul_);
   }
 
   //std::string type = list.sublist("OED").get("Optimality Type","I");
-  type_ = list.sublist("OED").get("Optimality Type","I");
-  bool useTrace = list.sublist("OED").sublist("I-Optimality").get("Use Trace Form",false);
-  if ((type_=="I" && !useTrace) || type_=="R") {
+  type_ = list.sublist("OED").get("Optimality Type", "I");
+  bool useTrace = list.sublist("OED").sublist("I-Optimality").get("Use Trace Form", false);
+  if ((type_ == "I" && !useTrace) || type_ == "R") {
     if (sampler != nullPtr) {
       ParameterList slist;
-      std::string sct = (type_=="I" ? "Risk Neutral" : "Risk Averse");
-      slist.sublist("SOL").sublist("Objective").set("Type",                             sct);
+      std::string sct = (type_ == "I" ? "Risk Neutral" : "Risk Averse");
+      slist.sublist("SOL").sublist("Objective").set("Type", sct);
       slist.sublist("SOL").sublist("Objective").set("Store Sampled Value and Gradient", useStorage_);
       bool usePD = false;
-      if (type_=="R")
-        usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm",false);
+      if (type_ == "R")
+        usePD = list.sublist("OED").sublist("R-Optimality").get("Use Primal-Dual Algorithm", false);
       if (!usePD) {
-        if (type_=="R") {
+        if (type_ == "R") {
           std::string rm = "Generalized Moreau-Yosida CVaR";
-          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level",             0.9);
-          Real lam   = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
-          Real eps   = list.sublist("OED").sublist("R-Optimality").get("Smoothing Parameter",          1e-4);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").set("Name",rm);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Confidence Level",             alpha);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Convex Combination Parameter", lam);
-          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Smoothing Parameter",          eps);
+          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level", 0.9);
+          Real lam = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
+          Real eps = list.sublist("OED").sublist("R-Optimality").get("Smoothing Parameter", 1e-4);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").set("Name", rm);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Confidence Level", alpha);
+          slist.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist(rm)
+              .set("Convex Combination Parameter", lam);
+          slist.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist(rm).set("Smoothing Parameter", eps);
         }
-        problem->makeObjectiveStochastic(slist,sampler);
+        problem->makeObjectiveStochastic(slist, sampler);
       }
       else {
-        if (type_=="R") {
+        if (type_ == "R") {
           const Real one(1);
           std::string rm = "CVaR";
-          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level",                0.9);
-          Real lam   = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter",    0.0);
+          Real alpha = list.sublist("OED").sublist("R-Optimality").get("Confidence Level", 0.9);
+          Real lam = list.sublist("OED").sublist("R-Optimality").get("Convex Combination Parameter", 0.0);
           list.sublist("SOL").sublist("Objective").set("Type", sct);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").get("Name",rm);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist("CVaR").get("Confidence Level",             alpha);
-          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").sublist("CVaR").get("Convex Combination Parameter", one-lam);
+          list.sublist("SOL").sublist("Objective").sublist("Risk Measure").get("Name", rm);
+          list.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist("CVaR")
+              .get("Confidence Level", alpha);
+          list.sublist("SOL")
+              .sublist("Objective")
+              .sublist("Risk Measure")
+              .sublist("CVaR")
+              .get("Convex Combination Parameter", one - lam);
         }
       }
     }
@@ -374,7 +404,7 @@ Ptr<Problem<Real>> Factory<Real>::get(ParameterList &list,
       throw Exception::NotImplemented(">>> OED::Factory : Sampler is a null pointer!");
     }
   }
-  else if (type_=="A" || type_=="C" || type_=="D" || (type_=="I" && useTrace)) {
+  else if (type_ == "A" || type_ == "C" || type_ == "D" || (type_ == "I" && useTrace)) {
     // Do nothing
   }
   else {
@@ -426,13 +456,13 @@ int Factory<Real>::loadDesign(const std::string &file, int dim, int n) {
     input >> prob;
     for (int k = 0; k < nsamp; ++k) {
       psamp = sampler_->getMyPoint(k);
-      diff  = static_cast<Real>(0);
+      diff = static_cast<Real>(0);
       for (int j = 0; j < dim; ++j) {
-        diff += std::pow(psamp[j]-pin[j],2);
+        diff += std::pow(psamp[j] - pin[j], 2);
       }
       diff = std::sqrt(diff);
       if (diff < tol) {
-        dynamicPtrCast<ProbabilityVector<Real>>(p_)->setProbability(k,prob);
+        dynamicPtrCast<ProbabilityVector<Real>>(p_)->setProbability(k, prob);
         break;
       }
     }
@@ -452,15 +482,15 @@ const Ptr<const Vector<Real>> Factory<Real>::getOptimizationVector() const {
 }
 
 template<typename Real>
-const Ptr<Factors<Real>> Factory<Real>::getFactors(const Ptr<Vector<Real>>& theta) const {
+const Ptr<Factors<Real>> Factory<Real>::getFactors(const Ptr<Vector<Real>> &theta) const {
   return objArray_->getFactors(theta);
 }
 
 template<typename Real>
 void Factory<Real>::printDesign(const std::string &name, const std::string &ext) const {
   int myRank = sampler_->batchID();
-  int nsamp  = sampler_->numMySamples();
-  int dim    = sampler_->getMyPoint(0).size();
+  int nsamp = sampler_->numMySamples();
+  int dim = sampler_->getMyPoint(0).size();
   std::stringstream filename;
   filename << name << "_" << myRank << ext;
   std::ofstream file;
@@ -468,19 +498,17 @@ void Factory<Real>::printDesign(const std::string &name, const std::string &ext)
   file << std::scientific << std::setprecision(15);
   for (int i = 0; i < nsamp; ++i) {
     for (int j = 0; j < dim; ++j) {
-      file << std::right << std::setw(25)
-           << sampler_->getMyPoint(i)[j];
+      file << std::right << std::setw(25) << sampler_->getMyPoint(i)[j];
     }
-    file << std::right << std::setw(25)
-         << dynamicPtrCast<ProbabilityVector<Real>>(p_)->getProbability(i)
-         << std::endl;
+    file << std::right << std::setw(25) << dynamicPtrCast<ProbabilityVector<Real>>(p_)->getProbability(i) << std::endl;
   }
   file.close();
 }
 
 template<typename Real>
 void Factory<Real>::printPredictionVariance(const Ptr<SampleGenerator<Real>> &sampler,
-                             const std::string &name, const std::string &ext) const {
+                                            const std::string &name,
+                                            const std::string &ext) const {
   //Ptr<Objective<Real>> obj;
   //auto factors = objArray_->getFactors(theta_);
   //auto cov00 = objArray_->getBaseMomentOperator()->clone();
@@ -521,8 +549,7 @@ void Factory<Real>::printPredictionVariance(const Ptr<SampleGenerator<Real>> &sa
 }
 
 template<typename Real>
-void Factory<Real>::profile(std::ostream &stream,
-       const Ptr<BatchManager<Real>> &bman) const {
+void Factory<Real>::profile(std::ostream &stream, const Ptr<BatchManager<Real>> &bman) const {
   //stream << std::endl << std::string(80,'-') << std::endl;
   //if (cov0_ != nullPtr) {
   //  cov0_->summarize(stream,bman);
@@ -545,17 +572,17 @@ void Factory<Real>::profile(std::ostream &stream,
   //}
   Ptr<Objective<Real>> obj;
   for (unsigned i = 0u; i < objArray_->numObjectives(); ++i) {
-    stream << std::string(80,'=') << std::endl;
+    stream << std::string(80, '=') << std::endl;
     stream << "  Objective " << i << std::endl;
-    stream << std::string(80,'-') << std::endl;
-    
+    stream << std::string(80, '-') << std::endl;
+
     if (usePF_ || useDropout_)
       obj = staticPtrCast<AffineTransformObjective<Real>>(objArray_->getObjective(i))->getObjective();
     else
       obj = objArray_->getObjective(i);
-    staticPtrCast<BaseObjective<Real>>(obj)->summarize(stream,bman);
+    staticPtrCast<BaseObjective<Real>>(obj)->summarize(stream, bman);
   }
-  stream << std::string(80,'=') << std::endl << std::endl;
+  stream << std::string(80, '=') << std::endl << std::endl;
 }
 
 template<typename Real>
@@ -582,30 +609,34 @@ void Factory<Real>::buildVector(bool useMinMax) {
     p_->applyUnary(Elementwise::Reciprocal<Real>());
     p_->scale(budget_);
   }
-  else p_->setScalar(static_cast<Real>(1)/static_cast<Real>(p_->dimension()));
-  if (useMinMax) vec_ = makePtr<DesignVector<Real>>(p_);
-  else           vec_ = p_;
+  else
+    p_->setScalar(static_cast<Real>(1) / static_cast<Real>(p_->dimension()));
+  if (useMinMax)
+    vec_ = makePtr<DesignVector<Real>>(p_);
+  else
+    vec_ = p_;
 }
 
 template<typename Real>
 void Factory<Real>::buildBoundConstraint(bool useMinMax) {
   //bnd_  = makePtr<Bounds<Real>>(zeros_,ones_);
-  auto zeros = objArray_->buildDesignVector(); zeros->zero();
-  auto ones  = objArray_->buildDesignVector();
+  auto zeros = objArray_->buildDesignVector();
+  zeros->zero();
+  auto ones = objArray_->buildDesignVector();
   ones->setScalar(static_cast<Real>(1));
   Ptr<Vector<Real>> lbnd, ubnd;
   if (useMinMax) {
-    lbnd = makePtr<DesignVector<Real>>(zeros,ROL_NINF<Real>());
-    ubnd = makePtr<DesignVector<Real>>(ones, ROL_INF<Real>()); 
+    lbnd = makePtr<DesignVector<Real>>(zeros, ROL_NINF<Real>());
+    ubnd = makePtr<DesignVector<Real>>(ones, ROL_INF<Real>());
   }
   else {
     lbnd = zeros;
     ubnd = ones;
   }
   if (useUpperBound_ || useBPT_)
-    bnd_ = makePtr<ROL::Bounds<Real>>(lbnd,ubnd);
+    bnd_ = makePtr<ROL::Bounds<Real>>(lbnd, ubnd);
   else
-    bnd_ = makePtr<ROL::Bounds<Real>>(*lbnd,true);
+    bnd_ = makePtr<ROL::Bounds<Real>>(*lbnd, true);
 }
 
 template<typename Real>
@@ -615,12 +646,12 @@ void Factory<Real>::buildEqualityConstraint(bool useMinMax) {
     auto ones = objArray_->buildDesignVector();
     ones->setScalar(static_cast<Real>(1));
     if (useMinMax) {
-      econ_ = makePtr<AugmentedConstraint<Real>>(*ones,useScale_,conScale_);
+      econ_ = makePtr<AugmentedConstraint<Real>>(*ones, useScale_, conScale_);
       emul_ = staticPtrCast<AugmentedConstraint<Real>>(econ_)->buildRangeVector()->dual().clone();
     }
     else {
-      econ_ = makePtr<ProbabilityConstraint<Real>>(*ones,useScale_,conScale_);
-      emul_ = makePtr<ProbabilityConstraintRangeVector<Real>>(sampler_->getBatchManager(),1);
+      econ_ = makePtr<ProbabilityConstraint<Real>>(*ones, useScale_, conScale_);
+      emul_ = makePtr<ProbabilityConstraintRangeVector<Real>>(sampler_->getBatchManager(), 1);
       //emul_ = makePtr<DualScaledStdVector<Real>>(
       //          makePtr<std::vector<Real>>(1,0),
       //          makePtr<std::vector<Real>>(1,static_cast<Real>(1)));
@@ -632,15 +663,15 @@ void Factory<Real>::buildEqualityConstraint(bool useMinMax) {
     if (equality_) {
       if (useScale_) {
         const Real one(1);
-        cost_->scale(one/budget_);
+        cost_->scale(one / budget_);
         budget_ = one;
       }
       if (useMinMax) {
-        econ_ = makePtr<AugmentedConstraint<Real>>(cost_,budget_);
+        econ_ = makePtr<AugmentedConstraint<Real>>(cost_, budget_);
         emul_ = staticPtrCast<AugmentedConstraint<Real>>(icon_)->buildRangeVector()->dual().clone();
       }
       else {
-        econ_ = makePtr<ScalarLinearConstraint<Real>>(cost_,budget_);
+        econ_ = makePtr<ScalarLinearConstraint<Real>>(cost_, budget_);
         emul_ = makePtr<SingletonVector<Real>>();
       }
     }
@@ -659,27 +690,28 @@ void Factory<Real>::buildInequalityConstraint(bool useMinMax) {
     ibnd_ = nullPtr;
   }
   else {
-    auto lbnd = makePtr<SingletonVector<Real>>(); lbnd->zero();
+    auto lbnd = makePtr<SingletonVector<Real>>();
+    lbnd->zero();
     if (useScale_) {
       const Real one(1);
-      cost_->scale(one/budget_);
+      cost_->scale(one / budget_);
       budget_ = one;
     }
     if (useMinMax) {
-      icon_ = makePtr<AugmentedConstraint<Real>>(cost_,budget_);
+      icon_ = makePtr<AugmentedConstraint<Real>>(cost_, budget_);
       imul_ = staticPtrCast<AugmentedConstraint<Real>>(icon_)->buildRangeVector()->dual().clone();
-      ibnd_ = makePtr<Bounds<Real>>(*lbnd,false);
+      ibnd_ = makePtr<Bounds<Real>>(*lbnd, false);
     }
     else {
-      icon_ = makePtr<ScalarLinearConstraint<Real>>(cost_,budget_);
+      icon_ = makePtr<ScalarLinearConstraint<Real>>(cost_, budget_);
       imul_ = makePtr<SingletonVector<Real>>();
-      ibnd_ = makePtr<Bounds<Real>>(*lbnd,false);
+      ibnd_ = makePtr<Bounds<Real>>(*lbnd, false);
     }
   }
 }
 
 template<typename Real>
-void Factory<Real>::buildPenalties(std::vector<Ptr<Objective<Real>>>& ovec, std::vector<Real>& wvec) {
+void Factory<Real>::buildPenalties(std::vector<Ptr<Objective<Real>>> &ovec, std::vector<Real> &wvec) {
   // Build penalty terms for objective function
   if (useL1_ || (useDWP_ && useBudget_)) {
     if (useL1_) {
@@ -694,13 +726,13 @@ void Factory<Real>::buildPenalties(std::vector<Ptr<Objective<Real>>>& ovec, std:
 }
 
 template<typename Real>
-void Factory<Real>::buildRobustObjective(ParameterList& list, bool useMinMax) {
+void Factory<Real>::buildRobustObjective(ParameterList &list, bool useMinMax) {
   std::vector<Ptr<Objective<Real>>> ovec;
   std::vector<Real> wvec;
-  buildPenalties(ovec,wvec);
+  buildPenalties(ovec, wvec);
   if (useMinMax) {
     if (useL1_ || (useDWP_ && useBudget_))
-      obj_ = makePtr<AugmentedObjective<Real>>(ovec,wvec);
+      obj_ = makePtr<AugmentedObjective<Real>>(ovec, wvec);
     else
       obj_ = makePtr<RobustObjective<Real>>();
   }
@@ -710,13 +742,13 @@ void Factory<Real>::buildRobustObjective(ParameterList& list, bool useMinMax) {
     Ptr<Objective<Real>> obj1 = obj0;
     if (useBPT_ && useBudget_) {
       auto bpt = makePtr<BinaryPenaltyTransformation<Real>>(list);
-      obj1 = makePtr<ChainRuleObjective<Real>>(obj0,bpt,*p_,*p_);
+      obj1 = makePtr<ChainRuleObjective<Real>>(obj0, bpt, *p_, *p_);
     }
     obj_ = obj1;
     if (useL1_ || (useDWP_ && useBudget_)) {
       ovec.push_back(obj1);
       wvec.push_back(static_cast<Real>(1));
-      obj_ = makePtr<LinearCombinationObjective<Real>>(wvec,ovec);
+      obj_ = makePtr<LinearCombinationObjective<Real>>(wvec, ovec);
     }
   }
 }
@@ -728,11 +760,11 @@ void Factory<Real>::computeObjectiveScaling(const Ptr<Objective<Real>> &obj) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
     Ptr<Vector<Real>> pu = p_->clone();
     Ptr<Vector<Real>> gu = p_->dual().clone();
-    pu->setScalar(one/static_cast<Real>(p_->dimension()));
-    obj->update(*pu,UpdateType::Temp);
-    obj->gradient(*gu,*pu,tol);
+    pu->setScalar(one / static_cast<Real>(p_->dimension()));
+    obj->update(*pu, UpdateType::Temp);
+    obj->gradient(*gu, *pu, tol);
     Real val = gu->norm();
-    objScale_ = one/std::max(one,val);
+    objScale_ = one / std::max(one, val);
   }
 }
 

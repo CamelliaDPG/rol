@@ -12,45 +12,36 @@
 
 using namespace ROL;
 
-FileInputStream::FileInputStream(const std::string& filename)
-	: file_(std::fopen(filename.c_str(), "rb"))
-{
-  TEUCHOS_TEST_FOR_EXCEPTION(file_ == NULL,
-                     std::runtime_error,
-                     "FileInputStream ctor failed to open file: "
-                     << filename);
+FileInputStream::FileInputStream(const std::string &filename) : file_(std::fopen(filename.c_str(), "rb")) {
+  TEUCHOS_TEST_FOR_EXCEPTION(file_ == NULL, std::runtime_error,
+                             "FileInputStream ctor failed to open file: " << filename);
 }
 
-unsigned int FileInputStream::readBytes(unsigned char* const toFill,
-																				const unsigned int maxToRead)
-{
-	if (
+unsigned int FileInputStream::readBytes(unsigned char *const toFill, const unsigned int maxToRead) {
+  if (
 #if defined(ICL) || defined(__sgi)
-    feof(file_)
+      feof(file_)
 #else
-    std::feof(file_)
+      std::feof(file_)
 #endif
-    )
+  )
     return (size_t)0;
-	int n = std::fread((void*) toFill, sizeof(char), maxToRead, file_);
-  if (n==0) return (size_t)0;
+  int n = std::fread((void *)toFill, sizeof(char), maxToRead, file_);
+  if (n == 0)
+    return (size_t)0;
 
-  const bool
-    is_eof
+  const bool is_eof
 #if defined(ICL) || defined(__sgi)
-    = feof(file_)
+      = feof(file_)
 #else
-    = std::feof(file_)
+      = std::feof(file_)
 #endif
-    ;
+      ;
 
-	TEUCHOS_TEST_FOR_EXCEPTION(
-    n < 0 || (n<(int) maxToRead && !is_eof),
-    std::runtime_error,
-    "FileInputStream::readBytes error"
-    );
-	
-	return (size_t) n;
+  TEUCHOS_TEST_FOR_EXCEPTION(n < 0 || (n < (int)maxToRead && !is_eof), std::runtime_error,
+                             "FileInputStream::readBytes error");
+
+  return (size_t)n;
 }
 
 // 2007/07/08: rabartl: Above, for some reason the header <cstdio> on the

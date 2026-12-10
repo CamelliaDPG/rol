@@ -10,7 +10,6 @@
 #ifndef ROL_GlobalMPISession_HPP
 #define ROL_GlobalMPISession_HPP
 
-
 namespace ROL {
 
 struct GlobalMPISession {
@@ -20,9 +19,8 @@ struct GlobalMPISession {
   static int getNProc() { return 1; }
   static int getRank() { return 1; }
   static int sum(int localVal) { return localVal; }
-};  
+};
 
-} 
+}
 
 #endif // ROL_GlobalMPISession_HPP
-

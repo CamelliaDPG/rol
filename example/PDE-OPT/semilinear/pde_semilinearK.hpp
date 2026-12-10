@@ -25,7 +25,7 @@
 
 #include "ROL_Ptr.hpp"
 
-template <class Real, class DeviceType>
+template<class Real, class DeviceType>
 class PDE_Semilinear : public PDE<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
@@ -50,32 +50,31 @@ private:
   std::vector<std::vector<int>> fidx_;
   std::vector<std::vector<scalar_view>> bdryCellDofValues_;
 
-  Real DirichletFunc(const std::vector<Real> & coords, int sideset, int locSideId) const {
-    return 0;
-  }
+  Real DirichletFunc(const std::vector<Real> &coords, int sideset, int locSideId) const { return 0; }
 
 public:
   PDE_Semilinear(Teuchos::ParameterList &parlist) {
     // Finite element fields.
-    int basisOrder = parlist.sublist("Problem").get("Order of FE discretization",1);
+    int basisOrder = parlist.sublist("Problem").get("Order of FE discretization", 1);
     if (basisOrder == 1) {
       basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C1_FEM<DeviceType, Real, Real>>();
     }
     else if (basisOrder == 2) {
       basisPtr_ = ROL::makePtr<Intrepid2::Basis_HGRAD_QUAD_C2_FEM<DeviceType, Real, Real>>();
     }
-    basisPtrs_.clear(); basisPtrs_.push_back(basisPtr_);
+    basisPtrs_.clear();
+    basisPtrs_.push_back(basisPtr_);
     // Quadrature rules.
-    shards::CellTopology cellType = basisPtr_->getBaseCellTopology();                  // get the cell type from any basis
-    Intrepid2::DefaultCubatureFactory cubFactory;                                      // create cubature factory
-    int cubDegree = parlist.sublist("PDE Semilinear").get("Cubature Degree",2); // set cubature degree, e.g., 2
-    cellCub_ = cubFactory.create<DeviceType, Real, Real>(cellType, cubDegree);         // create default cubature
+    shards::CellTopology cellType = basisPtr_->getBaseCellTopology(); // get the cell type from any basis
+    Intrepid2::DefaultCubatureFactory cubFactory; // create cubature factory
+    int cubDegree = parlist.sublist("PDE Semilinear").get("Cubature Degree", 2); // set cubature degree, e.g., 2
+    cellCub_ = cubFactory.create<DeviceType, Real, Real>(cellType, cubDegree); // create default cubature
   }
 
-  void residual(scalar_view & res,
+  void residual(scalar_view &res,
                 const scalar_view u_coeff,
                 const scalar_view z_coeff = scalar_view(),
-                const ROL::Ptr<const std::vector<Real>> & z_param = ROL::nullPtr) override {
+                const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
@@ -93,12 +92,12 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         // (valU_eval)(i,j) = std::exp(-(valU_eval)(i,j));
-        (valU_eval)(i,j) = std::pow((valU_eval)(i,j),3);
+        (valU_eval)(i, j) = std::pow((valU_eval)(i, j), 3);
       }
     }
     fst::integrate(res, valU_eval, fe_vol_->NdetJ(), true);
     // ADD CONTROL TERM
-    if ( z_coeff != scalar_view() ) {
+    if (z_coeff != scalar_view()) {
       scalar_view valZ_eval("valZ_eval", c, p);
       fe_vol_->evaluateValue(valZ_eval, z_coeff);
       rst::scale(valZ_eval, static_cast<Real>(-1));
@@ -117,7 +116,7 @@ public:
           int cidx = bdryCellLocIds_[i][j][k];
           for (int l = 0; l < numVBdryDofs; ++l) {
             for (int m = 0; m < d; ++m) {
-              res(cidx,fidx_[j][l]) = u_coeff(cidx,fidx_[j][l]) - (bdryCellDofValues_[i][j])(k,fidx_[j][l]);
+              res(cidx, fidx_[j][l]) = u_coeff(cidx, fidx_[j][l]) - (bdryCellDofValues_[i][j])(k, fidx_[j][l]);
             }
           }
         }
@@ -125,10 +124,10 @@ public:
     }
   }
 
-  void Jacobian_1(scalar_view & jac,
+  void Jacobian_1(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
@@ -142,7 +141,7 @@ public:
     fe_vol_->evaluateValue(valU_eval, u_coeff);
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
-        (valU_eval)(i,j) = 3*std::pow(valU_eval(i,j),2);
+        (valU_eval)(i, j) = 3 * std::pow(valU_eval(i, j), 2);
       }
     }
     scalar_view NexpU("NexpU", c, f, p);
@@ -161,20 +160,20 @@ public:
           int cidx = bdryCellLocIds_[i][j][k];
           for (int l = 0; l < numBdryDofs; ++l) {
             for (int m = 0; m < f; ++m) {
-              jac(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+              jac(cidx, fidx_[j][l], m) = static_cast<Real>(0);
             }
-            jac(cidx,fidx_[j][l],fidx_[j][l]) = static_cast<Real>(1);
+            jac(cidx, fidx_[j][l], fidx_[j][l]) = static_cast<Real>(1);
           }
         }
       }
     }
   }
 
-  void Jacobian_2(scalar_view & jac,
+  void Jacobian_2(scalar_view &jac,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
-    if ( z_coeff != scalar_view() ) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
+    if (z_coeff != scalar_view()) {
       // GET DIMENSIONS
       int c = fe_vol_->N().extent_int(0);
       int f = fe_vol_->N().extent_int(1);
@@ -197,7 +196,7 @@ public:
               int cidx = bdryCellLocIds_[i][j][k];
               for (int l = 0; l < numBdryDofs; ++l) {
                 for (int m = 0; m < f; ++m) {
-                  jac(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+                  jac(cidx, fidx_[j][l], m) = static_cast<Real>(0);
                 }
               }
             }
@@ -207,11 +206,11 @@ public:
     }
   }
 
-  void Hessian_11(scalar_view & hess,
+  void Hessian_11(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
@@ -231,7 +230,7 @@ public:
         for (int k = 0; k < numCellsSide; ++k) {
           int cidx = bdryCellLocIds_[i][j][k];
           for (int l = 0; l < numVBdryDofs; ++l) {
-            l_coeff(cidx,fidx_[j][l]) = static_cast<Real>(0);
+            l_coeff(cidx, fidx_[j][l]) = static_cast<Real>(0);
           }
         }
       }
@@ -246,7 +245,7 @@ public:
     for (int i = 0; i < c; ++i) {
       for (int j = 0; j < p; ++j) {
         // (valU_eval)(i,j) = (valL_eval)(i,j)*std::exp(-(valU_eval)(i,j));
-        (valU_eval)(i,j) = (valL_eval)(i,j)*6*(valU_eval)(i,j);
+        (valU_eval)(i, j) = (valL_eval)(i, j) * 6 * (valU_eval)(i, j);
       }
     }
     scalar_view NLexpU("NLexpU", c, f, p);
@@ -254,41 +253,41 @@ public:
     fst::integrate(hess, NLexpU, fe_vol_->NdetJ(), false);
   }
 
-  void Hessian_12(scalar_view & hess,
+  void Hessian_12(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Semilinear:Hessian_12: Hessian is zero.");
   }
 
-  void Hessian_21(scalar_view & hess,
+  void Hessian_21(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Semilinear:Hessian_21: Hessian is zero.");
   }
 
-  void Hessian_22(scalar_view & hess,
+  void Hessian_22(scalar_view &hess,
                   const scalar_view l_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) override {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) override {
     throw Exception::Zero(">>> (PDE_Semilinear:Hessian_22: Hessian is zero.");
   }
 
-  void RieszMap_1(scalar_view & riesz) override {
+  void RieszMap_1(scalar_view &riesz) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
     // INITIALIZE RIESZ
     riesz = scalar_view("riesz1", c, f, f);
     Kokkos::deep_copy(riesz, fe_vol_->stiffMat());
-    rst::add(riesz,fe_vol_->massMat());
+    rst::add(riesz, fe_vol_->massMat());
   }
 
-  void RieszMap_2(scalar_view & riesz) override {
+  void RieszMap_2(scalar_view &riesz) override {
     // GET DIMENSIONS
     int c = fe_vol_->N().extent_int(0);
     int f = fe_vol_->N().extent_int(1);
@@ -297,13 +296,11 @@ public:
     Kokkos::deep_copy(riesz, fe_vol_->massMat());
   }
 
-  std::vector<basis_ptr> getFields() override {
-    return basisPtrs_;
-  }
+  std::vector<basis_ptr> getFields() override { return basisPtrs_; }
 
-  void setCellNodes(const scalar_view & volCellNodes,
-                    const std::vector<std::vector<scalar_view>> & bdryCellNodes,
-                    const std::vector<std::vector<std::vector<int>>> & bdryCellLocIds) override {
+  void setCellNodes(const scalar_view &volCellNodes,
+                    const std::vector<std::vector<scalar_view>> &bdryCellNodes,
+                    const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds) override {
     volCellNodes_ = volCellNodes;
     bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
@@ -314,10 +311,10 @@ public:
     int d = basisPtr_->getBaseCellTopology().getDimension();
     int numSidesets = bdryCellLocIds_.size();
     bdryCellDofValues_.resize(numSidesets);
-    for (int i=0; i<numSidesets; ++i) {
+    for (int i = 0; i < numSidesets; ++i) {
       int numLocSides = bdryCellLocIds_[i].size();
       bdryCellDofValues_[i].resize(numLocSides);
-      for (int j=0; j<numLocSides; ++j) {
+      for (int j = 0; j < numLocSides; ++j) {
         int c = bdryCellLocIds_[i][j].size();
         int f = basisPtr_->getCardinality();
         bdryCellDofValues_[i][j] = scalar_view("bdryVals", c, f);
@@ -325,10 +322,10 @@ public:
         if (c > 0) {
           fe_vol_->computeDofCoords(coords, bdryCellNodes_[i][j]);
         }
-        for (int k=0; k<c; ++k) {
-          for (int l=0; l<f; ++l) {
+        for (int k = 0; k < c; ++k) {
+          for (int l = 0; l < f; ++l) {
             std::vector<Real> dofpoint(d);
-            for (int m=0; m<d; ++m) {
+            for (int m = 0; m < d; ++m) {
               dofpoint[m] = coords(k, l, m);
             }
             bdryCellDofValues_[i][j](k, l) = DirichletFunc(dofpoint, i, j);
@@ -338,9 +335,7 @@ public:
     }
   }
 
-  const ROL::Ptr<fe_type> getFE(void) const {
-    return fe_vol_;
-  }
+  const ROL::Ptr<fe_type> getFE(void) const { return fe_vol_; }
 
 }; // PDE_Semilinear
 

@@ -24,10 +24,10 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class AffineTransformConstraint : public Constraint<Real> {
 private:
-  const Ptr<Constraint<Real>>  con_;
+  const Ptr<Constraint<Real>> con_;
   const Ptr<Constraint<Real>> acon_;
 
   Ptr<VectorController<Real>> storage_;
@@ -35,24 +35,25 @@ private:
 
 public:
   virtual ~AffineTransformConstraint() {}
-  AffineTransformConstraint(const Ptr<Constraint<Real>>       &con,
-                            const Ptr<Constraint<Real>>       &acon,
-                            const Vector<Real>                &range,
+  AffineTransformConstraint(const Ptr<Constraint<Real>> &con,
+                            const Ptr<Constraint<Real>> &acon,
+                            const Vector<Real> &range,
                             const Ptr<VectorController<Real>> &storage = nullPtr);
-  AffineTransformConstraint(const Ptr<Constraint<Real>>       &con,
+  AffineTransformConstraint(const Ptr<Constraint<Real>> &con,
                             const Ptr<LinearConstraint<Real>> &acon,
                             const Ptr<VectorController<Real>> &storage = nullPtr);
-  AffineTransformConstraint(const Ptr<Constraint<Real>>           &con,
+  AffineTransformConstraint(const Ptr<Constraint<Real>> &con,
                             const Ptr<const LinearOperator<Real>> &A,
-                            const Ptr<const Vector<Real>>         &b,
-                            const Ptr<VectorController<Real>>     &storage = nullPtr);
+                            const Ptr<const Vector<Real>> &b,
+                            const Ptr<VectorController<Real>> &storage = nullPtr);
 
-  void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) override;
-  void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) override;
-  void value( Vector<Real> &c, const Vector<Real> &x, Real &tol ) override;
-  void applyJacobian( Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void applyAdjointJacobian( Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void applyAdjointHessian( Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) override;
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
 private:
   Ptr<const Vector<Real>> transform(const Vector<Real> &x);

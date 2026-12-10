@@ -97,25 +97,24 @@
     Inexact Newton methods; Newton's method. These methods are chosen through the EDescent enum.
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class LineSearchStep : public Step<Real> {
 private:
 
-  ROL::Ptr<Step<Real> >        desc_;       ///< Unglobalized step object
-  ROL::Ptr<Secant<Real> >      secant_;     ///< Secant object (used for quasi-Newton)
-  ROL::Ptr<Krylov<Real> >      krylov_;     ///< Krylov solver object (used for inexact Newton)
-  ROL::Ptr<NonlinearCG<Real> > nlcg_;       ///< Nonlinear CG object (used for nonlinear CG)
-  ROL::Ptr<LineSearch<Real> >  lineSearch_; ///< Line-search object
+  ROL::Ptr<Step<Real>> desc_; ///< Unglobalized step object
+  ROL::Ptr<Secant<Real>> secant_; ///< Secant object (used for quasi-Newton)
+  ROL::Ptr<Krylov<Real>> krylov_; ///< Krylov solver object (used for inexact Newton)
+  ROL::Ptr<NonlinearCG<Real>> nlcg_; ///< Nonlinear CG object (used for nonlinear CG)
+  ROL::Ptr<LineSearch<Real>> lineSearch_; ///< Line-search object
 
-  ROL::Ptr<Vector<Real> > d_;
+  ROL::Ptr<Vector<Real>> d_;
 
-  ELineSearch         els_;   ///< enum determines type of line search
+  ELineSearch els_; ///< enum determines type of line search
   ECurvatureCondition econd_; ///< enum determines type of curvature condition
 
-  bool acceptLastAlpha_;  ///< For backwards compatibility. When max function evaluations are reached take last step
+  bool acceptLastAlpha_; ///< For backwards compatibility. When max function evaluations are reached take last step
 
   bool usePreviousAlpha_; ///< If true, use the previously accepted step length (if any) as the new initial step length
 
@@ -125,25 +124,24 @@ private:
 
   ROL::ParameterList parlist_;
 
-  std::string lineSearchName_;  
+  std::string lineSearchName_;
 
-  Real GradDotStep(const Vector<Real> &g, const Vector<Real> &s,
-                   const Vector<Real> &x,
-                   BoundConstraint<Real> &bnd, Real eps = 0) {
+  Real GradDotStep(
+      const Vector<Real> &g, const Vector<Real> &s, const Vector<Real> &x, BoundConstraint<Real> &bnd, Real eps = 0) {
     Real gs(0), one(1);
     if (!bnd.isActivated()) {
       gs = s.dot(g.dual());
     }
     else {
       d_->set(s);
-      bnd.pruneActive(*d_,g,x,eps);
+      bnd.pruneActive(*d_, g, x, eps);
       gs = d_->dot(g.dual());
       d_->set(x);
-      d_->axpy(-one,g.dual());
+      d_->axpy(-one, g.dual());
       bnd.project(*d_);
       d_->scale(-one);
       d_->plus(x);
-      bnd.pruneInactive(*d_,g,x,eps);
+      bnd.pruneInactive(*d_, g, x, eps);
       gs -= d_->dot(g.dual());
     }
     return gs;
@@ -168,103 +166,104 @@ public:
       @param[in]     krylov     is a user-defined Krylov object
       @param[in]     nlcg       is a user-defined Nonlinear CG object
   */
-  LineSearchStep( ROL::ParameterList &parlist,
-                  const ROL::Ptr<LineSearch<Real> > &lineSearch = ROL::nullPtr,
-                  const ROL::Ptr<Secant<Real> > &secant = ROL::nullPtr,
-                  const ROL::Ptr<Krylov<Real> > &krylov = ROL::nullPtr,
-                  const ROL::Ptr<NonlinearCG<Real> > &nlcg = ROL::nullPtr )
-    : Step<Real>(), desc_(ROL::nullPtr), secant_(secant),
-      krylov_(krylov), nlcg_(nlcg), lineSearch_(lineSearch),
-      els_(LINESEARCH_USERDEFINED), econd_(CURVATURECONDITION_WOLFE),
-      verbosity_(0), computeObj_(true), fval_(0), parlist_(parlist) {
+  LineSearchStep(ROL::ParameterList &parlist,
+                 const ROL::Ptr<LineSearch<Real>> &lineSearch = ROL::nullPtr,
+                 const ROL::Ptr<Secant<Real>> &secant = ROL::nullPtr,
+                 const ROL::Ptr<Krylov<Real>> &krylov = ROL::nullPtr,
+                 const ROL::Ptr<NonlinearCG<Real>> &nlcg = ROL::nullPtr)
+      : Step<Real>(), desc_(ROL::nullPtr), secant_(secant), krylov_(krylov), nlcg_(nlcg), lineSearch_(lineSearch),
+        els_(LINESEARCH_USERDEFINED), econd_(CURVATURECONDITION_WOLFE), verbosity_(0), computeObj_(true), fval_(0),
+        parlist_(parlist) {
     // Parse parameter list
-    ROL::ParameterList& Llist = parlist.sublist("Step").sublist("Line Search");
-    ROL::ParameterList& Glist = parlist.sublist("General");
-    std::string condName = Llist.sublist("Curvature Condition").get("Type","Strong Wolfe Conditions");
+    ROL::ParameterList &Llist = parlist.sublist("Step").sublist("Line Search");
+    ROL::ParameterList &Glist = parlist.sublist("General");
+    std::string condName = Llist.sublist("Curvature Condition").get("Type", "Strong Wolfe Conditions");
     econd_ = StringToECurvatureCondition(condName);
-    acceptLastAlpha_ = Llist.get("Accept Last Alpha", false); 
-    verbosity_ = Glist.get("Print Verbosity",0);
-    computeObj_ = Glist.get("Recompute Objective Function",false);
+    acceptLastAlpha_ = Llist.get("Accept Last Alpha", false);
+    verbosity_ = Glist.get("Print Verbosity", 0);
+    computeObj_ = Glist.get("Recompute Objective Function", false);
     // Initialize Line Search
     if (lineSearch_ == ROL::nullPtr) {
-      lineSearchName_ = Llist.sublist("Line-Search Method").get("Type","Cubic Interpolation"); 
+      lineSearchName_ = Llist.sublist("Line-Search Method").get("Type", "Cubic Interpolation");
       els_ = StringToELineSearch(lineSearchName_);
       lineSearch_ = LineSearchFactory<Real>(parlist);
-    } 
-    else { // User-defined linesearch provided
-      lineSearchName_ = Llist.sublist("Line-Search Method").get("User Defined Line-Search Name",
-                                                                "Unspecified User Defined Line-Search");
     }
-
+    else { // User-defined linesearch provided
+      lineSearchName_ = Llist.sublist("Line-Search Method")
+                            .get("User Defined Line-Search Name", "Unspecified User Defined Line-Search");
+    }
   }
 
-  void initialize( Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g, 
-                   Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                   AlgorithmState<Real> &algo_state ) {
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &s,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &bnd,
+                  AlgorithmState<Real> &algo_state) {
     d_ = x.clone();
 
     // Initialize unglobalized step
-    ROL::ParameterList& list = parlist_.sublist("Step").sublist("Line Search").sublist("Descent Method");
-    std::string descentName = list.get("Type","Quasi-Newton Method");
+    ROL::ParameterList &list = parlist_.sublist("Step").sublist("Line Search").sublist("Descent Method");
+    std::string descentName = list.get("Type", "Quasi-Newton Method");
     EDescent edesc = StringToEDescent(descentName);
     if (bnd.isActivated()) {
-      switch(edesc) {
-        case DESCENT_STEEPEST: {
-          desc_ = ROL::makePtr<GradientStep<Real>>(parlist_,computeObj_);
-          break;
-        }
-        case DESCENT_NONLINEARCG: {
-          desc_ = ROL::makePtr<NonlinearCGStep<Real>>(parlist_,nlcg_,computeObj_);
-          break;
-        }
-        case DESCENT_SECANT: {
-          desc_ = ROL::makePtr<ProjectedSecantStep<Real>>(parlist_,secant_,computeObj_);
-          break;
-        }
-        case DESCENT_NEWTON: {
-          desc_ = ROL::makePtr<ProjectedNewtonStep<Real>>(parlist_,computeObj_);
-          break;
-        }
-        case DESCENT_NEWTONKRYLOV: {
-          desc_ = ROL::makePtr<ProjectedNewtonKrylovStep<Real>>(parlist_,krylov_,secant_,computeObj_);
-          break;
-        }
-        default:
-          ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-            ">>> (LineSearchStep::Initialize): Undefined descent type!");
+      switch (edesc) {
+      case DESCENT_STEEPEST: {
+        desc_ = ROL::makePtr<GradientStep<Real>>(parlist_, computeObj_);
+        break;
+      }
+      case DESCENT_NONLINEARCG: {
+        desc_ = ROL::makePtr<NonlinearCGStep<Real>>(parlist_, nlcg_, computeObj_);
+        break;
+      }
+      case DESCENT_SECANT: {
+        desc_ = ROL::makePtr<ProjectedSecantStep<Real>>(parlist_, secant_, computeObj_);
+        break;
+      }
+      case DESCENT_NEWTON: {
+        desc_ = ROL::makePtr<ProjectedNewtonStep<Real>>(parlist_, computeObj_);
+        break;
+      }
+      case DESCENT_NEWTONKRYLOV: {
+        desc_ = ROL::makePtr<ProjectedNewtonKrylovStep<Real>>(parlist_, krylov_, secant_, computeObj_);
+        break;
+      }
+      default:
+        ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                               ">>> (LineSearchStep::Initialize): Undefined descent type!");
       }
     }
     else {
-      switch(edesc) {
-        case DESCENT_STEEPEST: {
-          desc_ = ROL::makePtr<GradientStep<Real>>(parlist_,computeObj_);
-          break;
-        }
-        case DESCENT_NONLINEARCG: {
-          desc_ = ROL::makePtr<NonlinearCGStep<Real>>(parlist_,nlcg_,computeObj_);
-          break;
-        }
-        case DESCENT_SECANT: {
-          desc_ = ROL::makePtr<SecantStep<Real>>(parlist_,secant_,computeObj_);
-          break;
-        }
-        case DESCENT_NEWTON: {
-          desc_ = ROL::makePtr<NewtonStep<Real>>(parlist_,computeObj_);
-          break;
-        }
-        case DESCENT_NEWTONKRYLOV: {
-          desc_ = ROL::makePtr<NewtonKrylovStep<Real>>(parlist_,krylov_,secant_,computeObj_);
-          break;
-        }
-        default:
-          ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-            ">>> (LineSearchStep::Initialize): Undefined descent type!");
+      switch (edesc) {
+      case DESCENT_STEEPEST: {
+        desc_ = ROL::makePtr<GradientStep<Real>>(parlist_, computeObj_);
+        break;
+      }
+      case DESCENT_NONLINEARCG: {
+        desc_ = ROL::makePtr<NonlinearCGStep<Real>>(parlist_, nlcg_, computeObj_);
+        break;
+      }
+      case DESCENT_SECANT: {
+        desc_ = ROL::makePtr<SecantStep<Real>>(parlist_, secant_, computeObj_);
+        break;
+      }
+      case DESCENT_NEWTON: {
+        desc_ = ROL::makePtr<NewtonStep<Real>>(parlist_, computeObj_);
+        break;
+      }
+      case DESCENT_NEWTONKRYLOV: {
+        desc_ = ROL::makePtr<NewtonKrylovStep<Real>>(parlist_, krylov_, secant_, computeObj_);
+        break;
+      }
+      default:
+        ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                               ">>> (LineSearchStep::Initialize): Undefined descent type!");
       }
     }
-    desc_->initialize(x,s,g,obj,bnd,algo_state);
+    desc_->initialize(x, s, g, obj, bnd, algo_state);
 
     // Initialize line search
-    lineSearch_->initialize(x,s,g,obj,bnd);
+    lineSearch_->initialize(x, s, g, obj, bnd);
     //const ROL::Ptr<const StepState<Real> > desc_state = desc_->getStepState();
     //lineSearch_->initialize(x,s,*(desc_state->gradientVec),obj,bnd);
   }
@@ -282,41 +281,44 @@ public:
       @param[in]       bnd        are the bound constraints
       @param[in]       algo_state contains the current state of the algorithm
   */
-  void compute( Vector<Real> &s, const Vector<Real> &x,
-                Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     Real zero(0), one(1);
     // Compute unglobalized step
-    desc_->compute(s,x,obj,bnd,algo_state);
+    desc_->compute(s, x, obj, bnd, algo_state);
 
     // Ensure that s is a descent direction
     // ---> If not, then default to steepest descent
-    const ROL::Ptr<const StepState<Real> > desc_state = desc_->getStepState();
-    Real gs = GradDotStep(*(desc_state->gradientVec),s,x,bnd,algo_state.gnorm);
+    const ROL::Ptr<const StepState<Real>> desc_state = desc_->getStepState();
+    Real gs = GradDotStep(*(desc_state->gradientVec), s, x, bnd, algo_state.gnorm);
     if (gs >= zero) {
       s.set((desc_state->gradientVec)->dual());
       s.scale(-one);
-      gs = GradDotStep(*(desc_state->gradientVec),s,x,bnd,algo_state.gnorm);
+      gs = GradDotStep(*(desc_state->gradientVec), s, x, bnd, algo_state.gnorm);
     }
 
     // Perform line search
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     fval_ = algo_state.value;
-    step_state->nfval = 0; step_state->ngrad = 0;
-    lineSearch_->setData(algo_state.gnorm,*(desc_state->gradientVec));
-    lineSearch_->run(step_state->searchSize,fval_,step_state->nfval,step_state->ngrad,gs,s,x,obj,bnd);
+    step_state->nfval = 0;
+    step_state->ngrad = 0;
+    lineSearch_->setData(algo_state.gnorm, *(desc_state->gradientVec));
+    lineSearch_->run(step_state->searchSize, fval_, step_state->nfval, step_state->ngrad, gs, s, x, obj, bnd);
 
     // Make correction if maximum function evaluations reached
-    if(!acceptLastAlpha_) {
-      lineSearch_->setMaxitUpdate(step_state->searchSize,fval_,algo_state.value);
+    if (!acceptLastAlpha_) {
+      lineSearch_->setMaxitUpdate(step_state->searchSize, fval_, algo_state.value);
     }
 
     // Compute scaled descent direction
     s.scale(step_state->searchSize);
-    if ( bnd.isActivated() ) {
+    if (bnd.isActivated()) {
       s.plus(x);
       bnd.project(s);
-      s.axpy(static_cast<Real>(-1),x);
+      s.axpy(static_cast<Real>(-1), x);
     }
   }
 
@@ -331,17 +333,19 @@ public:
       @param[in]       con        are the bound constraints
       @param[in]       algo_state contains the current state of the algorithm
   */
-  void update( Vector<Real> &x, const Vector<Real> &s,
-               Objective<Real> &obj, BoundConstraint<Real> &bnd,
-               AlgorithmState<Real> &algo_state ) {
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &bnd,
+              AlgorithmState<Real> &algo_state) {
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     algo_state.nfval += step_state->nfval;
     algo_state.ngrad += step_state->ngrad;
-    desc_->update(x,s,obj,bnd,algo_state);
+    desc_->update(x, s, obj, bnd, algo_state);
     step_state->flag = desc_->getStepState()->flag;
     step_state->SPiter = desc_->getStepState()->SPiter;
     step_state->SPflag = desc_->getStepState()->SPflag;
-    if ( !computeObj_ ) {
+    if (!computeObj_) {
       algo_state.value = fval_;
     }
   }
@@ -350,22 +354,22 @@ public:
 
       This function produces a string containing header information.
   */
-  std::string printHeader( void ) const {
+  std::string printHeader(void) const {
     std::string head = desc_->printHeader();
-    head.erase(std::remove(head.end()-3,head.end(),'\n'), head.end());
+    head.erase(std::remove(head.end() - 3, head.end(), '\n'), head.end());
     std::stringstream hist;
-    hist.write(head.c_str(),head.length());
+    hist.write(head.c_str(), head.length());
     hist << std::setw(10) << std::left << "ls_#fval";
     hist << std::setw(10) << std::left << "ls_#grad";
     hist << "\n";
     return hist.str();
   }
-  
+
   /** \brief Print step name.
 
       This function produces a string containing the algorithmic step information.
   */
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::string name = desc_->printName();
     std::stringstream hist;
     hist << name;
@@ -381,29 +385,29 @@ public:
       @param[in]     algo_state    is the current state of the algorithm
       @param[in]     printHeader   if set to true will print the header at each iteration
   */
-  std::string print( AlgorithmState<Real> & algo_state, bool print_header = false ) const  {
-    const ROL::Ptr<const StepState<Real> > step_state = Step<Real>::getStepState();
-    std::string desc = desc_->print(algo_state,false);
-    desc.erase(std::remove(desc.end()-3,desc.end(),'\n'), desc.end());
+  std::string print(AlgorithmState<Real> &algo_state, bool print_header = false) const {
+    const ROL::Ptr<const StepState<Real>> step_state = Step<Real>::getStepState();
+    std::string desc = desc_->print(algo_state, false);
+    desc.erase(std::remove(desc.end() - 3, desc.end(), '\n'), desc.end());
     std::string name = desc_->printName();
     size_t pos = desc.find(name);
-    if ( pos != std::string::npos ) {
+    if (pos != std::string::npos) {
       desc.erase(pos, name.length());
     }
 
     std::stringstream hist;
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( print_header ) {
+    if (print_header) {
       hist << printHeader();
     }
     hist << desc;
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "\n";
     }
     else {
-      hist << std::setw(10) << std::left << step_state->nfval;              
+      hist << std::setw(10) << std::left << step_state->nfval;
       hist << std::setw(10) << std::left << step_state->ngrad;
       hist << "\n";
     }

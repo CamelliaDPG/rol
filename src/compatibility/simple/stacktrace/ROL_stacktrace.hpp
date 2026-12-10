@@ -19,21 +19,18 @@
  *        bit does not create a stack trace.
  */
 
-#define ROL_TEST_FOR_EXCEPTION(throw_exception_test, Exception, msg) \
-{ \
-  const bool throw_exception = (throw_exception_test); \
-  if(throw_exception) { \
-    std::ostringstream omsg; \
-    omsg \
-     << __FILE__ << ":" << __LINE__ << ":\n\n" \
-     << "\n\n" \
-     << "Throw test that evaluated to true: "#throw_exception_test \
-     << "\n\n" \
-     << msg; \
-    const std::string &omsgstr = omsg.str(); \
-    throw Exception(omsgstr); \
-  }\
-}
+#define ROL_TEST_FOR_EXCEPTION(throw_exception_test, Exception, msg)                                                   \
+  {                                                                                                                    \
+    const bool throw_exception = (throw_exception_test);                                                               \
+    if (throw_exception) {                                                                                             \
+      std::ostringstream omsg;                                                                                         \
+      omsg << __FILE__ << ":" << __LINE__ << ":\n\n"                                                                   \
+           << "\n\n"                                                                                                   \
+           << "Throw test that evaluated to true: " #throw_exception_test << "\n\n"                                    \
+           << msg;                                                                                                     \
+      const std::string &omsgstr = omsg.str();                                                                         \
+      throw Exception(omsgstr);                                                                                        \
+    }                                                                                                                  \
+  }
 
 #endif // ROL_STACKTRACE_HPP
-

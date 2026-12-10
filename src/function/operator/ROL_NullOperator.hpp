@@ -12,7 +12,6 @@
 
 #include "ROL_LinearOperator.hpp"
 
-
 /** @ingroup func_group
     \class ROL::NullOperator
     \brief Multiplication by zero
@@ -23,22 +22,15 @@ namespace ROL {
 template<class Real>
 class NullOperator : public LinearOperator<Real> {
 
-  void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    Hv.zero(); 
-  }
+  void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { Hv.zero(); }
 
-  void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    ROL_TEST_FOR_EXCEPTION( true, std::logic_error,
-                                ">>> ERROR (ROL_NullOperator, applyInverse): "
-                                "Null Operator has no inverse.");
+  void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
+    ROL_TEST_FOR_EXCEPTION(true, std::logic_error,
+                           ">>> ERROR (ROL_NullOperator, applyInverse): "
+                           "Null Operator has no inverse.");
   }
-
 };
 
 } // namespace ROL
 
-
-
-
 #endif // ROL_NULLOPERATOR_H
-

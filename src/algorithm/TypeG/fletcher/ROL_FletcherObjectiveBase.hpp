@@ -27,8 +27,8 @@ protected:
   const Ptr<Objective<Real>> obj_;
   const Ptr<Constraint<Real>> con_;
 
-  Real sigma_;                // penalty parameter
-  Real delta_;                // regularization parameter
+  Real sigma_; // penalty parameter
+  Real delta_; // regularization parameter
   Real quadPenaltyParameter_; // augmented Lagrangian penalty parameter
   bool useInexact_;
   int HessianApprox_;
@@ -36,22 +36,22 @@ protected:
   // Evaluation counters
   int nfval_, ngval_, ncval_;
 
-  Ptr<ScalarController<Real,int>> fPhi_; // value of penalty function
-  Ptr<VectorController<Real,int>> gPhi_; // gradient of penalty function
-  Ptr<VectorController<Real,int>> y_;    // multiplier estimate
-  Ptr<ScalarController<Real,int>> fval_; // value of objective function
-  Ptr<VectorController<Real,int>> g_;    // gradient of objective value
-  Ptr<VectorController<Real,int>> c_;    // constraint value
+  Ptr<ScalarController<Real, int>> fPhi_; // value of penalty function
+  Ptr<VectorController<Real, int>> gPhi_; // gradient of penalty function
+  Ptr<VectorController<Real, int>> y_; // multiplier estimate
+  Ptr<ScalarController<Real, int>> fval_; // value of objective function
+  Ptr<VectorController<Real, int>> g_; // gradient of objective value
+  Ptr<VectorController<Real, int>> c_; // constraint value
 
-  Ptr<Vector<Real>> scaledc_;  // penaltyParameter_ * c_
-  Ptr<Vector<Real>> gL_;       // gradient of Lagrangian (g - A*y)
-  Ptr<Vector<Real>> gLdual_;   // dual gradient of Lagrangian (g - A*y)
+  Ptr<Vector<Real>> scaledc_; // penaltyParameter_ * c_
+  Ptr<Vector<Real>> gL_; // gradient of Lagrangian (g - A*y)
+  Ptr<Vector<Real>> gLdual_; // dual gradient of Lagrangian (g - A*y)
   Ptr<Vector<Real>> xprim_, xdual_, cprim_, cdual_;
 
-  Real cnorm_;                 // norm of constraint violation
+  Real cnorm_; // norm of constraint violation
 
-  Real multSolverError_;        // Error from augmented system solve in value()
-  Real gradSolveError_;         // Error from augmented system solve in gradient()
+  Real multSolverError_; // Error from augmented system solve in value()
+  Real gradSolveError_; // Error from augmented system solve in gradient()
 
   // For Augmented system solves
   Ptr<Krylov<Real>> krylov_;
@@ -68,25 +68,32 @@ public:
                         const Vector<Real> &cdual,
                         ParameterList &parlist);
 
-  virtual void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) override;
+  virtual void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
 
   // Accessors
-  Ptr<const Vector<Real>> getLagrangianGradient(const Vector<Real>& x);
-  Ptr<const Vector<Real>> getConstraintVec(const Vector<Real>& x);
-  Ptr<const Vector<Real>> getMultiplierVec(const Vector<Real>& x);
-  Ptr<const Vector<Real>> getGradient(const Vector<Real>& x);
-  Real getObjectiveValue(const Vector<Real>& x);
+  Ptr<const Vector<Real>> getLagrangianGradient(const Vector<Real> &x);
+  Ptr<const Vector<Real>> getConstraintVec(const Vector<Real> &x);
+  Ptr<const Vector<Real>> getMultiplierVec(const Vector<Real> &x);
+  Ptr<const Vector<Real>> getGradient(const Vector<Real> &x);
+  Real getObjectiveValue(const Vector<Real> &x);
   int getNumberFunctionEvaluations() const;
   int getNumberGradientEvaluations() const;
   int getNumberConstraintEvaluations() const;
   void reset(Real sigma, Real delta);
 
 protected:
-  Real objValue(const Vector<Real>& x, Real &tol);
-  void objGrad(Vector<Real> &g, const Vector<Real>& x, Real &tol);
-  void conValue(Vector<Real> &c, const Vector<Real>&x, Real &tol);
-  void computeMultipliers(Vector<Real> &y, Vector<Real> &gL, const Vector<Real> &x, Vector<Real> &g, Vector<Real> &c, Real tol);
-  virtual void solveAugmentedSystem(Vector<Real> &v1, Vector<Real> &v2, const Vector<Real> &b1, const Vector<Real> &b2, const Vector<Real> &x, Real &multSolverError_, bool refine) = 0;
+  Real objValue(const Vector<Real> &x, Real &tol);
+  void objGrad(Vector<Real> &g, const Vector<Real> &x, Real &tol);
+  void conValue(Vector<Real> &c, const Vector<Real> &x, Real &tol);
+  void computeMultipliers(
+      Vector<Real> &y, Vector<Real> &gL, const Vector<Real> &x, Vector<Real> &g, Vector<Real> &c, Real tol);
+  virtual void solveAugmentedSystem(Vector<Real> &v1,
+                                    Vector<Real> &v2,
+                                    const Vector<Real> &b1,
+                                    const Vector<Real> &b2,
+                                    const Vector<Real> &x,
+                                    Real &multSolverError_,
+                                    bool refine) = 0;
 
 }; // class FletcherObjectiveBase
 

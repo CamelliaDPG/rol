@@ -17,8 +17,7 @@
  * \brief Defines ROL_TEST_FOR_EXCEPTION using the Teuchos implementation
  */
 
-#define ROL_TEST_FOR_EXCEPTION(throw_exception_test, Exception, msg) \
+#define ROL_TEST_FOR_EXCEPTION(throw_exception_test, Exception, msg)                                                   \
   TEUCHOS_TEST_FOR_EXCEPTION(throw_exception_test, Exception, msg)
 
 #endif // ROL_STACKTRACE_HPP
-

@@ -31,75 +31,70 @@ using namespace ROL;
 
 typedef double RealT;
 
-int main(int argc, char **argv)
-{
-    ROL::GlobalMPISession mpiSession(&argc, &argv);
+int main(int argc, char **argv) {
+  ROL::GlobalMPISession mpiSession(&argc, &argv);
 
-    // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-    int iprint     = argc - 1;
-    ROL::Ptr<std::ostream> outStream;
-    ROL::nullstream bhs; // outputs nothing
-    if (iprint > 0)
-        outStream = ROL::makePtrFromRef(std::cout);
-    else
-        outStream = ROL::makePtrFromRef(bhs);
+  // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
+  int iprint = argc - 1;
+  ROL::Ptr<std::ostream> outStream;
+  ROL::nullstream bhs; // outputs nothing
+  if (iprint > 0)
+    outStream = ROL::makePtrFromRef(std::cout);
+  else
+    outStream = ROL::makePtrFromRef(bhs);
 
-    int errorFlag  = 0;
+  int errorFlag = 0;
 
-    // *** Example body.
+  // *** Example body.
 
-    try {
+  try {
 
-        Zakharov_Sacado_Objective<RealT> obj;
-    
-        int dim = 10; // Set problem dimension. 
+    Zakharov_Sacado_Objective<RealT> obj;
 
-        // Load optimizer parameters form XML file
-        std::string paramfile = "parameters.xml";
-        auto parlist = ROL::getParametersFromXmlFile(paramfile);
+    int dim = 10; // Set problem dimension.
 
-        // Define algorithm.
-        ROL::Ptr<ROL::Step<RealT>>
-          step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
-        ROL::Ptr<ROL::StatusTest<RealT>>
-          status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-        ROL::Algorithm<RealT> algo(step,status,false);
+    // Load optimizer parameters form XML file
+    std::string paramfile = "parameters.xml";
+    auto parlist = ROL::getParametersFromXmlFile(paramfile);
 
-        // Iteration Vector
-        ROL::Ptr<std::vector<RealT> > x_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
-        // Set Initial Guess
-        for (int i=0; i<dim; i++) {
-            (*x_ptr)[i]   = 2;
-        }
+    // Define algorithm.
+    ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
+    ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
+    ROL::Algorithm<RealT> algo(step, status, false);
 
-        StdVector<RealT> x(x_ptr);
-
-        // Run Algorithm
-        algo.run(x, obj, true, *outStream);
-
-        // Get True Solution
-        ROL::Ptr<std::vector<RealT> > xtrue_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
-        StdVector<RealT> xtrue(xtrue_ptr);
-
-        
-        // Compute Error
-        x.axpy(-1.0, xtrue);
-        RealT abserr = x.norm();
-        *outStream << std::scientific << "\n   Absolute Error: " << abserr;
-        if ( abserr > sqrt(ROL_EPSILON<RealT>()) ) {
-            errorFlag += 1;
-        }
+    // Iteration Vector
+    ROL::Ptr<std::vector<RealT>> x_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
+    // Set Initial Guess
+    for (int i = 0; i < dim; i++) {
+      (*x_ptr)[i] = 2;
     }
-    catch (std::logic_error& err) {
-        *outStream << err.what() << "\n";
-        errorFlag = -1000;
-    }; // end try
 
-    if (errorFlag != 0)
-        std::cout << "End Result: TEST FAILED\n";
-    else
-        std::cout << "End Result: TEST PASSED\n";
+    StdVector<RealT> x(x_ptr);
 
-    return 0;
+    // Run Algorithm
+    algo.run(x, obj, true, *outStream);
 
+    // Get True Solution
+    ROL::Ptr<std::vector<RealT>> xtrue_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
+    StdVector<RealT> xtrue(xtrue_ptr);
+
+    // Compute Error
+    x.axpy(-1.0, xtrue);
+    RealT abserr = x.norm();
+    *outStream << std::scientific << "\n   Absolute Error: " << abserr;
+    if (abserr > sqrt(ROL_EPSILON<RealT>())) {
+      errorFlag += 1;
+    }
+  }
+  catch (std::logic_error &err) {
+    *outStream << err.what() << "\n";
+    errorFlag = -1000;
+  }; // end try
+
+  if (errorFlag != 0)
+    std::cout << "End Result: TEST FAILED\n";
+  else
+    std::cout << "End Result: TEST PASSED\n";
+
+  return 0;
 }

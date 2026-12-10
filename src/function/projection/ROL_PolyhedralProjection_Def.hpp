@@ -13,24 +13,23 @@
 namespace ROL {
 
 template<typename Real>
-PolyhedralProjection<Real>::PolyhedralProjection(const Ptr<BoundConstraint<Real>> &bnd)
-  : bnd_(bnd), con_(nullPtr) {}
+PolyhedralProjection<Real>::PolyhedralProjection(const Ptr<BoundConstraint<Real>> &bnd) : bnd_(bnd), con_(nullPtr) {}
 
 template<typename Real>
-PolyhedralProjection<Real>::PolyhedralProjection(const Vector<Real>               &xprim,
-                                                 const Vector<Real>               &xdual,
+PolyhedralProjection<Real>::PolyhedralProjection(const Vector<Real> &xprim,
+                                                 const Vector<Real> &xdual,
                                                  const Ptr<BoundConstraint<Real>> &bnd,
-                                                 const Ptr<Constraint<Real>>      &con,
-                                                 const Vector<Real>               &mul,
-                                                 const Vector<Real>               &res)
-  : bnd_(bnd), con_(con) {
+                                                 const Ptr<Constraint<Real>> &con,
+                                                 const Vector<Real> &mul,
+                                                 const Vector<Real> &res)
+    : bnd_(bnd), con_(con) {
   xprim_ = xprim.clone();
   xdual_ = xdual.clone();
-  mul_   = mul.clone();
-  res_   = res.clone();
+  mul_ = mul.clone();
+  res_ = res.clone();
   if (con_ != nullPtr) {
-    rcon_ = makePtr<ReducedLinearConstraint<Real>>(con,bnd,xprim_);
-    ns_   = makePtr<NullSpaceOperator<Real>>(rcon_,*xprim_,*res_);
+    rcon_ = makePtr<ReducedLinearConstraint<Real>>(con, bnd, xprim_);
+    ns_ = makePtr<NullSpaceOperator<Real>>(rcon_, *xprim_, *res_);
   }
 }
 
@@ -47,13 +46,13 @@ void PolyhedralProjection<Real>::project(Vector<Real> &x, std::ostream &stream) 
 template<typename Real>
 void PolyhedralProjection<Real>::applyJacobian(Vector<Real> &v, const Vector<Real> &x) {
   if (con_ == nullPtr) {
-    bnd_->pruneActive(v,x);
+    bnd_->pruneActive(v, x);
   }
   else {
     rcon_->setX(makePtrFromRef(x));
     ns_->update(x);
     Real tol = 0;
-    ns_->apply(v,*xprim_,tol);
+    ns_->apply(v, *xprim_, tol);
   }
 }
 

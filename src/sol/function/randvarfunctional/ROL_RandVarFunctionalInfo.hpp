@@ -19,34 +19,37 @@
 namespace ROL {
 
 template<class Real>
-inline void RandVarFunctionalInfo(ROL::ParameterList &parlist, std::string &name,
-                                  int &nStatistic, std::vector<Real> &lower,
-                                  std::vector<Real> &upper, bool &isBoundActivated,
+inline void RandVarFunctionalInfo(ROL::ParameterList &parlist,
+                                  std::string &name,
+                                  int &nStatistic,
+                                  std::vector<Real> &lower,
+                                  std::vector<Real> &upper,
+                                  bool &isBoundActivated,
                                   const bool printToStream = false,
                                   std::ostream &outStream = std::cout) {
-  std::string type = parlist.sublist("SOL").get("Type","Risk Averse");
+  std::string type = parlist.sublist("SOL").get("Type", "Risk Averse");
   if (type == "Risk Averse") {
-    RiskMeasureInfo<Real>(parlist,name,nStatistic,lower,upper,isBoundActivated,printToStream,outStream);
+    RiskMeasureInfo<Real>(parlist, name, nStatistic, lower, upper, isBoundActivated, printToStream, outStream);
   }
   else if (type == "Deviation") {
-    DeviationMeasureInfo<Real>(parlist,name,nStatistic,lower,upper,isBoundActivated,printToStream,outStream);
+    DeviationMeasureInfo<Real>(parlist, name, nStatistic, lower, upper, isBoundActivated, printToStream, outStream);
   }
   else if (type == "Error") {
-    ErrorMeasureInfo<Real>(parlist,name,nStatistic,lower,upper,isBoundActivated,printToStream,outStream);
+    ErrorMeasureInfo<Real>(parlist, name, nStatistic, lower, upper, isBoundActivated, printToStream, outStream);
   }
   else if (type == "Regret") {
-    RegretMeasureInfo<Real>(parlist,name,nStatistic,lower,upper,isBoundActivated,printToStream,outStream);
+    RegretMeasureInfo<Real>(parlist, name, nStatistic, lower, upper, isBoundActivated, printToStream, outStream);
   }
   else if (type == "Probability") {
-    ProbabilityInfo<Real>(parlist,name,nStatistic,lower,upper,isBoundActivated,printToStream,outStream);
+    ProbabilityInfo<Real>(parlist, name, nStatistic, lower, upper, isBoundActivated, printToStream, outStream);
   }
   else {
-    ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-      ">>> (ROL::RandVarFunctionalInfo): Invalid random variable functional type!");
+    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                           ">>> (ROL::RandVarFunctionalInfo): Invalid random variable functional type!");
   }
 
   // Print Information
-  if ( printToStream ) {
+  if (printToStream) {
     ROL::nullstream oldFormatState;
     oldFormatState.copyfmt(outStream);
 
@@ -61,17 +64,17 @@ inline void RandVarFunctionalInfo(ROL::ParameterList &parlist, std::string &name
     outStream << "    " << nStatistic << std::endl;
     outStream << "  ARE BOUNDS ACTIVATED" << std::endl;
     outStream << "    " << (isBoundActivated ? "TRUE" : "FALSE") << std::endl;
-    if ( isBoundActivated ) {
+    if (isBoundActivated) {
       outStream << "  STATISTIC LOWER BOUNDS" << std::endl;
-      for (int i = 0; i < nStatistic-1; ++i) {
+      for (int i = 0; i < nStatistic - 1; ++i) {
         outStream << "    " << lower[i] << std::endl;
       }
-      outStream << "    " << lower[nStatistic-1] << std::endl;
+      outStream << "    " << lower[nStatistic - 1] << std::endl;
       outStream << "  STATISTIC UPPER BOUNDS" << std::endl;
-      for (int i = 0; i < nStatistic-1; ++i) {
+      for (int i = 0; i < nStatistic - 1; ++i) {
         outStream << "    " << upper[i] << std::endl;
       }
-      outStream << "    " << upper[nStatistic-1] << std::endl;
+      outStream << "    " << upper[nStatistic - 1] << std::endl;
     }
     outStream << std::setfill('-') << std::setw(80) << "-" << std::endl;
     outStream << std::endl;

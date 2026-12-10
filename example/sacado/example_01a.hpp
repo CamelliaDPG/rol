@@ -17,8 +17,6 @@
     \author Created by G. von Winckel
 **/
 
-
-
 #include "ROL_StdVector.hpp"
 
 using namespace ROL;
@@ -26,14 +24,11 @@ using namespace ROL;
 template<class Real>
 class Zakharov {
 
-    public:
+public:
 
-        template<class ScalarT>
-        ScalarT value(const Vector<ScalarT> &x, Real &tol );
-
+  template<class ScalarT>
+  ScalarT value(const Vector<ScalarT> &x, Real &tol);
 };
-
-
 
 /** \brief A Sacado-accessible version of the Zakharov function to differentiate
     \f[f(\mathbf{x}) = \mathbf{x}^\top\mathbf{x} 
@@ -44,31 +39,27 @@ class Zakharov {
     @param[in] x is the optimization vector 
 
     Returns the value of the objective function.  
-*/ 
+*/
 template<class Real>
 template<class ScalarT>
-ScalarT Zakharov<Real>::value(const Vector<ScalarT>& x, Real &tol) {
+ScalarT Zakharov<Real>::value(const Vector<ScalarT> &x, Real &tol) {
 
-      
+  ROL::Ptr<const std::vector<ScalarT>> xp = (dynamic_cast<const StdVector<ScalarT> &>(x)).getVector();
 
-    ROL::Ptr<const std::vector<ScalarT> > xp = (dynamic_cast<const StdVector<ScalarT>&>(x)).getVector();
+  int n = xp->size();
 
-    int n = xp->size();
+  ScalarT xdotx = 0;
+  ScalarT kdotx = 0;
+  ScalarT J = 0;
 
-    ScalarT xdotx = 0;
-    ScalarT kdotx = 0;
-    ScalarT J = 0;
-   
-    // Compute dot products 
-    for(int i=0; i<n; ++i) {
-        xdotx += pow((*xp)[i],2);       // (k,x)
-        kdotx += Real(i+1)*(*xp)[i];  // (x,x)
-    }
+  // Compute dot products
+  for (int i = 0; i < n; ++i) {
+    xdotx += pow((*xp)[i], 2); // (k,x)
+    kdotx += Real(i + 1) * (*xp)[i]; // (x,x)
+  }
 
-    // Sum terms in objective function
-    J = xdotx + pow(kdotx,2)/4.0 + pow(kdotx,4)/16.0;
-    
-    return J;
+  // Sum terms in objective function
+  J = xdotx + pow(kdotx, 2) / 4.0 + pow(kdotx, 4) / 16.0;
+
+  return J;
 }
-
-

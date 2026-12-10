@@ -28,11 +28,11 @@ public:
   const Ptr<Objective<Real>> get(unsigned i) const;
   void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
   void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void invHessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void precond( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void invHessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void precond(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
   void setParameter(const std::vector<Real> &param) override;
 
 }; // class SeparableObjective

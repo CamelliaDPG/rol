@@ -16,23 +16,19 @@
 
 #include "obj_ginzburg-landau.hpp"
 
-template <class Real>
+template<class Real>
 class QoI_GinzburgLandau_StateTracking_ex01 : public QoI_GinzburgLandau_StateTracking<Real> {
 public:
   QoI_GinzburgLandau_StateTracking_ex01(const ROL::Ptr<FE<Real>> &fe,
                                         const ROL::Ptr<FieldHelper<Real>> &fieldHelper,
                                         ROL::ParameterList &parlist)
-    : QoI_GinzburgLandau_StateTracking<Real>(fe,fieldHelper,parlist) {
+      : QoI_GinzburgLandau_StateTracking<Real>(fe, fieldHelper, parlist) {
     QoI_GinzburgLandau_StateTracking<Real>::computeTarget();
   }
 
-  Real evaluateRealTarget(const std::vector<Real> &x) const override {
-    return static_cast<Real>(0.8);
-  }
+  Real evaluateRealTarget(const std::vector<Real> &x) const override { return static_cast<Real>(0.8); }
 
-  Real evaluateImagTarget(const std::vector<Real> &x) const override {
-    return static_cast<Real>(0.6);
-  }
+  Real evaluateImagTarget(const std::vector<Real> &x) const override { return static_cast<Real>(0.6); }
 }; // QoI_GinzburgLandau_StateTracking_ex01
 
 #endif

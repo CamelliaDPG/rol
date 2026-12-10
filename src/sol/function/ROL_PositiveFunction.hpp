@@ -14,7 +14,7 @@ namespace ROL {
 
 template<class Real>
 class PositiveFunction {
-public: 
+public:
   virtual ~PositiveFunction() {}
   virtual Real evaluate(Real input, int deriv) = 0;
 };

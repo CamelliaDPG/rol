@@ -15,8 +15,7 @@
   \brief Provides interface to Lapack
   */
 
-
-namespace ROL { 
+namespace ROL {
 
 template<typename OrdinalType, typename Real>
 using LAPACK = Teuchos::LAPACK<OrdinalType, Real>;

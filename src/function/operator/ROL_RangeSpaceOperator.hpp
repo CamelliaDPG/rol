@@ -21,7 +21,7 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class RangeSpaceOperator : public LinearOperator<Real> {
 private:
   const Ptr<Constraint<Real>> con_;
@@ -33,34 +33,33 @@ private:
 
 public:
   virtual ~RangeSpaceOperator() {}
-  RangeSpaceOperator(const Ptr<Constraint<Real>>   &con,
+  RangeSpaceOperator(const Ptr<Constraint<Real>> &con,
                      const Ptr<const Vector<Real>> &dom,
                      const Ptr<const Vector<Real>> &ran)
-    : con_(con), x_(dom->clone()) {
+      : con_(con), x_(dom->clone()) {
     x_->set(*dom);
-    b1_  = dom->dual().clone();
-    b2_  = ran->clone();
+    b1_ = dom->dual().clone();
+    b2_ = ran->clone();
     mul_ = ran->dual().clone();
   }
 
-  virtual void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {
-    x_->set(x);
+  virtual void update(const Vector<Real> &x, bool flag = true, int iter = -1) { x_->set(x); }
+
+  virtual void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
+    b1_->zero();
+    b2_->set(v);
+    con_->solveAugmentedSystem(Hv, *mul_, *b1_, *b2_, *x_, tol); // This assumes linearity
   }
 
-  virtual void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-    b1_->zero(); b2_->set(v);
-    con_->solveAugmentedSystem(Hv,*mul_,*b1_,*b2_,*x_,tol); // This assumes linearity
-  }
-
-  void applyAdjoint( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+  void applyAdjoint(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
     throw Exception::NotImplemented(">>> RangeSpaceOperator::applyAdjoint : Not Implemented!");
   }
 
-  void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+  void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
     throw Exception::NotImplemented(">>> RangeSpaceOperator::applyInverse : Not Implemented!");
   }
 
-  void applyAdjointInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+  void applyAdjointInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
     throw Exception::NotImplemented(">>> RangeSpaceOperator::applyAdjointInverse : Not Implemented!");
   }
 

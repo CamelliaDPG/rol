@@ -15,7 +15,7 @@
 #include "ROL_OED_Noise.hpp"
 #include <string>
 
-template <class Real>
+template<class Real>
 class Poisson_Noise : public ROL::OED::Noise<Real> {
 public:
   Poisson_Noise() {}
@@ -23,8 +23,9 @@ public:
   Real evaluate(const std::vector<Real> &param) const {
     const Real zero(0), half(0.5), one(1), five(5), s0(1e-4);
     Real norm(0);
-    for (const auto x : param) norm = std::max(zero,std::abs(x-half));
-    return std::exp(five*norm) - one + s0;
+    for (const auto x : param)
+      norm = std::max(zero, std::abs(x - half));
+    return std::exp(five * norm) - one + s0;
   }
 }; // class Poisson_Noise
 

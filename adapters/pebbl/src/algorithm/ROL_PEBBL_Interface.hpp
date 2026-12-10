@@ -42,20 +42,23 @@ private:
   class SnapInt : public Elementwise::UnaryFunction<Real> {
   private:
     const Real tol_;
+
   public:
     SnapInt(void) : tol_(1e-6) {}
     Real apply(const Real &x) const {
       Real fx = std::floor(x);
       Real cx = std::ceil(x);
-      if (std::abs(fx - x) < tol_)      return fx;
-      else if (std::abs(cx - x) < tol_) return cx;
+      if (std::abs(fx - x) < tol_)
+        return fx;
+      else if (std::abs(cx - x) < tol_)
+        return cx;
       return x;
     }
   } snap;
 
-  Ptr<Vector<Real>> getOptVector(const Ptr<Vector<Real>> &xs ) const {
+  Ptr<Vector<Real>> getOptVector(const Ptr<Vector<Real>> &xs) const {
     try {
-      return dynamic_cast<PartitionedVector<Real>&>(*xs).get(0);
+      return dynamic_cast<PartitionedVector<Real> &>(*xs).get(0);
     }
     catch (std::exception &e) {
       return xs;
@@ -64,7 +67,7 @@ private:
 
   Ptr<Vector<Real>> getIntegerVector(const Ptr<Vector<Real>> &x) const {
     try {
-      return dynamic_cast<MixedVector<Real>&>(*getOptVector(x)).getIntegerVariables();
+      return dynamic_cast<MixedVector<Real> &>(*getOptVector(x)).getIntegerVariables();
     }
     catch (std::exception &e) {
       return getOptVector(x);
@@ -79,14 +82,14 @@ public:
     value = newvalue;
   }
 
-  void copy(pebbl::solution* toCopy) {
+  void copy(pebbl::solution *toCopy) {
     pebbl::solution::copy(toCopy);
     solution_.set(*dynamic_cast<IntegerSolution>(toCopy)->getVector());
   }
 
-  const char* typeDescription() const { return "ROL/PEBBL integer solution"; }
+  const char *typeDescription() const { return "ROL/PEBBL integer solution"; }
 
-  void print(std::ostream& s) { solution_->print(s); }
+  void print(std::ostream &s) { solution_->print(s); }
 
   //void printContents(std::ostream& /*s*/) { }
 
@@ -108,22 +111,22 @@ protected:
   //            cl <= icon(x) <= cu (Lagrange Multiplier: imul)
   const Ptr<IntegerProblemFactory<Real>> factory_;
   // Solver parameters
-  const Ptr<ParameterList>               parlist_;
+  const Ptr<ParameterList> parlist_;
   // Vector specific branching helper
-  const Ptr<BranchHelper<Real>>          bHelper_;
+  const Ptr<BranchHelper<Real>> bHelper_;
 
-  const int                              verbosity_;
-  const Ptr<std::ostream>                outStream_;
+  const int verbosity_;
+  const Ptr<std::ostream> outStream_;
 
-  Ptr<Vector<Real>>                      initGuess_;
+  Ptr<Vector<Real>> initGuess_;
 #ifdef HAVE_MPI
-  pebbl::parallelBranchSub* mySP_;
+  pebbl::parallelBranchSub *mySP_;
   //pebbl::mpiComm teamComm;
 #endif
 
-  Ptr<Vector<Real>> getOptVector( Vector<Real> &xs ) const {
+  Ptr<Vector<Real>> getOptVector(Vector<Real> &xs) const {
     try {
-      return dynamic_cast<PartitionedVector<Real>&>(xs).get(0);
+      return dynamic_cast<PartitionedVector<Real> &>(xs).get(0);
     }
     catch (std::exception &e) {
       return makePtrFromRef(xs);
@@ -132,7 +135,7 @@ protected:
 
   Ptr<Vector<Real>> getIntegerVector(Vector<Real> &xs) const {
     try {
-      return dynamic_cast<MixedVector<Real>&>(*getOptVector(xs)).getIntegerVariables();
+      return dynamic_cast<MixedVector<Real> &>(*getOptVector(xs)).getIntegerVariables();
     }
     catch (std::exception &e) {
       return getOptVector(xs);
@@ -141,12 +144,11 @@ protected:
 
 public:
   Branching(const Ptr<IntegerProblemFactory<Real>> &factory,
-            const Ptr<ParameterList>               &parlist,
-            const Ptr<BranchHelper<Real>>          &bHelper,
-            int                                     verbosity = 0,
-            const Ptr<std::ostream>                &outStream = nullPtr)
-    : factory_(factory), parlist_(parlist), bHelper_(bHelper),
-      verbosity_(verbosity), outStream_(outStream) {}
+            const Ptr<ParameterList> &parlist,
+            const Ptr<BranchHelper<Real>> &bHelper,
+            int verbosity = 0,
+            const Ptr<std::ostream> &outStream = nullPtr)
+      : factory_(factory), parlist_(parlist), bHelper_(bHelper), verbosity_(verbosity), outStream_(outStream) {}
 
   /****************************************************************************/
   /* BEGIN VIRTUAL FUNCTION DECLARATION                                       */
@@ -154,38 +156,34 @@ public:
   // Initialize application branching method
   virtual void initialize(void) {};
   // Create new serial subproblem
-  virtual pebbl::branchSub* blankSub() {
-    return new BranchSub<Real>(makePtrFromRef<Branching<Real>>(*this),verbosity_,outStream_);
+  virtual pebbl::branchSub *blankSub() {
+    return new BranchSub<Real>(makePtrFromRef<Branching<Real>>(*this), verbosity_, outStream_);
   }
 #ifdef HAVE_MPI
   // Create new parallel subproblem
-  virtual pebbl::parallelBranchSub* blankParallelSub() {
-    return new BranchSub<Real>(makePtrFromRef<Branching<Real>>(*this),verbosity_,outStream_);
+  virtual pebbl::parallelBranchSub *blankParallelSub() {
+    return new BranchSub<Real>(makePtrFromRef<Branching<Real>>(*this), verbosity_, outStream_);
   }
 #endif
   /****************************************************************************/
   /* END VIRTUAL FUNCTION DECLARATIONS                                        */
   /****************************************************************************/
 
-
   /****************************************************************************/
   /* BEGIN pebbl::branching DECLARATIONS                                      */
   /****************************************************************************/
   void writeLoadLog(std::ostream &llFile, int proc = 0) {}
-  const Ptr<IntegerProblemFactory<Real>> getProblemFactory(void) const {
-    return factory_;
-  }
+  const Ptr<IntegerProblemFactory<Real>> getProblemFactory(void) const { return factory_; }
   bool haveIncumbentHeuristic() {
 #ifdef HAVE_MPI
     return false;
 #else
     return true;
 #endif
-}
+  }
   /****************************************************************************/
   /* END pebbl::branching DECLARATIONS                                        */
   /****************************************************************************/
-
 
   /****************************************************************************/
   /* BEGIN pebbl::parallelBranching DECLARATIONS                              */
@@ -199,10 +197,12 @@ public:
     factory_->setCommunicator(teamComm.myComm());
     initialize();
   }
-  void pack(pebbl::PackBuffer & outBuffer) {}
-  void unpack(pebbl::UnPackBuffer & outBuffer) {}
+  void pack(pebbl::PackBuffer &outBuffer) {}
+  void unpack(pebbl::UnPackBuffer &outBuffer) {}
   int spPackSize() {
-    return getIntegerVector(*factory_->build()->getPrimalOptimizationVector())->dimension() * (sizeof(Real)+sizeof(int)) + sizeof(int);
+    return getIntegerVector(*factory_->build()->getPrimalOptimizationVector())->dimension() *
+               (sizeof(Real) + sizeof(int)) +
+           sizeof(int);
   }
   //// True if this processor is the head of a team
   //bool iAmHead() {
@@ -229,16 +229,14 @@ public:
     ucout << "ROL::PEBBL::Branching::teamOrganize called" << std::endl;
     int one = 1;
     int countedSize = -1;
-    teamComm.reduceCast(&one,&countedSize,1,MPI_INT,MPI_SUM);
+    teamComm.reduceCast(&one, &countedSize, 1, MPI_INT, MPI_SUM);
     mySP_ = blankParallelSub();
     ucout << "teamComm current appears to have " << countedSize << " MPI ranks" << std::endl;
   }
-  void printSerial(const string& descrip) {
+  void printSerial(const string &descrip) {
     int serialNumber = -1;
-    teamComm.broadcast(&serialNumber,1,MPI_INT,0);
-    ucout << "Minion " << teamComm.myRank() << ' ' << descrip << " subproblem " 
-          << serialNumber << std::endl;
-   
+    teamComm.broadcast(&serialNumber, 1, MPI_INT, 0);
+    ucout << "Minion " << teamComm.myRank() << ' ' << descrip << " subproblem " << serialNumber << std::endl;
   }
   void minionBound() {
     //std::cout << "In MinionBound: "
@@ -255,33 +253,34 @@ public:
   /****************************************************************************/
 
   void setInitialGuess(const Vector<Real> &initGuess) {
-    if (initGuess_ == nullPtr) initGuess_ = initGuess.clone();
+    if (initGuess_ == nullPtr)
+      initGuess_ = initGuess.clone();
     initGuess_->set(initGuess);
   }
   void getInitialGuess(Vector<Real> &vec) const {
-    if (initGuess_ != nullPtr) vec.set(*initGuess_);
+    if (initGuess_ != nullPtr)
+      vec.set(*initGuess_);
   }
 
   // Setup function from pebbl::branching
-  bool setup(int& argc, char**& argv) {
+  bool setup(int &argc, char **&argv) {
     bool flag(false);
 #ifdef HAVE_MPI
-    flag = pebbl::parallelBranching::setup(argc,argv);
+    flag = pebbl::parallelBranching::setup(argc, argv);
 #else
     initialize();
-    flag = pebbl::branching::setup(argc,argv);
+    flag = pebbl::branching::setup(argc, argv);
 #endif
     return flag;
   }
-
 
   /****************************************************************************/
   /* BEGIN ROL/PEBBL INTERFACE DECLARATIONS                                   */
   /****************************************************************************/
   const Ptr<ParameterList> getSolverParameters(void) const { return parlist_; }
-//  const Ptr<Vector<Real>> getIncumbent(void) const {
-//    return problem_->getSolutionVector();
-//  }
+  //  const Ptr<Vector<Real>> getIncumbent(void) const {
+  //    return problem_->getSolutionVector();
+  //  }
   const Ptr<BranchHelper<Real>> getBranchHelper(void) const { return bHelper_; }
   /****************************************************************************/
   /* END ROL/PEBBL INTERFACE DECLARATIONS                                     */
@@ -296,30 +295,30 @@ template<class Real>
 class BranchSub : public pebbl::branchSub {
 #endif
 protected:
-  const Ptr<Branching<Real>>       branching_;
-  const Ptr<BranchHelper<Real>>    bHelper_;
-  std::map<int,Real>               fixed_;
+  const Ptr<Branching<Real>> branching_;
+  const Ptr<BranchHelper<Real>> bHelper_;
+  std::map<int, Real> fixed_;
   Ptr<IntegerTransformation<Real>> ptrans_;
-  Ptr<IntegerProblem<Real>>        problem0_;
-  Ptr<Solver<Real>>                solver_;
-  Ptr<Vector<Real>>                solution_, rndSolution_;
-  Ptr<Vector<Real>>                multiplier_;
-  Ptr<Vector<Real>>                gradient_, dwa_;
-  int                              nfrac_, index_;
-  Real                             integralityMeasure_;
-  bool                             hasConstraint_;
+  Ptr<IntegerProblem<Real>> problem0_;
+  Ptr<Solver<Real>> solver_;
+  Ptr<Vector<Real>> solution_, rndSolution_;
+  Ptr<Vector<Real>> multiplier_;
+  Ptr<Vector<Real>> gradient_, dwa_;
+  int nfrac_, index_;
+  Real integralityMeasure_;
+  bool hasConstraint_;
 
-  const int                        verbosity_;
-  const Ptr<std::ostream>          outStream_;
+  const int verbosity_;
+  const Ptr<std::ostream> outStream_;
 
   class round : public Elementwise::UnaryFunction<Real> {
   public:
     Real apply(const Real &x) const { return std::round(x); }
   } rnd;
 
-  Ptr<Vector<Real>> getOptVector(const Ptr<Vector<Real>> &xs ) const {
+  Ptr<Vector<Real>> getOptVector(const Ptr<Vector<Real>> &xs) const {
     try {
-      return dynamic_cast<PartitionedVector<Real>&>(*xs).get(0);
+      return dynamic_cast<PartitionedVector<Real> &>(*xs).get(0);
     }
     catch (std::exception &e) {
       return xs;
@@ -328,7 +327,7 @@ protected:
 
   Ptr<Vector<Real>> getIntegerVector(const Ptr<Vector<Real>> &x) const {
     try {
-      return dynamic_cast<MixedVector<Real>&>(*getOptVector(x)).getIntegerVariables();
+      return dynamic_cast<MixedVector<Real> &>(*getOptVector(x)).getIntegerVariables();
     }
     catch (std::exception &e) {
       return getOptVector(x);
@@ -336,46 +335,39 @@ protected:
   }
 
 public:
-  BranchSub(const Ptr<Branching<Real>> &branching,
-            int                         verbosity = 0,
-            const Ptr<std::ostream>    &outStream = nullPtr)
-    : branching_(branching),
-      bHelper_(branching_->getBranchHelper()),
-      nfrac_(-1), index_(-1), integralityMeasure_(-1),
-      hasConstraint_(false),
-      verbosity_(verbosity), outStream_(outStream) {
+  BranchSub(const Ptr<Branching<Real>> &branching, int verbosity = 0, const Ptr<std::ostream> &outStream = nullPtr)
+      : branching_(branching), bHelper_(branching_->getBranchHelper()), nfrac_(-1), index_(-1), integralityMeasure_(-1),
+        hasConstraint_(false), verbosity_(verbosity), outStream_(outStream) {
 #ifndef HAVE_MPI
     initialize();
 #endif
-    ptrans_     = branching_->getBranchHelper()->createTransform();
+    ptrans_ = branching_->getBranchHelper()->createTransform();
   }
 
   BranchSub(const BranchSub &rpbs)
-    : branching_(rpbs.branching_),
-      bHelper_(rpbs.bHelper_),
-      fixed_(rpbs.fixed_),
-      nfrac_(-1), index_(-1), integralityMeasure_(-1), 
-      hasConstraint_(rpbs.hasConstraint_),
-      verbosity_(rpbs.verbosity_), outStream_(rpbs.outStream_) {
+      : branching_(rpbs.branching_), bHelper_(rpbs.bHelper_), fixed_(rpbs.fixed_), nfrac_(-1), index_(-1),
+        integralityMeasure_(-1), hasConstraint_(rpbs.hasConstraint_), verbosity_(rpbs.verbosity_),
+        outStream_(rpbs.outStream_) {
     branchSubAsChildOf(this);
-    ptrans_     = rpbs.branching_->getBranchHelper()->createTransform();
-    bound       = rpbs.bound;
+    ptrans_ = rpbs.branching_->getBranchHelper()->createTransform();
+    bound = rpbs.bound;
 #ifndef HAVE_MPI
     initialize();
     solution_->set(*rpbs.solution_);
     rndSolution_->set(*rpbs.rndSolution_);
     gradient_->set(*rpbs.gradient_);
-    if (hasConstraint_) multiplier_->set(*rpbs.multiplier_);
+    if (hasConstraint_)
+      multiplier_->set(*rpbs.multiplier_);
 #endif
   }
 
   void initialize(void) {
-    problem0_    = branching_->getProblemFactory()->build();
-    solution_    = problem0_->getPrimalOptimizationVector()->clone();
+    problem0_ = branching_->getProblemFactory()->build();
+    solution_ = problem0_->getPrimalOptimizationVector()->clone();
     rndSolution_ = solution_->clone();
-    gradient_    = solution_->dual().clone();
-    dwa_         = gradient_->clone();
-    if ( problem0_->getMultiplierVector() != nullPtr ) {
+    gradient_ = solution_->dual().clone();
+    dwa_ = gradient_->clone();
+    if (problem0_->getMultiplierVector() != nullPtr) {
       hasConstraint_ = true;
       multiplier_ = problem0_->getMultiplierVector()->clone();
     }
@@ -384,11 +376,11 @@ public:
     rndSolution_->applyUnary(rnd);
   }
 
-  pebbl::branching* bGlobal() const { return getRawPtr<Branching<Real>>(branching_); }
+  pebbl::branching *bGlobal() const { return getRawPtr<Branching<Real>>(branching_); }
 #ifdef HAVE_MPI
-  pebbl::parallelBranching* pGlobal() const { return getRawPtr<Branching<Real>>(branching_); }
+  pebbl::parallelBranching *pGlobal() const { return getRawPtr<Branching<Real>>(branching_); }
 
-  void pack(pebbl::PackBuffer & outBuffer) {
+  void pack(pebbl::PackBuffer &outBuffer) {
     outBuffer << (int)fixed_.size();
     for (auto it = fixed_.begin(); it != fixed_.end(); ++it) {
       outBuffer << *it;
@@ -397,11 +389,11 @@ public:
     appPack(outBuffer);
   }
 
-  void unpack(pebbl::UnPackBuffer & inBuffer) {
+  void unpack(pebbl::UnPackBuffer &inBuffer) {
     int size(0);
     inBuffer >> size;
     fixed_.clear();
-    std::pair<int,Real> val;
+    std::pair<int, Real> val;
     for (int i = 0; i < size; ++i) {
       inBuffer >> val;
       fixed_.insert(val);
@@ -410,46 +402,35 @@ public:
     appUnpack(inBuffer);
   }
 
-  virtual void appPack(pebbl::PackBuffer & outBuffer) {}
-  virtual void appUnpack(pebbl::UnPackBuffer & inBuffer) {}
+  virtual void appPack(pebbl::PackBuffer &outBuffer) {}
+  virtual void appUnpack(pebbl::UnPackBuffer &inBuffer) {}
 #endif
 
   void setRootComputation() { fixed_.clear(); }
 
-  void boundComputation(double* controlParam) {
+  void boundComputation(double *controlParam) {
 #ifdef HAVE_MPI
     branching_->alertBound();
-    if (branching_->teamComm.myRank()==0) {
+    if (branching_->teamComm.myRank() == 0) {
       pebbl::PackBuffer outBuffer;
       pack(outBuffer);
       int bufferSize = outBuffer.size();
-      branching_->teamComm.broadcast(&bufferSize,
-                                     1,
-                                     MPI_INT,
-                                     0);
-      branching_->teamComm.broadcast((void*) outBuffer.buf(),
-                                     outBuffer.size(),
-                                     MPI_PACKED,
-                                     0);
+      branching_->teamComm.broadcast(&bufferSize, 1, MPI_INT, 0);
+      branching_->teamComm.broadcast((void *)outBuffer.buf(), outBuffer.size(), MPI_PACKED, 0);
     }
     else {
       int bufferSize(0);
-      branching_->teamComm.broadcast(&bufferSize,
-                                     1,
-                                     MPI_INT,
-                                     0);
+      branching_->teamComm.broadcast(&bufferSize, 1, MPI_INT, 0);
       pebbl::UnPackBuffer inBuffer(bufferSize);
-      branching_->teamComm.broadcast((void*) inBuffer.buf(),
-                                     bufferSize,
-                                     MPI_PACKED,
-                                     0);
+      branching_->teamComm.broadcast((void *)inBuffer.buf(), bufferSize, MPI_PACKED, 0);
       unpack(inBuffer);
     }
     initialize();
 #endif
-*outStream_ << "  Fixed Components " << std::endl << fixed_ << std::endl
-            << branching_->teamComm.myRank()   << "  " << branching_->teamComm.mySize()   << "  "
-            << branching_->passedComm.myRank() << "  " << branching_->passedComm.mySize() << std::endl;
+    *outStream_ << "  Fixed Components " << std::endl
+                << fixed_ << std::endl
+                << branching_->teamComm.myRank() << "  " << branching_->teamComm.mySize() << "  "
+                << branching_->passedComm.myRank() << "  " << branching_->passedComm.mySize() << std::endl;
     std::ios_base::fmtflags flags(outStream_->flags());
     if (verbosity_ > 0) {
       *outStream_ << std::scientific << std::setprecision(3);
@@ -460,8 +441,7 @@ public:
       *outStream_ << fixed_ << std::endl << std::endl;
     }
     // Get base optimization solver parameters
-    const Ptr<ParameterList>
-      parlist = branching_->getSolverParameters();
+    const Ptr<ParameterList> parlist = branching_->getSolverParameters();
     // Set fixed constraint
     problem0_->edit();
     problem0_->deleteTransformation();
@@ -478,20 +458,24 @@ public:
       //problem0_->addLinearConstraint("Integer",con,mul);
     }
     problem0_->setProjectionAlgorithm(*parlist);
-    if (verbosity_ > 0) problem0_->finalize(false,true,*outStream_);
-    else                problem0_->finalize(false,false);
-//*outStream_ << "Before getIntialGuess" << std::endl;
-//    branching_->getInitialGuess(*problem0_->getPrimalOptimizationVector());
-//*outStream_ << "After getIntialGuess" << std:endl;
+    if (verbosity_ > 0)
+      problem0_->finalize(false, true, *outStream_);
+    else
+      problem0_->finalize(false, false);
+    //*outStream_ << "Before getIntialGuess" << std::endl;
+    //    branching_->getInitialGuess(*problem0_->getPrimalOptimizationVector());
+    //*outStream_ << "After getIntialGuess" << std:endl;
     problem0_->getPrimalOptimizationVector()->zero();
 
     // Construct optimization solver
-    solver_ = makePtr<Solver<Real>>(problem0_,*parlist);
+    solver_ = makePtr<Solver<Real>>(problem0_, *parlist);
     // Solve optimization problem
     if (verbosity_ > 0) {
-      if (verbosity_ > 3) problem0_->check(true,*outStream_);
+      if (verbosity_ > 3)
+        problem0_->check(true, *outStream_);
       solver_->solve(*outStream_);
-      if (verbosity_ > 1) *outStream_ << "  Problem ID:           " << id.serial << std::endl;
+      if (verbosity_ > 1)
+        *outStream_ << "  Problem ID:           " << id.serial << std::endl;
     }
     else {
       solver_->solve();
@@ -505,23 +489,28 @@ public:
     Real tol = static_cast<Real>(1e-10);
     Ptr<const AlgorithmState<Real>> state = solver_->getAlgorithmState();
     Real value = state->value;
-    if (!fixed_.empty()) ptrans_->value(*solution_,*state->iterateVec,tol);
-    else                 solution_->set(*state->iterateVec);
-    if (hasConstraint_) multiplier_->set(*state->lagmultVec);
+    if (!fixed_.empty())
+      ptrans_->value(*solution_, *state->iterateVec, tol);
+    else
+      solution_->set(*state->iterateVec);
+    if (hasConstraint_)
+      multiplier_->set(*state->lagmultVec);
     EExitStatus statusFlag = state->statusFlag;
-    ROL_TEST_FOR_EXCEPTION(statusFlag!=EXITSTATUS_CONVERGED,std::logic_error,
-      ">>> ROL_PEBBL_Interface::boundComputation : Bound problem did not converge!");
+    ROL_TEST_FOR_EXCEPTION(statusFlag != EXITSTATUS_CONVERGED, std::logic_error,
+                           ">>> ROL_PEBBL_Interface::boundComputation : Bound problem did not converge!");
     if (verbosity_ > 2) {
       *outStream_ << std::endl << "  ";
       solution_->print(*outStream_);
       *outStream_ << std::endl;
     }
     if (value > static_cast<Real>(bound)) {
-      if (verbosity_ > 1) *outStream_ << "  Previous Bound:       " << bound << std::endl;
+      if (verbosity_ > 1)
+        *outStream_ << "  Previous Bound:       " << bound << std::endl;
       bound = static_cast<double>(value);
-      if (verbosity_ > 1) *outStream_ << "  New Bound:            " << bound << std::endl;
+      if (verbosity_ > 1)
+        *outStream_ << "  New Bound:            " << bound << std::endl;
     }
-    bHelper_->getNumFrac(nfrac_,integralityMeasure_,*solution_);
+    bHelper_->getNumFrac(nfrac_, integralityMeasure_, *solution_);
     if (verbosity_ > 1) {
       *outStream_ << "  Number of Fractional: " << nfrac_ << std::endl;
       *outStream_ << "  Integrality Measure:  " << integralityMeasure_ << std::endl;
@@ -532,10 +521,7 @@ public:
 #ifdef HAVE_MPI
     if (!candidateSolution()) {
       Real IV = incumbentValue();
-      branching_->teamComm.broadcast(&IV,
-                                     1,
-                                     MPI_DOUBLE,
-                                     0);
+      branching_->teamComm.broadcast(&IV, 1, MPI_DOUBLE, 0);
 
       branching_->incumbentValue = IV;
       incumbentHeuristic();
@@ -545,46 +531,46 @@ public:
 #endif
   }
 
-  virtual pebbl::branchSub* makeChild(int whichChild = anyChild) {
-    ROL_TEST_FOR_EXCEPTION(whichChild==anyChild,std::logic_error,
-      ">>> ROL_PEBBL_BranchSub::makeChild: whichChild is equal to anyChild!");
-    BranchSub<Real>* child = new BranchSub<Real>(*this);
-    child->updateFixed(index_, (whichChild==0 ? static_cast<Real>(1) : static_cast<Real>(0)));
+  virtual pebbl::branchSub *makeChild(int whichChild = anyChild) {
+    ROL_TEST_FOR_EXCEPTION(whichChild == anyChild, std::logic_error,
+                           ">>> ROL_PEBBL_BranchSub::makeChild: whichChild is equal to anyChild!");
+    BranchSub<Real> *child = new BranchSub<Real>(*this);
+    child->updateFixed(index_, (whichChild == 0 ? static_cast<Real>(1) : static_cast<Real>(0)));
     return child;
   }
 
 #ifdef HAVE_MPI
-  virtual pebbl::parallelBranchSub* makeParallelChild(int whichChild) {
-    ROL_TEST_FOR_EXCEPTION(whichChild==anyChild,std::logic_error,
-      ">>> ROL_PEBBL_BranchSub::makeParallelChild: whichChild is equal to anyChild!");
-    BranchSub<Real>* child = new BranchSub<Real>(*this);
-    child->updateFixed(index_, (whichChild==0 ? static_cast<Real>(1) : static_cast<Real>(0)));
-*outStream_ << "In makeParallelChild: whichChild = " << whichChild << std::endl;
+  virtual pebbl::parallelBranchSub *makeParallelChild(int whichChild) {
+    ROL_TEST_FOR_EXCEPTION(whichChild == anyChild, std::logic_error,
+                           ">>> ROL_PEBBL_BranchSub::makeParallelChild: whichChild is equal to anyChild!");
+    BranchSub<Real> *child = new BranchSub<Real>(*this);
+    child->updateFixed(index_, (whichChild == 0 ? static_cast<Real>(1) : static_cast<Real>(0)));
+    *outStream_ << "In makeParallelChild: whichChild = " << whichChild << std::endl;
     return child;
   }
 #endif
 
-  bool candidateSolution() { return (nfrac_==0); }
+  bool candidateSolution() { return (nfrac_ == 0); }
 
   virtual void incumbentHeuristic() {
     Real tol(std::sqrt(ROL_EPSILON<Real>()));
     rndSolution_->set(*solution_);
     getIntegerVector(rndSolution_)->applyUnary(rnd);
-    problem0_->getObjective()->update(*rndSolution_,UpdateType::Temp);
-    Real val = problem0_->getObjective()->value(*rndSolution_,tol);
-    branching_->foundSolution(new IntegerSolution<Real>(*rndSolution_,val));
+    problem0_->getObjective()->update(*rndSolution_, UpdateType::Temp);
+    Real val = problem0_->getObjective()->value(*rndSolution_, tol);
+    branching_->foundSolution(new IntegerSolution<Real>(*rndSolution_, val));
   }
 
-  pebbl::solution* extractSolution() {
+  pebbl::solution *extractSolution() {
     Ptr<const AlgorithmState<Real>> state = solver_->getAlgorithmState();
-    return new IntegerSolution<Real>(*solution_,state->value);
+    return new IntegerSolution<Real>(*solution_, state->value);
   }
 
   int splitComputation() {
     Real tol(std::sqrt(ROL_EPSILON<Real>()));
-    problem0_->getObjective()->gradient(*gradient_,*solution_,tol);
+    problem0_->getObjective()->gradient(*gradient_, *solution_, tol);
     if (hasConstraint_) {
-      problem0_->getConstraint()->applyAdjointJacobian(*dwa_,*multiplier_,*solution_,tol);
+      problem0_->getConstraint()->applyAdjointJacobian(*dwa_, *multiplier_, *solution_, tol);
       gradient_->plus(*dwa_);
     }
     index_ = bHelper_->getIndex(*solution_, *gradient_);
@@ -599,7 +585,7 @@ public:
     return 2;
   }
 
-  void updateFixed(const int ind, const Real val) { 
+  void updateFixed(const int ind, const Real val) {
     if (verbosity_ > 1) {
       std::ios_base::fmtflags flags(outStream_->flags());
       *outStream_ << std::scientific << std::setprecision(3);
@@ -608,9 +594,8 @@ public:
       *outStream_ << "  Value:                " << val << std::endl;
       outStream_->flags(flags);
     }
-    fixed_.insert(std::pair<int,Real>(ind,val));
+    fixed_.insert(std::pair<int, Real>(ind, val));
   }
-
 };
 
 template<class Real>

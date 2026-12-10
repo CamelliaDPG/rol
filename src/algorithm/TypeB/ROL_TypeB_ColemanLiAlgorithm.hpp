@@ -26,18 +26,18 @@ namespace TypeB {
 template<typename Real>
 class ColemanLiAlgorithm : public TypeB::Algorithm<Real> {
 private:
-  Ptr<TrustRegionModel_U<Real>> model_;  ///< Container for trust-region model
+  Ptr<TrustRegionModel_U<Real>> model_; ///< Container for trust-region model
 
   // TRUST REGION PARAMETERS
   Real delMax_; ///< Maximum trust-region radius (default: ROL_INF)
-  Real eta0_;   ///< Step acceptance threshold (default: 0.05)
-  Real eta1_;   ///< Radius decrease threshold (default: 0.05)
-  Real eta2_;   ///< Radius increase threshold (default: 0.9)
+  Real eta0_; ///< Step acceptance threshold (default: 0.05)
+  Real eta1_; ///< Radius decrease threshold (default: 0.05)
+  Real eta2_; ///< Radius increase threshold (default: 0.9)
   Real gamma0_; ///< Radius decrease rate (negative rho) (default: 0.0625)
   Real gamma1_; ///< Radius decrease rate (positive rho) (default: 0.25)
   Real gamma2_; ///< Radius increase rate (default: 2.5)
   Real TRsafe_; ///< Safeguard size for numerically evaluating ratio (default: 1e2)
-  Real eps_;    ///< Safeguard for numerically evaluating ratio
+  Real eps_; ///< Safeguard for numerically evaluating ratio
   bool interpRad_; ///< Interpolate the trust-region radius if ratio is negative (default: false)
 
   // NONMONOTONE PARAMETER
@@ -46,11 +46,11 @@ private:
 
   // ITERATION FLAGS/INFORMATION
   TRUtils::ETRFlag TRflag_; ///< Trust-region exit flag
-  int SPflag_;              ///< Subproblem solver termination flag
-  int SPiter_;              ///< Subproblem solver iteration count
+  int SPflag_; ///< Subproblem solver termination flag
+  int SPiter_; ///< Subproblem solver iteration count
 
   // SECANT INFORMATION
-  ESecant esec_;          ///< Secant type (default: Limited-Memory BFGS)
+  ESecant esec_; ///< Secant type (default: Limited-Memory BFGS)
   bool useSecantPrecond_; ///< Flag to use secant as a preconditioner (default: false)
   bool useSecantHessVec_; ///< Flag to use secant as Hessian (default: false)
 
@@ -60,17 +60,17 @@ private:
   int maxit_; ///< Maximum number of CG iterations (default: 20)
 
   // ALGORITHM SPECIFIC PARAMETERS
-  Real mu0_;       ///< Sufficient decrease parameter (default: 1e-2)
-  Real spexp_;     ///< Relative tolerance exponent for subproblem solve (default: 1, range: [1,2])
-  Real alphaMax_;  ///< Maximum value of relaxation parameter (default: 0.999)
+  Real mu0_; ///< Sufficient decrease parameter (default: 1e-2)
+  Real spexp_; ///< Relative tolerance exponent for subproblem solve (default: 1, range: [1,2])
+  Real alphaMax_; ///< Maximum value of relaxation parameter (default: 0.999)
 
-  mutable int nhess_;  ///< Number of Hessian applications
+  mutable int nhess_; ///< Number of Hessian applications
   unsigned verbosity_; ///< Output level (default: 0)
-  bool writeHeader_;   ///< Flag to write header at every iteration
+  bool writeHeader_; ///< Flag to write header at every iteration
 
-  bool hasEcon_;                            ///< Flag signifies if equality constraints exist
+  bool hasEcon_; ///< Flag signifies if equality constraints exist
   Ptr<ReducedLinearConstraint<Real>> rcon_; ///< Equality constraint restricted to current active variables
-  Ptr<NullSpaceOperator<Real>> ns_;         ///< Null space projection onto reduced equality constraint Jacobian
+  Ptr<NullSpaceOperator<Real>> ns_; ///< Null space projection onto reduced equality constraint Jacobian
 
   using TypeB::Algorithm<Real>::state_;
   using TypeB::Algorithm<Real>::status_;
@@ -80,22 +80,22 @@ public:
   ColemanLiAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   using TypeB::Algorithm<Real>::run;
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g, 
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            std::ostream          &outStream = std::cout) override;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool write_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool write_header = false) const override;
 
 private:
-  void initialize(Vector<Real>          &x,
-                  const Vector<Real>    &g,
-                  Objective<Real>       &obj,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
                   BoundConstraint<Real> &bnd,
                   std::ostream &outStream = std::cout);
 
@@ -106,9 +106,11 @@ private:
   //    x     -- The anchor vector x (unchanged)
   //    alpha -- The step size (unchanged)
   //    bnd   -- The bound constraint
-  Real dgpstep(Vector<Real> &s, const Vector<Real> &w,
-         const Vector<Real> &x, const Real alpha,
-         std::ostream &outStream = std::cout) const;
+  Real dgpstep(Vector<Real> &s,
+               const Vector<Real> &w,
+               const Vector<Real> &x,
+               const Real alpha,
+               std::ostream &outStream = std::cout) const;
 
   // Compute sigma such that ||x+sigma*p||_inv(M) = del.  This is called
   // if dtrpcg detects negative curvature or if the step violates
@@ -140,31 +142,42 @@ private:
   //   pwa1    -- Primal working array that stores the pruned vector in hessVec
   //   pwa2    -- Primal working array that stores the pruned vector in hessVec
   //   dwa     -- Dual working array that stores the pruned vector in precond
-  Real dtrpcg(Vector<Real> &w, int &iflag, int &iter,
-              const Vector<Real> &g, const Vector<Real> &x, const Vector<Real> &gdual,
-              const Real del, TrustRegionModel_U<Real> &model, BoundConstraint<Real> &bnd,
-              const Real tol, const Real stol,
-              Vector<Real> &p, Vector<Real> &q, Vector<Real> &r,
-              Vector<Real> &t, Vector<Real> &pwa1, Vector<Real> &pwa2,
+  Real dtrpcg(Vector<Real> &w,
+              int &iflag,
+              int &iter,
+              const Vector<Real> &g,
+              const Vector<Real> &x,
+              const Vector<Real> &gdual,
+              const Real del,
+              TrustRegionModel_U<Real> &model,
+              BoundConstraint<Real> &bnd,
+              const Real tol,
+              const Real stol,
+              Vector<Real> &p,
+              Vector<Real> &q,
+              Vector<Real> &r,
+              Vector<Real> &t,
+              Vector<Real> &pwa1,
+              Vector<Real> &pwa2,
               Vector<Real> &dwa,
               std::ostream &outStream = std::cout) const;
 
   void applyC(Vector<Real> &Cv,
-             const Vector<Real> &v,
-             const Vector<Real> &x,
-             const Vector<Real> &g,
-             BoundConstraint<Real> &bnd,
-             Vector<Real> &pwa) const;
+              const Vector<Real> &v,
+              const Vector<Real> &x,
+              const Vector<Real> &g,
+              BoundConstraint<Real> &bnd,
+              Vector<Real> &pwa) const;
 
   void applyHessian(Vector<Real> &hv,
-                   const Vector<Real> &v,
-                   const Vector<Real> &x,
-                   const Vector<Real> &g,
-                   TrustRegionModel_U<Real> &model,
-                   BoundConstraint<Real> &bnd,
-                   Real &tol,
-                   Vector<Real> &pwa1,
-                   Vector<Real> &pwa2) const;
+                    const Vector<Real> &v,
+                    const Vector<Real> &x,
+                    const Vector<Real> &g,
+                    TrustRegionModel_U<Real> &model,
+                    BoundConstraint<Real> &bnd,
+                    Real &tol,
+                    Vector<Real> &pwa1,
+                    Vector<Real> &pwa2) const;
 
   void applyPrecond(Vector<Real> &hv,
                     const Vector<Real> &v,

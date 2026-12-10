@@ -53,15 +53,15 @@ int main(int argc, char *argv[]) {
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
   auto comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0))
     outStream = ROL::makePtrFromRef(std::cout);
   else
     outStream = ROL::makePtrFromRef(bhs);
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -73,111 +73,113 @@ int main(int argc, char *argv[]) {
 
     // Retrieve parameters.
     const std::string example = parlist->sublist("Problem").get("Example", "Default");
-    const RealT volFraction   = parlist->sublist("Problem").get("Volume Fraction", 0.4);
-    const RealT initDens      = parlist->sublist("Problem").get("Initial Density",volFraction);
-    const RealT cmpFactor     = parlist->sublist("Problem").get("Compliance Factor", 1.1);
-    int probDim               = parlist->sublist("Problem").get("Problem Dimension", 2);
+    const RealT volFraction = parlist->sublist("Problem").get("Volume Fraction", 0.4);
+    const RealT initDens = parlist->sublist("Problem").get("Initial Density", volFraction);
+    const RealT cmpFactor = parlist->sublist("Problem").get("Compliance Factor", 1.1);
+    int probDim = parlist->sublist("Problem").get("Problem Dimension", 2);
     const std::string minType = parlist->sublist("Problem").get("Minimization Type", "Volume");
-    const bool usePhaseField  = parlist->sublist("Problem").get("Use Phase Field", false);
-    bool useFilter            = parlist->sublist("Problem").get("Use Filter", true);
-    const bool normalizeObj   = parlist->sublist("Problem").get("Normalize Compliance", true);
-    const bool volEq          = parlist->sublist("Problem").get("Use Volume Equality Constraint",true);
-    std::string hessAppr      = parlist->sublist("Problem").get("Hessian Approximation","None");
-    hessAppr                  = (minType == "Compliance" ? hessAppr : "None");
-    if (example == "2D Wheel"                   ||
-        example == "2D Truss"                   ||
-        example == "2D Cantilever with 1 Load"  ||
-        example == "2D Cantilever with 3 Loads" ||
-        example == "2D Beams"                   ||
-        example == "2D Carrier Plate")
+    const bool usePhaseField = parlist->sublist("Problem").get("Use Phase Field", false);
+    bool useFilter = parlist->sublist("Problem").get("Use Filter", true);
+    const bool normalizeObj = parlist->sublist("Problem").get("Normalize Compliance", true);
+    const bool volEq = parlist->sublist("Problem").get("Use Volume Equality Constraint", true);
+    std::string hessAppr = parlist->sublist("Problem").get("Hessian Approximation", "None");
+    hessAppr = (minType == "Compliance" ? hessAppr : "None");
+    if (example == "2D Wheel" || example == "2D Truss" || example == "2D Cantilever with 1 Load" ||
+        example == "2D Cantilever with 3 Loads" || example == "2D Beams" || example == "2D Carrier Plate")
       probDim = 2;
-    else if (example == "3D Cantilever" ||
-             example == "3D L Beam")
+    else if (example == "3D Cantilever" || example == "3D L Beam")
       probDim = 3;
-    if (usePhaseField) useFilter = false;
+    if (usePhaseField)
+      useFilter = false;
 
     /*** Initialize main data structure. ***/
-    TEUCHOS_TEST_FOR_EXCEPTION(probDim<2 || probDim>3, std::invalid_argument,
-      ">>> PDE-OPT/topo-opt/elasticity/example_01.cpp: Problem dim is not 2 or 3!");
-    ROL::Ptr<MeshManager<RealT,DeviceT>> meshMgr;
-    if (probDim == 2) meshMgr = ROL::makePtr<MeshManager_TopoOpt<RealT,DeviceT>>(*parlist);
-    else              meshMgr = ROL::makePtr<MeshReader<RealT,DeviceT>>(*parlist);
+    TEUCHOS_TEST_FOR_EXCEPTION(probDim < 2 || probDim > 3, std::invalid_argument,
+                               ">>> PDE-OPT/topo-opt/elasticity/example_01.cpp: Problem dim is not 2 or 3!");
+    ROL::Ptr<MeshManager<RealT, DeviceT>> meshMgr;
+    if (probDim == 2)
+      meshMgr = ROL::makePtr<MeshManager_TopoOpt<RealT, DeviceT>>(*parlist);
+    else
+      meshMgr = ROL::makePtr<MeshReader<RealT, DeviceT>>(*parlist);
     // Initialize PDE describing elasticity equations.
-    auto pde = ROL::makePtr<PDE_Elasticity<RealT,DeviceT>>(*parlist);
+    auto pde = ROL::makePtr<PDE_Elasticity<RealT, DeviceT>>(*parlist);
 
     // Initialize the filter PDE.
-    ROL::Ptr<PDE<RealT,DeviceT>> pdeFilter = pde;
+    ROL::Ptr<PDE<RealT, DeviceT>> pdeFilter = pde;
 
     // Initialize reduced compliance objective function.
     ROL::Ptr<ROL::Objective<RealT>> robj_com;
-    ROL::Ptr<Assembler<RealT,DeviceT>> assembler, assemblerFilter;
+    ROL::Ptr<Assembler<RealT, DeviceT>> assembler, assemblerFilter;
     if (useFilter && !usePhaseField) {
-      pdeFilter = ROL::makePtr<PDE_Filter<RealT,DeviceT>>(*parlist);
+      pdeFilter = ROL::makePtr<PDE_Filter<RealT, DeviceT>>(*parlist);
       pde->setDensityFields(pdeFilter->getFields());
-      robj_com = ROL::makePtr<TopOptFilteredComplianceObjective<RealT,DeviceT>>(
-                 pde,pdeFilter,meshMgr,comm,*parlist,*outStream);
-      assembler = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj_com)->getAssembler();
-      assemblerFilter = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj_com)->getFilterAssembler();
+      robj_com = ROL::makePtr<TopOptFilteredComplianceObjective<RealT, DeviceT>>(pde, pdeFilter, meshMgr, comm,
+                                                                                 *parlist, *outStream);
+      assembler = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj_com)->getAssembler();
+      assemblerFilter =
+          ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj_com)->getFilterAssembler();
     }
     else {
-      robj_com = ROL::makePtr<TopOptComplianceObjective<RealT,DeviceT>>(
-                 pde,meshMgr,comm,*parlist,*outStream);
-      assembler = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj_com)->getAssembler();
+      robj_com = ROL::makePtr<TopOptComplianceObjective<RealT, DeviceT>>(pde, meshMgr, comm, *parlist, *outStream);
+      assembler = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj_com)->getAssembler();
       assemblerFilter = assembler;
     }
 
     // Create vectors.
-    auto u_ptr = assembler->createStateVector();         u_ptr->putScalar(0.0);
-    auto p_ptr = assembler->createStateVector();         p_ptr->putScalar(0.0);
-    auto r_ptr = assembler->createResidualVector();      r_ptr->putScalar(0.0);
-    auto z_ptr = assemblerFilter->createControlVector(); z_ptr->putScalar(1.0);
-    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(u_ptr,pde,assembler,*parlist);
-    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(p_ptr,pde,assembler,*parlist);
-    auto rp = ROL::makePtr<PDE_DualSimVector<RealT,DeviceT>>(r_ptr,pde,assembler,*parlist);
-    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(z_ptr,pdeFilter,assemblerFilter,*parlist);
+    auto u_ptr = assembler->createStateVector();
+    u_ptr->putScalar(0.0);
+    auto p_ptr = assembler->createStateVector();
+    p_ptr->putScalar(0.0);
+    auto r_ptr = assembler->createResidualVector();
+    r_ptr->putScalar(0.0);
+    auto z_ptr = assemblerFilter->createControlVector();
+    z_ptr->putScalar(1.0);
+    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, assembler, *parlist);
+    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr, pde, assembler, *parlist);
+    auto rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, assembler, *parlist);
+    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr, pdeFilter, assemblerFilter, *parlist);
 
     // Build volume objective function.
-    ROL::Ptr<QoI<RealT,DeviceT>> qoi_vol;
+    ROL::Ptr<QoI<RealT, DeviceT>> qoi_vol;
     if (minType == "Compliance" && volEq) {
       if (useFilter && !usePhaseField)
-        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(
-                    ROL::dynamicPtrCast<PDE_Filter<RealT,DeviceT>>(pdeFilter)->getDensityFE(),volFraction);
+        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(
+            ROL::dynamicPtrCast<PDE_Filter<RealT, DeviceT>>(pdeFilter)->getDensityFE(), volFraction);
       else
-        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(pde->getDensityFE(),volFraction);
+        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(pde->getDensityFE(), volFraction);
     }
     else {
       if (useFilter && !usePhaseField)
-        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(ROL::dynamicPtrCast<PDE_Filter<RealT,DeviceT>>(pdeFilter)->getDensityFE());
+        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(
+            ROL::dynamicPtrCast<PDE_Filter<RealT, DeviceT>>(pdeFilter)->getDensityFE());
       else
-        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(pde->getDensityFE());
+        qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(pde->getDensityFE());
     }
-    auto obj_vol = ROL::makePtr<TopOptVolumeObjective<RealT,DeviceT>>(qoi_vol,assemblerFilter,zp);
-    auto con_vol = ROL::makePtr<TopOptVolumeConstraint<RealT,DeviceT>>(qoi_vol,assemblerFilter,zp);
+    auto obj_vol = ROL::makePtr<TopOptVolumeObjective<RealT, DeviceT>>(qoi_vol, assemblerFilter, zp);
+    auto con_vol = ROL::makePtr<TopOptVolumeConstraint<RealT, DeviceT>>(qoi_vol, assemblerFilter, zp);
 
     // Compute volume
     zp->setScalar(1.0);
-    RealT vol = obj_vol->value(*zp,tol);
+    RealT vol = obj_vol->value(*zp, tol);
 
     // Normalize compliance objective function
     RealT cs(1);
     zp->setScalar(initDens);
     if (normalizeObj) {
       if (useFilter && !usePhaseField)
-        cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj_com)->normalize(*zp,tol);
+        cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj_com)->normalize(*zp, tol);
       else
-        cs = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj_com)->normalize(*zp,tol);
+        cs = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj_com)->normalize(*zp, tol);
     }
 
     // Output problem details
     *outStream << std::endl;
-    *outStream << "Problem Data"          << std::endl;
+    *outStream << "Problem Data" << std::endl;
     *outStream << "  Example:           " << example << std::endl;
     *outStream << "  Dimension:         " << probDim << std::endl;
     *outStream << "  Minimize Type:     " << minType << std::endl;
     *outStream << "  Use Phase Field:   " << usePhaseField << std::endl;
     if (!usePhaseField) {
-      *outStream << "  SIMP Power:        "
-                 << parlist->sublist("Problem").get("SIMP Power",3.0) << std::endl;
+      *outStream << "  SIMP Power:        " << parlist->sublist("Problem").get("SIMP Power", 3.0) << std::endl;
       *outStream << "  Use Filter:        " << useFilter << std::endl;
     }
     if (minType == "Volume") {
@@ -185,59 +187,59 @@ int main(int argc, char *argv[]) {
     }
     else if (minType == "Compliance") {
       *outStream << "  Volume Fraction:   " << volFraction << std::endl;
-      *outStream << "  Initial Density:   " << initDens    << std::endl;
-      *outStream << "  Use Equality:      " << volEq       << std::endl;
-      *outStream << "  Hessian Approx:    " << hessAppr    << std::endl;
+      *outStream << "  Initial Density:   " << initDens << std::endl;
+      *outStream << "  Use Equality:      " << volEq << std::endl;
+      *outStream << "  Hessian Approx:    " << hessAppr << std::endl;
     }
     *outStream << "  Domain Volume:     " << vol << std::endl;
-    *outStream << "  Compliance Scale:  " << cs  << std::endl;
+    *outStream << "  Compliance Scale:  " << cs << std::endl;
     *outStream << std::endl;
 
     // Create objective, constraint, multiplier and bounds
-    ROL::Ptr<ROL::Objective<RealT>>       obj;
-    ROL::Ptr<ROL::Constraint<RealT>>      icon;
-    ROL::Ptr<ROL::Vector<RealT>>          iup, ilp;
-    ROL::Ptr<ROL::Vector<RealT>>          imul;
+    ROL::Ptr<ROL::Objective<RealT>> obj;
+    ROL::Ptr<ROL::Constraint<RealT>> icon;
+    ROL::Ptr<ROL::Vector<RealT>> iup, ilp;
+    ROL::Ptr<ROL::Vector<RealT>> imul;
     ROL::Ptr<ROL::BoundConstraint<RealT>> ibnd;
     if (!usePhaseField) {
       if (minType == "Volume") {
-        obj  = obj_vol;
+        obj = obj_vol;
         icon = ROL::makePtr<ROL::ConstraintFromObjective<RealT>>(robj_com);
         // Set upper bound to compliance for solid beam.
         zp->setScalar(1.0);
-        RealT comp = robj_com->value(*zp,tol);
-        ilp  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-        iup  = ROL::makePtr<ROL::SingletonVector<RealT>>(cmpFactor*comp);
+        RealT comp = robj_com->value(*zp, tol);
+        ilp = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+        iup = ROL::makePtr<ROL::SingletonVector<RealT>>(cmpFactor * comp);
         imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-        ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp,iup);
+        ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp, iup);
       }
       else if (minType == "Compliance") {
-        obj  = robj_com;
+        obj = robj_com;
         icon = con_vol;
         imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
         if (volEq) {
-          ilp  = ROL::nullPtr;
-          iup  = ROL::nullPtr;
+          ilp = ROL::nullPtr;
+          iup = ROL::nullPtr;
           ibnd = ROL::nullPtr;
         }
         else {
           // Set upper bound to fraction of total volume.
-          ilp  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-          iup  = ROL::makePtr<ROL::SingletonVector<RealT>>(volFraction*vol);
-          ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp,iup);
+          ilp = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+          iup = ROL::makePtr<ROL::SingletonVector<RealT>>(volFraction * vol);
+          ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp, iup);
         }
       }
       else if (minType == "Total") {
-        std::vector<ROL::Ptr<ROL::Objective<RealT>>> obj_vec(2,ROL::nullPtr);
+        std::vector<ROL::Ptr<ROL::Objective<RealT>>> obj_vec(2, ROL::nullPtr);
         obj_vec[0] = robj_com;
         obj_vec[1] = obj_vol;
-        std::vector<RealT> weights(2,0.0);
+        std::vector<RealT> weights(2, 0.0);
         weights[0] = static_cast<RealT>(1);
-        weights[1] = parlist->sublist("Problem").get("Volume Objective Scale",0.04096);
-        obj  = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights,obj_vec);
+        weights[1] = parlist->sublist("Problem").get("Volume Objective Scale", 0.04096);
+        obj = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights, obj_vec);
         icon = ROL::nullPtr;
-        ilp  = ROL::nullPtr;
-        iup  = ROL::nullPtr;
+        ilp = ROL::nullPtr;
+        iup = ROL::nullPtr;
         imul = ROL::nullPtr;
         ibnd = ROL::nullPtr;
       }
@@ -247,54 +249,53 @@ int main(int argc, char *argv[]) {
     }
     else {
       // Build Modica-Mortola Energy objective function.
-      RealT penParam = parlist->sublist("Problem").get("Phase Field Penalty Parameter",1e-1);
-      auto qoi_pfe = ROL::makePtr<QoI_ModicaMortolaEnergy_PhaseField<RealT,DeviceT>>(pde->getDensityFE(),
-                                                                          penParam);
-      auto obj_pfe = ROL::makePtr<IntegralOptObjective<RealT,DeviceT>>(qoi_pfe,assembler);
+      RealT penParam = parlist->sublist("Problem").get("Phase Field Penalty Parameter", 1e-1);
+      auto qoi_pfe = ROL::makePtr<QoI_ModicaMortolaEnergy_PhaseField<RealT, DeviceT>>(pde->getDensityFE(), penParam);
+      auto obj_pfe = ROL::makePtr<IntegralOptObjective<RealT, DeviceT>>(qoi_pfe, assembler);
       // Get weights for linear combination objective.
-      std::vector<RealT> weights(1,0.0);
-      weights[0] = parlist->sublist("Problem").get("Phase Field Energy Objective Scale",0.00064);
-      std::vector<ROL::Ptr<ROL::Objective<RealT>>> obj_vec(1,ROL::nullPtr);
+      std::vector<RealT> weights(1, 0.0);
+      weights[0] = parlist->sublist("Problem").get("Phase Field Energy Objective Scale", 0.00064);
+      std::vector<ROL::Ptr<ROL::Objective<RealT>>> obj_vec(1, ROL::nullPtr);
       obj_vec[0] = obj_pfe;
       if (minType == "Volume") {
-        weights.push_back(parlist->sublist("Problem").get("Volume Objective Scale",0.04096));
+        weights.push_back(parlist->sublist("Problem").get("Volume Objective Scale", 0.04096));
         obj_vec.push_back(obj_vol);
-        obj  = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights,obj_vec);
+        obj = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights, obj_vec);
         icon = ROL::makePtr<ROL::ConstraintFromObjective<RealT>>(robj_com);
         // Set upper bound to compliance for solid beam.
-        RealT comp = robj_com->value(*zp,tol);
-        ilp  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-        iup  = ROL::makePtr<ROL::SingletonVector<RealT>>(cmpFactor*comp);
+        RealT comp = robj_com->value(*zp, tol);
+        ilp = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+        iup = ROL::makePtr<ROL::SingletonVector<RealT>>(cmpFactor * comp);
         imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-        ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp,iup);
+        ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp, iup);
       }
       else if (minType == "Compliance") {
         weights.push_back(static_cast<RealT>(1));
         obj_vec.push_back(robj_com);
-        obj  = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights,obj_vec);
+        obj = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights, obj_vec);
         icon = con_vol;
         imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
         if (volEq) {
-          ilp  = ROL::nullPtr;
-          iup  = ROL::nullPtr;
+          ilp = ROL::nullPtr;
+          iup = ROL::nullPtr;
           ibnd = ROL::nullPtr;
         }
         else {
           // Set upper bound to fraction of total volume.
-          ilp  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-          iup  = ROL::makePtr<ROL::SingletonVector<RealT>>(volFraction*vol);
-          ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp,iup);
+          ilp = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+          iup = ROL::makePtr<ROL::SingletonVector<RealT>>(volFraction * vol);
+          ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp, iup);
         }
       }
       else if (minType == "Total") {
         weights.push_back(static_cast<RealT>(1));
         obj_vec.push_back(robj_com);
-        weights.push_back(parlist->sublist("Problem").get("Volume Objective Scale",0.04096));
+        weights.push_back(parlist->sublist("Problem").get("Volume Objective Scale", 0.04096));
         obj_vec.push_back(obj_vol);
-        obj  = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights,obj_vec);
+        obj = ROL::makePtr<ROL::LinearCombinationObjective<RealT>>(weights, obj_vec);
         icon = ROL::nullPtr;
-        ilp  = ROL::nullPtr;
-        iup  = ROL::nullPtr;
+        ilp = ROL::nullPtr;
+        iup = ROL::nullPtr;
         imul = ROL::nullPtr;
         ibnd = ROL::nullPtr;
       }
@@ -305,43 +306,50 @@ int main(int argc, char *argv[]) {
 
     // Initialize bound constraints.
     RealT lval = (usePhaseField ? -1.0 : 0.0), uval = 1.0;
-    auto lop = assemblerFilter->createControlVector(); lop->putScalar(lval);
-    auto hip = assemblerFilter->createControlVector(); hip->putScalar(uval);
-    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lop,hip);
-    if (usePhaseField) bnd->deactivate();
+    auto lop = assemblerFilter->createControlVector();
+    lop->putScalar(lval);
+    auto hip = assemblerFilter->createControlVector();
+    hip->putScalar(uval);
+    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lop, hip);
+    if (usePhaseField)
+      bnd->deactivate();
 
     // Set up optimization problem.
-    auto prob = ROL::makePtr<ROL::Problem<RealT>>(obj,zp);
-    if (bnd->isActivated()) prob->addBoundConstraint(bnd);
-    if ( minType == "Compliance" ) {
-      if ( volEq ) prob->addLinearConstraint("Volume",icon,imul);
-      else         prob->addLinearConstraint("Volume",icon,imul,ibnd);
+    auto prob = ROL::makePtr<ROL::Problem<RealT>>(obj, zp);
+    if (bnd->isActivated())
+      prob->addBoundConstraint(bnd);
+    if (minType == "Compliance") {
+      if (volEq)
+        prob->addLinearConstraint("Volume", icon, imul);
+      else
+        prob->addLinearConstraint("Volume", icon, imul, ibnd);
     }
-    else if ( minType == "Volume" )
-      prob->addConstraint("Compliance",icon,imul,ibnd);
+    else if (minType == "Volume")
+      prob->addConstraint("Compliance", icon, imul, ibnd);
 
-    bool expLin = parlist->sublist("Problem").get("Project Linear Constraints",true);
+    bool expLin = parlist->sublist("Problem").get("Project Linear Constraints", true);
     prob->setProjectionAlgorithm(*parlist);
-    prob->finalize(!expLin,true,*outStream);
+    prob->finalize(!expLin, true, *outStream);
 
     // Check derivatives.
-    bool derivCheck = parlist->sublist("Problem").get("Check derivatives",false);
-    if (derivCheck) prob->check(true,*outStream);
+    bool derivCheck = parlist->sublist("Problem").get("Check derivatives", false);
+    if (derivCheck)
+      prob->check(true, *outStream);
 
     // Solve optimization problem.
     Teuchos::Time algoTimer("Algorithm Time", true);
-    ROL::Solver<RealT> solver(prob,*parlist);
+    ROL::Solver<RealT> solver(prob, *parlist);
     solver.solve(*outStream);
     algoTimer.stop();
     *outStream << "Total optimization time = " << algoTimer.totalElapsedTime() << " seconds.\n";
     // Output.
     if (useFilter && !usePhaseField) {
-      ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj_com)->summarize(*outStream);
-      ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj_com)->printToFile(*zp,*outStream);
+      ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj_com)->summarize(*outStream);
+      ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj_com)->printToFile(*zp, *outStream);
     }
     else {
-      ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj_com)->summarize(*outStream);
-      ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj_com)->printToFile(*zp,*outStream);
+      ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj_com)->summarize(*outStream);
+      ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj_com)->printToFile(*zp, *outStream);
     }
     if (minType == "Compliance")
       con_vol->summarize(*outStream);
@@ -351,7 +359,7 @@ int main(int argc, char *argv[]) {
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

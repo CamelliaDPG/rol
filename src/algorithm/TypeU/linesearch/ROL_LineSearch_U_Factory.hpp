@@ -20,16 +20,22 @@ namespace ROL {
 template<typename Real>
 inline Ptr<LineSearch_U<Real>> LineSearchUFactory(ParameterList &parlist) {
   ELineSearchU els = StringToELineSearchU(
-    parlist.sublist("Step").sublist("Line Search").sublist("Line-Search Method").get("Type","Cubic Interpolation"));
-  switch(els) {
-    case LINESEARCH_U_ITERATIONSCALING:     return makePtr<IterationScaling_U<Real>>(parlist);
-    case LINESEARCH_U_PATHBASEDTARGETLEVEL: return makePtr<PathBasedTargetLevel_U<Real>>(parlist);
-    case LINESEARCH_U_BACKTRACKING:         return makePtr<BackTracking_U<Real>>(parlist);
-    case LINESEARCH_U_CUBICINTERP:          return makePtr<CubicInterp_U<Real>>(parlist);
-    case LINESEARCH_U_BRENTS:
-    case LINESEARCH_U_GOLDENSECTION:
-    case LINESEARCH_U_BISECTION:            return makePtr<ScalarMinimizationLineSearch_U<Real>>(parlist);
-    default:                                return nullPtr;
+      parlist.sublist("Step").sublist("Line Search").sublist("Line-Search Method").get("Type", "Cubic Interpolation"));
+  switch (els) {
+  case LINESEARCH_U_ITERATIONSCALING:
+    return makePtr<IterationScaling_U<Real>>(parlist);
+  case LINESEARCH_U_PATHBASEDTARGETLEVEL:
+    return makePtr<PathBasedTargetLevel_U<Real>>(parlist);
+  case LINESEARCH_U_BACKTRACKING:
+    return makePtr<BackTracking_U<Real>>(parlist);
+  case LINESEARCH_U_CUBICINTERP:
+    return makePtr<CubicInterp_U<Real>>(parlist);
+  case LINESEARCH_U_BRENTS:
+  case LINESEARCH_U_GOLDENSECTION:
+  case LINESEARCH_U_BISECTION:
+    return makePtr<ScalarMinimizationLineSearch_U<Real>>(parlist);
+  default:
+    return nullPtr;
   }
 }
 } // namespace ROL

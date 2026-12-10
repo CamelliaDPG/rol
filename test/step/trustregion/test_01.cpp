@@ -21,7 +21,6 @@
 
 #include <iostream>
 
-
 int main(int argc, char *argv[]) {
 
   using RealT = double;
@@ -30,9 +29,9 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  auto outStream = makeStreamPtr( std::cout, argc > 1 );
+  auto outStream = makeStreamPtr(std::cout, argc > 1);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Test body.
 
@@ -40,21 +39,20 @@ int main(int argc, char *argv[]) {
 
     ZOO::getRosenbrock<RealT> rosenbrock;
 
-    auto x   = rosenbrock.getInitialGuess();
-    auto a   = x->clone();
-    auto s   = x->clone();
-    auto d   = x->clone();
+    auto x = rosenbrock.getInitialGuess();
+    auto a = x->clone();
+    auto s = x->clone();
+    auto d = x->clone();
     auto obj = rosenbrock.getObjective();
 
-    RandomizeVector( *s );
-    RandomizeVector( *a );
-    RandomizeVector( *d );
+    RandomizeVector(*s);
+    RandomizeVector(*a);
+    RandomizeVector(*d);
 
-    ConicApproximationModel<RealT> conic( obj, x, s, a );
-    conic.checkGradient( *x, *d, true, *outStream );
-
+    ConicApproximationModel<RealT> conic(obj, x, s, a);
+    conic.checkGradient(*x, *d, true, *outStream);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << std::endl;
     errorFlag = -1000;
   }; // end try
@@ -65,6 +63,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED" << std::endl;
 
   return 0;
-
 }
-

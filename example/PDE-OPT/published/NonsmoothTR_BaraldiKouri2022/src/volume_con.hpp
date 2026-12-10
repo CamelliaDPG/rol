@@ -16,7 +16,7 @@
 #include "../../../TOOLS/assembler.hpp"
 #include "../../../TOOLS/pdevector.hpp"
 
-template <class Real>
+template<class Real>
 class TopOptVolumeConstraint : public ROL::Constraint<Real> {
 private:
   // Elasticity PDE
@@ -35,48 +35,49 @@ private:
   unsigned nasse_;
 
 public:
-  TopOptVolumeConstraint(
-      const ROL::Ptr<QoI<Real>>                    &qoi,
-      const ROL::Ptr<Assembler<Real>>              &assembler,
-      const ROL::Ptr<const ROL::Vector<Real>>      &z)
-    : qoi_(qoi), assembler_(assembler), assemble_(true),
-      nupda_(0), nfval_(0), njaco_(0), najac_(0), nhess_(0), nasse_(0) {
-    controlZero_ = assembler_->createControlVector(); controlZero_->putScalar(0.0);
-    V_     = z->dual().clone();
+  TopOptVolumeConstraint(const ROL::Ptr<QoI<Real>> &qoi,
+                         const ROL::Ptr<Assembler<Real>> &assembler,
+                         const ROL::Ptr<const ROL::Vector<Real>> &z)
+      : qoi_(qoi), assembler_(assembler), assemble_(true), nupda_(0), nfval_(0), njaco_(0), najac_(0), nhess_(0),
+        nasse_(0) {
+    controlZero_ = assembler_->createControlVector();
+    controlZero_->putScalar(0.0);
+    V_ = z->dual().clone();
     Vdual_ = z->clone();
     assemble();
   }
 
-  void update( const ROL::Vector<Real> &z, bool flag = true, int iter = -1 ) {
-    nupda_++;
-  }
+  void update(const ROL::Vector<Real> &z, bool flag = true, int iter = -1) { nupda_++; }
 
-  void value( ROL::Vector<Real> &c, const ROL::Vector<Real> &z, Real &tol ) {
+  void value(ROL::Vector<Real> &c, const ROL::Vector<Real> &z, Real &tol) {
     nfval_++;
-    dynamic_cast<ROL::SingletonVector<Real>&>(c).setValue(V0_ + Vdual_->dot(z));
+    dynamic_cast<ROL::SingletonVector<Real> &>(c).setValue(V0_ + Vdual_->dot(z));
   }
 
-  void applyJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v,
-                     const ROL::Vector<Real> &z, Real &tol) {
+  void applyJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol) {
     njaco_++;
-    dynamic_cast<ROL::SingletonVector<Real>&>(jv).setValue(Vdual_->dot(v));
+    dynamic_cast<ROL::SingletonVector<Real> &>(jv).setValue(Vdual_->dot(v));
   }
 
-  void applyAdjointJacobian( ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol ) {
+  void applyAdjointJacobian(ROL::Vector<Real> &jv, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol) {
     najac_++;
-    Real vval = dynamic_cast<const ROL::SingletonVector<Real>&>(v).getValue();
+    Real vval = dynamic_cast<const ROL::SingletonVector<Real> &>(v).getValue();
     jv.set(*V_);
     jv.scale(vval);
   }
 
-  void applyAdjointHessian( ROL::Vector<Real> &ahwv, const ROL::Vector<Real> &w, const ROL::Vector<Real> &v, const ROL::Vector<Real> &z, Real &tol ) {
+  void applyAdjointHessian(ROL::Vector<Real> &ahwv,
+                           const ROL::Vector<Real> &w,
+                           const ROL::Vector<Real> &v,
+                           const ROL::Vector<Real> &z,
+                           Real &tol) {
     nhess_++;
     ahwv.zero();
   }
 
   void summarize(std::ostream &stream) const {
     stream << std::endl;
-    stream << std::string(114,'=') << std::endl;
+    stream << std::string(114, '=') << std::endl;
     stream << "  Volume_Constraint::summarize" << std::endl;
     stream << "    Number of calls to update:               " << nupda_ << std::endl;
     stream << "    Number of calls to value:                " << nfval_ << std::endl;
@@ -84,15 +85,20 @@ public:
     stream << "    Number of calls to applyAdjointJacobian: " << najac_ << std::endl;
     stream << "    Number of calls to applyAdjointHessian:  " << nhess_ << std::endl;
     stream << "    Number of assemblies:                    " << nasse_ << std::endl;
-    stream << std::string(114,'=') << std::endl;
+    stream << std::string(114, '=') << std::endl;
     stream << std::endl;
   }
 
   void reset(void) {
-    nupda_ = 0; nfval_ = 0; njaco_ = 0; najac_ = 0; nhess_ = 0; nasse_ = 0;
+    nupda_ = 0;
+    nfval_ = 0;
+    njaco_ = 0;
+    najac_ = 0;
+    nhess_ = 0;
+    nasse_ = 0;
   }
 
-// For parametrized (stochastic) objective functions and constraints
+  // For parametrized (stochastic) objective functions and constraints
 public:
   void setParameter(const std::vector<Real> &param) {
     ROL::Constraint<Real>::setParameter(param);
@@ -104,13 +110,12 @@ private:
   ROL::Ptr<Tpetra::MultiVector<>> getField(ROL::Vector<Real> &x) const {
     ROL::Ptr<Tpetra::MultiVector<>> xp;
     try {
-      xp = dynamic_cast<ROL::TpetraMultiVector<Real>&>(x).getVector();
+      xp = dynamic_cast<ROL::TpetraMultiVector<Real> &>(x).getVector();
     }
     catch (std::exception &e) {
       try {
-        ROL::Ptr<ROL::TpetraMultiVector<Real>> xvec
-          = dynamic_cast<PDE_OptVector<Real>&>(x).getField();
-        if ( xvec == ROL::nullPtr ) {
+        ROL::Ptr<ROL::TpetraMultiVector<Real>> xvec = dynamic_cast<PDE_OptVector<Real> &>(x).getField();
+        if (xvec == ROL::nullPtr) {
           xp = ROL::nullPtr;
         }
         else {
@@ -128,8 +133,8 @@ private:
     nasse_++;
     if (assemble_) {
       ROL::Ptr<Tpetra::MultiVector<>> V = getField(*V_);
-      V0_ = assembler_->assembleQoIValue(qoi_,ROL::nullPtr,controlZero_);
-      assembler_->assembleQoIGradient2(V,qoi_,ROL::nullPtr,controlZero_);
+      V0_ = assembler_->assembleQoIValue(qoi_, ROL::nullPtr, controlZero_);
+      assembler_->assembleQoIGradient2(V, qoi_, ROL::nullPtr, controlZero_);
       Vdual_->set(V_->dual());
       assemble_ = false;
     }

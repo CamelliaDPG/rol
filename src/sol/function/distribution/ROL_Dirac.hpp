@@ -20,49 +20,37 @@ class Dirac : public Distribution<Real> {
 private:
   Real data_;
 
-public: 
+public:
   Dirac(const Real data = 0.) : data_(data) {}
 
   Dirac(ROL::ParameterList &parlist) {
-    data_ = parlist.sublist("SOL").sublist("Distribution").sublist("Dirac").get("Location",0.);
+    data_ = parlist.sublist("SOL").sublist("Distribution").sublist("Dirac").get("Location", 0.);
   }
 
-  Real evaluatePDF(const Real input) const {
-    return ((input==data_) ? 1.0 : 0.0);
-  }
+  Real evaluatePDF(const Real input) const { return ((input == data_) ? 1.0 : 0.0); }
 
-  Real evaluateCDF(const Real input) const {
-    return ((input >= data_) ? 1.0 : 0.0);
-  }
+  Real evaluateCDF(const Real input) const { return ((input >= data_) ? 1.0 : 0.0); }
 
-  Real integrateCDF(const Real input) const {
-    return ((input < data_) ? 0.0 : input);
-  }
+  Real integrateCDF(const Real input) const { return ((input < data_) ? 0.0 : input); }
 
-  Real invertCDF(const Real input) const {
-    return data_;
-  }
+  Real invertCDF(const Real input) const { return data_; }
 
   Real moment(const size_t m) const {
-    if (m==1) {
+    if (m == 1) {
       return data_;
     }
-    return std::pow(data_,(Real)m); 
+    return std::pow(data_, (Real)m);
   }
 
-  Real lowerBound(void) const {
-    return data_;
-  }
+  Real lowerBound(void) const { return data_; }
 
-  Real upperBound(void) const {
-    return data_;
-  }
- 
-  void test(std::ostream &outStream = std::cout ) const {
+  Real upperBound(void) const { return data_; }
+
+  void test(std::ostream &outStream = std::cout) const {
     size_t size = 0;
-    std::vector<Real> X(size,4.*(Real)rand()/(Real)RAND_MAX - 2.);
-    std::vector<int> T(size,0);
-    Distribution<Real>::test(X,T,outStream);
+    std::vector<Real> X(size, 4. * (Real)rand() / (Real)RAND_MAX - 2.);
+    std::vector<int> T(size, 0);
+    Distribution<Real>::test(X, T, outStream);
   }
 };
 

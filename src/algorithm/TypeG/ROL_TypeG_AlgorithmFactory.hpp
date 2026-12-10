@@ -29,7 +29,7 @@ namespace TypeG {
     \arg    ALGORITHM_G_INTERIORPOINT        describe
     \arg    ALGORITHM_G_STABILIZEDLCL        describe
  */
-enum EAlgorithmG{
+enum EAlgorithmG {
   ALGORITHM_G_AUGMENTEDLAGRANGIAN = 0,
   ALGORITHM_G_AUGMENTEDLAGRANGIAN2,
   ALGORITHM_G_MOREAUYOSIDA,
@@ -40,14 +40,27 @@ enum EAlgorithmG{
 
 inline std::string EAlgorithmGToString(EAlgorithmG alg) {
   std::string retString;
-  switch(alg) {
-    case ALGORITHM_G_AUGMENTEDLAGRANGIAN:  retString = "Augmented Lagrangian";   break;
-    case ALGORITHM_G_AUGMENTEDLAGRANGIAN2: retString = "Augmented Lagrangian 2"; break;
-    case ALGORITHM_G_MOREAUYOSIDA:         retString = "Moreau-Yosida";          break;
-    case ALGORITHM_G_INTERIORPOINT:        retString = "Interior Point";         break;
-    case ALGORITHM_G_STABILIZEDLCL:        retString = "Stabilized LCL";         break;
-    case ALGORITHM_G_LAST:                 retString = "Last Type (Dummy)";      break;
-    default:                               retString = "INVALID EAlgorithmG";
+  switch (alg) {
+  case ALGORITHM_G_AUGMENTEDLAGRANGIAN:
+    retString = "Augmented Lagrangian";
+    break;
+  case ALGORITHM_G_AUGMENTEDLAGRANGIAN2:
+    retString = "Augmented Lagrangian 2";
+    break;
+  case ALGORITHM_G_MOREAUYOSIDA:
+    retString = "Moreau-Yosida";
+    break;
+  case ALGORITHM_G_INTERIORPOINT:
+    retString = "Interior Point";
+    break;
+  case ALGORITHM_G_STABILIZEDLCL:
+    retString = "Stabilized LCL";
+    break;
+  case ALGORITHM_G_LAST:
+    retString = "Last Type (Dummy)";
+    break;
+  default:
+    retString = "INVALID EAlgorithmG";
   }
   return retString;
 }
@@ -57,19 +70,13 @@ inline std::string EAlgorithmGToString(EAlgorithmG alg) {
     \param  ls  [in]  - enum of the AlgorithmG
     \return 1 if the argument is a valid AlgorithmG; 0 otherwise.
   */
-inline int isValidAlgorithmG(EAlgorithmG alg){
-  return( (alg == ALGORITHM_G_AUGMENTEDLAGRANGIAN)  ||
-          (alg == ALGORITHM_G_AUGMENTEDLAGRANGIAN2) ||
-          (alg == ALGORITHM_G_MOREAUYOSIDA)         ||
-          (alg == ALGORITHM_G_INTERIORPOINT)        ||
-          (alg == ALGORITHM_G_STABILIZEDLCL)        ||
-          (alg == ALGORITHM_G_LAST)
-        );
+inline int isValidAlgorithmG(EAlgorithmG alg) {
+  return ((alg == ALGORITHM_G_AUGMENTEDLAGRANGIAN) || (alg == ALGORITHM_G_AUGMENTEDLAGRANGIAN2) ||
+          (alg == ALGORITHM_G_MOREAUYOSIDA) || (alg == ALGORITHM_G_INTERIORPOINT) ||
+          (alg == ALGORITHM_G_STABILIZEDLCL) || (alg == ALGORITHM_G_LAST));
 }
 
-inline EAlgorithmG & operator++(EAlgorithmG &type) {
-  return type = static_cast<EAlgorithmG>(type+1);
-}
+inline EAlgorithmG &operator++(EAlgorithmG &type) { return type = static_cast<EAlgorithmG>(type + 1); }
 
 inline EAlgorithmG operator++(EAlgorithmG &type, int) {
   EAlgorithmG oldval = type;
@@ -77,9 +84,7 @@ inline EAlgorithmG operator++(EAlgorithmG &type, int) {
   return oldval;
 }
 
-inline EAlgorithmG & operator--(EAlgorithmG &type) {
-  return type = static_cast<EAlgorithmG>(type-1);
-}
+inline EAlgorithmG &operator--(EAlgorithmG &type) { return type = static_cast<EAlgorithmG>(type - 1); }
 
 inline EAlgorithmG operator--(EAlgorithmG &type, int) {
   EAlgorithmG oldval = type;
@@ -89,8 +94,8 @@ inline EAlgorithmG operator--(EAlgorithmG &type, int) {
 
 inline EAlgorithmG StringToEAlgorithmG(std::string s) {
   s = removeStringFormat(s);
-  for ( EAlgorithmG alg = ALGORITHM_G_AUGMENTEDLAGRANGIAN; alg < ALGORITHM_G_LAST; alg++ ) {
-    if ( !s.compare(removeStringFormat(EAlgorithmGToString(alg))) ) {
+  for (EAlgorithmG alg = ALGORITHM_G_AUGMENTEDLAGRANGIAN; alg < ALGORITHM_G_LAST; alg++) {
+    if (!s.compare(removeStringFormat(EAlgorithmGToString(alg)))) {
       return alg;
     }
   }
@@ -99,15 +104,21 @@ inline EAlgorithmG StringToEAlgorithmG(std::string s) {
 
 template<typename Real>
 inline Ptr<TypeG::Algorithm<Real>> AlgorithmFactory(ParameterList &parlist, const Ptr<Secant<Real>> &secant) {
-  std::string stepType = parlist.sublist("Step").get("Type","Augmented Lagrangian");
+  std::string stepType = parlist.sublist("Step").get("Type", "Augmented Lagrangian");
   EAlgorithmG ealg = StringToEAlgorithmG(stepType);
-  switch(ealg) {
-    case ALGORITHM_G_AUGMENTEDLAGRANGIAN:  return makePtr<TypeG::AugmentedLagrangianAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_G_AUGMENTEDLAGRANGIAN2: return makePtr<TypeG::AugmentedLagrangianAlgorithm2<Real>>(parlist,secant);
-    case ALGORITHM_G_MOREAUYOSIDA:         return makePtr<TypeG::MoreauYosidaAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_G_INTERIORPOINT:        return makePtr<TypeG::InteriorPointAlgorithm<Real>>(parlist,secant);
-    case ALGORITHM_G_STABILIZEDLCL:        return makePtr<TypeG::StabilizedLCLAlgorithm<Real>>(parlist,secant);
-    default:                               return nullPtr;
+  switch (ealg) {
+  case ALGORITHM_G_AUGMENTEDLAGRANGIAN:
+    return makePtr<TypeG::AugmentedLagrangianAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_G_AUGMENTEDLAGRANGIAN2:
+    return makePtr<TypeG::AugmentedLagrangianAlgorithm2<Real>>(parlist, secant);
+  case ALGORITHM_G_MOREAUYOSIDA:
+    return makePtr<TypeG::MoreauYosidaAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_G_INTERIORPOINT:
+    return makePtr<TypeG::InteriorPointAlgorithm<Real>>(parlist, secant);
+  case ALGORITHM_G_STABILIZEDLCL:
+    return makePtr<TypeG::StabilizedLCLAlgorithm<Real>>(parlist, secant);
+  default:
+    return nullPtr;
   }
 }
 

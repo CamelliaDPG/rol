@@ -56,81 +56,75 @@ private:
 protected:
   Real val_;
   Real gv_;
-  Ptr<Vector<Real> > g_;
-  Ptr<Vector<Real> > hv_;
-  Ptr<Vector<Real> > dualVector_;
+  Ptr<Vector<Real>> g_;
+  Ptr<Vector<Real>> hv_;
+  Ptr<Vector<Real>> dualVector_;
   bool firstReset_;
 
   std::vector<Real> point_;
   Real weight_;
 
   // Evaluate objective function at current parameter
-  Real computeValue(Objective<Real> &obj, const Vector<Real> &x,
-                    Real &tol) {
+  Real computeValue(Objective<Real> &obj, const Vector<Real> &x, Real &tol) {
     Real val(0);
     bool isComputed = false;
     if (storage_) {
-      isComputed = value_storage_->get(val,point_);
+      isComputed = value_storage_->get(val, point_);
     }
     if (!isComputed || !storage_) {
       obj.setParameter(point_);
-      val = obj.value(x,tol);
+      val = obj.value(x, tol);
       if (storage_) {
-        value_storage_->set(val,point_);
+        value_storage_->set(val, point_);
       }
     }
     return val;
   }
- 
+
   // Evaluate gradient of objective function at current parameter
-  void computeGradient(Vector<Real> &g, Objective<Real> &obj,
-                       const Vector<Real> &x, Real &tol) {
+  void computeGradient(Vector<Real> &g, Objective<Real> &obj, const Vector<Real> &x, Real &tol) {
     bool isComputed = false;
     if (storage_) {
-      isComputed = gradient_storage_->get(g,point_);
+      isComputed = gradient_storage_->get(g, point_);
     }
     if (!isComputed || !storage_) {
       obj.setParameter(point_);
-      obj.gradient(g,x,tol);
-      if ( storage_ ) {
-        gradient_storage_->set(g,point_);
+      obj.gradient(g, x, tol);
+      if (storage_) {
+        gradient_storage_->set(g, point_);
       }
     }
   }
 
   // Evaluate Gradient-times-a-vector at current parameter
-  Real computeGradVec(Vector<Real> &g, Objective<Real> &obj,
-                      const Vector<Real> &v, const Vector<Real> &x,
-                      Real &tol) {
+  Real computeGradVec(Vector<Real> &g, Objective<Real> &obj, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     Real gv(0);
-    computeGradient(g,obj,x,tol);
+    computeGradient(g, obj, x, tol);
     bool isComputed = false;
     if (storage_hessvec_) {
-      isComputed = gradvec_storage_->get(gv,point_);
+      isComputed = gradvec_storage_->get(gv, point_);
     }
     if (!isComputed || !storage_hessvec_) {
       //gv = g.dot(v.dual());
       gv = g.apply(v);
       if (storage_hessvec_) {
-        gradvec_storage_->set(gv,point_);
+        gradvec_storage_->set(gv, point_);
       }
     }
     return gv;
   }
 
   // Evaluate Hessian-times-a-vector at current parameter
-  void computeHessVec(Vector<Real> &hv, Objective<Real> &obj,
-                      const Vector<Real> &v, const Vector<Real> &x,
-                      Real &tol) {
+  void computeHessVec(Vector<Real> &hv, Objective<Real> &obj, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     bool isComputed = false;
     if (storage_hessvec_) {
-      isComputed = hessvec_storage_->get(hv,point_);
+      isComputed = hessvec_storage_->get(hv, point_);
     }
     if (!isComputed || !storage_hessvec_) {
       obj.setParameter(point_);
-      obj.hessVec(hv,v,x,tol);
+      obj.hessVec(hv, v, x, tol);
       if (storage_hessvec_) {
-        hessvec_storage_->set(hv,point_);
+        hessvec_storage_->set(hv, point_);
       }
     }
   }
@@ -138,19 +132,16 @@ protected:
 public:
   virtual ~RandVarFunctional() {}
 
-  RandVarFunctional(void) : storage_(false), storage_hessvec_(false),
-                            value_storage_(nullPtr),
-                            gradient_storage_(nullPtr),
-                            gradvec_storage_(nullPtr),
-                            hessvec_storage_(nullPtr),
-                            val_(0), gv_(0), firstReset_(true),
-                            point_({}), weight_(0) {}
+  RandVarFunctional(void)
+      : storage_(false), storage_hessvec_(false), value_storage_(nullPtr), gradient_storage_(nullPtr),
+        gradvec_storage_(nullPtr), hessvec_storage_(nullPtr), val_(0), gv_(0), firstReset_(true), point_({}),
+        weight_(0) {}
 
   void useStorage(bool storage) {
     storage_ = storage;
     if (storage) {
       if (value_storage_ == nullPtr) {
-        value_storage_    = makePtr<ScalarController<Real>>();
+        value_storage_ = makePtr<ScalarController<Real>>();
       }
       if (gradient_storage_ == nullPtr) {
         gradient_storage_ = makePtr<VectorController<Real>>();
@@ -173,7 +164,7 @@ public:
 
   virtual void setStorage(const Ptr<ScalarController<Real>> &value_storage,
                           const Ptr<VectorController<Real>> &gradient_storage) {
-    value_storage_    = value_storage;
+    value_storage_ = value_storage;
     gradient_storage_ = gradient_storage;
     useStorage(true);
   }
@@ -218,16 +209,19 @@ public:
   */
   virtual void initialize(const Vector<Real> &x) {
     // Create memory for class members
-    if ( firstReset_ ) {
-      g_          = x.dual().clone();
-      hv_         = x.dual().clone();
+    if (firstReset_) {
+      g_ = x.dual().clone();
+      hv_ = x.dual().clone();
       dualVector_ = x.dual().clone();
       firstReset_ = false;
     }
     // Zero member variables
     const Real zero(0);
-    val_ = zero; gv_ = zero;
-    g_->zero(); hv_->zero(); dualVector_->zero();
+    val_ = zero;
+    gv_ = zero;
+    g_->zero();
+    hv_->zero();
+    dualVector_->zero();
     if (storage_hessvec_) {
       gradvec_storage_->reset();
       hessvec_storage_->reset();
@@ -235,7 +229,7 @@ public:
   }
 
   virtual void setSample(const std::vector<Real> &point, const Real weight) {
-    point_.assign(point.begin(),point.end());
+    point_.assign(point.begin(), point.end());
     weight_ = weight;
   }
 
@@ -259,11 +253,8 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void updateValue(Objective<Real>         &obj,
-                           const Vector<Real>      &x,
-                           const std::vector<Real> &xstat,
-                           Real                    &tol) {
-    Real val = computeValue(obj,x,tol);
+  virtual void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    Real val = computeValue(obj, x, tol);
     val_ += weight_ * val;
   }
 
@@ -276,12 +267,9 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void updateGradient(Objective<Real>         &obj,
-                              const Vector<Real>      &x,
-                              const std::vector<Real> &xstat,
-                              Real                    &tol) {
-    computeGradient(*dualVector_,obj,x,tol);
-    g_->axpy(weight_,*dualVector_);
+  virtual void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
+    computeGradient(*dualVector_, obj, x, tol);
+    g_->axpy(weight_, *dualVector_);
   }
 
   /** \brief Update internal risk measure storage for Hessian-time-a-vector computation.
@@ -299,14 +287,14 @@ public:
       @param[in]    weight   is the weight associated with the current
                              sample point
   */
-  virtual void updateHessVec(Objective<Real>         &obj,
-                             const Vector<Real>      &v,
+  virtual void updateHessVec(Objective<Real> &obj,
+                             const Vector<Real> &v,
                              const std::vector<Real> &vstat,
-                             const Vector<Real>      &x,
+                             const Vector<Real> &x,
                              const std::vector<Real> &xstat,
-                             Real                    &tol) {
-    computeHessVec(*dualVector_,obj,v,x,tol);
-    hv_->axpy(weight_,*dualVector_);
+                             Real &tol) {
+    computeHessVec(*dualVector_, obj, v, x, tol);
+    hv_->axpy(weight_, *dualVector_);
   }
 
   /** \brief Return risk measure value.
@@ -317,11 +305,9 @@ public:
       Upon return, getValue returns \f$\mathcal{R}(f(x_0))\f$ where \f$f(x_0)\f$
       denotes the random variable objective function evaluated at \f$x_0\f$.
   */
-  virtual Real getValue(const Vector<Real>      &x,
-                        const std::vector<Real> &xstat,
-                        SampleGenerator<Real>   &sampler) {
+  virtual Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     Real val(0);
-    sampler.sumAll(&val_,&val,1);
+    sampler.sumAll(&val_, &val, 1);
     return val;
   }
 
@@ -336,12 +322,12 @@ public:
       at \f$x_0\f$ and \f$\partial\mathcal{R}(X)\f$ denotes the subdifferential
       of \f$\mathcal{R}\f$ at \f$X\f$.
   */
-  virtual void getGradient(Vector<Real>            &g,
-                           std::vector<Real>       &gstat,
-                           const Vector<Real>      &x,
+  virtual void getGradient(Vector<Real> &g,
+                           std::vector<Real> &gstat,
+                           const Vector<Real> &x,
                            const std::vector<Real> &xstat,
-                           SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*g_,g);
+                           SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*g_, g);
   }
 
   /** \brief Return risk measure Hessian-times-a-vector.
@@ -355,14 +341,14 @@ public:
       where \f$f(x_0)\f$ denotes the random variable objective function evaluated
       at \f$x_0\f$.
   */
-  virtual void getHessVec(Vector<Real>            &hv,
-                          std::vector<Real>       &hvstat,
-                          const Vector<Real>      &v,
+  virtual void getHessVec(Vector<Real> &hv,
+                          std::vector<Real> &hvstat,
+                          const Vector<Real> &v,
                           const std::vector<Real> &vstat,
-                          const Vector<Real>      &x,
+                          const Vector<Real> &x,
                           const std::vector<Real> &xstat,
-                          SampleGenerator<Real>   &sampler) {
-    sampler.sumAll(*hv_,hv);
+                          SampleGenerator<Real> &sampler) {
+    sampler.sumAll(*hv_, hv);
   }
 };
 

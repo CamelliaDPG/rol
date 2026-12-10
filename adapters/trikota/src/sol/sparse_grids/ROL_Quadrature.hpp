@@ -26,14 +26,14 @@ namespace ROL {
 
 template<class Real>
 class Quadrature {
-private:  
-  typename std::map<std::vector<Real>,int> points_; // keys = nodes, values = location of weights
+private:
+  typename std::map<std::vector<Real>, int> points_; // keys = nodes, values = location of weights
   std::vector<Real> weights_;
   std::vector<int> accuracy_;
   int dimension_;
 
-  typedef void ( *GWPointer  ) ( int order, int dim, double w[] );
-  typedef int ( *GWPointer2  ) ( int level, int growth );
+  typedef void (*GWPointer)(int order, int dim, double w[]);
+  typedef int (*GWPointer2)(int level, int growth);
 
   void buildInitial(const int dimension,
                     const int maxNumPoints,
@@ -62,20 +62,15 @@ private:
 
 protected:
   void addPointAndWeight(std::vector<Real> point, Real weight, int loc);
- 
+
 public:
   virtual ~Quadrature() {}
   Quadrature(const int dimension = 1);
 
   // 1D Constructors
-  Quadrature(const int degree,
-             const EQuadrature rule,
-             const bool isNormalized);
-  Quadrature(const EQuadrature rule,
-             const int numPoints,
-             const bool isNormalized);
-  Quadrature(const std::vector<Real>& points,
-             const std::vector<Real>& weights);
+  Quadrature(const int degree, const EQuadrature rule, const bool isNormalized);
+  Quadrature(const EQuadrature rule, const int numPoints, const bool isNormalized);
+  Quadrature(const std::vector<Real> &points, const std::vector<Real> &weights);
 
   // Multi-D Constructors
   Quadrature(const int dimension,
@@ -94,25 +89,20 @@ public:
              const bool isNormalized,
              const bool adaptive);
   Quadrature(const QuadratureInfo &info);
-  Quadrature(const char* SGinfo,
-             const char* SGdata,
-             const bool isNormalized);
+  Quadrature(const char *SGinfo, const char *SGdata, const bool isNormalized);
 
-  virtual void getCubature(std::vector<std::vector<Real> >& cubPoints,
-                           std::vector<Real>& cubWeights) const;
+  virtual void getCubature(std::vector<std::vector<Real>> &cubPoints, std::vector<Real> &cubWeights) const;
   virtual int getNumPoints() const;
-  virtual void getAccuracy(std::vector<int> & accuracy) const;
+  virtual void getAccuracy(std::vector<int> &accuracy) const;
   virtual int getDimension() const;
-  virtual typename std::map<std::vector<Real>,int>::iterator begin();
-  virtual typename std::map<std::vector<Real>,int>::iterator end();
-  virtual void insert(typename std::map<std::vector<Real>,int>::iterator it, 
-                      std::vector<Real> point, Real weight);
-  virtual std::vector<Real> getNode(typename std::map<std::vector<Real>,int>::iterator it);
+  virtual typename std::map<std::vector<Real>, int>::iterator begin();
+  virtual typename std::map<std::vector<Real>, int>::iterator end();
+  virtual void insert(typename std::map<std::vector<Real>, int>::iterator it, std::vector<Real> point, Real weight);
+  virtual std::vector<Real> getNode(typename std::map<std::vector<Real>, int>::iterator it);
   virtual Real getWeight(int node);
   virtual Real getWeight(std::vector<Real> point);
-  virtual void update(Real alpha, Quadrature<Real> &rule); 
+  virtual void update(Real alpha, Quadrature<Real> &rule);
   virtual void normalize();
-
 };
 
 } // ROL Namespace

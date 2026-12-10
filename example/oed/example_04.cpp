@@ -36,20 +36,19 @@ private:
   const unsigned deg_;
 
 public:
-  PolynomialModel(const std::vector<Real> &param)
-   : param_(param), deg_(param.size()) {}
+  PolynomialModel(const std::vector<Real> &param) : param_(param), deg_(param.size()) {}
 
   Real value(const std::vector<Real> &theta, Real &tol) override {
     Real val = theta[0];
     for (unsigned i = 1u; i <= deg_; ++i)
-      val += theta[i]*std::pow(param_[i-1]-ROL::Objective<Real>::getParameter()[0],i);
+      val += theta[i] * std::pow(param_[i - 1] - ROL::Objective<Real>::getParameter()[0], i);
     return val;
   }
 
   void gradient(std::vector<Real> &g, const std::vector<Real> &theta, Real &tol) override {
     g[0] = static_cast<Real>(1);
     for (unsigned i = 1u; i <= deg_; ++i)
-      g[i] = std::pow(param_[i-1]-ROL::Objective<Real>::getParameter()[0],i);
+      g[i] = std::pow(param_[i - 1] - ROL::Objective<Real>::getParameter()[0], i);
   }
 };
 
@@ -81,15 +80,13 @@ public:
 
   void applyInverse(ROL::Vector<Real> &Px, const ROL::Vector<Real> &x, Real &tol) const override {
     Px.set(x);
-    Px.scale(static_cast<Real>(1)/alpha_);
+    Px.scale(static_cast<Real>(1) / alpha_);
   }
 
-  void applyAdjoint(ROL::Vector<Real> &Px, const ROL::Vector<Real> &x, Real &tol) const override {
-    apply(Px,x,tol);
-  }
+  void applyAdjoint(ROL::Vector<Real> &Px, const ROL::Vector<Real> &x, Real &tol) const override { apply(Px, x, tol); }
 
   void applyAdjointInverse(ROL::Vector<Real> &Px, const ROL::Vector<Real> &x, Real &tol) const override {
-    applyInverse(Px,x,tol);
+    applyInverse(Px, x, tol);
   }
 };
 
@@ -100,7 +97,7 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -108,34 +105,36 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Test body.
 
   try {
     std::string filename = "input.xml";
-    auto parlist = ROL::getParametersFromXmlFile( filename );
+    auto parlist = ROL::getParametersFromXmlFile(filename);
 
     // Setup parameter vector and polynomial model
 
     // Build list of models and noises
-    const int paramDim = parlist->sublist("Problem").get("Parameter Dimension",    5);
-    const int numParam = parlist->sublist("Problem").get("Number of Parameters",  10);
-    const RealT alpha = parlist->sublist("Problem").get("Noise Decay Rate",      5.0);
-    const RealT beta  = parlist->sublist("Problem").get("Tikhonov Parameter",   1e-4);
-    const bool addTik = parlist->sublist("Problem").get("Use Tikhonov",        false);
+    const int paramDim = parlist->sublist("Problem").get("Parameter Dimension", 5);
+    const int numParam = parlist->sublist("Problem").get("Number of Parameters", 10);
+    const RealT alpha = parlist->sublist("Problem").get("Noise Decay Rate", 5.0);
+    const RealT beta = parlist->sublist("Problem").get("Tikhonov Parameter", 1e-4);
+    const bool addTik = parlist->sublist("Problem").get("Use Tikhonov", false);
     std::vector<RealT> param(paramDim);
-    std::vector<ROL::Ptr<ROL::Objective<RealT>>>  models(numParam);
-    std::vector<ROL::Ptr<ROL::Vector<RealT>>>     thetas(numParam);
+    std::vector<ROL::Ptr<ROL::Objective<RealT>>> models(numParam);
+    std::vector<ROL::Ptr<ROL::Vector<RealT>>> thetas(numParam);
     std::vector<ROL::Ptr<ROL::OED::Noise<RealT>>> noises(numParam);
     std::vector<ROL::Ptr<ROL::LinearOperator<RealT>>> Ps(numParam);
     for (int i = 0; i < numParam; ++i) {
       for (int j = 0; j < paramDim; ++j)
-        param[j] = static_cast<RealT>(2*rand())/static_cast<RealT>(RAND_MAX)-static_cast<RealT>(1);
+        param[j] = static_cast<RealT>(2 * rand()) / static_cast<RealT>(RAND_MAX) - static_cast<RealT>(1);
       models[i] = ROL::makePtr<PolynomialModel<RealT>>(param);
-      thetas[i] = ROL::makePtr<ROL::StdVector<RealT>>(paramDim+1,1);
-      noises[i] = ROL::makePtr<PolynomialNoise<RealT>>(alpha*static_cast<RealT>(rand())/static_cast<RealT>(RAND_MAX));
-      Ps[i]     = ROL::makePtr<RegularizationOperator<RealT>>(beta*static_cast<RealT>(rand())/static_cast<RealT>(RAND_MAX));
+      thetas[i] = ROL::makePtr<ROL::StdVector<RealT>>(paramDim + 1, 1);
+      noises[i] =
+          ROL::makePtr<PolynomialNoise<RealT>>(alpha * static_cast<RealT>(rand()) / static_cast<RealT>(RAND_MAX));
+      Ps[i] =
+          ROL::makePtr<RegularizationOperator<RealT>>(beta * static_cast<RealT>(rand()) / static_cast<RealT>(RAND_MAX));
     }
     auto P = ROL::makePtr<ROL::BlockDiagonalOperator<RealT>>(Ps);
     auto model = ROL::makePtr<ROL::SeparableObjective<RealT>>(models);
@@ -143,7 +142,7 @@ int main(int argc, char *argv[]) {
 
     // Setup experiment sample generator
     const RealT lb = parlist->sublist("Problem").get("X Lower Bound", -1.0);
-    const RealT ub = parlist->sublist("Problem").get("X Upper Bound",  1.0);
+    const RealT ub = parlist->sublist("Problem").get("X Upper Bound", 1.0);
     const int nsamp = parlist->sublist("Problem").get("Number of Samples", 100);
     std::ofstream ptfile, wtfile;
     ptfile.open("points.txt");
@@ -152,55 +151,56 @@ int main(int argc, char *argv[]) {
       //ptfile << std::scientific << std::setprecision(16);
       //wtfile << std::scientific << std::setprecision(16);
       ptfile << (ub - lb) * static_cast<RealT>(i) / static_cast<RealT>(nsamp - 1) + lb << std::endl;
-      wtfile << static_cast<RealT>(1) / static_cast<RealT>(nsamp)                      << std::endl;
+      wtfile << static_cast<RealT>(1) / static_cast<RealT>(nsamp) << std::endl;
     }
     ptfile.close();
     wtfile.close();
     auto bman = ROL::makePtr<ROL::BatchManager<RealT>>();
-    auto sampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>("points.txt","weights.txt",nsamp,1,bman);
-    auto isampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>("pointsGL.txt","weightsGL.txt",11,1,bman);
+    auto sampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>("points.txt", "weights.txt", nsamp, 1, bman);
+    auto isampler = ROL::makePtr<ROL::UserInputGenerator<RealT>>("pointsGL.txt", "weightsGL.txt", 11, 1, bman);
 
     // Build moment operator
     bool homNoise = true;
     std::string regType = "Least Squares";
-    std::string ocType  = parlist->sublist("OED").get("Optimality Type","A");
+    std::string ocType = parlist->sublist("OED").get("Optimality Type", "A");
     auto type = ROL::OED::StringToRegressionType(regType);
     std::vector<ROL::Ptr<ROL::OED::MomentOperator<RealT>>> Ms(numParam);
     for (int i = 0; i < numParam; ++i)
-      Ms[i] = ROL::makePtr<ROL::OED::StdMomentOperator<RealT>>(type,(homNoise ? ROL::nullPtr : noises[i]));
+      Ms[i] = ROL::makePtr<ROL::OED::StdMomentOperator<RealT>>(type, (homNoise ? ROL::nullPtr : noises[i]));
     auto M = ROL::makePtr<ROL::OED::IndependentMomentOperator<RealT>>(Ms);
-    if (addTik) M->setPerturbation(P);
+    if (addTik)
+      M->setPerturbation(P);
 
     // Setup factory
-    auto factory = ROL::makePtr<ROL::OED::Factory<RealT>>(model,sampler,theta,M,*parlist);
-    if (parlist->sublist("Problem").get("Use Budget Constraint",false)) {
+    auto factory = ROL::makePtr<ROL::OED::Factory<RealT>>(model, sampler, theta, M, *parlist);
+    if (parlist->sublist("Problem").get("Use Budget Constraint", false)) {
       auto cost = factory->getDesign()->clone();
       cost->setScalar(static_cast<RealT>(1));
-      RealT budget = parlist->sublist("Problem").get("Budget",5.0);
-      factory->setBudgetConstraint(cost,budget);
+      RealT budget = parlist->sublist("Problem").get("Budget", 5.0);
+      factory->setBudgetConstraint(cost, budget);
     }
 
     // Generate optimization problem
-    auto problem = factory->get(*parlist,sampler);
+    auto problem = factory->get(*parlist, sampler);
     problem->setProjectionAlgorithm(*parlist);
-    problem->finalize(false,true,*outStream);
+    problem->finalize(false, true, *outStream);
     auto test = factory->getDesign()->clone();
-    test->randomize(1,2);
-    problem->check(true,*outStream,test,0.1);
+    test->randomize(1, 2);
+    problem->check(true, *outStream, test, 0.1);
 
     // Setup ROL solver
     std::clock_t timer = std::clock();
-    auto solver = ROL::makePtr<ROL::Solver<RealT>>(problem,*parlist);
+    auto solver = ROL::makePtr<ROL::Solver<RealT>>(problem, *parlist);
     solver->solve(*outStream);
     *outStream << "  " << ocType << "-optimal design time:      "
-               << static_cast<RealT>(std::clock()-timer)/static_cast<RealT>(CLOCKS_PER_SEC)
-               << " seconds" << std::endl;
+               << static_cast<RealT>(std::clock() - timer) / static_cast<RealT>(CLOCKS_PER_SEC) << " seconds"
+               << std::endl;
     factory->profile(*outStream);
     std::stringstream dname;
     dname << ocType << "_optimal_design_ex4";
     factory->printDesign(dname.str());
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << std::endl;
     errorFlag = -1000;
   }; // end try
@@ -211,5 +211,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED" << std::endl;
 
   return 0;
-
 }

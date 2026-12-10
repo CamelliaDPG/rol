@@ -29,11 +29,7 @@ struct AlgorithmState : public ROL::AlgorithmState<Real> {
   Ptr<Vector<Real>> gradientVec;
   Ptr<Vector<Real>> constraintVec;
 
-  AlgorithmState()
-    : searchSize(1),
-      stepVec(nullPtr),
-      gradientVec(nullPtr),
-      constraintVec(nullPtr) {}
+  AlgorithmState() : searchSize(1), stepVec(nullPtr), gradientVec(nullPtr), constraintVec(nullPtr) {}
 
   void reset() {
     ROL::AlgorithmState<Real>::reset();
@@ -54,12 +50,9 @@ template<typename Real>
 class Algorithm {
 protected:
   const Ptr<CombinedStatusTest<Real>> status_;
-  const Ptr<AlgorithmState<Real>>     state_;
+  const Ptr<AlgorithmState<Real>> state_;
 
-  void initialize(const Vector<Real> &x,
-                  const Vector<Real> &g,
-                  const Vector<Real> &mul,
-                  const Vector<Real> &c); 
+  void initialize(const Vector<Real> &x, const Vector<Real> &g, const Vector<Real> &mul, const Vector<Real> &c);
 
 public:
 
@@ -69,78 +62,76 @@ public:
   */
   Algorithm();
 
-  void setStatusTest( const Ptr<StatusTest<Real>> &status,
-                      bool combineStatus = false);
+  void setStatusTest(const Ptr<StatusTest<Real>> &status, bool combineStatus = false);
 
   /** \brief Run algorithm on equality constrained problems (Type-E).
              This is the primary Type-E interface.
   */
-  virtual void run( Problem<Real> &problem,
-                    std::ostream  &outStream = std::cout );
+  virtual void run(Problem<Real> &problem, std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on equality constrained problems (Type-E).
              This is the primary Type-E interface.
   */
-  virtual void run( Vector<Real>     &x,
-                    Objective<Real>  &obj,
-                    Constraint<Real> &econ,
-                    Vector<Real>     &emul,
-                    std::ostream     &outStream = std::cout );
+  virtual void run(Vector<Real> &x,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on equality constrained problems (Type-E).
              This general interface supports the use of dual optimization vector spaces,
              where the user does not define the dual() method.
   */
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g, 
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &econ,
-                    Vector<Real>       &emul,
-                    const Vector<Real> &eres,
-                    std::ostream       &outStream = std::cout) = 0;
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   const Vector<Real> &eres,
+                   std::ostream &outStream = std::cout) = 0;
 
   /** \brief Run algorithm on equality constrained problems with explicit
              linear equality constraints (Type-E).
 	     This is the primary Type-E with explicit linear equality
              constraints interface.
   */
-  virtual void run( Vector<Real>     &x,
-                    Objective<Real>  &obj,
-                    Constraint<Real> &econ,
-                    Vector<Real>     &emul,
-                    Constraint<Real> &linear_econ,
-                    Vector<Real>     &linear_emul,
-                    std::ostream     &outStream = std::cout );
+  virtual void run(Vector<Real> &x,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   Constraint<Real> &linear_econ,
+                   Vector<Real> &linear_emul,
+                   std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on equality constrained problems with explicit
              linear equality constraints (Type-E).
              This general interface supports the use of dual optimization vector spaces,
              where the user does not define the dual() method.
   */
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g,
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &econ,
-                    Vector<Real>       &emul,
-                    const Vector<Real> &eres,
-                    Constraint<Real>   &linear_econ,
-                    Vector<Real>       &linear_emul,
-                    const Vector<Real> &linear_eres,
-                    std::ostream       &outStream = std::cout );
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   const Vector<Real> &eres,
+                   Constraint<Real> &linear_econ,
+                   Vector<Real> &linear_emul,
+                   const Vector<Real> &linear_eres,
+                   std::ostream &outStream = std::cout);
 
   /** \brief Print iterate header.
   */
-  virtual void writeHeader( std::ostream& os ) const;
+  virtual void writeHeader(std::ostream &os) const;
 
   /** \brief Print step name.
   */
-  virtual void writeName( std::ostream& os ) const;
+  virtual void writeName(std::ostream &os) const;
 
   /** \brief Print iterate status.
   */
-  virtual void writeOutput( std::ostream& os, const bool write_header = false ) const;
+  virtual void writeOutput(std::ostream &os, const bool write_header = false) const;
 
-  virtual void writeExitStatus( std::ostream& os ) const;
+  virtual void writeExitStatus(std::ostream &os) const;
 
   Ptr<const AlgorithmState<Real>> getState() const;
   //Ptr<const AlgorithmState<Real>>& getState() const;

@@ -94,121 +94,119 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class PrimalDualActiveSetStep : public Step<Real> {
 private:
 
-  ROL::Ptr<Krylov<Real> > krylov_;
+  ROL::Ptr<Krylov<Real>> krylov_;
 
   // Krylov Parameters
-  int iterCR_;  ///< CR iteration counter
-  int flagCR_;  ///< CR termination flag
-  Real itol_;   ///< Inexact CR tolerance
+  int iterCR_; ///< CR iteration counter
+  int flagCR_; ///< CR termination flag
+  Real itol_; ///< Inexact CR tolerance
 
   // PDAS Parameters
-  int maxit_;      ///< Maximum number of PDAS iterations 
-  int iter_;       ///< PDAS iteration counter
-  int flag_;       ///< PDAS termination flag
-  Real stol_;      ///< PDAS minimum step size stopping tolerance
-  Real gtol_;      ///< PDAS gradient stopping tolerance
-  Real scale_;     ///< Scale for dual variables in the active set, \f$c\f$
-  Real neps_;      ///< \f$\epsilon\f$-active set parameter 
-  bool feasible_;  ///< Flag whether the current iterate is feasible or not
+  int maxit_; ///< Maximum number of PDAS iterations
+  int iter_; ///< PDAS iteration counter
+  int flag_; ///< PDAS termination flag
+  Real stol_; ///< PDAS minimum step size stopping tolerance
+  Real gtol_; ///< PDAS gradient stopping tolerance
+  Real scale_; ///< Scale for dual variables in the active set, \f$c\f$
+  Real neps_; ///< \f$\epsilon\f$-active set parameter
+  bool feasible_; ///< Flag whether the current iterate is feasible or not
 
   // Dual Variable
-  ROL::Ptr<Vector<Real> > lambda_; ///< Container for dual variables
-  ROL::Ptr<Vector<Real> > xlam_;   ///< Container for primal plus dual variables
-  ROL::Ptr<Vector<Real> > x0_;     ///< Container for initial priaml variables
-  ROL::Ptr<Vector<Real> > xbnd_;   ///< Container for primal variable bounds
-  ROL::Ptr<Vector<Real> > As_;     ///< Container for step projected onto active set
-  ROL::Ptr<Vector<Real> > xtmp_;   ///< Container for temporary primal storage
-  ROL::Ptr<Vector<Real> > res_;    ///< Container for optimality system residual for quadratic model
-  ROL::Ptr<Vector<Real> > Ag_;     ///< Container for gradient projected onto active set
-  ROL::Ptr<Vector<Real> > rtmp_;   ///< Container for temporary right hand side storage
-  ROL::Ptr<Vector<Real> > gtmp_;   ///< Container for temporary gradient storage
- 
+  ROL::Ptr<Vector<Real>> lambda_; ///< Container for dual variables
+  ROL::Ptr<Vector<Real>> xlam_; ///< Container for primal plus dual variables
+  ROL::Ptr<Vector<Real>> x0_; ///< Container for initial priaml variables
+  ROL::Ptr<Vector<Real>> xbnd_; ///< Container for primal variable bounds
+  ROL::Ptr<Vector<Real>> As_; ///< Container for step projected onto active set
+  ROL::Ptr<Vector<Real>> xtmp_; ///< Container for temporary primal storage
+  ROL::Ptr<Vector<Real>> res_; ///< Container for optimality system residual for quadratic model
+  ROL::Ptr<Vector<Real>> Ag_; ///< Container for gradient projected onto active set
+  ROL::Ptr<Vector<Real>> rtmp_; ///< Container for temporary right hand side storage
+  ROL::Ptr<Vector<Real>> gtmp_; ///< Container for temporary gradient storage
+
   // Secant Information
-  ESecant esec_;                       ///< Enum for secant type
-  ROL::Ptr<Secant<Real> > secant_; ///< Secant object
-  bool useSecantPrecond_; 
+  ESecant esec_; ///< Enum for secant type
+  ROL::Ptr<Secant<Real>> secant_; ///< Secant object
+  bool useSecantPrecond_;
   bool useSecantHessVec_;
 
   class HessianPD : public LinearOperator<Real> {
   private:
-    const ROL::Ptr<Objective<Real> > obj_;
-    const ROL::Ptr<BoundConstraint<Real> > bnd_;
-    const ROL::Ptr<Vector<Real> > x_;
-    const ROL::Ptr<Vector<Real> > xlam_;
-    ROL::Ptr<Vector<Real> > v_;
+    const ROL::Ptr<Objective<Real>> obj_;
+    const ROL::Ptr<BoundConstraint<Real>> bnd_;
+    const ROL::Ptr<Vector<Real>> x_;
+    const ROL::Ptr<Vector<Real>> xlam_;
+    ROL::Ptr<Vector<Real>> v_;
     Real eps_;
-    const ROL::Ptr<Secant<Real> > secant_;
+    const ROL::Ptr<Secant<Real>> secant_;
     bool useSecant_;
+
   public:
-    HessianPD(const ROL::Ptr<Objective<Real> > &obj,
-              const ROL::Ptr<BoundConstraint<Real> > &bnd,
-              const ROL::Ptr<Vector<Real> > &x,
-              const ROL::Ptr<Vector<Real> > &xlam,
+    HessianPD(const ROL::Ptr<Objective<Real>> &obj,
+              const ROL::Ptr<BoundConstraint<Real>> &bnd,
+              const ROL::Ptr<Vector<Real>> &x,
+              const ROL::Ptr<Vector<Real>> &xlam,
               const Real eps = 0,
-              const ROL::Ptr<Secant<Real> > &secant = ROL::nullPtr,
-              const bool useSecant = false )
-      : obj_(obj), bnd_(bnd), x_(x), xlam_(xlam),
-        eps_(eps), secant_(secant), useSecant_(useSecant) {
+              const ROL::Ptr<Secant<Real>> &secant = ROL::nullPtr,
+              const bool useSecant = false)
+        : obj_(obj), bnd_(bnd), x_(x), xlam_(xlam), eps_(eps), secant_(secant), useSecant_(useSecant) {
       v_ = x_->clone();
-      if ( !useSecant || secant == ROL::nullPtr ) {
+      if (!useSecant || secant == ROL::nullPtr) {
         useSecant_ = false;
       }
     }
-    void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+    void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
       v_->set(v);
-      bnd_->pruneActive(*v_,*xlam_,eps_);
-      if ( useSecant_ ) {
-        secant_->applyB(Hv,*v_);
+      bnd_->pruneActive(*v_, *xlam_, eps_);
+      if (useSecant_) {
+        secant_->applyB(Hv, *v_);
       }
       else {
-        obj_->hessVec(Hv,*v_,*x_,tol);
+        obj_->hessVec(Hv, *v_, *x_, tol);
       }
-      bnd_->pruneActive(Hv,*xlam_,eps_);
+      bnd_->pruneActive(Hv, *xlam_, eps_);
     }
   };
 
   class PrecondPD : public LinearOperator<Real> {
   private:
-    const ROL::Ptr<Objective<Real> > obj_;
-    const ROL::Ptr<BoundConstraint<Real> > bnd_;
-    const ROL::Ptr<Vector<Real> > x_;
-    const ROL::Ptr<Vector<Real> > xlam_;
-    ROL::Ptr<Vector<Real> > v_;
+    const ROL::Ptr<Objective<Real>> obj_;
+    const ROL::Ptr<BoundConstraint<Real>> bnd_;
+    const ROL::Ptr<Vector<Real>> x_;
+    const ROL::Ptr<Vector<Real>> xlam_;
+    ROL::Ptr<Vector<Real>> v_;
     Real eps_;
-    const ROL::Ptr<Secant<Real> > secant_;
+    const ROL::Ptr<Secant<Real>> secant_;
     bool useSecant_;
+
   public:
-    PrecondPD(const ROL::Ptr<Objective<Real> > &obj,
-              const ROL::Ptr<BoundConstraint<Real> > &bnd,
-              const ROL::Ptr<Vector<Real> > &x,
-              const ROL::Ptr<Vector<Real> > &xlam,
+    PrecondPD(const ROL::Ptr<Objective<Real>> &obj,
+              const ROL::Ptr<BoundConstraint<Real>> &bnd,
+              const ROL::Ptr<Vector<Real>> &x,
+              const ROL::Ptr<Vector<Real>> &xlam,
               const Real eps = 0,
-              const ROL::Ptr<Secant<Real> > &secant = ROL::nullPtr,
-              const bool useSecant = false )
-      : obj_(obj), bnd_(bnd), x_(x), xlam_(xlam),
-        eps_(eps), secant_(secant), useSecant_(useSecant) {
+              const ROL::Ptr<Secant<Real>> &secant = ROL::nullPtr,
+              const bool useSecant = false)
+        : obj_(obj), bnd_(bnd), x_(x), xlam_(xlam), eps_(eps), secant_(secant), useSecant_(useSecant) {
       v_ = x_->dual().clone();
-      if ( !useSecant || secant == ROL::nullPtr ) {
+      if (!useSecant || secant == ROL::nullPtr) {
         useSecant_ = false;
       }
     }
-    void apply( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
-      Hv.set(v.dual());
-    }
-    void applyInverse( Vector<Real> &Hv, const Vector<Real> &v, Real &tol ) const {
+    void apply(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const { Hv.set(v.dual()); }
+    void applyInverse(Vector<Real> &Hv, const Vector<Real> &v, Real &tol) const {
       v_->set(v);
-      bnd_->pruneActive(*v_,*xlam_,eps_);
-      if ( useSecant_ ) {
-        secant_->applyH(Hv,*v_);
+      bnd_->pruneActive(*v_, *xlam_, eps_);
+      if (useSecant_) {
+        secant_->applyH(Hv, *v_);
       }
       else {
-        obj_->precond(Hv,*v_,*x_,tol);
+        obj_->precond(Hv, *v_, *x_, tol);
       }
-      bnd_->pruneActive(Hv,*xlam_,eps_);
+      bnd_->pruneActive(Hv, *xlam_, eps_);
     }
   };
 
@@ -223,15 +221,15 @@ private:
              @param[in]    obj   is the objective function
              @param[in]    con   are the bound constraints
              @param[in]    tol   is a tolerance for inexact evaluations of the objective function
-  */ 
+  */
   Real computeCriticalityMeasure(Vector<Real> &x, Objective<Real> &obj, BoundConstraint<Real> &con, Real tol) {
     Real one(1);
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
-    obj.gradient(*(step_state->gradientVec),x,tol);
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
+    obj.gradient(*(step_state->gradientVec), x, tol);
     xtmp_->set(x);
-    xtmp_->axpy(-one,(step_state->gradientVec)->dual());
+    xtmp_->axpy(-one, (step_state->gradientVec)->dual());
     con.project(*xtmp_);
-    xtmp_->axpy(-one,x);
+    xtmp_->axpy(-one, x);
     return xtmp_->norm();
   }
 
@@ -242,29 +240,24 @@ public:
              @param[in]     useSecant is a bool which determines whether or not the algorithm uses 
                                       a secant approximation of the Hessian
   */
-  PrimalDualActiveSetStep( ROL::ParameterList &parlist ) 
-    : Step<Real>::Step(), krylov_(ROL::nullPtr),
-      iterCR_(0), flagCR_(0), itol_(0),
-      maxit_(0), iter_(0), flag_(0), stol_(0), gtol_(0), scale_(0),
-      neps_(-ROL_EPSILON<Real>()), feasible_(false),
-      lambda_(ROL::nullPtr), xlam_(ROL::nullPtr), x0_(ROL::nullPtr),
-      xbnd_(ROL::nullPtr), As_(ROL::nullPtr), xtmp_(ROL::nullPtr),
-      res_(ROL::nullPtr), Ag_(ROL::nullPtr), rtmp_(ROL::nullPtr),
-      gtmp_(ROL::nullPtr),
-      esec_(SECANT_LBFGS), secant_(ROL::nullPtr), useSecantPrecond_(false),
-      useSecantHessVec_(false) {
+  PrimalDualActiveSetStep(ROL::ParameterList &parlist)
+      : Step<Real>::Step(), krylov_(ROL::nullPtr), iterCR_(0), flagCR_(0), itol_(0), maxit_(0), iter_(0), flag_(0),
+        stol_(0), gtol_(0), scale_(0), neps_(-ROL_EPSILON<Real>()), feasible_(false), lambda_(ROL::nullPtr),
+        xlam_(ROL::nullPtr), x0_(ROL::nullPtr), xbnd_(ROL::nullPtr), As_(ROL::nullPtr), xtmp_(ROL::nullPtr),
+        res_(ROL::nullPtr), Ag_(ROL::nullPtr), rtmp_(ROL::nullPtr), gtmp_(ROL::nullPtr), esec_(SECANT_LBFGS),
+        secant_(ROL::nullPtr), useSecantPrecond_(false), useSecantHessVec_(false) {
     Real one(1), oem6(1.e-6), oem8(1.e-8);
     // Algorithmic parameters
-    maxit_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Iteration Limit",10);
-    stol_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Relative Step Tolerance",oem8);
-    gtol_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Relative Gradient Tolerance",oem6);
+    maxit_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Iteration Limit", 10);
+    stol_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Relative Step Tolerance", oem8);
+    gtol_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Relative Gradient Tolerance", oem6);
     scale_ = parlist.sublist("Step").sublist("Primal Dual Active Set").get("Dual Scaling", one);
     // Build secant object
-    std::string secantType = parlist.sublist("General").sublist("Secant").get("Type","Limited-Memory BFGS");
+    std::string secantType = parlist.sublist("General").sublist("Secant").get("Type", "Limited-Memory BFGS");
     esec_ = StringToESecant(secantType);
-    useSecantHessVec_ = parlist.sublist("General").sublist("Secant").get("Use as Hessian", false); 
+    useSecantHessVec_ = parlist.sublist("General").sublist("Secant").get("Use as Hessian", false);
     useSecantPrecond_ = parlist.sublist("General").sublist("Secant").get("Use as Preconditioner", false);
-    if ( useSecantHessVec_ || useSecantPrecond_ ) {
+    if (useSecantHessVec_ || useSecantPrecond_) {
       secant_ = SecantFactory<Real>(parlist);
     }
     // Build Krylov object
@@ -283,36 +276,39 @@ public:
              @param[in]        algo_state  is the current state of the algorithm
   */
   using Step<Real>::initialize;
-  void initialize( Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g, 
-                   Objective<Real> &obj, BoundConstraint<Real> &con, 
-                   AlgorithmState<Real> &algo_state ) {
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &s,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &con,
+                  AlgorithmState<Real> &algo_state) {
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     Real zero(0), one(1);
     // Initialize state descent direction and gradient storage
-    step_state->descentVec  = s.clone();
+    step_state->descentVec = s.clone();
     step_state->gradientVec = g.clone();
-    step_state->searchSize  = zero;
+    step_state->searchSize = zero;
     // Initialize additional storage
-    xlam_ = x.clone(); 
-    x0_   = x.clone();
+    xlam_ = x.clone();
+    x0_ = x.clone();
     xbnd_ = x.clone();
-    As_   = s.clone(); 
-    xtmp_ = x.clone(); 
-    res_  = g.clone();
-    Ag_   = g.clone(); 
-    rtmp_ = g.clone(); 
-    gtmp_ = g.clone(); 
+    As_ = s.clone();
+    xtmp_ = x.clone();
+    res_ = g.clone();
+    Ag_ = g.clone();
+    rtmp_ = g.clone();
+    gtmp_ = g.clone();
     // Project x onto constraint set
     con.project(x);
     // Update objective function, get value, and get gradient
     Real tol = std::sqrt(ROL_EPSILON<Real>());
-    obj.update(x,true,algo_state.iter);
-    algo_state.value = obj.value(x,tol);
+    obj.update(x, true, algo_state.iter);
+    algo_state.value = obj.value(x, tol);
     algo_state.nfval++;
-    algo_state.gnorm = computeCriticalityMeasure(x,obj,con,tol);
+    algo_state.gnorm = computeCriticalityMeasure(x, obj, con, tol);
     algo_state.ngrad++;
     // Initialize dual variable
-    lambda_ = s.clone(); 
+    lambda_ = s.clone();
     lambda_->set((step_state->gradientVec)->dual());
     lambda_->scale(-one);
   }
@@ -343,120 +339,121 @@ public:
              @param[in]        algo_state  is the current state of the algorithm
   */
   using Step<Real>::compute;
-  void compute( Vector<Real> &s, const Vector<Real> &x, Objective<Real> &obj, BoundConstraint<Real> &con, 
-                AlgorithmState<Real> &algo_state ) {
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &con,
+               AlgorithmState<Real> &algo_state) {
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     Real zero(0), one(1);
     s.zero();
     x0_->set(x);
     res_->set(*(step_state->gradientVec));
-    for ( iter_ = 0; iter_ < maxit_; iter_++ ) {
+    for (iter_ = 0; iter_ < maxit_; iter_++) {
       /********************************************************************/
       // MODIFY ITERATE VECTOR TO CHECK ACTIVE SET
       /********************************************************************/
-      xlam_->set(*x0_);                          // xlam = x0
-      xlam_->axpy(scale_,*(lambda_));            // xlam = x0 + c*lambda
+      xlam_->set(*x0_); // xlam = x0
+      xlam_->axpy(scale_, *(lambda_)); // xlam = x0 + c*lambda
       /********************************************************************/
       // PROJECT x ONTO PRIMAL DUAL FEASIBLE SET
       /********************************************************************/
-      As_->zero();                               // As   = 0
-   
-      xbnd_->set(*con.getUpperBound());          // xbnd = u
-      xbnd_->axpy(-one,x);                       // xbnd = u - x
-      xtmp_->set(*xbnd_);                        // tmp  = u - x
-      con.pruneUpperActive(*xtmp_,*xlam_,neps_); // tmp  = I(u - x)
-      xbnd_->axpy(-one,*xtmp_);                  // xbnd = A(u - x)
-      As_->plus(*xbnd_);                         // As  += A(u - x)
+      As_->zero(); // As   = 0
 
-      xbnd_->set(*con.getLowerBound());          // xbnd = l
-      xbnd_->axpy(-one,x);                       // xbnd = l - x
-      xtmp_->set(*xbnd_);                        // tmp  = l - x
-      con.pruneLowerActive(*xtmp_,*xlam_,neps_); // tmp  = I(l - x)
-      xbnd_->axpy(-one,*xtmp_);                  // xbnd = A(l - x)
-      As_->plus(*xbnd_);                         // As  += A(l - x)
+      xbnd_->set(*con.getUpperBound()); // xbnd = u
+      xbnd_->axpy(-one, x); // xbnd = u - x
+      xtmp_->set(*xbnd_); // tmp  = u - x
+      con.pruneUpperActive(*xtmp_, *xlam_, neps_); // tmp  = I(u - x)
+      xbnd_->axpy(-one, *xtmp_); // xbnd = A(u - x)
+      As_->plus(*xbnd_); // As  += A(u - x)
+
+      xbnd_->set(*con.getLowerBound()); // xbnd = l
+      xbnd_->axpy(-one, x); // xbnd = l - x
+      xtmp_->set(*xbnd_); // tmp  = l - x
+      con.pruneLowerActive(*xtmp_, *xlam_, neps_); // tmp  = I(l - x)
+      xbnd_->axpy(-one, *xtmp_); // xbnd = A(l - x)
+      As_->plus(*xbnd_); // As  += A(l - x)
       /********************************************************************/
       // APPLY HESSIAN TO ACTIVE COMPONENTS OF s AND REMOVE INACTIVE
       /********************************************************************/
       itol_ = std::sqrt(ROL_EPSILON<Real>());
-      if ( useSecantHessVec_ && secant_ != ROL::nullPtr ) {        // IHAs = H*As
-        secant_->applyB(*gtmp_,*As_);
+      if (useSecantHessVec_ && secant_ != ROL::nullPtr) { // IHAs = H*As
+        secant_->applyB(*gtmp_, *As_);
       }
       else {
-        obj.hessVec(*gtmp_,*As_,x,itol_);
+        obj.hessVec(*gtmp_, *As_, x, itol_);
       }
-      con.pruneActive(*gtmp_,*xlam_,neps_);     // IHAs = I(H*As)
+      con.pruneActive(*gtmp_, *xlam_, neps_); // IHAs = I(H*As)
       /********************************************************************/
       // SEPARATE ACTIVE AND INACTIVE COMPONENTS OF THE GRADIENT
       /********************************************************************/
-      rtmp_->set(*(step_state->gradientVec));    // Inactive components
-      con.pruneActive(*rtmp_,*xlam_,neps_);
+      rtmp_->set(*(step_state->gradientVec)); // Inactive components
+      con.pruneActive(*rtmp_, *xlam_, neps_);
 
-      Ag_->set(*(step_state->gradientVec));     // Active components
-      Ag_->axpy(-one,*rtmp_);
+      Ag_->set(*(step_state->gradientVec)); // Active components
+      Ag_->axpy(-one, *rtmp_);
       /********************************************************************/
-      // SOLVE REDUCED NEWTON SYSTEM 
+      // SOLVE REDUCED NEWTON SYSTEM
       /********************************************************************/
       rtmp_->plus(*gtmp_);
-      rtmp_->scale(-one);                        // rhs = -Ig - I(H*As)
+      rtmp_->scale(-one); // rhs = -Ig - I(H*As)
       s.zero();
-      if ( rtmp_->norm() > zero ) {             
+      if (rtmp_->norm() > zero) {
         // Initialize Hessian and preconditioner
-        ROL::Ptr<Objective<Real> > obj_ptr = ROL::makePtrFromRef(obj);
-        ROL::Ptr<BoundConstraint<Real> > con_ptr = ROL::makePtrFromRef(con);
-        ROL::Ptr<LinearOperator<Real> > hessian
-          = ROL::makePtr<HessianPD>(obj_ptr,con_ptr,
-              algo_state.iterateVec,xlam_,neps_,secant_,useSecantHessVec_);
-        ROL::Ptr<LinearOperator<Real> > precond
-          = ROL::makePtr<PrecondPD>(obj_ptr,con_ptr,
-              algo_state.iterateVec,xlam_,neps_,secant_,useSecantPrecond_);
+        ROL::Ptr<Objective<Real>> obj_ptr = ROL::makePtrFromRef(obj);
+        ROL::Ptr<BoundConstraint<Real>> con_ptr = ROL::makePtrFromRef(con);
+        ROL::Ptr<LinearOperator<Real>> hessian =
+            ROL::makePtr<HessianPD>(obj_ptr, con_ptr, algo_state.iterateVec, xlam_, neps_, secant_, useSecantHessVec_);
+        ROL::Ptr<LinearOperator<Real>> precond =
+            ROL::makePtr<PrecondPD>(obj_ptr, con_ptr, algo_state.iterateVec, xlam_, neps_, secant_, useSecantPrecond_);
         //solve(s,*rtmp_,*xlam_,x,obj,con);   // Call conjugate residuals
-        krylov_->run(s,*hessian,*rtmp_,*precond,iterCR_,flagCR_);
-        con.pruneActive(s,*xlam_,neps_);        // s <- Is
+        krylov_->run(s, *hessian, *rtmp_, *precond, iterCR_, flagCR_);
+        con.pruneActive(s, *xlam_, neps_); // s <- Is
       }
-      s.plus(*As_);                             // s = Is + As
+      s.plus(*As_); // s = Is + As
       /********************************************************************/
-      // UPDATE MULTIPLIER 
+      // UPDATE MULTIPLIER
       /********************************************************************/
-      if ( useSecantHessVec_ && secant_ != ROL::nullPtr ) {
-        secant_->applyB(*rtmp_,s);
+      if (useSecantHessVec_ && secant_ != ROL::nullPtr) {
+        secant_->applyB(*rtmp_, s);
       }
       else {
-        obj.hessVec(*rtmp_,s,x,itol_);
+        obj.hessVec(*rtmp_, s, x, itol_);
       }
       gtmp_->set(*rtmp_);
-      con.pruneActive(*gtmp_,*xlam_,neps_);
+      con.pruneActive(*gtmp_, *xlam_, neps_);
       lambda_->set(*rtmp_);
-      lambda_->axpy(-one,*gtmp_);
+      lambda_->axpy(-one, *gtmp_);
       lambda_->plus(*Ag_);
       lambda_->scale(-one);
       /********************************************************************/
-      // UPDATE STEP 
+      // UPDATE STEP
       /********************************************************************/
       x0_->set(x);
       x0_->plus(s);
       res_->set(*(step_state->gradientVec));
       res_->plus(*rtmp_);
-      // Compute criticality measure  
+      // Compute criticality measure
       xtmp_->set(*x0_);
-      xtmp_->axpy(-one,res_->dual());
+      xtmp_->axpy(-one, res_->dual());
       con.project(*xtmp_);
-      xtmp_->axpy(-one,*x0_);
-//      std::cout << s.norm()               << "  " 
-//                << tmp->norm()            << "  " 
-//                << res_->norm()           << "  " 
-//                << lambda_->norm()  << "  " 
-//                << flagCR_          << "  " 
-//                << iterCR_          << "\n";
-      if ( xtmp_->norm() < gtol_*algo_state.gnorm ) {
+      xtmp_->axpy(-one, *x0_);
+      //      std::cout << s.norm()               << "  "
+      //                << tmp->norm()            << "  "
+      //                << res_->norm()           << "  "
+      //                << lambda_->norm()  << "  "
+      //                << flagCR_          << "  "
+      //                << iterCR_          << "\n";
+      if (xtmp_->norm() < gtol_ * algo_state.gnorm) {
         flag_ = 0;
         break;
       }
-      if ( s.norm() < stol_*x.norm() ) {
+      if (s.norm() < stol_ * x.norm()) {
         flag_ = 2;
         break;
-      } 
+      }
     }
-    if ( iter_ == maxit_ ) {
+    if (iter_ == maxit_) {
       flag_ = 1;
     }
     else {
@@ -476,9 +473,12 @@ public:
              @param[in]        algo_state  is the current state of the algorithm
   */
   using Step<Real>::update;
-  void update( Vector<Real> &x, const Vector<Real> &s, Objective<Real> &obj, BoundConstraint<Real> &con,
-               AlgorithmState<Real> &algo_state ) {
-    ROL::Ptr<StepState<Real> > step_state = Step<Real>::getState();
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &con,
+              AlgorithmState<Real> &algo_state) {
+    ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     step_state->SPiter = (maxit_ > 1) ? iter_ : iterCR_;
     step_state->SPflag = (maxit_ > 1) ? flag_ : flagCR_;
 
@@ -487,18 +487,18 @@ public:
     algo_state.snorm = s.norm();
     algo_state.iter++;
     Real tol = std::sqrt(ROL_EPSILON<Real>());
-    obj.update(x,true,algo_state.iter);
-    algo_state.value = obj.value(x,tol);
+    obj.update(x, true, algo_state.iter);
+    algo_state.value = obj.value(x, tol);
     algo_state.nfval++;
-    
-    if ( secant_ != ROL::nullPtr ) {
+
+    if (secant_ != ROL::nullPtr) {
       gtmp_->set(*(step_state->gradientVec));
     }
-    algo_state.gnorm = computeCriticalityMeasure(x,obj,con,tol);
+    algo_state.gnorm = computeCriticalityMeasure(x, obj, con, tol);
     algo_state.ngrad++;
 
-    if ( secant_ != ROL::nullPtr ) {
-      secant_->updateStorage(x,*(step_state->gradientVec),*gtmp_,s,algo_state.snorm,algo_state.iter+1);
+    if (secant_ != ROL::nullPtr) {
+      secant_->updateStorage(x, *(step_state->gradientVec), *gtmp_, s, algo_state.snorm, algo_state.iter + 1);
     }
     (algo_state.iterateVec)->set(x);
   }
@@ -508,7 +508,7 @@ public:
              This function produces a string containing 
              header information.  
   */
-  std::string printHeader( void ) const {
+  std::string printHeader(void) const {
     std::stringstream hist;
     hist << "  ";
     hist << std::setw(6) << std::left << "iter";
@@ -517,7 +517,7 @@ public:
     hist << std::setw(15) << std::left << "snorm";
     hist << std::setw(10) << std::left << "#fval";
     hist << std::setw(10) << std::left << "#grad";
-    if ( maxit_ > 1 ) {
+    if (maxit_ > 1) {
       hist << std::setw(10) << std::left << "iterPDAS";
       hist << std::setw(10) << std::left << "flagPDAS";
     }
@@ -535,7 +535,7 @@ public:
              This function produces a string containing 
              the algorithmic step information.  
   */
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::stringstream hist;
     hist << "\nPrimal Dual Active Set Newton's Method\n";
     return hist.str();
@@ -548,16 +548,16 @@ public:
              @param[in]        algo_state  is the current state of the algorithm
              @param[in]        printHeader if set to true will print the header at each iteration
   */
-  virtual std::string print( AlgorithmState<Real> &algo_state, bool print_header = false ) const {
+  virtual std::string print(AlgorithmState<Real> &algo_state, bool print_header = false) const {
     std::stringstream hist;
     hist << std::scientific << std::setprecision(6);
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( print_header ) {
+    if (print_header) {
       hist << printHeader();
     }
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "  ";
       hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
@@ -572,7 +572,7 @@ public:
       hist << std::setw(15) << std::left << algo_state.snorm;
       hist << std::setw(10) << std::left << algo_state.nfval;
       hist << std::setw(10) << std::left << algo_state.ngrad;
-      if ( maxit_ > 1 ) {
+      if (maxit_ > 1) {
         hist << std::setw(10) << std::left << iter_;
         hist << std::setw(10) << std::left << flag_;
       }
@@ -580,7 +580,7 @@ public:
         hist << std::setw(10) << std::left << iterCR_;
         hist << std::setw(10) << std::left << flagCR_;
       }
-      if ( feasible_ ) {
+      if (feasible_) {
         hist << std::setw(10) << std::left << "YES";
       }
       else {
@@ -597,9 +597,9 @@ public:
 
 #endif
 
-//  void solve(Vector<Real> &sol, const Vector<Real> &rhs, const Vector<Real> &xlam, const Vector<Real> &x, 
+//  void solve(Vector<Real> &sol, const Vector<Real> &rhs, const Vector<Real> &xlam, const Vector<Real> &x,
 //             Objective<Real> &obj, BoundConstraint<Real> &con) {
-//    Real rnorm  = rhs.norm(); 
+//    Real rnorm  = rhs.norm();
 //    Real rtol   = std::min(tol1_,tol2_*rnorm);
 //    itol_ = std::sqrt(ROL_EPSILON<Real>());
 //    sol.zero();
@@ -662,12 +662,11 @@ public:
 //    }
 //  }
 
-
 //  /** \brief Apply the inactive components of the Hessian operator.
-// 
+//
 //             I.e., the components corresponding to \f$\mathcal{I}_k\f$.
 //
-//             @param[out]       hv     is the result of applying the Hessian at @b x to 
+//             @param[out]       hv     is the result of applying the Hessian at @b x to
 //                                      @b v
 //             @param[in]        v      is the direction in which we apply the Hessian
 //             @param[in]        x      is the current iteration vector \f$x_k\f$
@@ -675,7 +674,7 @@ public:
 //             @param[in]        obj    is the objective function
 //             @param[in]        con    are the bound constraints
 //  */
-//  void applyInactiveHessian(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, 
+//  void applyInactiveHessian(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x,
 //                      const Vector<Real> &xlam, Objective<Real> &obj, BoundConstraint<Real> &con) {
 //    ROL::Ptr<Vector<Real> > tmp = v.clone();
 //    tmp->set(v);
@@ -693,7 +692,7 @@ public:
 //
 //             I.e., the components corresponding to \f$\mathcal{I}_k\f$.
 //
-//             @param[out]       hv     is the result of applying the preconditioner at @b x to 
+//             @param[out]       hv     is the result of applying the preconditioner at @b x to
 //                                      @b v
 //             @param[in]        v      is the direction in which we apply the preconditioner
 //             @param[in]        x      is the current iteration vector \f$x_k\f$
@@ -710,17 +709,17 @@ public:
 //    con.pruneActive(pv,xlam,neps_);
 //  }
 //
-//  /** \brief Solve the inactive part of the PDAS optimality system.  
+//  /** \brief Solve the inactive part of the PDAS optimality system.
 //
-//             The inactive PDAS optimality system is 
+//             The inactive PDAS optimality system is
 //             \f[
-//                 \nabla^2 f(x_k)_{\mathcal{I}_k,\mathcal{I}_k}s  = 
+//                 \nabla^2 f(x_k)_{\mathcal{I}_k,\mathcal{I}_k}s  =
 //                     -\nabla f(x_k)_{\mathcal{I}_k}
 //                     -\nabla^2 f(x_k)_{\mathcal{I}_k,\mathcal{A}_k} (s_k)_{\mathcal{A}_k}.
 //             \f]
-//             Since the inactive part of the Hessian may not be positive definite, we solve 
+//             Since the inactive part of the Hessian may not be positive definite, we solve
 //             using CR.
-//   
+//
 //             @param[out]       sol    is the vector containing the solution
 //             @param[in]        rhs    is the right-hand side vector
 //             @param[in]        xlam   is the vector \f$x_k + c\lambda_k\f$
@@ -729,12 +728,12 @@ public:
 //             @param[in]        con    are the bound constraints
 //  */
 //  // Solve the inactive part of the optimality system using conjugate residuals
-//  void solve(Vector<Real> &sol, const Vector<Real> &rhs, const Vector<Real> &xlam, const Vector<Real> &x, 
+//  void solve(Vector<Real> &sol, const Vector<Real> &rhs, const Vector<Real> &xlam, const Vector<Real> &x,
 //             Objective<Real> &obj, BoundConstraint<Real> &con) {
 //    // Initialize Residual
 //    ROL::Ptr<Vector<Real> > res = rhs.clone();
 //    res->set(rhs);
-//    Real rnorm  = res->norm(); 
+//    Real rnorm  = res->norm();
 //    Real rtol   = std::min(tol1_,tol2_*rnorm);
 //    if ( false ) { itol_ = rtol/(maxitCR_*rnorm); }
 //    sol.zero();
@@ -770,7 +769,7 @@ public:
 //      sol.axpy(alpha,*p);     // update step
 //      res->axpy(-alpha,*Hp);  // residual
 //      r->axpy(-alpha,*MHp);   // preconditioned residual
-//      
+//
 //      // recompute rnorm and decide whether or not to exit
 //      rnorm = res->norm();
 //      if ( rnorm < rtol ) { break; }

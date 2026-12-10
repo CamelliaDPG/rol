@@ -15,9 +15,9 @@
 namespace ROL {
 
 template<class Real>
-Real normL1( const Vector<Real> &x ) {
- 
-  ROL::Ptr<Vector<Real> > xabs = x.clone();
+Real normL1(const Vector<Real> &x) {
+
+  ROL::Ptr<Vector<Real>> xabs = x.clone();
   xabs->set(x);
 
   xabs->applyUnary(Elementwise::AbsoluteValue<Real>());
@@ -25,27 +25,25 @@ Real normL1( const Vector<Real> &x ) {
 }
 
 template<class Real, class Exponent>
-Real normLp( const Vector<Real> &x, Exponent p ) {
+Real normLp(const Vector<Real> &x, Exponent p) {
 
-  ROL::Ptr<Vector<Real> > xabsp = x.clone();
+  ROL::Ptr<Vector<Real>> xabsp = x.clone();
   xabsp->set(x);
   xabsp->applyUnary(Elementwise::AbsoluteValue<Real>());
-  xabsp->applyUnary(Elementwise::Power<Real>(p)); 
+  xabsp->applyUnary(Elementwise::Power<Real>(p));
   Real sum = xabsp->reduce(Elementwise::ReductionSum<Real>());
-  return std::pow(sum,1.0/p);
+  return std::pow(sum, 1.0 / p);
 }
 
 template<class Real>
-Real normLinf( const Vector<Real> &x ) {
- 
-  ROL::Ptr<Vector<Real> > xabs = x.clone();
+Real normLinf(const Vector<Real> &x) {
+
+  ROL::Ptr<Vector<Real>> xabs = x.clone();
   xabs->set(x);
 
   xabs->applyUnary(Elementwise::AbsoluteValue<Real>());
   return xabs->reduce(Elementwise::ReductionMax<Real>());
 }
-
-
 
 } // namespace ROL
 

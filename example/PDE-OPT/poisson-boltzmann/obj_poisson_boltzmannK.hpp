@@ -17,7 +17,7 @@
 #include "../TOOLS/qoiK.hpp"
 #include "pde_poisson_boltzmannK.hpp"
 
-template <class Real, class DeviceType>
+template<class Real, class DeviceType>
 class QoI_L2Tracking_Poisson_Boltzmann : public QoI<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
@@ -30,17 +30,17 @@ private:
 
   scalar_view target_;
 
-  Real targetFunc(const std::vector<Real> & x) const {
+  Real targetFunc(const std::vector<Real> &x) const {
     int size = x.size();
     Real val(0);
     for (int i = 0; i < size; ++i) {
-      val += x[i]*x[i];
+      val += x[i] * x[i];
     }
     return val;
   }
 
 public:
-  QoI_L2Tracking_Poisson_Boltzmann(const ROL::Ptr<fe_type> & fe) : fe_(fe) {
+  QoI_L2Tracking_Poisson_Boltzmann(const ROL::Ptr<fe_type> &fe) : fe_(fe) {
     int c = fe_->cubPts().extent_int(0);
     int p = fe_->cubPts().extent_int(1);
     int d = fe_->cubPts().extent_int(2);
@@ -51,15 +51,15 @@ public:
         for (int k = 0; k < d; ++k) {
           pt[k] = (fe_->cubPts())(i, j, k);
         }
-        (target_)(i,j) = targetFunc(pt);
+        (target_)(i, j) = targetFunc(pt);
       }
     }
   }
 
-  Real value(scalar_view & val,
+  Real value(scalar_view &val,
              const scalar_view u_coeff,
              const scalar_view z_coeff = scalar_view(),
-             const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = u_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
@@ -69,18 +69,18 @@ public:
     scalar_view valU_eval("valU", c, p);
     fe_->evaluateValue(valU_eval, u_coeff);
     // Compute difference between state and target
-    rst::subtract(valU_eval,target_);
+    rst::subtract(valU_eval, target_);
     // Compute squared L2-norm of diff
-    fe_->computeIntegral(val,valU_eval,valU_eval);
+    fe_->computeIntegral(val, valU_eval, valU_eval);
     // Scale by one half
     rst::scale(val, static_cast<Real>(0.5));
     return static_cast<Real>(0);
   }
 
-  void gradient_1(scalar_view & grad,
+  void gradient_1(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = u_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
@@ -96,18 +96,18 @@ public:
     fst::integrate(grad, valU_eval, fe_->NdetJ(), false);
   }
 
-  void gradient_2(scalar_view & grad,
+  void gradient_2(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Tracking_Poisson_Boltzmann::gradient_2 is zero.");
   }
 
-  void HessVec_11(scalar_view & hess,
+  void HessVec_11(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     int c = v_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
     int f = fe_->N().extent_int(1);
@@ -117,33 +117,33 @@ public:
     fst::integrate(hess, valV_eval, fe_->NdetJ(), false);
   }
 
-  void HessVec_12(scalar_view & hess,
+  void HessVec_12(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Tracking_Poisson_Boltzmann::HessVec_12 is zero.");
   }
 
-  void HessVec_21(scalar_view & hess,
+  void HessVec_21(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Tracking_Poisson_Boltzmann::HessVec_21 is zero.");
   }
 
-  void HessVec_22(scalar_view & hess,
+  void HessVec_22(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Tracking_Poisson_Boltzmann::HessVec_22 is zero.");
   }
 
 }; // QoI_L2Tracking
 
-template <class Real, class DeviceType>
+template<class Real, class DeviceType>
 class QoI_L2Penalty_Poisson_Boltzmann : public QoI<Real, DeviceType> {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
@@ -155,12 +155,12 @@ private:
   ROL::Ptr<fe_type> fe_;
 
 public:
-  QoI_L2Penalty_Poisson_Boltzmann(const ROL::Ptr<fe_type> & fe) : fe_(fe) {}
+  QoI_L2Penalty_Poisson_Boltzmann(const ROL::Ptr<fe_type> &fe) : fe_(fe) {}
 
-  Real value(scalar_view & val,
+  Real value(scalar_view &val,
              const scalar_view u_coeff,
              const scalar_view z_coeff = scalar_view(),
-             const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+             const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = z_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
@@ -174,17 +174,17 @@ public:
     return static_cast<Real>(0);
   }
 
-  void gradient_1(scalar_view & grad,
+  void gradient_1(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Penalty_Poisson_Boltzmann::gradient_1 is zero.");
   }
 
-  void gradient_2(scalar_view & grad,
+  void gradient_2(scalar_view &grad,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     // Get relevant dimensions
     int c = z_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
@@ -197,35 +197,35 @@ public:
     fst::integrate(grad, valZ_eval, fe_->NdetJ(), false);
   }
 
-  void HessVec_11(scalar_view & hess,
+  void HessVec_11(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Penalty_Poisson_Boltzmann::HessVec_11 is zero.");
   }
 
-  void HessVec_12(scalar_view & hess,
+  void HessVec_12(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Penalty_Poisson_Boltzmann::HessVec_12 is zero.");
   }
 
-  void HessVec_21(scalar_view & hess,
+  void HessVec_21(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     throw Exception::Zero(">>> QoI_L2Penalty_Poisson_Boltzmann::HessVec_21 is zero.");
   }
 
-  void HessVec_22(scalar_view & hess,
+  void HessVec_22(scalar_view &hess,
                   const scalar_view v_coeff,
                   const scalar_view u_coeff,
                   const scalar_view z_coeff = scalar_view(),
-                  const ROL::Ptr<const std::vector<Real> > & z_param = ROL::nullPtr) {
+                  const ROL::Ptr<const std::vector<Real>> &z_param = ROL::nullPtr) {
     int c = v_coeff.extent_int(0);
     int p = fe_->cubPts().extent_int(1);
     int f = fe_->N().extent_int(1);
@@ -237,19 +237,17 @@ public:
 
 }; // QoI_L2Penalty
 
-template <class Real>
+template<class Real>
 class StdObjective_Poisson_Boltzmann : public ROL::StdObjective<Real> {
 private:
   Real alpha_;
 
 public:
   StdObjective_Poisson_Boltzmann(Teuchos::ParameterList &parlist) {
-    alpha_ = parlist.sublist("Poisson Boltzmann Objective Function").get("Control Penalty",1.e-4);
+    alpha_ = parlist.sublist("Poisson Boltzmann Objective Function").get("Control Penalty", 1.e-4);
   }
 
-  Real value(const std::vector<Real> &x, Real &tol) {
-    return x[0] + alpha_*x[1];
-  }
+  Real value(const std::vector<Real> &x, Real &tol) { return x[0] + alpha_ * x[1]; }
 
   void gradient(std::vector<Real> &g, const std::vector<Real> &x, Real &tol) {
     const Real one(1);

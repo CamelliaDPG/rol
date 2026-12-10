@@ -13,75 +13,63 @@
 namespace ROL {
 
 template<typename Real>
-RiddersProjection<Real>::RiddersProjection(const Vector<Real>               &xprim,
-                                           const Vector<Real>               &xdual,
+RiddersProjection<Real>::RiddersProjection(const Vector<Real> &xprim,
+                                           const Vector<Real> &xdual,
                                            const Ptr<BoundConstraint<Real>> &bnd,
-                                           const Ptr<Constraint<Real>>      &con,
-                                           const Vector<Real>               &mul,
-                                           const Vector<Real>               &res)
-  : PolyhedralProjection<Real>(xprim,xdual,bnd,con,mul,res),
-    DEFAULT_atol_      (std::sqrt(ROL_EPSILON<Real>()*std::sqrt(ROL_EPSILON<Real>()))),
-    DEFAULT_rtol_      (std::sqrt(ROL_EPSILON<Real>())),
-    DEFAULT_ltol_      (ROL_EPSILON<Real>()),
-    DEFAULT_maxit_     (5000),
-    DEFAULT_verbosity_ (0),
-    atol_      (DEFAULT_atol_),
-    rtol_      (DEFAULT_rtol_),
-    ltol_      (DEFAULT_ltol_),
-    maxit_     (DEFAULT_maxit_),
-    verbosity_ (DEFAULT_verbosity_) {
-  initialize(xprim,xdual,bnd,con,mul,res);
+                                           const Ptr<Constraint<Real>> &con,
+                                           const Vector<Real> &mul,
+                                           const Vector<Real> &res)
+    : PolyhedralProjection<Real>(xprim, xdual, bnd, con, mul, res),
+      DEFAULT_atol_(std::sqrt(ROL_EPSILON<Real>() * std::sqrt(ROL_EPSILON<Real>()))),
+      DEFAULT_rtol_(std::sqrt(ROL_EPSILON<Real>())), DEFAULT_ltol_(ROL_EPSILON<Real>()), DEFAULT_maxit_(5000),
+      DEFAULT_verbosity_(0), atol_(DEFAULT_atol_), rtol_(DEFAULT_rtol_), ltol_(DEFAULT_ltol_), maxit_(DEFAULT_maxit_),
+      verbosity_(DEFAULT_verbosity_) {
+  initialize(xprim, xdual, bnd, con, mul, res);
 }
 
 template<typename Real>
-RiddersProjection<Real>::RiddersProjection(const Vector<Real>               &xprim,
-                                           const Vector<Real>               &xdual,
+RiddersProjection<Real>::RiddersProjection(const Vector<Real> &xprim,
+                                           const Vector<Real> &xdual,
                                            const Ptr<BoundConstraint<Real>> &bnd,
-                                           const Ptr<Constraint<Real>>      &con,
-                                           const Vector<Real>               &mul,
-                                           const Vector<Real>               &res,
-                                           ParameterList                    &list)
-  : PolyhedralProjection<Real>(xprim,xdual,bnd,con,mul,res),
-    DEFAULT_atol_      (std::sqrt(ROL_EPSILON<Real>()*std::sqrt(ROL_EPSILON<Real>()))),
-    DEFAULT_rtol_      (std::sqrt(ROL_EPSILON<Real>())),
-    DEFAULT_ltol_      (ROL_EPSILON<Real>()),
-    DEFAULT_maxit_     (5000),
-    DEFAULT_verbosity_ (0),
-    atol_      (DEFAULT_atol_),
-    rtol_      (DEFAULT_rtol_),
-    ltol_      (DEFAULT_ltol_),
-    maxit_     (DEFAULT_maxit_),
-    verbosity_ (DEFAULT_verbosity_) {
-  atol_      = list.sublist("General").sublist("Polyhedral Projection").get("Absolute Tolerance",   DEFAULT_atol_);
-  rtol_      = list.sublist("General").sublist("Polyhedral Projection").get("Relative Tolerance",   DEFAULT_rtol_);
-  ltol_      = list.sublist("General").sublist("Polyhedral Projection").get("Multiplier Tolerance", DEFAULT_ltol_);
-  maxit_     = list.sublist("General").sublist("Polyhedral Projection").get("Iteration Limit",      DEFAULT_maxit_);
+                                           const Ptr<Constraint<Real>> &con,
+                                           const Vector<Real> &mul,
+                                           const Vector<Real> &res,
+                                           ParameterList &list)
+    : PolyhedralProjection<Real>(xprim, xdual, bnd, con, mul, res),
+      DEFAULT_atol_(std::sqrt(ROL_EPSILON<Real>() * std::sqrt(ROL_EPSILON<Real>()))),
+      DEFAULT_rtol_(std::sqrt(ROL_EPSILON<Real>())), DEFAULT_ltol_(ROL_EPSILON<Real>()), DEFAULT_maxit_(5000),
+      DEFAULT_verbosity_(0), atol_(DEFAULT_atol_), rtol_(DEFAULT_rtol_), ltol_(DEFAULT_ltol_), maxit_(DEFAULT_maxit_),
+      verbosity_(DEFAULT_verbosity_) {
+  atol_ = list.sublist("General").sublist("Polyhedral Projection").get("Absolute Tolerance", DEFAULT_atol_);
+  rtol_ = list.sublist("General").sublist("Polyhedral Projection").get("Relative Tolerance", DEFAULT_rtol_);
+  ltol_ = list.sublist("General").sublist("Polyhedral Projection").get("Multiplier Tolerance", DEFAULT_ltol_);
+  maxit_ = list.sublist("General").sublist("Polyhedral Projection").get("Iteration Limit", DEFAULT_maxit_);
   verbosity_ = list.sublist("General").get("Output Level", DEFAULT_verbosity_);
-  initialize(xprim,xdual,bnd,con,mul,res);
+  initialize(xprim, xdual, bnd, con, mul, res);
 }
 
 template<typename Real>
-void RiddersProjection<Real>::initialize(const Vector<Real>               &xprim,
-                                         const Vector<Real>               &xdual,
+void RiddersProjection<Real>::initialize(const Vector<Real> &xprim,
+                                         const Vector<Real> &xdual,
                                          const Ptr<BoundConstraint<Real>> &bnd,
-                                         const Ptr<Constraint<Real>>      &con,
-                                         const Vector<Real>               &mul,
-                                         const Vector<Real>               &res) {
+                                         const Ptr<Constraint<Real>> &con,
+                                         const Vector<Real> &mul,
+                                         const Vector<Real> &res) {
   dim_ = mul.dimension();
-  ROL_TEST_FOR_EXCEPTION(dim_!=1,std::logic_error,
-    ">>> ROL::RiddersProjection : The range of the linear constraint must be one dimensional!");
-  xnew_  = xprim.clone();
-  Px_    = xprim.clone();
-  mul1_  = static_cast<Real>(0);
+  ROL_TEST_FOR_EXCEPTION(dim_ != 1, std::logic_error,
+                         ">>> ROL::RiddersProjection : The range of the linear constraint must be one dimensional!");
+  xnew_ = xprim.clone();
+  Px_ = xprim.clone();
+  mul1_ = static_cast<Real>(0);
   dlam1_ = static_cast<Real>(2);
   // con.value(x) = xprim_->dot(x) + b_
   Real tol(std::sqrt(ROL_EPSILON<Real>()));
   xprim_->zero();
-  con_->update(*xprim_,UpdateType::Temp);
-  con_->value(*res_,*xprim_,tol);
+  con_->update(*xprim_, UpdateType::Temp);
+  con_->value(*res_, *xprim_, tol);
   b_ = res_->dot(*res_->basis(0));
   mul_->setScalar(static_cast<Real>(1));
-  con_->applyAdjointJacobian(*xdual_,*mul_,xprim,tol);
+  con_->applyAdjointJacobian(*xdual_, *mul_, xprim, tol);
   xprim_->set(xdual_->dual());
   cdot_ = xprim_->dot(*xprim_);
   // Set tolerance
@@ -89,11 +77,14 @@ void RiddersProjection<Real>::initialize(const Vector<Real>               &xprim
   //bnd_->project(*xnew_);
   //Real res0 = std::abs(residual(*xnew_));
   Real resl = ROL_INF<Real>(), resu = ROL_INF<Real>();
-  if (bnd_->isLowerActivated()) resl = residual(*bnd_->getLowerBound());
-  if (bnd_->isUpperActivated()) resu = residual(*bnd_->getUpperBound());
-  Real res0 = std::max(resl,resu);
-  if (res0 < atol_) res0 = static_cast<Real>(1);
-  ctol_ = std::min(atol_,rtol_*res0);
+  if (bnd_->isLowerActivated())
+    resl = residual(*bnd_->getLowerBound());
+  if (bnd_->isUpperActivated())
+    resu = residual(*bnd_->getUpperBound());
+  Real res0 = std::max(resl, resu);
+  if (res0 < atol_)
+    res0 = static_cast<Real>(1);
+  ctol_ = std::min(atol_, rtol_ * res0);
 }
 
 template<typename Real>
@@ -102,7 +93,7 @@ void RiddersProjection<Real>::project(Vector<Real> &x, std::ostream &stream) {
     bnd_->project(x);
   }
   else {
-    mul1_  = -residual(x)/cdot_;
+    mul1_ = -residual(x) / cdot_;
     //mul1_  = static_cast<Real>(0);
     dlam1_ = static_cast<Real>(2);
     //dlam1_ = static_cast<Real>(1)+std::abs(mul1_);
@@ -119,7 +110,7 @@ Real RiddersProjection<Real>::residual(const Vector<Real> &x) const {
 template<typename Real>
 void RiddersProjection<Real>::update_primal(Vector<Real> &y, const Vector<Real> &x, const Real lam) const {
   y.set(x);
-  y.axpy(lam,*xprim_);
+  y.axpy(lam, *xprim_);
   bnd_->project(y);
 }
 
@@ -130,7 +121,7 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
   Real rtol = ctol_;
   int cnt(0);
   // Compute initial residual
-  update_primal(*xnew_,x,lam);
+  update_primal(*xnew_, x, lam);
   res = residual(*xnew_);
   if (res == zero) {
     x.set(*xnew_);
@@ -144,40 +135,40 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
     stream << "  Bracketing Phase" << std::endl;
   }
   // Bracketing phase
-  if ( res < zero ) {
+  if (res < zero) {
     lamLower = lam;
     resLower = res;
-    lam     += dlam;
-    update_primal(*xnew_,x,lam);
-    res      = residual(*xnew_);
+    lam += dlam;
+    update_primal(*xnew_, x, lam);
+    res = residual(*xnew_);
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << "iter";
+      stream << std::setw(6) << std::left << "iter";
       stream << std::setw(15) << std::left << "lam";
       stream << std::setw(15) << std::left << "res";
       stream << std::setw(15) << std::left << "lower lam";
       stream << std::setw(15) << std::left << "lower res";
       stream << std::endl;
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
       stream << std::setw(15) << std::left << lamLower;
       stream << std::setw(15) << std::left << resLower;
       stream << std::endl;
     }
-    while ( res < zero && std::abs(res) > rtol && cnt < maxit_ ) {
-      s         = std::max(resLower/res-one,c1);
-      dlam     += dlam/s;
-      lamLower  = lam;
-      resLower  = res;
-      lam      += dlam;
-      update_primal(*xnew_,x,lam);
-      res       = residual(*xnew_);
+    while (res < zero && std::abs(res) > rtol && cnt < maxit_) {
+      s = std::max(resLower / res - one, c1);
+      dlam += dlam / s;
+      lamLower = lam;
+      resLower = res;
+      lam += dlam;
+      update_primal(*xnew_, x, lam);
+      res = residual(*xnew_);
       cnt++;
       if (verbosity_ > 2) {
         stream << "  ";
-        stream << std::setw(6)  << std::left << cnt;
+        stream << std::setw(6) << std::left << cnt;
         stream << std::setw(15) << std::left << lam;
         stream << std::setw(15) << std::left << res;
         stream << std::setw(15) << std::left << lamLower;
@@ -191,37 +182,37 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
   else {
     lamUpper = lam;
     resUpper = res;
-    lam     -= dlam;
-    update_primal(*xnew_,x,lam);
-    res      = residual(*xnew_);
+    lam -= dlam;
+    update_primal(*xnew_, x, lam);
+    res = residual(*xnew_);
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << "iter";
+      stream << std::setw(6) << std::left << "iter";
       stream << std::setw(15) << std::left << "lam";
       stream << std::setw(15) << std::left << "res";
       stream << std::setw(15) << std::left << "upper lam";
       stream << std::setw(15) << std::left << "upper res";
       stream << std::endl;
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
       stream << std::setw(15) << std::left << lamUpper;
       stream << std::setw(15) << std::left << resUpper;
       stream << std::endl;
     }
-    while ( res > zero && std::abs(res) > rtol && cnt < maxit_ ) {
-      s         = std::max(resUpper/res-one,c1);
-      dlam     += dlam/s;
-      lamUpper  = lam;
-      resUpper  = res;
-      lam      -= dlam;
-      update_primal(*xnew_,x,lam);
-      res       = residual(*xnew_);
+    while (res > zero && std::abs(res) > rtol && cnt < maxit_) {
+      s = std::max(resUpper / res - one, c1);
+      dlam += dlam / s;
+      lamUpper = lam;
+      resUpper = res;
+      lam -= dlam;
+      update_primal(*xnew_, x, lam);
+      res = residual(*xnew_);
       cnt++;
       if (verbosity_ > 2) {
         stream << "  ";
-        stream << std::setw(6)  << std::left << cnt;
+        stream << std::setw(6) << std::left << cnt;
         stream << std::setw(15) << std::left << lam;
         stream << std::setw(15) << std::left << res;
         stream << std::setw(15) << std::left << lamUpper;
@@ -241,12 +232,12 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
 
   // Secant phase
   //rtol = ctol_*std::max(one,std::min(std::abs(resLower),std::abs(resUpper)));
-  cnt  = 0;
+  cnt = 0;
   if (verbosity_ > 2) {
     stream << std::endl;
     stream << "  Ridders' Phase" << std::endl;
     stream << "  ";
-    stream << std::setw(6)  << std::left << "iter";
+    stream << std::setw(6) << std::left << "iter";
     stream << std::setw(15) << std::left << "rtol";
     stream << std::setw(15) << std::left << "lam";
     stream << std::setw(15) << std::left << "res";
@@ -263,10 +254,11 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
   for (cnt = 0; cnt < maxit_; cnt++) {
     // Exit if residual or bracket length are sufficiently small
     //if (std::abs(lamUpper-lamLower) < ltol_*bsize) break;
-    if (std::abs(lamUpper-lamLower) < ltol_) break;
+    if (std::abs(lamUpper - lamLower) < ltol_)
+      break;
 
-    lamMid = half*(lamUpper+lamLower);
-    update_primal(*xnew_,x,lamMid);
+    lamMid = half * (lamUpper + lamLower);
+    update_primal(*xnew_, x, lamMid);
     resMid = residual(*xnew_);
     if (std::abs(resMid) <= rtol) {
       res = resMid;
@@ -274,10 +266,11 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
       break;
     }
 
-    lam = lamMid-(lamMid-lamLower)*resMid/std::sqrt(resMid*resMid-resLower*resUpper);
-    update_primal(*xnew_,x,lam);
+    lam = lamMid - (lamMid - lamLower) * resMid / std::sqrt(resMid * resMid - resLower * resUpper);
+    update_primal(*xnew_, x, lam);
     res = residual(*xnew_);
-    if (std::abs(res) <= rtol) break;
+    if (std::abs(res) <= rtol)
+      break;
     else {
       if (res < -rtol) {
         if (resMid < -rtol) {
@@ -307,7 +300,7 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
 
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << rtol;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
@@ -323,7 +316,7 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
   if (verbosity_ > 2) {
     if (cnt < maxit_) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << rtol;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
@@ -339,7 +332,7 @@ void RiddersProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam,
   }
   // Return projection
   x.set(*xnew_);
-  if (std::abs(res) > rtol ) {
+  if (std::abs(res) > rtol) {
     //throw Exception::NotImplemented(">>> ROL::PolyhedralProjection::project : Projection failed!");
     stream << ">>> ROL::PolyhedralProjection::project : Projection may be inaccurate!  rnorm = ";
     stream << std::abs(res) << "  rtol = " << rtol << std::endl;

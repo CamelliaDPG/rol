@@ -27,7 +27,7 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Test body.
 
@@ -53,12 +53,12 @@ int main(int argc, char *argv[]) {
     *outStream << std::endl << afinfo << std::endl;
 
     /***** Define ROL::Ptrs to random arrays. *****/
-    ROL::Ptr<af::array> A_ptr = ROL::makePtr<af::array>(5,1,afType);
-    ROL::Ptr<af::array> B_ptr = ROL::makePtr<af::array>(5,1,afType);
-    ROL::Ptr<af::array> C_ptr = ROL::makePtr<af::array>(5,1,afType);
-    *A_ptr = af::randu(A_ptr->dims(),afType);
-    *B_ptr = af::randu(B_ptr->dims(),afType);
-    *C_ptr = af::randu(C_ptr->dims(),afType);
+    ROL::Ptr<af::array> A_ptr = ROL::makePtr<af::array>(5, 1, afType);
+    ROL::Ptr<af::array> B_ptr = ROL::makePtr<af::array>(5, 1, afType);
+    ROL::Ptr<af::array> C_ptr = ROL::makePtr<af::array>(5, 1, afType);
+    *A_ptr = af::randu(A_ptr->dims(), afType);
+    *B_ptr = af::randu(B_ptr->dims(), afType);
+    *C_ptr = af::randu(C_ptr->dims(), afType);
     //af_print(*A_ptr);
     //af_print(*B_ptr);
     //af_print(*C_ptr);
@@ -78,14 +78,15 @@ int main(int argc, char *argv[]) {
 
     // with zero vectors
     RealT zero(0);
-    A.scale(zero); B.scale(zero); C.scale(zero);
+    A.scale(zero);
+    B.scale(zero);
+    C.scale(zero);
     consistency = A.checkVector(B, C, true, *outStream);
     if (checkvec.norm() > zero) {
       errorFlag++;
     }
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -96,6 +97,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

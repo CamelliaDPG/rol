@@ -32,26 +32,26 @@ private:
 
 public:
   TpetraStefanBoltzmannBranching(const ROL::Ptr<BinaryStefanBoltzmannFactory<Real>> &factory,
-                                 const ROL::Ptr<ROL::ParameterList>                 &parlist,
-                                 const ROL::Ptr<ROL::PEBBL::BranchHelper<Real>>     &bHelper,
-                                 int                                                 verbosity = 0,
-                                 const ROL::Ptr<std::ostream>                       &outStream = ROL::nullPtr,
-                                 int                                                 method = 0)
-    : ROL::PEBBL::Branching<Real>(factory,parlist,bHelper,verbosity,outStream),
-      method_(method) {
+                                 const ROL::Ptr<ROL::ParameterList> &parlist,
+                                 const ROL::Ptr<ROL::PEBBL::BranchHelper<Real>> &bHelper,
+                                 int verbosity = 0,
+                                 const ROL::Ptr<std::ostream> &outStream = ROL::nullPtr,
+                                 int method = 0)
+      : ROL::PEBBL::Branching<Real>(factory, parlist, bHelper, verbosity, outStream), method_(method) {
     z0_ = factory->buildSolutionVector();
   }
 
-  pebbl::branchSub* blankSub() {
-    return new TpetraStefanBoltzmannBranchSub<Real>(ROL::makePtrFromRef<TpetraStefanBoltzmannBranching<Real>>(*this),verbosity_,outStream_,method_);
+  pebbl::branchSub *blankSub() {
+    return new TpetraStefanBoltzmannBranchSub<Real>(ROL::makePtrFromRef<TpetraStefanBoltzmannBranching<Real>>(*this),
+                                                    verbosity_, outStream_, method_);
   }
 
-//  pebbl::solution* iniitalGuess() {
-//
-//  }
+  //  pebbl::solution* iniitalGuess() {
+  //
+  //  }
 }; // StefanBoltzmannBranching
 
-template <class Real>
+template<class Real>
 class TpetraStefanBoltzmannBranchSub : public ROL::PEBBL::BranchSub<Real> {
 private:
   const int method_;
@@ -78,10 +78,10 @@ private:
 
   Teuchos::ArrayView<Real> getData(ROL::Vector<Real> &x) const {
     try {
-      return (dynamic_cast<ROL::TpetraMultiVector<Real>&>(x).getVector()->getDataNonConst(0))();
+      return (dynamic_cast<ROL::TpetraMultiVector<Real> &>(x).getVector()->getDataNonConst(0))();
     }
     catch (std::exception &e) {
-      return (dynamic_cast<PDE_OptVector<Real>&>(x).getField()->getVector()->getDataNonConst(0))();
+      return (dynamic_cast<PDE_OptVector<Real> &>(x).getField()->getVector()->getDataNonConst(0))();
     }
   }
 
@@ -90,30 +90,36 @@ public:
                                  int verbosity = 0,
                                  const ROL::Ptr<std::ostream> &outStream = ROL::nullPtr,
                                  int method = 0)
-    : ROL::PEBBL::BranchSub<Real>(branching, verbosity, outStream), method_(method) {
+      : ROL::PEBBL::BranchSub<Real>(branching, verbosity, outStream), method_(method) {
     switch (method_) {
-      case 1:  methodName_ = "Mass Preserving Rounding"; break;
-      case 2:  methodName_ = "Objective Gap Rounding";   break;
-      case 3:  methodName_ = "Sum Up Rounding";          break;
-      default: methodName_ = "Naive Rounding";
+    case 1:
+      methodName_ = "Mass Preserving Rounding";
+      break;
+    case 2:
+      methodName_ = "Objective Gap Rounding";
+      break;
+    case 3:
+      methodName_ = "Sum Up Rounding";
+      break;
+    default:
+      methodName_ = "Naive Rounding";
     }
   }
 
   TpetraStefanBoltzmannBranchSub(const TpetraStefanBoltzmannBranchSub &rpbs)
-    : ROL::PEBBL::BranchSub<Real>(rpbs),
-      method_(rpbs.method_), methodName_(rpbs.methodName_) {}
+      : ROL::PEBBL::BranchSub<Real>(rpbs), method_(rpbs.method_), methodName_(rpbs.methodName_) {}
 
   void incumbentHeuristic() {
     Real tol = std::sqrt(ROL::ROL_EPSILON<Real>());
     Real t(0), val(0);
-    if (method_==1) { // mass preserving rounding
+    if (method_ == 1) { // mass preserving rounding
       const Real zero(0), one(1);
       rndSolution_->set(*solution_);
       Teuchos::ArrayView<Real> data = getData(*rndSolution_);
-      std::map<Real,size_t> sdata;
+      std::map<Real, size_t> sdata;
       Real sum(0);
       for (size_t i = 0; i < static_cast<size_t>(data.size()); ++i) {
-        sdata.insert(std::pair<Real,size_t>(data[i],i));
+        sdata.insert(std::pair<Real, size_t>(data[i], i));
         sum += data[i];
       }
       int rsum = static_cast<int>(std::round(sum)), psum(0);
@@ -123,61 +129,61 @@ public:
         psum++;
       }
     }
-    else if (method_==2) { // objective gap rounding
-      const Real invphi(0.5*(std::sqrt(5.0)-1.0));
-      const Real invphi2(0.5*(3.0-std::sqrt(5.0)));
+    else if (method_ == 2) { // objective gap rounding
+      const Real invphi(0.5 * (std::sqrt(5.0) - 1.0));
+      const Real invphi2(0.5 * (3.0 - std::sqrt(5.0)));
       const Real itol(std::sqrt(ROL::ROL_EPSILON<Real>()));
-      Real a(0), b(1), c(0), d(1), h(b-a), fc(0), fd(0);
+      Real a(0), b(1), c(0), d(1), h(b - a), fc(0), fd(0);
       // Evaluate at c
       c = a + invphi2 * h;
-      round(*rndSolution_,*solution_,c);
-      problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-      fc = problem0_->getObjective()->value(*rndSolution_,tol);
+      round(*rndSolution_, *solution_, c);
+      problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+      fc = problem0_->getObjective()->value(*rndSolution_, tol);
       // Evaluate at d
       d = a + invphi * h;
-      round(*rndSolution_,*solution_,d);
-      problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-      fd = problem0_->getObjective()->value(*rndSolution_,tol);
-      while (std::abs(c-d) > itol) {
+      round(*rndSolution_, *solution_, d);
+      problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+      fd = problem0_->getObjective()->value(*rndSolution_, tol);
+      while (std::abs(c - d) > itol) {
         h *= invphi;
         if (fc < fd) {
-          b  = d;
-          d  = c;
+          b = d;
+          d = c;
           fd = fc;
-          c  = a + invphi2 * h;
-          round(*rndSolution_,*solution_,c);
-          problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-          fc = problem0_->getObjective()->value(*rndSolution_,tol);
+          c = a + invphi2 * h;
+          round(*rndSolution_, *solution_, c);
+          problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+          fc = problem0_->getObjective()->value(*rndSolution_, tol);
         }
         else {
-          a  = c;
-          c  = d;
+          a = c;
+          c = d;
           fc = fd;
-          d  = a + invphi * h;
-          round(*rndSolution_,*solution_,d);
-          problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-          fd = problem0_->getObjective()->value(*rndSolution_,tol);
+          d = a + invphi * h;
+          round(*rndSolution_, *solution_, d);
+          problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+          fd = problem0_->getObjective()->value(*rndSolution_, tol);
         }
       }
-      t = static_cast<Real>(0.5)*(a+b);
-      round(*rndSolution_,*solution_,t);
+      t = static_cast<Real>(0.5) * (a + b);
+      round(*rndSolution_, *solution_, t);
     }
-    else if (method_==3) { // Sum up rounding
+    else if (method_ == 3) { // Sum up rounding
       const Real zero(0), one(1);
       rndSolution_->set(*solution_);
       Teuchos::ArrayView<Real> data = getData(*rndSolution_);
       const int n = data.size();
-      const int m = (std::log2(n)-1)/2;
+      const int m = (std::log2(n) - 1) / 2;
       Real g1(0), g2(0);
-      if (n == std::pow(2,2*m+1)) { // Use Hilbert curves if n = 2^{2m+1}
-        const int nx = std::pow(2,m+1);
-        const int ny = std::pow(2,m);
+      if (n == std::pow(2, 2 * m + 1)) { // Use Hilbert curves if n = 2^{2m+1}
+        const int nx = std::pow(2, m + 1);
+        const int ny = std::pow(2, m);
         int x(0), y(0), ind(0);
         // Domain [0,1]x[0,1]
         for (int j = 0; j < 2; ++j) {
-          for (int i = 0; i < ny*ny; ++i) {
-            hilbert::d2xy(m,i,x,y);
-            ind = x + y*nx + j*ny;
+          for (int i = 0; i < ny * ny; ++i) {
+            hilbert::d2xy(m, i, x, y);
+            ind = x + y * nx + j * ny;
             g1 += data[ind];
             g2 += one - data[ind];
             if (g1 >= g2) {
@@ -208,25 +214,23 @@ public:
     }
     else { // naive rounding
       t = static_cast<Real>(0.5);
-      round(*rndSolution_,*solution_,t);
+      round(*rndSolution_, *solution_, t);
     }
-    problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-    val = problem0_->getObjective()->value(*rndSolution_,tol);
-    branching_->foundSolution(new ROL::PEBBL::IntegerSolution<Real>(*rndSolution_,val));
+    problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+    val = problem0_->getObjective()->value(*rndSolution_, tol);
+    branching_->foundSolution(new ROL::PEBBL::IntegerSolution<Real>(*rndSolution_, val));
     if (verbosity_ > 0) {
       *outStream_ << "StefanBoltzmannBranchSub::incumbentHeuristic: " << methodName_ << std::endl;
-      *outStream_ << "  Incumbent Value:    " << val  << std::endl;
-      *outStream_ << "  Rounding Threshold: " << t    << std::endl;
+      *outStream_ << "  Incumbent Value:    " << val << std::endl;
+      *outStream_ << "  Rounding Threshold: " << t << std::endl;
     }
   }
 
-  pebbl::branchSub* makeChild(int whichChild = anyChild) override {
-    ROL_TEST_FOR_EXCEPTION(whichChild==anyChild,std::logic_error,
-      ">>> StefanBoltzmannBranchSub::makeChild: whichChild is equal to anyChild!");
-    TpetraStefanBoltzmannBranchSub<Real>* child
-      = new TpetraStefanBoltzmannBranchSub<Real>(*this);
-    child->updateFixed(index_,
-      (whichChild==0 ? static_cast<Real>(1) : static_cast<Real>(0)));
+  pebbl::branchSub *makeChild(int whichChild = anyChild) override {
+    ROL_TEST_FOR_EXCEPTION(whichChild == anyChild, std::logic_error,
+                           ">>> StefanBoltzmannBranchSub::makeChild: whichChild is equal to anyChild!");
+    TpetraStefanBoltzmannBranchSub<Real> *child = new TpetraStefanBoltzmannBranchSub<Real>(*this);
+    child->updateFixed(index_, (whichChild == 0 ? static_cast<Real>(1) : static_cast<Real>(0)));
     return child;
   }
 
@@ -244,26 +248,26 @@ private:
 
 public:
   StdStefanBoltzmannBranching(const ROL::Ptr<BinaryStefanBoltzmannFactory<Real>> &factory,
-                              const ROL::Ptr<ROL::ParameterList>                 &parlist,
-                              const ROL::Ptr<ROL::PEBBL::BranchHelper<Real>>     &bHelper,
-                              int                                                 verbosity = 0,
-                              const ROL::Ptr<std::ostream>                       &outStream = ROL::nullPtr,
-                              int                                                 method = 0)
-    : ROL::PEBBL::Branching<Real>(factory,parlist,bHelper,verbosity,outStream),
-      method_(method) {
+                              const ROL::Ptr<ROL::ParameterList> &parlist,
+                              const ROL::Ptr<ROL::PEBBL::BranchHelper<Real>> &bHelper,
+                              int verbosity = 0,
+                              const ROL::Ptr<std::ostream> &outStream = ROL::nullPtr,
+                              int method = 0)
+      : ROL::PEBBL::Branching<Real>(factory, parlist, bHelper, verbosity, outStream), method_(method) {
     z0_ = factory->buildSolutionVector();
   }
 
-  pebbl::branchSub* blankSub() {
-    return new StdStefanBoltzmannBranchSub<Real>(ROL::makePtrFromRef<StdStefanBoltzmannBranching<Real>>(*this),verbosity_,outStream_,method_);
+  pebbl::branchSub *blankSub() {
+    return new StdStefanBoltzmannBranchSub<Real>(ROL::makePtrFromRef<StdStefanBoltzmannBranching<Real>>(*this),
+                                                 verbosity_, outStream_, method_);
   }
 
-//  pebbl::solution* iniitalGuess() {
-//
-//  }
+  //  pebbl::solution* iniitalGuess() {
+  //
+  //  }
 }; // StefanBoltzmannBranching
 
-template <class Real>
+template<class Real>
 class StdStefanBoltzmannBranchSub : public ROL::PEBBL::BranchSub<Real> {
 private:
   const int method_;
@@ -290,10 +294,11 @@ private:
 
   ROL::Ptr<std::vector<Real>> getData(ROL::Vector<Real> &x) const {
     try {
-      return ROL::dynamicPtrCast<ROL::StdVector<Real>>(dynamic_cast<ROL::PartitionedVector<Real>&>(x).get(0))->getVector();
+      return ROL::dynamicPtrCast<ROL::StdVector<Real>>(dynamic_cast<ROL::PartitionedVector<Real> &>(x).get(0))
+          ->getVector();
     }
     catch (std::exception &e) {
-      return dynamic_cast<ROL::StdVector<Real>&>(x).getVector();
+      return dynamic_cast<ROL::StdVector<Real> &>(x).getVector();
     }
   }
 
@@ -302,30 +307,36 @@ public:
                               int verbosity = 0,
                               const ROL::Ptr<std::ostream> &outStream = ROL::nullPtr,
                               int method = 0)
-    : ROL::PEBBL::BranchSub<Real>(branching, verbosity, outStream), method_(method) {
+      : ROL::PEBBL::BranchSub<Real>(branching, verbosity, outStream), method_(method) {
     switch (method_) {
-      case 1:  methodName_ = "Mass Preserving Rounding"; break;
-      case 2:  methodName_ = "Objective Gap Rounding";   break;
-      case 3:  methodName_ = "Sum Up Rounding";          break;
-      default: methodName_ = "Naive Rounding";
+    case 1:
+      methodName_ = "Mass Preserving Rounding";
+      break;
+    case 2:
+      methodName_ = "Objective Gap Rounding";
+      break;
+    case 3:
+      methodName_ = "Sum Up Rounding";
+      break;
+    default:
+      methodName_ = "Naive Rounding";
     }
   }
 
   StdStefanBoltzmannBranchSub(const StdStefanBoltzmannBranchSub &rpbs)
-    : ROL::PEBBL::BranchSub<Real>(rpbs),
-      method_(rpbs.method_), methodName_(rpbs.methodName_) {}
+      : ROL::PEBBL::BranchSub<Real>(rpbs), method_(rpbs.method_), methodName_(rpbs.methodName_) {}
 
   void incumbentHeuristic() {
     Real tol = std::sqrt(ROL::ROL_EPSILON<Real>());
     Real t(0), val(0);
-    if (method_==1) { // mass preserving rounding
+    if (method_ == 1) { // mass preserving rounding
       const Real zero(0), one(1);
       rndSolution_->set(*solution_);
       ROL::Ptr<std::vector<Real>> data = getData(*rndSolution_);
-      std::map<Real,size_t> sdata;
+      std::map<Real, size_t> sdata;
       Real sum(0);
       for (size_t i = 0; i < static_cast<size_t>(data->size()); ++i) {
-        sdata.insert(std::pair<Real,size_t>((*data)[i],i));
+        sdata.insert(std::pair<Real, size_t>((*data)[i], i));
         sum += (*data)[i];
       }
       int rsum = static_cast<int>(std::round(sum)), psum(0);
@@ -335,66 +346,64 @@ public:
         psum++;
       }
     }
-    else if (method_==2) { // objective gap rounding
-      const Real invphi(0.5*(std::sqrt(5.0)-1.0));
-      const Real invphi2(0.5*(3.0-std::sqrt(5.0)));
+    else if (method_ == 2) { // objective gap rounding
+      const Real invphi(0.5 * (std::sqrt(5.0) - 1.0));
+      const Real invphi2(0.5 * (3.0 - std::sqrt(5.0)));
       const Real itol(std::sqrt(ROL::ROL_EPSILON<Real>()));
-      Real a(0), b(1), c(0), d(1), h(b-a), fc(0), fd(0);
+      Real a(0), b(1), c(0), d(1), h(b - a), fc(0), fd(0);
       // Evaluate at c
       c = a + invphi2 * h;
-      round(*rndSolution_,*solution_,c);
-      problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-      fc = problem0_->getObjective()->value(*rndSolution_,tol);
+      round(*rndSolution_, *solution_, c);
+      problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+      fc = problem0_->getObjective()->value(*rndSolution_, tol);
       // Evaluate at d
       d = a + invphi * h;
-      round(*rndSolution_,*solution_,d);
-      problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-      fd = problem0_->getObjective()->value(*rndSolution_,tol);
-      while (std::abs(c-d) > itol) {
+      round(*rndSolution_, *solution_, d);
+      problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+      fd = problem0_->getObjective()->value(*rndSolution_, tol);
+      while (std::abs(c - d) > itol) {
         h *= invphi;
         if (fc < fd) {
-          b  = d;
-          d  = c;
+          b = d;
+          d = c;
           fd = fc;
-          c  = a + invphi2 * h;
-          round(*rndSolution_,*solution_,c);
-          problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-          fc = problem0_->getObjective()->value(*rndSolution_,tol);
+          c = a + invphi2 * h;
+          round(*rndSolution_, *solution_, c);
+          problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+          fc = problem0_->getObjective()->value(*rndSolution_, tol);
         }
         else {
-          a  = c;
-          c  = d;
+          a = c;
+          c = d;
           fc = fd;
-          d  = a + invphi * h;
-          round(*rndSolution_,*solution_,d);
-          problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-          fd = problem0_->getObjective()->value(*rndSolution_,tol);
+          d = a + invphi * h;
+          round(*rndSolution_, *solution_, d);
+          problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+          fd = problem0_->getObjective()->value(*rndSolution_, tol);
         }
       }
-      t = static_cast<Real>(0.5)*(a+b);
-      round(*rndSolution_,*solution_,t);
+      t = static_cast<Real>(0.5) * (a + b);
+      round(*rndSolution_, *solution_, t);
     }
     else { // naive rounding
       t = static_cast<Real>(0.5);
-      round(*rndSolution_,*solution_,t);
+      round(*rndSolution_, *solution_, t);
     }
-    problem0_->getObjective()->update(*rndSolution_,ROL::UpdateType::Temp);
-    val = problem0_->getObjective()->value(*rndSolution_,tol);
-    branching_->foundSolution(new ROL::PEBBL::IntegerSolution<Real>(*rndSolution_,val));
+    problem0_->getObjective()->update(*rndSolution_, ROL::UpdateType::Temp);
+    val = problem0_->getObjective()->value(*rndSolution_, tol);
+    branching_->foundSolution(new ROL::PEBBL::IntegerSolution<Real>(*rndSolution_, val));
     if (verbosity_ > 0) {
       *outStream_ << "StefanBoltzmannBranchSub::incumbentHeuristic: " << methodName_ << std::endl;
-      *outStream_ << "  Incumbent Value:    " << val  << std::endl;
-      *outStream_ << "  Rounding Threshold: " << t    << std::endl;
+      *outStream_ << "  Incumbent Value:    " << val << std::endl;
+      *outStream_ << "  Rounding Threshold: " << t << std::endl;
     }
   }
 
-  pebbl::branchSub* makeChild(int whichChild = anyChild) override {
-    ROL_TEST_FOR_EXCEPTION(whichChild==anyChild,std::logic_error,
-      ">>> StefanBoltzmannBranchSub::makeChild: whichChild is equal to anyChild!");
-    StdStefanBoltzmannBranchSub<Real>* child
-      = new StdStefanBoltzmannBranchSub<Real>(*this);
-    child->updateFixed(index_,
-      (whichChild==0 ? static_cast<Real>(1) : static_cast<Real>(0)));
+  pebbl::branchSub *makeChild(int whichChild = anyChild) override {
+    ROL_TEST_FOR_EXCEPTION(whichChild == anyChild, std::logic_error,
+                           ">>> StefanBoltzmannBranchSub::makeChild: whichChild is equal to anyChild!");
+    StdStefanBoltzmannBranchSub<Real> *child = new StdStefanBoltzmannBranchSub<Real>(*this);
+    child->updateFixed(index_, (whichChild == 0 ? static_cast<Real>(1) : static_cast<Real>(0)));
     return child;
   }
 

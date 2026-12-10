@@ -30,28 +30,20 @@ RealT calcError(ROL::Vector<RealT> &a, const ROL::Vector<RealT> &b) {
   return a.reduce(ROL::Elementwise::ReductionMax<RealT>());
 }
 
-int testRandomInputs(int numPoints, RealT tol,
-                     ROL::Ptr<std::ostream> outStream) {
+int testRandomInputs(int numPoints, RealT tol, ROL::Ptr<std::ostream> outStream) {
 
-  int   errorFlag = 0;
+  int errorFlag = 0;
   RealT errorInftyNorm;
 
   // Generate standard vectors that hold data.
-  ROL::Ptr<std::vector<RealT>> vsv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
-  ROL::Ptr<std::vector<RealT>> xsv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
-  ROL::Ptr<std::vector<RealT>> gsv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
-  ROL::Ptr<std::vector<RealT>> lsv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
-  ROL::Ptr<std::vector<RealT>> usv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> vsv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> xsv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> gsv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> lsv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> usv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
   // Include space for storing results.
-  ROL::Ptr<std::vector<RealT>> out1sv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
-  ROL::Ptr<std::vector<RealT>> out2sv
-    = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> out1sv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
+  ROL::Ptr<std::vector<RealT>> out2sv = ROL::makePtr<std::vector<RealT>>(numPoints, 0.0);
 
   // Use these standard vectors to define ROL::StdVectors (or, in the case of lp
   // and up, pointers to ROL::Vectors).
@@ -65,14 +57,14 @@ int testRandomInputs(int numPoints, RealT tol,
 
   // Initialize.
   lp->randomize(-10.0, 10.0);
-  up->randomize(  0.0, 10.0);
+  up->randomize(0.0, 10.0);
   up->plus(*lp);
   x.randomize(-20.0, 20.0);
-  v.randomize(- 3.0,  3.0);
+  v.randomize(-3.0, 3.0);
   g.randomize(-20.0, 20.0);
 
-  ROL::Bounds<RealT>             boundsBC( lp , up );
-  ROL::StdBoundConstraint<RealT> stdvecBC(*lsv,*usv);
+  ROL::Bounds<RealT> boundsBC(lp, up);
+  ROL::StdBoundConstraint<RealT> stdvecBC(*lsv, *usv);
   boundsBC.projectInterior(x);
 
   // Test 1 - Check that the Elementwise applyInverseScalingFunction does
@@ -86,10 +78,8 @@ int testRandomInputs(int numPoints, RealT tol,
   errorFlag += errorInftyNorm > tol;
 
   *outStream << std::endl;
-  *outStream << "Scaling Check at " << numPoints
-             << " Randomly Sampled Points -- " << std::endl
-             << " Infinity Norm of | v - 1/f(1/f(v)) | = "
-             << errorInftyNorm << std::endl;
+  *outStream << "Scaling Check at " << numPoints << " Randomly Sampled Points -- " << std::endl
+             << " Infinity Norm of | v - 1/f(1/f(v)) | = " << errorInftyNorm << std::endl;
   *outStream << std::endl;
 
   // Test 2 - Use finite differences to check that the Elementwise
@@ -99,27 +89,27 @@ int testRandomInputs(int numPoints, RealT tol,
   //          cpp file to fail.
 
   class TestWrapper : public ROL::Constraint<RealT> {
-   private:
+  private:
     ROL::Bounds<RealT> boundsBC_;
     ROL::StdVector<RealT> g_;
     ROL::StdVector<RealT> v_;
 
-   public:
-    TestWrapper(ROL::Bounds<RealT>& boundsBC, ROL::StdVector<RealT>& g)
-      : boundsBC_(boundsBC), g_(g), v_(g) {
-        RealT one(1);
-        v_.setScalar(one);
-      }
+  public:
+    TestWrapper(ROL::Bounds<RealT> &boundsBC, ROL::StdVector<RealT> &g) : boundsBC_(boundsBC), g_(g), v_(g) {
+      RealT one(1);
+      v_.setScalar(one);
+    }
 
-    void value(ROL::Vector<RealT>& c, const ROL::Vector<RealT>& x,
-               RealT& tol) override {
+    void value(ROL::Vector<RealT> &c, const ROL::Vector<RealT> &x, RealT &tol) override {
       boundsBC_.applyInverseScalingFunction(c, v_, x, g_);
-      c.applyUnary( ROL::Elementwise::Reciprocal<RealT>());
+      c.applyUnary(ROL::Elementwise::Reciprocal<RealT>());
       c.applyBinary(ROL::Elementwise::Multiply<RealT>(), g_);
     }
 
-    void applyJacobian(ROL::Vector<RealT>& jv, const ROL::Vector<RealT>& v,
-                       const ROL::Vector<RealT>& x, RealT& tol) override {
+    void applyJacobian(ROL::Vector<RealT> &jv,
+                       const ROL::Vector<RealT> &v,
+                       const ROL::Vector<RealT> &x,
+                       RealT &tol) override {
       boundsBC_.applyScalingFunctionJacobian(jv, v, x, g_);
     }
   } testWrapper(boundsBC, g);
@@ -131,12 +121,12 @@ int testRandomInputs(int numPoints, RealT tol,
   RealT gamma = 1e-8;
   out1.randomize(-1.0, 1.0);
   out2.set(*up);
-  out2.axpy(-1,*lp);
+  out2.axpy(-1, *lp);
   out2.scale(1 - gamma);
   out1.applyBinary(ROL::Elementwise::Multiply<RealT>(), out2);
   out1.plus(*lp);
   out1.plus(*up);
-  out1.scale(0.5);  // the point at which we check the Jacobian
+  out1.scale(0.5); // the point at which we check the Jacobian
 
   *outStream << "Elementwise Jacobian Check:" << std::endl;
   testWrapper.checkApplyJacobian(out1, v, out2, true, *outStream, 15);
@@ -152,10 +142,8 @@ int testRandomInputs(int numPoints, RealT tol,
   errorInftyNorm = calcError(out1, out2);
   errorFlag += errorInftyNorm > tol;
 
-  *outStream << "Consistency Check at " << numPoints
-             << " Randomly Sampled Points -- " << std::endl
-             << " Infinity Norm of | StdBoundConstraint - Elementwise |:"
-             << std::endl
+  *outStream << "Consistency Check at " << numPoints << " Randomly Sampled Points -- " << std::endl
+             << " Infinity Norm of | StdBoundConstraint - Elementwise |:" << std::endl
              << "  Inverse  = " << errorInftyNorm << std::endl;
 
   boundsBC.applyScalingFunctionJacobian(out1, v, x, g);
@@ -180,21 +168,14 @@ int testCases(RealT tol, ROL::Ptr<std::ostream> outStream) {
   std::vector<RealT> ewErrors, svErrors;
 
   // Generate standard vectors that hold data.
-  ROL::Ptr<std::vector<RealT>> vsv
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
-  ROL::Ptr<std::vector<RealT>> xsv
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
-  ROL::Ptr<std::vector<RealT>> gsv
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
-  ROL::Ptr<std::vector<RealT>> lsv
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
-  ROL::Ptr<std::vector<RealT>> usv
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> vsv = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> xsv = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> gsv = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> lsv = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> usv = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
   // Include space for storing results.
-  ROL::Ptr<std::vector<RealT>> resultp
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
-  ROL::Ptr<std::vector<RealT>> targetp
-    = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> resultp = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
+  ROL::Ptr<std::vector<RealT>> targetp = ROL::makePtr<std::vector<RealT>>(numCases, 0.0);
 
   // Use the standard vectors above to define ROL::StdVectors (or, in the
   // case of lp and up, pointers to ROL::Vectors).
@@ -207,33 +188,33 @@ int testCases(RealT tol, ROL::Ptr<std::ostream> outStream) {
   ROL::StdVector<RealT> target(targetp);
 
   // Problem 1
-  (*vsv)[0] =  4.0;
-  (*xsv)[0] =  1.9;
-  (*gsv)[0] =  0.5;
-  (*lsv)[0] =  0.0;
-  (*usv)[0] =  2.0;
+  (*vsv)[0] = 4.0;
+  (*xsv)[0] = 1.9;
+  (*gsv)[0] = 0.5;
+  (*lsv)[0] = 0.0;
+  (*usv)[0] = 2.0;
 
   // Problem 2
   (*vsv)[1] = -1.0;
   (*xsv)[1] = 10.0;
-  (*gsv)[1] =  0.0002;
+  (*gsv)[1] = 0.0002;
   (*lsv)[1] = ROL::ROL_NINF<RealT>();
   (*usv)[1] = ROL::ROL_INF<RealT>();
 
   // Problem 3
   (*vsv)[2] = -0.0002;
-  (*xsv)[2] =  1.0;
-  (*gsv)[2] =  0.5;
-  (*lsv)[2] =  0.0;
+  (*xsv)[2] = 1.0;
+  (*gsv)[2] = 0.5;
+  (*lsv)[2] = 0.0;
   (*usv)[2] = ROL::ROL_INF<RealT>();
 
-  ROL::Bounds<RealT>             boundsBC( lp,  up );
-  ROL::StdBoundConstraint<RealT> stdvecBC(*lsv,*usv);
+  ROL::Bounds<RealT> boundsBC(lp, up);
+  ROL::StdBoundConstraint<RealT> stdvecBC(*lsv, *usv);
 
   // Expected results when applying the scaling function to v.
-  (*targetp)[0] = (*vsv)[0]*(*gsv)[0];
-  (*targetp)[1] = (*vsv)[1]*1.0;
-  (*targetp)[2] = (*vsv)[2]*1.0;
+  (*targetp)[0] = (*vsv)[0] * (*gsv)[0];
+  (*targetp)[1] = (*vsv)[1] * 1.0;
+  (*targetp)[2] = (*vsv)[2] * 1.0;
 
   target.applyBinary(ROL::Elementwise::DivideAndInvert<RealT>(), v);
   target.applyBinary(ROL::Elementwise::Multiply<RealT>(), v);
@@ -243,7 +224,7 @@ int testCases(RealT tol, ROL::Ptr<std::ostream> outStream) {
   svErrors.push_back(calcError(result, target));
 
   // Expected results when applying the Jacobian to v.
-  (*targetp)[0] = (*vsv)[0]*(*gsv)[0];
+  (*targetp)[0] = (*vsv)[0] * (*gsv)[0];
   (*targetp)[1] = 0.0;
   (*targetp)[2] = 0.0;
   boundsBC.applyScalingFunctionJacobian(result, v, x, g);
@@ -252,11 +233,11 @@ int testCases(RealT tol, ROL::Ptr<std::ostream> outStream) {
   svErrors.push_back(calcError(result, target));
 
   *outStream << "Elementwise Test Case Errors (Infinity Norm):" << std::endl
-    << "  Inverse  = " << ewErrors[0] << std::endl
-    << "  Jacobian = " << ewErrors[1] << std::endl;
+             << "  Inverse  = " << ewErrors[0] << std::endl
+             << "  Jacobian = " << ewErrors[1] << std::endl;
   *outStream << "StdBoundConstraint Test Case Errors (Infinity Norm):" << std::endl
-    << "  Inverse  = " << svErrors[0] << std::endl
-    << "  Jacobian = " << svErrors[1] << std::endl;
+             << "  Inverse  = " << svErrors[0] << std::endl
+             << "  Jacobian = " << svErrors[1] << std::endl;
   *outStream << std::endl;
 
   RealT maxError = std::max(*std::max_element(svErrors.begin(), svErrors.end()),
@@ -270,7 +251,7 @@ int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a
   // (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -283,13 +264,13 @@ int main(int argc, char *argv[]) {
   // *** Test body.
 
   try {
-    RealT tol = 1e-8;  // tolerance
-    int   n   = 1e+3;  // number of random test points
+    RealT tol = 1e-8; // tolerance
+    int n = 1e+3; // number of random test points
     errorFlag += testRandomInputs(n, tol, outStream);
     errorFlag += testCases(tol, outStream);
   }
 
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

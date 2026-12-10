@@ -17,7 +17,6 @@
     \brief Provides the interface to evaluate composite objective functions.
 */
 
-
 namespace ROL {
 
 template<typename Real>
@@ -33,16 +32,15 @@ private:
   bool isInitialized_, isValueComputed_, isGradientComputed_;
 
 public:
-  CompositeObjective(const std::vector<Ptr<Objective<Real>>> &obj_vec,
-                     const Ptr<StdObjective<Real>> &std_obj);
+  CompositeObjective(const std::vector<Ptr<Objective<Real>>> &obj_vec, const Ptr<StdObjective<Real>> &std_obj);
 
-  void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) override;
-  void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) override;
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
-// Definitions for parametrized (stochastic) objective functions
+  // Definitions for parametrized (stochastic) objective functions
 public:
   void setParameter(const std::vector<Real> &param) override;
 

@@ -12,7 +12,6 @@
     \author Created by D. P. Kouri
  */
 
-
 #ifndef ROL_HS14_HPP
 #define ROL_HS14_HPP
 
@@ -37,21 +36,21 @@ template<class Real>
 class Objective_HS14 : public StdObjective<Real> {
 public:
 
-  Real value( const std::vector<Real> &x, Real &tol ) {
+  Real value(const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2);
-    return std::pow(x[0]-c2,c2) + std::pow(x[1]-c1,c2);
+    return std::pow(x[0] - c2, c2) + std::pow(x[1] - c1, c2);
   }
 
-  void gradient( std::vector<Real> &g, const std::vector<Real> &x, Real &tol ) {
+  void gradient(std::vector<Real> &g, const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2);
-    g[0] = c2*(x[0]-c2);
-    g[1] = c2*(x[1]-c1);
+    g[0] = c2 * (x[0] - c2);
+    g[1] = c2 * (x[1] - c1);
   }
 
-  void hessVec( std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol ) {
+  void hessVec(std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c2(2);
-    hv[0] = c2*v[0];
-    hv[1] = c2*v[1];
+    hv[0] = c2 * v[0];
+    hv[1] = c2 * v[1];
   }
 };
 
@@ -59,29 +58,29 @@ template<class Real>
 class Constraint_HS14a : public StdConstraint<Real> {
 public:
   Constraint_HS14a(void) {}
- 
-  void value( std::vector<Real> &c, const std::vector<Real> &x, Real &tol ) {
+
+  void value(std::vector<Real> &c, const std::vector<Real> &x, Real &tol) {
     const Real c1(1), c2(2);
-    c[0] = x[0] - c2*x[1] + c1;
+    c[0] = x[0] - c2 * x[1] + c1;
   }
 
-  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v,
-                     const std::vector<Real> &x, Real &tol) {
+  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c2(2);
-    jv[0] = v[0] - c2*v[1];
+    jv[0] = v[0] - c2 * v[1];
   }
 
-  void applyAdjointJacobian( std::vector<Real> &ajv, const std::vector<Real> &v,
-                             const std::vector<Real> &x, Real &tol ) {
+  void applyAdjointJacobian(std::vector<Real> &ajv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c2(2);
     ajv[0] = v[0];
-    ajv[1] = -c2*v[0];
+    ajv[1] = -c2 * v[0];
   }
 
-  void applyAdjointHessian(std::vector<Real> &ahuv, const std::vector<Real> &u,
-                           const std::vector<Real> &v, const std::vector<Real> &x,
+  void applyAdjointHessian(std::vector<Real> &ahuv,
+                           const std::vector<Real> &u,
+                           const std::vector<Real> &v,
+                           const std::vector<Real> &x,
                            Real &tol) {
-    ahuv.assign(ahuv.size(),static_cast<Real>(0));
+    ahuv.assign(ahuv.size(), static_cast<Real>(0));
   }
 };
 
@@ -89,31 +88,31 @@ template<class Real>
 class Constraint_HS14b : public StdConstraint<Real> {
 public:
   Constraint_HS14b(void) {}
- 
-  void value( std::vector<Real> &c, const std::vector<Real> &x, Real &tol ) {
+
+  void value(std::vector<Real> &c, const std::vector<Real> &x, Real &tol) {
     const Real c0(0.25), c1(1), c2(2);
-    c[0] = -c0*std::pow(x[0],c2) - std::pow(x[1],c2) + c1;
+    c[0] = -c0 * std::pow(x[0], c2) - std::pow(x[1], c2) + c1;
   }
 
-  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v,
-                     const std::vector<Real> &x, Real &tol) {
+  void applyJacobian(std::vector<Real> &jv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c0(0.25), c2(2);
-    jv[0] = -c0*c2*x[0]*v[0] - c2*x[1]*v[1];
+    jv[0] = -c0 * c2 * x[0] * v[0] - c2 * x[1] * v[1];
   }
 
-  void applyAdjointJacobian( std::vector<Real> &ajv, const std::vector<Real> &v,
-                             const std::vector<Real> &x, Real &tol ) {
+  void applyAdjointJacobian(std::vector<Real> &ajv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     const Real c0(0.25), c2(2);
-    ajv[0] = -c0*c2*x[0]*v[0];
-    ajv[1] = -c2*x[1]*v[0];
+    ajv[0] = -c0 * c2 * x[0] * v[0];
+    ajv[1] = -c2 * x[1] * v[0];
   }
 
-  void applyAdjointHessian(std::vector<Real> &ahuv, const std::vector<Real> &u,
-                           const std::vector<Real> &v, const std::vector<Real> &x,
+  void applyAdjointHessian(std::vector<Real> &ahuv,
+                           const std::vector<Real> &u,
+                           const std::vector<Real> &v,
+                           const std::vector<Real> &x,
                            Real &tol) {
     const Real c0(0.25), c2(2);
-    ahuv[0] = -c0*c2*v[0]*u[0];
-    ahuv[1] = -c2*v[1]*u[0];
+    ahuv[0] = -c0 * c2 * v[0] * u[0];
+    ahuv[1] = -c2 * v[1] * u[0];
   }
 };
 
@@ -122,42 +121,32 @@ class getHS14 : public TestProblem<Real> {
 public:
   getHS14(void) {}
 
-  Ptr<Objective<Real>> getObjective(void) const {
-    return ROL::makePtr<Objective_HS14<Real>>();
-  }
+  Ptr<Objective<Real>> getObjective(void) const { return ROL::makePtr<Objective_HS14<Real>>(); }
 
   Ptr<Vector<Real>> getInitialGuess(void) const {
     int n = 2;
-    return ROL::makePtr<StdVector<Real>>(n,2.0);
+    return ROL::makePtr<StdVector<Real>>(n, 2.0);
   }
 
   Ptr<Vector<Real>> getSolution(const int i = 0) const {
     int n = 2;
-    ROL::Ptr<std::vector<Real> > xp = ROL::makePtr<std::vector<Real>>(n,0.0);
-    (*xp)[0] = static_cast<Real>(0.5 *(std::sqrt(7)-1));
-    (*xp)[1] = static_cast<Real>(0.25*(std::sqrt(7)+1));
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    (*xp)[0] = static_cast<Real>(0.5 * (std::sqrt(7) - 1));
+    (*xp)[1] = static_cast<Real>(0.25 * (std::sqrt(7) + 1));
     return ROL::makePtr<StdVector<Real>>(xp);
   }
 
-  Ptr<Constraint<Real>> getEqualityConstraint(void) const {
-    return makePtr<Constraint_HS14a<Real>>();
-  }
+  Ptr<Constraint<Real>> getEqualityConstraint(void) const { return makePtr<Constraint_HS14a<Real>>(); }
 
-  Ptr<Vector<Real>> getEqualityMultiplier(void) const {
-    return makePtr<StdVector<Real>>(1,0.0);
-  }
+  Ptr<Vector<Real>> getEqualityMultiplier(void) const { return makePtr<StdVector<Real>>(1, 0.0); }
 
-  Ptr<Constraint<Real>> getInequalityConstraint(void) const {
-    return makePtr<Constraint_HS14b<Real>>();
-  }
+  Ptr<Constraint<Real>> getInequalityConstraint(void) const { return makePtr<Constraint_HS14b<Real>>(); }
 
-  Ptr<Vector<Real>> getInequalityMultiplier(void) const {
-    return makePtr<StdVector<Real>>(1,0.0);
-  }
+  Ptr<Vector<Real>> getInequalityMultiplier(void) const { return makePtr<StdVector<Real>>(1, 0.0); }
 
   Ptr<BoundConstraint<Real>> getSlackBoundConstraint(void) const {
-    Ptr<Vector<Real>> lb = makePtr<StdVector<Real>>(1,0.0);
-    return makePtr<Bounds<Real>>(*lb,true);
+    Ptr<Vector<Real>> lb = makePtr<StdVector<Real>>(1, 0.0);
+    return makePtr<Bounds<Real>>(*lb, true);
   }
 };
 

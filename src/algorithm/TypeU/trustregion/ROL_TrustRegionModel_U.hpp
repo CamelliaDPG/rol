@@ -45,29 +45,29 @@ protected:
   /*********  BEGIN WRAPPERS FOR HESSIAN/PRECOND APPLICATION  ****************/
   /***************************************************************************/
   void applyHessian(Vector<Real> &hv, const Vector<Real> &v, Real &tol) {
-    if ( useSecantHessVec_ && secant_ != nullPtr ) {
-      secant_->applyB(hv,v);
+    if (useSecantHessVec_ && secant_ != nullPtr) {
+      secant_->applyB(hv, v);
     }
     else {
-      obj_->hessVec(hv,v,*x_,tol_);
+      obj_->hessVec(hv, v, *x_, tol_);
     }
   }
 
   void applyInvHessian(Vector<Real> &hv, const Vector<Real> &v, Real &tol) {
-    if ( useSecantHessVec_ && secant_ != nullPtr ) {
-      secant_->applyH(hv,v);
+    if (useSecantHessVec_ && secant_ != nullPtr) {
+      secant_->applyH(hv, v);
     }
     else {
-      obj_->invHessVec(hv,v,*x_,tol_);
+      obj_->invHessVec(hv, v, *x_, tol_);
     }
   }
 
   void applyPrecond(Vector<Real> &Pv, const Vector<Real> &v, Real &tol) {
-    if ( useSecantPrecond_  && secant_ != nullPtr ) {
-      secant_->applyH(Pv,v);
+    if (useSecantPrecond_ && secant_ != nullPtr) {
+      secant_->applyH(Pv, v);
     }
     else {
-      obj_->precond(Pv,v,*x_,tol_);
+      obj_->precond(Pv, v, *x_, tol_);
     }
   }
   /***************************************************************************/
@@ -78,35 +78,28 @@ public:
 
   virtual ~TrustRegionModel_U() {}
 
-  TrustRegionModel_U(ParameterList           &list,
-                     const Ptr<Secant<Real>> &secant = nullPtr,
-                     ESecantMode              mode   = SECANTMODE_BOTH)
-    : obj_(nullPtr), x_(nullPtr), g_(nullPtr), secant_(secant) {
+  TrustRegionModel_U(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr, ESecantMode mode = SECANTMODE_BOTH)
+      : obj_(nullPtr), x_(nullPtr), g_(nullPtr), secant_(secant) {
     ParameterList &slist = list.sublist("General").sublist("Secant");
     useSecantPrecond_ = slist.get("Use as Preconditioner", false);
-    useSecantHessVec_ = slist.get("Use as Hessian",        false);
-    if (secant_ == nullPtr) secant_ = SecantFactory<Real>(list,mode);
+    useSecantHessVec_ = slist.get("Use as Hessian", false);
+    if (secant_ == nullPtr)
+      secant_ = SecantFactory<Real>(list, mode);
   }
 
-  void initialize(const Vector<Real> &x, const Vector<Real> &g) {
-    dual_ = g.clone();
-  }
+  void initialize(const Vector<Real> &x, const Vector<Real> &g) { dual_ = g.clone(); }
 
-  // Some versions of Clang will issue a warning that update hides and 
+  // Some versions of Clang will issue a warning that update hides and
   // overloaded virtual function without this using declaration
   using Objective<Real>::update;
 
-  void validate(Objective<Real>    &obj,
-                const Vector<Real> &x,
-                const Vector<Real> &g,
-                ETrustRegionU       etr) {
-    if ( !useSecantHessVec_ &&
-        (etr == TRUSTREGION_U_DOGLEG || etr == TRUSTREGION_U_DOUBLEDOGLEG) ) {
+  void validate(Objective<Real> &obj, const Vector<Real> &x, const Vector<Real> &g, ETrustRegionU etr) {
+    if (!useSecantHessVec_ && (etr == TRUSTREGION_U_DOGLEG || etr == TRUSTREGION_U_DOUBLEDOGLEG)) {
       try {
         Real htol = std::sqrt(ROL_EPSILON<Real>());
-        Ptr<Vector<Real>> v  = g.clone();
+        Ptr<Vector<Real>> v = g.clone();
         Ptr<Vector<Real>> hv = x.clone();
-        obj.invHessVec(*hv,*v,x,htol);
+        obj.invHessVec(*hv, *v, x, htol);
       }
       catch (std::exception &e) {
         useSecantHessVec_ = true;
@@ -114,49 +107,49 @@ public:
     }
   }
 
-  virtual void setData(Objective<Real>    &obj,
-                       const Vector<Real> &x,
-                       const Vector<Real> &g,
-                       Real &tol) {
+  virtual void setData(Objective<Real> &obj, const Vector<Real> &x, const Vector<Real> &g, Real &tol) {
     obj_ = makePtrFromRef(obj);
-    x_   = makePtrFromRef(x);
-    g_   = makePtrFromRef(g);
+    x_ = makePtrFromRef(x);
+    g_ = makePtrFromRef(g);
     tol_ = tol;
   }
 
-  void update(const Vector<Real> &x, const Vector<Real> &s,
-              const Vector<Real> &gold, const Vector<Real> &gnew,
-              const Real snorm, const int iter) {
+  void update(const Vector<Real> &x,
+              const Vector<Real> &s,
+              const Vector<Real> &gold,
+              const Vector<Real> &gnew,
+              const Real snorm,
+              const int iter) {
     // Update Secant Information
     if (useSecantHessVec_ || useSecantPrecond_)
-      secant_->updateStorage(x,gnew,gold,s,snorm,iter);
+      secant_->updateStorage(x, gnew, gold, s, snorm, iter);
   }
 
   /***************************************************************************/
   /*********  BEGIN OBJECTIVE FUNCTION DEFINITIONS  **************************/
   /***************************************************************************/
-  virtual Real value( const Vector<Real> &s, Real &tol ) override {
-    applyHessian(*dual_,s,tol);
+  virtual Real value(const Vector<Real> &s, Real &tol) override {
+    applyHessian(*dual_, s, tol);
     dual_->scale(static_cast<Real>(0.5));
     dual_->plus(*g_);
     return dual_->apply(s);
   }
 
-  virtual void gradient( Vector<Real> &g, const Vector<Real> &s, Real &tol ) override {
-    applyHessian(g,s,tol);
+  virtual void gradient(Vector<Real> &g, const Vector<Real> &s, Real &tol) override {
+    applyHessian(g, s, tol);
     g.plus(*g_);
   }
 
-  virtual void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) override {
-    applyHessian(hv,v,tol);
+  virtual void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) override {
+    applyHessian(hv, v, tol);
   }
 
-  virtual void invHessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) override {
-    applyInvHessian(hv,v,tol);
+  virtual void invHessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) override {
+    applyInvHessian(hv, v, tol);
   }
 
-  virtual void precond( Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) override {
-    applyPrecond(Pv,v,tol);
+  virtual void precond(Vector<Real> &Pv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) override {
+    applyPrecond(Pv, v, tol);
   }
   /***************************************************************************/
   /*********  END OBJECTIVE FUNCTION DEFINITIONS  ****************************/
@@ -165,17 +158,11 @@ public:
   /***************************************************************************/
   /*********  BEGIN ACCESSOR FUNCTIONS  **************************************/
   /***************************************************************************/
-  virtual const Ptr<const Vector<Real>> getGradient(void) const {
-    return g_;
-  }
+  virtual const Ptr<const Vector<Real>> getGradient(void) const { return g_; }
 
-  virtual const Ptr<const Vector<Real>> getIterate(void) const {
-    return x_;
-  }
+  virtual const Ptr<const Vector<Real>> getIterate(void) const { return x_; }
 
-  virtual const Ptr<Objective<Real>> getObjective(void) const {
-    return obj_;
-  }
+  virtual const Ptr<Objective<Real>> getObjective(void) const { return obj_; }
   /***************************************************************************/
   /*********  END ACCESSOR FUNCTIONS  ****************************************/
   /***************************************************************************/
@@ -183,6 +170,5 @@ public:
 }; // class TrustRegionModel_U
 
 } // namespace ROL
-
 
 #endif

@@ -7,7 +7,6 @@
 // *****************************************************************************
 // @HEADER
 
-
 #ifndef ROL_OED_BASEOBJECTIVE_HPP
 #define ROL_OED_BASEOBJECTIVE_HPP
 
@@ -22,10 +21,8 @@ template<typename Real>
 class BaseObjective : public Objective<Real> {
 public:
   BaseObjective() {}
-  virtual void summarize(std::ostream &stream,
-                   const Ptr<BatchManager<Real>> &bman = nullPtr) const {}
+  virtual void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const {}
   virtual void reset() {}
-
 };
 
 } // End OED Namespace

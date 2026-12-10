@@ -24,43 +24,43 @@ class ConjugateResiduals : public Krylov<Real> {
 
   bool isInitialized_;
   bool useInexact_;
-  ROL::Ptr<Vector<Real> > r_;
-  ROL::Ptr<Vector<Real> > v_;
-  ROL::Ptr<Vector<Real> > p_;
-  ROL::Ptr<Vector<Real> > Ap_;
-  ROL::Ptr<Vector<Real> > MAp_;
+  ROL::Ptr<Vector<Real>> r_;
+  ROL::Ptr<Vector<Real>> v_;
+  ROL::Ptr<Vector<Real>> p_;
+  ROL::Ptr<Vector<Real>> Ap_;
+  ROL::Ptr<Vector<Real>> MAp_;
 
 public:
-  ConjugateResiduals( Real absTol = 1.e-4, Real relTol = 1.e-2, int maxit = 100, bool useInexact = false ) 
-    : Krylov<Real>(absTol,relTol,maxit), isInitialized_(false), useInexact_(useInexact) {}
+  ConjugateResiduals(Real absTol = 1.e-4, Real relTol = 1.e-2, int maxit = 100, bool useInexact = false)
+      : Krylov<Real>(absTol, relTol, maxit), isInitialized_(false), useInexact_(useInexact) {}
 
   // Run Krylov Method
-  Real run( Vector<Real> &x, LinearOperator<Real> &A, const Vector<Real> &b, LinearOperator<Real> &M, 
-            int &iter, int &flag ) {
-    if ( !isInitialized_ ) {
-      r_   = x.clone();
-      v_   = b.clone();
-      p_   = x.clone();
-      Ap_  = b.clone();
+  Real
+  run(Vector<Real> &x, LinearOperator<Real> &A, const Vector<Real> &b, LinearOperator<Real> &M, int &iter, int &flag) {
+    if (!isInitialized_) {
+      r_ = x.clone();
+      v_ = b.clone();
+      p_ = x.clone();
+      Ap_ = b.clone();
       MAp_ = x.clone();
       isInitialized_ = true;
     }
 
     // Initialize
-    Real rnorm = b.norm(); 
-    Real rtol = std::min(Krylov<Real>::getAbsoluteTolerance(),Krylov<Real>::getRelativeTolerance()*rnorm);
+    Real rnorm = b.norm();
+    Real rtol = std::min(Krylov<Real>::getAbsoluteTolerance(), Krylov<Real>::getRelativeTolerance() * rnorm);
     Real itol = std::sqrt(ROL_EPSILON<Real>());
-    x.zero(); 
+    x.zero();
 
     // Apply preconditioner to residual
-    M.applyInverse(*r_,b,itol);
+    M.applyInverse(*r_, b, itol);
 
     // Initialize direction p
-    p_->set(*r_); 
+    p_->set(*r_);
 
     // Get Hessian tolerance
-    if ( useInexact_ ) {
-      itol = rtol/((Real)Krylov<Real>::getMaximumIteration() * rnorm); 
+    if (useInexact_) {
+      itol = rtol / ((Real)Krylov<Real>::getMaximumIteration() * rnorm);
     }
 
     // Apply Hessian to residual
@@ -71,56 +71,55 @@ public:
     Ap_->set(*v_);
 
     // Initialize scalar quantities
-    iter = 0; 
+    iter = 0;
     flag = 0;
     Real kappa(0), beta(0), alpha(0), tmp(0);
-    //Real gHg   = r_->dot(v_->dual()); 
-    Real gHg   = r_->apply(*v_); 
+    //Real gHg   = r_->dot(v_->dual());
+    Real gHg = r_->apply(*v_);
 
     for (iter = 0; iter < (int)Krylov<Real>::getMaximumIteration(); iter++) {
       itol = std::sqrt(ROL_EPSILON<Real>());
       M.applyInverse(*MAp_, *Ap_, itol);
       //kappa = MAp_->dot(Ap_->dual());
       kappa = MAp_->apply(*Ap_);
-      //if ( gHg <= 0.0 || kappa <= 0.0 ) { 
-        //flag = 2;
-        //break;
+      //if ( gHg <= 0.0 || kappa <= 0.0 ) {
+      //flag = 2;
+      //break;
       //}
-      alpha = gHg/kappa;
+      alpha = gHg / kappa;
 
-      x.axpy(alpha,*p_);
+      x.axpy(alpha, *p_);
 
-      r_->axpy(-alpha,*MAp_);
+      r_->axpy(-alpha, *MAp_);
       rnorm = r_->norm();
-      if ( rnorm < rtol ) {
+      if (rnorm < rtol) {
         break;
       }
 
-      if ( useInexact_ ) {
-        itol = rtol/((Real)Krylov<Real>::getMaximumIteration() * rnorm); 
+      if (useInexact_) {
+        itol = rtol / ((Real)Krylov<Real>::getMaximumIteration() * rnorm);
       }
       A.apply(*v_, *r_, itol);
-      tmp  = gHg;
+      tmp = gHg;
       //gHg  = r_->dot(v_->dual());
-      gHg  = r_->apply(*v_);
-      beta = gHg/tmp;
+      gHg = r_->apply(*v_);
+      beta = gHg / tmp;
 
       p_->scale(beta);
       p_->plus(*r_);
 
       Ap_->scale(beta);
-      Ap_->plus(*v_); 
+      Ap_->plus(*v_);
     }
-    if ( iter == (int)Krylov<Real>::getMaximumIteration() ) {
+    if (iter == (int)Krylov<Real>::getMaximumIteration()) {
       flag = 1;
-    }   
+    }
     else {
       iter++;
-    } 
+    }
     return rnorm;
   }
 };
-
 
 }
 

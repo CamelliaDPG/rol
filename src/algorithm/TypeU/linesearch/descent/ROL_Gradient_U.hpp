@@ -27,15 +27,21 @@ class Gradient_U : public DescentDirection_U<Real> {
 public:
   Gradient_U() {}
 
-  void compute( Vector<Real> &s, Real &snorm, Real &sdotg, int &iter, int &flag,
-          const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj) override {
+  void compute(Vector<Real> &s,
+               Real &snorm,
+               Real &sdotg,
+               int &iter,
+               int &flag,
+               const Vector<Real> &x,
+               const Vector<Real> &g,
+               Objective<Real> &obj) override {
     s.set(g.dual());
     s.scale(static_cast<Real>(-1));
     snorm = s.norm();
     //sdotg = s.dot(g.dual());
     sdotg = s.apply(g);
-    iter  = 0;
-    flag  = 0;
+    iter = 0;
+    flag = 0;
   }
 
   std::string printName(void) const override {

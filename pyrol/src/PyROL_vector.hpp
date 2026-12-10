@@ -26,7 +26,7 @@ namespace pyrol {
 // Vectors of numbers also expose their data to NumPy without a copy; such a
 // view is valid only until the vector changes size (see pyrol/README.md). The
 // C++-style methods keep code written for the previous bindings working.
-template <typename T, typename Allocator>
+template<typename T, typename Allocator>
 void vector_binder(pybind11::module &m, std::string const &name, std::string const & /*allocator*/) {
   using Vector = std::vector<T, Allocator>;
   using Size = typename Vector::size_type;
@@ -49,12 +49,24 @@ void vector_binder(pybind11::module &m, std::string const &name, std::string con
   }
   cl.def(pybind11::init<Size, const T &>());
   cl.def("push_back", [](Vector &v, const T &x) { v.push_back(x); });
-  cl.def("pop_back", [](Vector &v) { if (v.empty()) throw pybind11::index_error(); v.pop_back(); });
+  cl.def("pop_back", [](Vector &v) {
+    if (v.empty())
+      throw pybind11::index_error();
+    v.pop_back();
+  });
   cl.def("size", [](const Vector &v) { return v.size(); });
   cl.def("empty", [](const Vector &v) { return v.empty(); });
   cl.def("at", [](const Vector &v, Size i) -> T { return v.at(i); });
-  cl.def("front", [](const Vector &v) -> T { if (v.empty()) throw pybind11::index_error(); return v.front(); });
-  cl.def("back", [](const Vector &v) -> T { if (v.empty()) throw pybind11::index_error(); return v.back(); });
+  cl.def("front", [](const Vector &v) -> T {
+    if (v.empty())
+      throw pybind11::index_error();
+    return v.front();
+  });
+  cl.def("back", [](const Vector &v) -> T {
+    if (v.empty())
+      throw pybind11::index_error();
+    return v.back();
+  });
   cl.def("reserve", [](Vector &v, Size n) { v.reserve(n); });
   cl.def("capacity", [](const Vector &v) { return v.capacity(); });
   cl.def("swap", [](Vector &v, Vector &w) { v.swap(w); });

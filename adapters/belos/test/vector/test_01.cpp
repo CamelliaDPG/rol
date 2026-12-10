@@ -12,7 +12,6 @@
     \author Created by G. von Winckel
 */
 
-
 #include "ROL_Zakharov.hpp"
 #include "ROL_BelosKrylov.hpp"
 #include "ROL_Algorithm.hpp"
@@ -29,10 +28,10 @@ typedef double RealT;
 
 int main(int argc, char *argv[]) {
 
-  ROL::GlobalMPISession mpiSession(&argc, &argv,0);
+  ROL::GlobalMPISession mpiSession(&argc, &argv, 0);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -40,72 +39,70 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
 
   try {
-    
-      int dim = 10;
 
-      ROL::Ptr<ROL::Step<RealT> > step;
- 
+    int dim = 10;
 
-      Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-      std::string paramfile = "parameters.xml";
-      Teuchos::updateParametersFromXmlFile(paramfile,parlist.ptr());
+    ROL::Ptr<ROL::Step<RealT>> step;
 
-      // Iteration Vector 
-      ROL::Ptr<std::vector<RealT> > x_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    std::string paramfile = "parameters.xml";
+    Teuchos::updateParametersFromXmlFile(paramfile, parlist.ptr());
 
-      // Vector of natural numbers
-      ROL::Ptr<std::vector<RealT> > k_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
+    // Iteration Vector
+    ROL::Ptr<std::vector<RealT>> x_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
 
-      for (int i=0; i<dim; i++) {
-          (*x_ptr)[i]   = 4;
-          (*k_ptr)[i]   = i+1.0;
-       }
+    // Vector of natural numbers
+    ROL::Ptr<std::vector<RealT>> k_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
 
-       ROL::Ptr<ROL::Vector<RealT> > k = ROL::makePtr<ROL::StdVector<RealT>>(k_ptr);
-       ROL::StdVector<RealT> x(x_ptr);
+    for (int i = 0; i < dim; i++) {
+      (*x_ptr)[i] = 4;
+      (*k_ptr)[i] = i + 1.0;
+    }
 
-       ROL::ZOO::Objective_Zakharov<RealT> obj(k);
+    ROL::Ptr<ROL::Vector<RealT>> k = ROL::makePtr<ROL::StdVector<RealT>>(k_ptr);
+    ROL::StdVector<RealT> x(x_ptr);
 
-      // Make a Belos-Krylov solver if specified
-      if(parlist->get("Use Belos",false)) { 
-          ROL::Ptr<ROL::Krylov<RealT> > krylov = ROL::makePtr<ROL::BelosKrylov<RealT>>(*parlist);   
-          step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist,ROL::nullPtr,ROL::nullPtr,krylov);  
-      }
-      else { // Otherwise use ROL's default
-          step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
-      }
+    ROL::ZOO::Objective_Zakharov<RealT> obj(k);
 
-      // Define Status Test
-      RealT gtol  = 1e-12;  // norm of gradient tolerance
-      RealT stol  = 1e-14;  // norm of step tolerance
-      int   maxit = 100;    // maximum number of iterations
-      ROL::Ptr<ROL::StatusTest<RealT> > status = ROL::makePtr<ROL::StatusTest<RealT>>(gtol, stol, maxit);    
+    // Make a Belos-Krylov solver if specified
+    if (parlist->get("Use Belos", false)) {
+      ROL::Ptr<ROL::Krylov<RealT>> krylov = ROL::makePtr<ROL::BelosKrylov<RealT>>(*parlist);
+      step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist, ROL::nullPtr, ROL::nullPtr, krylov);
+    }
+    else { // Otherwise use ROL's default
+      step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
+    }
 
-      // Define Algorithm
-      ROL::Algorithm<RealT> algo(step,status,false);
+    // Define Status Test
+    RealT gtol = 1e-12; // norm of gradient tolerance
+    RealT stol = 1e-14; // norm of step tolerance
+    int maxit = 100; // maximum number of iterations
+    ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::StatusTest<RealT>>(gtol, stol, maxit);
 
-      // Run Algorithm
-      algo.run(x, obj, true, *outStream);
+    // Define Algorithm
+    ROL::Algorithm<RealT> algo(step, status, false);
 
-      // Get True Solution
-      ROL::Ptr<std::vector<RealT> > xtrue_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
-      ROL::StdVector<RealT> xtrue(xtrue_ptr);
-        
-      // Compute Error
-      x.axpy(-1.0, xtrue);
-      RealT abserr = x.norm();
-      *outStream << std::scientific << "\n   Absolute Error: " << abserr << std::endl;
-      if ( abserr > sqrt(ROL::ROL_EPSILON<RealT>()) ) {
-          errorFlag += 1;
-      }
+    // Run Algorithm
+    algo.run(x, obj, true, *outStream);
 
+    // Get True Solution
+    ROL::Ptr<std::vector<RealT>> xtrue_ptr = ROL::makePtr<std::vector<RealT>>(dim, 0.0);
+    ROL::StdVector<RealT> xtrue(xtrue_ptr);
+
+    // Compute Error
+    x.axpy(-1.0, xtrue);
+    RealT abserr = x.norm();
+    *outStream << std::scientific << "\n   Absolute Error: " << abserr << std::endl;
+    if (abserr > sqrt(ROL::ROL_EPSILON<RealT>())) {
+      errorFlag += 1;
+    }
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -116,6 +113,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

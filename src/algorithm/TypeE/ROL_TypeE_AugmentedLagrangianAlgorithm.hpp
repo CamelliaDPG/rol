@@ -65,32 +65,32 @@ private:
   using TypeE::Algorithm<Real>::state_;
   using TypeE::Algorithm<Real>::status_;
 
-  void initialize(Vector<Real>                       &x,
-                  const Vector<Real>                 &g,
-                  const Vector<Real>                 &l,
-                  const Vector<Real>                 &c,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  const Vector<Real> &l,
+                  const Vector<Real> &c,
                   AugmentedLagrangianObjective<Real> &alobj,
-                  Constraint<Real>                   &con,
-                  std::ostream                       &outStream = std::cout);
+                  Constraint<Real> &con,
+                  std::ostream &outStream = std::cout);
 
 public:
 
   AugmentedLagrangianAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   using TypeE::Algorithm<Real>::run;
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g, 
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &econ,
-                    Vector<Real>       &emul,
-                    const Vector<Real> &eres,
-                    std::ostream       &outStream = std::cout) override;
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   const Vector<Real> &eres,
+                   std::ostream &outStream = std::cout) override;
 
-  virtual void writeHeader( std::ostream& os ) const override;
+  virtual void writeHeader(std::ostream &os) const override;
 
-  virtual void writeName( std::ostream& os ) const override;
+  virtual void writeName(std::ostream &os) const override;
 
-  virtual void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  virtual void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeE::AugmentedLagrangianAlgorithm
 

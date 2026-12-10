@@ -12,14 +12,8 @@ namespace ROL {
 using Index = minitensor::Index;
 
 template<typename T, Index N>
-MiniTensor_BoundConstraint<T, N>::
-MiniTensor_BoundConstraint(
-    MiniTensorVector<T, N> & lo,
-    MiniTensorVector<T, N> & hi
-) : Bounds<T>(
-      Teuchos::rcp<MiniTensorVector<T, N>>(&lo, false),
-      Teuchos::rcp<MiniTensorVector<T, N>>(&hi, false))
-{
+MiniTensor_BoundConstraint<T, N>::MiniTensor_BoundConstraint(MiniTensorVector<T, N> &lo, MiniTensorVector<T, N> &hi)
+    : Bounds<T>(Teuchos::rcp<MiniTensorVector<T, N>>(&lo, false), Teuchos::rcp<MiniTensorVector<T, N>>(&hi, false)) {
   return;
 }
 

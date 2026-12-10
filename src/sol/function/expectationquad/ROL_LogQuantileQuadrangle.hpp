@@ -42,14 +42,14 @@ template<class Real>
 class LogQuantileQuadrangle : public ExpectationQuad<Real> {
 private:
 
-  ROL::Ptr<PlusFunction<Real> > pf_;
+  ROL::Ptr<PlusFunction<Real>> pf_;
 
   Real alpha_;
   Real rate_;
   Real eps_;
 
   void parseParameterList(ROL::ParameterList &parlist) {
-    std::string type = parlist.sublist("SOL").get("Type","Risk Averse");
+    std::string type = parlist.sublist("SOL").get("Type", "Risk Averse");
     ROL::ParameterList list;
     if (type == "Risk Averse") {
       list = parlist.sublist("SOL").sublist("Risk Measure").sublist("Log Quantile");
@@ -64,9 +64,9 @@ private:
       list = parlist.sublist("SOL").sublist("Regret Measure").sublist("Log Quantile");
     }
     // Check CVaR inputs
-    alpha_  = list.get<Real>("Slope for Linear Growth");
-    rate_   = list.get<Real>("Rate for Exponential Growth");
-    eps_    = list.get<Real>("Smoothing Parameter");
+    alpha_ = list.get<Real>("Slope for Linear Growth");
+    rate_ = list.get<Real>("Rate for Exponential Growth");
+    eps_ = list.get<Real>("Smoothing Parameter");
     // Build plus function
     pf_ = ROL::makePtr<PlusFunction<Real>>(list);
   }
@@ -74,13 +74,13 @@ private:
   void checkInputs(void) const {
     Real zero(0), one(1);
     ROL_TEST_FOR_EXCEPTION((alpha_ < zero) || (alpha_ >= one), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle): Linear growth rate must be between 0 and 1!");
+                           ">>> ERROR (ROL::LogQuantileQuadrangle): Linear growth rate must be between 0 and 1!");
     ROL_TEST_FOR_EXCEPTION((rate_ <= zero), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle): Exponential growth rate must be positive!");
+                           ">>> ERROR (ROL::LogQuantileQuadrangle): Exponential growth rate must be positive!");
     ROL_TEST_FOR_EXCEPTION((eps_ <= zero), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle): Smoothing parameter must be positive!");
+                           ">>> ERROR (ROL::LogQuantileQuadrangle): Smoothing parameter must be positive!");
     ROL_TEST_FOR_EXCEPTION(pf_ == ROL::nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::LogQuantileQuadrangle): PlusFunction pointer is null!");
   }
 
 public:
@@ -91,9 +91,8 @@ public:
       @param[in]     eps      is the smoothing parameter for the approximate plus function
       @param[in]     pf       is the plus function or an approximation
   */
-  LogQuantileQuadrangle(Real alpha, Real rate, Real eps,
-                        ROL::Ptr<PlusFunction<Real> > &pf ) 
-    : ExpectationQuad<Real>(), alpha_(alpha), rate_(rate), eps_(eps), pf_(pf) {
+  LogQuantileQuadrangle(Real alpha, Real rate, Real eps, ROL::Ptr<PlusFunction<Real>> &pf)
+      : ExpectationQuad<Real>(), alpha_(alpha), rate_(rate), eps_(eps), pf_(pf) {
     checkInputs();
   }
 
@@ -108,36 +107,34 @@ public:
       \li "Smoothing Parameter" (must be positive)
       \li A sublist for plus function information.
   */
-  LogQuantileQuadrangle(ROL::ParameterList &parlist)
-    : ExpectationQuad<Real>() {
+  LogQuantileQuadrangle(ROL::ParameterList &parlist) : ExpectationQuad<Real>() {
     parseParameterList(parlist);
     checkInputs();
   }
 
   Real error(Real x, int deriv = 0) {
     Real zero(0), one(1);
-    ROL_TEST_FOR_EXCEPTION( (deriv > 2), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle::error): deriv greater than 2!");
-    ROL_TEST_FOR_EXCEPTION( (deriv < 0), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle::error): deriv less than 0!");
+    ROL_TEST_FOR_EXCEPTION((deriv > 2), std::invalid_argument,
+                           ">>> ERROR (ROL::LogQuantileQuadrangle::error): deriv greater than 2!");
+    ROL_TEST_FOR_EXCEPTION((deriv < 0), std::invalid_argument,
+                           ">>> ERROR (ROL::LogQuantileQuadrangle::error): deriv less than 0!");
 
     Real X = ((deriv == 0) ? x : ((deriv == 1) ? one : zero));
-    return regret(x,deriv) - X;
+    return regret(x, deriv) - X;
   }
 
   Real regret(Real x, int deriv = 0) {
     Real zero(0), one(1);
-    ROL_TEST_FOR_EXCEPTION( (deriv > 2), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle::regret): deriv greater than 2!");
-    ROL_TEST_FOR_EXCEPTION( (deriv < 0), std::invalid_argument,
-      ">>> ERROR (ROL::LogQuantileQuadrangle::regret): deriv less than 0!");
+    ROL_TEST_FOR_EXCEPTION((deriv > 2), std::invalid_argument,
+                           ">>> ERROR (ROL::LogQuantileQuadrangle::regret): deriv greater than 2!");
+    ROL_TEST_FOR_EXCEPTION((deriv < 0), std::invalid_argument,
+                           ">>> ERROR (ROL::LogQuantileQuadrangle::regret): deriv less than 0!");
 
-    Real arg  = std::exp(rate_*x);
-    Real sarg = rate_*arg;
-    Real reg  = (pf_->evaluate(arg-one,deriv) *
-                  ((deriv == 0) ? one/rate_ : ((deriv == 1) ? arg : sarg*arg))
-                + ((deriv == 2) ? pf_->evaluate(arg-one,deriv-1)*sarg : zero))
-                + ((deriv%2 == 0) ? -one : one) * alpha_ * pf_->evaluate(-x,deriv);
+    Real arg = std::exp(rate_ * x);
+    Real sarg = rate_ * arg;
+    Real reg = (pf_->evaluate(arg - one, deriv) * ((deriv == 0) ? one / rate_ : ((deriv == 1) ? arg : sarg * arg)) +
+                ((deriv == 2) ? pf_->evaluate(arg - one, deriv - 1) * sarg : zero)) +
+               ((deriv % 2 == 0) ? -one : one) * alpha_ * pf_->evaluate(-x, deriv);
     return reg;
   }
 
@@ -146,167 +143,130 @@ public:
     // Check v'(eps)
     Real x = eps_, two(2), p1(0.1), zero(0), one(1);
     Real vx(0), vy(0);
-    Real dv = regret(x,1);
+    Real dv = regret(x, 1);
     Real t(1), diff(0), err(0);
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v'(eps) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v'(x)"
-                            << std::setw(20) << "(v(x+t)-v(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v'(x)" << std::setw(20) << "(v(x+t)-v(x-t))/2t"
+              << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,0);
-      vx = regret(x-t,0);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 0);
+      vx = regret(x - t, 0);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
     std::cout << "\n";
-    // check v''(eps) 
+    // check v''(eps)
     vx = zero;
     vy = zero;
-    dv = regret(x,2);
+    dv = regret(x, 2);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v''(eps) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v''(x)"
-                            << std::setw(20) << "(v'(x+t)-v'(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v''(x)" << std::setw(20)
+              << "(v'(x+t)-v'(x-t))/2t" << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,1);
-      vx = regret(x-t,1);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 1);
+      vx = regret(x - t, 1);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
-    std::cout << "\n"; 
+    std::cout << "\n";
     // Check v'(0)
     x = zero;
     vx = zero;
     vy = zero;
-    dv = regret(x,1);
+    dv = regret(x, 1);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v'(0) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v'(x)"
-                            << std::setw(20) << "(v(x+t)-v(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v'(x)" << std::setw(20) << "(v(x+t)-v(x-t))/2t"
+              << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,0);
-      vx = regret(x-t,0);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 0);
+      vx = regret(x - t, 0);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
     std::cout << "\n";
-    // check v''(eps) 
+    // check v''(eps)
     vx = zero;
     vy = zero;
-    dv = regret(x,2);
+    dv = regret(x, 2);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v''(0) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v''(x)"
-                            << std::setw(20) << "(v'(x+t)-v'(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v''(x)" << std::setw(20)
+              << "(v'(x+t)-v'(x-t))/2t" << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,1);
-      vx = regret(x-t,1);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 1);
+      vx = regret(x - t, 1);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
-    std::cout << "\n"; 
+    std::cout << "\n";
     // Check v'(0)
     x = -eps_;
     vx = zero;
     vy = zero;
-    dv = regret(x,1);
+    dv = regret(x, 1);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v'(-eps) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v'(x)"
-                            << std::setw(20) << "(v(x+t)-v(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v'(x)" << std::setw(20) << "(v(x+t)-v(x-t))/2t"
+              << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,0);
-      vx = regret(x-t,0);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 0);
+      vx = regret(x - t, 0);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
     std::cout << "\n";
-    // check v''(eps) 
+    // check v''(eps)
     vx = zero;
     vy = zero;
-    dv = regret(x,2);
+    dv = regret(x, 2);
     t = one;
     diff = zero;
     err = zero;
     std::cout << std::right << std::setw(20) << "CHECK REGRET: v''(-eps) is correct? \n";
-    std::cout << std::right << std::setw(20) << "t"
-                            << std::setw(20) << "v''(x)"
-                            << std::setw(20) << "(v'(x+t)-v'(x-t))/2t"
-                            << std::setw(20) << "Error"
-                            << "\n";
+    std::cout << std::right << std::setw(20) << "t" << std::setw(20) << "v''(x)" << std::setw(20)
+              << "(v'(x+t)-v'(x-t))/2t" << std::setw(20) << "Error"
+              << "\n";
     for (int i = 0; i < 13; i++) {
-      vy = regret(x+t,1);
-      vx = regret(x-t,1);
-      diff = (vy-vx)/(two*t);
-      err = std::abs(diff-dv);
-      std::cout << std::scientific << std::setprecision(11) << std::right
-                << std::setw(20) << t
-                << std::setw(20) << dv
-                << std::setw(20) << diff
-                << std::setw(20) << err
-                << "\n";
+      vy = regret(x + t, 1);
+      vx = regret(x - t, 1);
+      diff = (vy - vx) / (two * t);
+      err = std::abs(diff - dv);
+      std::cout << std::scientific << std::setprecision(11) << std::right << std::setw(20) << t << std::setw(20) << dv
+                << std::setw(20) << diff << std::setw(20) << err << "\n";
       t *= p1;
     }
-    std::cout << "\n"; 
+    std::cout << "\n";
   }
-
 };
 
 }

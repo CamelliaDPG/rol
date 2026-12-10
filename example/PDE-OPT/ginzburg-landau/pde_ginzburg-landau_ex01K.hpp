@@ -17,26 +17,22 @@
 
 #include "pde_ginzburg-landauK.hpp"
 
-
-template <class Real, class DeviceType>
-class PDE_GinzburgLandau_ex01 : public PDE_GinzburgLandau<Real,DeviceType> {
+template<class Real, class DeviceType>
+class PDE_GinzburgLandau_ex01 : public PDE_GinzburgLandau<Real, DeviceType> {
 public:
-  PDE_GinzburgLandau_ex01(ROL::ParameterList &parlist) : PDE_GinzburgLandau<Real,DeviceType>(parlist) {}
+  PDE_GinzburgLandau_ex01(ROL::ParameterList &parlist) : PDE_GinzburgLandau<Real, DeviceType>(parlist) {}
 
   void evaluateMagneticPotential(std::vector<Real> &Ax, const std::vector<Real> &x) const override {
     Ax[0] = static_cast<Real>(0);
-    Ax[1] = static_cast<Real>(-0.5)*x[0];
+    Ax[1] = static_cast<Real>(-0.5) * x[0];
   }
 
   Real evaluateNeumann(const std::vector<Real> &x, int component) const override {
     const Real pi(M_PI);
-    return (component==0) ? std::sin(pi*x[0])*std::cos(pi*x[1])
-                          : std::cos(pi*x[0])*std::sin(pi*x[1]);
+    return (component == 0) ? std::sin(pi * x[0]) * std::cos(pi * x[1]) : std::cos(pi * x[0]) * std::sin(pi * x[1]);
   }
 
-  Real evaluateForce(const std::vector<Real> &x, int component) const override {
-    return static_cast<Real>(0);
-  }
+  Real evaluateForce(const std::vector<Real> &x, int component) const override { return static_cast<Real>(0); }
 
 }; // PDE_GinzburgLandau_ex01
 

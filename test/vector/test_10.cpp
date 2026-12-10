@@ -27,7 +27,7 @@ namespace details {
 using namespace ROL;
 
 // An alternative, more expensive way to compute the dot product!
-template<typename Real> 
+template<typename Real>
 class PolarizationIdentity {
 private:
 
@@ -35,37 +35,33 @@ private:
 
 public:
 
-  Real dot( const Vector<Real>& x, const Vector<Real>& y ) {
+  Real dot(const Vector<Real> &x, const Vector<Real> &y) {
 
     auto w = workspace_.copy(x);
     auto z = workspace_.copy(x);
     w->plus(y);
-    z->axpy(-1.0,y);
-    auto result = 0.25*( w->dot(*w) - z->dot(*z) );
+    z->axpy(-1.0, y);
+    auto result = 0.25 * (w->dot(*w) - z->dot(*z));
     return result;
   } // w and z should go out of scope - decrement ref counts
 
-  void status( std::ostream& os ) const { workspace_.status(os); }
+  void status(std::ostream &os) const { workspace_.status(os); }
 };
-
-
-
 
 } // namespace details
 
 using details::PolarizationIdentity;
 
-
-int main( int argc, char* argv[] ) {
+int main(int argc, char *argv[]) {
 
   using namespace ROL;
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  auto outStream = makeStreamPtr( std::cout, argc > 1 );
-  
-  int errorFlag  = 0;
+  auto outStream = makeStreamPtr(std::cout, argc > 1);
+
+  int errorFlag = 0;
   RealT errtol = std::sqrt(ROL_EPSILON<RealT>());
 
   try {
@@ -78,28 +74,26 @@ int main( int argc, char* argv[] ) {
     auto x = makePtr<StdVector<RealT>>(xp);
     auto y = x->clone();
 
-    auto xx = PartitionedVector<RealT>::create({x,x});
-    auto yy = PartitionedVector<RealT>::create({y,y});
+    auto xx = PartitionedVector<RealT>::create({x, x});
+    auto yy = PartitionedVector<RealT>::create({y, y});
 
-    RandomizeVector( *x );
-    RandomizeVector( *y );
+    RandomizeVector(*x);
+    RandomizeVector(*y);
 
-    auto result = 0.5*polar.dot(*x,*y);
-    result     += 0.5*polar.dot(*y,*x);
+    auto result = 0.5 * polar.dot(*x, *y);
+    result += 0.5 * polar.dot(*y, *x);
 
     auto x_dot_y = x->dot(*y);
-    errorFlag += ( std::abs( x_dot_y - result ) > errtol );
+    errorFlag += (std::abs(x_dot_y - result) > errtol);
 
-    *outStream << std::setprecision(16) <<  x_dot_y << std::endl;
-    *outStream << std::setprecision(16) <<  result  << std::endl;
- 
+    *outStream << std::setprecision(16) << x_dot_y << std::endl;
+    *outStream << std::setprecision(16) << result << std::endl;
 
-    polar.dot(*xx,*yy);
+    polar.dot(*xx, *yy);
 
     polar.status(*outStream);
-    
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -111,4 +105,3 @@ int main( int argc, char* argv[] ) {
 
   return 0;
 }
-

@@ -26,7 +26,7 @@
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class IntegerProblemFactory {
 public:
   virtual ~IntegerProblemFactory(void) {}

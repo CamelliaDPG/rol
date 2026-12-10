@@ -30,7 +30,6 @@ using namespace Teuchos;
 // * numeric character references: &#32;
 // * std::exception/error handling on parse errors
 
-
 /* From the W3C XML 1.0 Third Edition
    http://www.w3.org/TR/2004/REC-xml-20040204/
 
@@ -92,23 +91,22 @@ using namespace Teuchos;
 
 */
 
-#define XMLPARSER_TFE( T , S ) \
-  TEUCHOS_TEST_FOR_EXCEPTION( T, std::runtime_error, "XML parse error at line " << _lineNo << ": " << S )
+#define XMLPARSER_TFE(T, S)                                                                                            \
+  TEUCHOS_TEST_FOR_EXCEPTION(T, std::runtime_error, "XML parse error at line " << _lineNo << ": " << S)
 
-Teuchos::ParameterList ROL::XMLParser::parse()
-{
+Teuchos::ParameterList ROL::XMLParser::parse() {
 
   RCP<ROL::TreeBuildingXMLHandler> handler = rcp(new ROL::TreeBuildingXMLHandler());
 
   _entities.clear();
   _entities["apos"] = "'";
   _entities["quot"] = "\"";
-  _entities["lt"]   = "<";
-  _entities["gt"]   = ">";
-  _entities["amp"]  = "&";
+  _entities["lt"] = "<";
+  _entities["gt"] = ">";
+  _entities["amp"] = "&";
 
   bool done = false;
-  int curopen = 0;  // number of currently open tags, or "do we process character data?"
+  int curopen = 0; // number of currently open tags, or "do we process character data?"
   bool gotRoot = false;
   std::stack<long> tagLineStarts;
   std::stack<string> tags;
@@ -117,59 +115,63 @@ Teuchos::ParameterList ROL::XMLParser::parse()
 
     std::string tag, cdata;
     unsigned char c1, c2;
-    std::map<std::string,std::string> attrs;
+    std::map<std::string, std::string> attrs;
 
     // Consume any whitespace
     if (curopen == 0) {
       // this will leave a lookahead in c1
       c1 = '\0';
-      if ( getSpace(c1) ) {
+      if (getSpace(c1)) {
         done = true;
         break;
       }
     }
     else {
       // need to manually lookahead
-      if (_is.readBytes(&c1,1) < 1) {
+      if (_is.readBytes(&c1, 1) < 1) {
         done = true;
         break;
       }
-      if (c1 == '\n') ++_lineNo; // a newline while processing character data; not an error
+      if (c1 == '\n')
+        ++_lineNo; // a newline while processing character data; not an error
     }
 
     if (c1 == '<') {
       // determine if it is a STag/EmptyElemTag or ETag or Comment
       // get lookahead
-      XMLPARSER_TFE( _is.readBytes(&c2,1) < 1 , "stream ended in tag begin/end");
+      XMLPARSER_TFE(_is.readBytes(&c2, 1) < 1, "stream ended in tag begin/end");
 
       if (c2 == '/') {
         // we have: </
         // try to get an ETag
         getETag(tag);
         // have to check whether we have an enclosing, otherwise tags and tagLineStarts have no top()
-        XMLPARSER_TFE( curopen == 0,  "document not well-formed: encountered end element '" << tag << "' while not enclosed." );
-        XMLPARSER_TFE( handler->endElement(tag)!=0, "document not well-formed: end element tag = '" << tag << "'"
-                                                    << " did not match start element '" << tags.top()
-                                                    << "' from line " << tagLineStarts.top() );
+        XMLPARSER_TFE(curopen == 0,
+                      "document not well-formed: encountered end element '" << tag << "' while not enclosed.");
+        XMLPARSER_TFE(handler->endElement(tag) != 0, "document not well-formed: end element tag = '"
+                                                         << tag << "'"
+                                                         << " did not match start element '" << tags.top()
+                                                         << "' from line " << tagLineStarts.top());
         curopen--;
         tagLineStarts.pop();
         tags.pop();
       }
-      else if (isLetter(c2) || c2==':' || c2=='_') {
+      else if (isLetter(c2) || c2 == ':' || c2 == '_') {
         // it looks like a STag or an EmptyElemTag
         bool emptytag;
         tagLineStarts.push(_lineNo);
         getSTag(c2, tag, attrs, emptytag);
         tags.push(tag);
-        handler->startElement(tag,attrs);
+        handler->startElement(tag, attrs);
         if (curopen == 0) {
-          XMLPARSER_TFE(gotRoot == true, "document not well-formed: more than one root element specified" );
+          XMLPARSER_TFE(gotRoot == true, "document not well-formed: more than one root element specified");
           gotRoot = true;
         }
         curopen++;
         if (emptytag) {
           // we just open this tag, so we should have any trouble closing it
-          XMLPARSER_TFE( handler->endElement(tag)!=0, "unknown failure from handler while processing tag '" << tag << "'" );
+          XMLPARSER_TFE(handler->endElement(tag) != 0,
+                        "unknown failure from handler while processing tag '" << tag << "'");
           curopen--;
           tagLineStarts.pop();
           tags.pop();
@@ -177,9 +179,12 @@ Teuchos::ParameterList ROL::XMLParser::parse()
       }
       else if (c2 == '?') {
         // it is starting to look like an xml declaration
-        XMLPARSER_TFE( assertChar('x') != 0 , "was expecting an XML declaration; element not well-formed or exploits unsupported feature" );
-        XMLPARSER_TFE( assertChar('m') != 0 , "was expecting an XML declaration; element not well-formed or exploits unsupported feature" );
-        XMLPARSER_TFE( assertChar('l') != 0 , "was expecting an XML declaration; element not well-formed or exploits unsupported feature" );
+        XMLPARSER_TFE(assertChar('x') != 0,
+                      "was expecting an XML declaration; element not well-formed or exploits unsupported feature");
+        XMLPARSER_TFE(assertChar('m') != 0,
+                      "was expecting an XML declaration; element not well-formed or exploits unsupported feature");
+        XMLPARSER_TFE(assertChar('l') != 0,
+                      "was expecting an XML declaration; element not well-formed or exploits unsupported feature");
         ignoreXMLDeclaration();
       }
       else if (c2 == '!') {
@@ -188,41 +193,39 @@ Teuchos::ParameterList ROL::XMLParser::parse()
         // * the document is not well-formed
         // * the document employs a feature not supported by this parser,
         //   e.g. <!ELEMENT...  <!ATTLIST...  <!DOCTYPE...  <![CDATA[...
-        XMLPARSER_TFE( assertChar('-') != 0 , "element not well-formed or exploits unsupported feature" );
-        XMLPARSER_TFE( assertChar('-') != 0 , "element not well-formed or exploits unsupported feature" );
+        XMLPARSER_TFE(assertChar('-') != 0, "element not well-formed or exploits unsupported feature");
+        XMLPARSER_TFE(assertChar('-') != 0, "element not well-formed or exploits unsupported feature");
         getComment(_lineNo);
       }
       else {
-        XMLPARSER_TFE(true,  "element not well-formed or exploits unsupported feature" );
+        XMLPARSER_TFE(true, "element not well-formed or exploits unsupported feature");
       }
     }
-    else if ( (curopen > 0) && (c1 == '&') ) {
+    else if ((curopen > 0) && (c1 == '&')) {
       std::string chars = "";
       getReference(chars);
       handler->characters(chars);
     }
-    else if ( (curopen > 0) ) {
+    else if ((curopen > 0)) {
       std::string chars = "";
       chars.push_back(c1);
       handler->characters(chars);
     }
     else {
-      XMLPARSER_TFE(1 , "document not well-formed: character data outside of an enclosing tag");
+      XMLPARSER_TFE(1, "document not well-formed: character data outside of an enclosing tag");
     }
   }
 
-  XMLPARSER_TFE( curopen != 0 ,  "file ended before closing element '" << tags.top() << "' from line " << tagLineStarts.top() );
+  XMLPARSER_TFE(curopen != 0,
+                "file ended before closing element '" << tags.top() << "' from line " << tagLineStarts.top());
 
   /* convert the new XML object to a ParameterList */
   ROL::XMLParameterListReader pl2xml;
 
   return (pl2xml.toParameterList(handler->getObject()));
-
 }
 
-
-void ROL::XMLParser::getETag(std::string &tag)
-{
+void ROL::XMLParser::getETag(std::string &tag) {
   /* Recall from the specification:
         ETag  ::=  '</' Name S? '>'
         Name  ::=  (Letter | '_' | ':') (NameChar)*
@@ -234,35 +237,37 @@ void ROL::XMLParser::getETag(std::string &tag)
   unsigned char c;
   // clear tag
   tag = "";
-  XMLPARSER_TFE( _is.readBytes(&c,1) < 1 ,  "EOF before end element was terminated");
-  XMLPARSER_TFE( !isLetter(c) && c!='_' && c!=':' ,  "tag not well-formed");
+  XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before end element was terminated");
+  XMLPARSER_TFE(!isLetter(c) && c != '_' && c != ':', "tag not well-formed");
   tag.push_back(c);
   while (1) {
-    XMLPARSER_TFE( _is.readBytes(&c,1) < 1 ,  "EOF before end element was terminated");
-    if ( isNameChar(c) ) {
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before end element was terminated");
+    if (isNameChar(c)) {
       if (tagover) {
-        XMLPARSER_TFE(1,  "end element not well-formed: expected '>'");
+        XMLPARSER_TFE(1, "end element not well-formed: expected '>'");
       }
       tag.push_back(c);
     }
     else if (isSpace(c)) {
       // mark the end of the tag and consume the whitespace
       // if it is ia newline, it isn't an error
-      if (c == '\n') ++_lineNo;
+      if (c == '\n')
+        ++_lineNo;
       tagover = true;
     }
     else if (c == '>') {
       break;
     }
     else {
-      XMLPARSER_TFE(1,  "end element not well-formed");
+      XMLPARSER_TFE(1, "end element not well-formed");
     }
   }
 }
 
-
-void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map<std::string,std::string> &attrs, bool &emptytag)
-{
+void ROL::XMLParser::getSTag(unsigned char lookahead,
+                             std::string &tag,
+                             std::map<std::string, std::string> &attrs,
+                             bool &emptytag) {
 
   /* Recall from the specification:
 
@@ -289,7 +294,7 @@ void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map
   tag = lookahead;
   // get the rest of the tag: (NameChar)*
   while (1) {
-    XMLPARSER_TFE( _is.readBytes(&c,1) < 1 ,  "EOF before start element was terminated");
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before start element was terminated");
     if (isNameChar(c)) {
       tag.push_back(c);
     }
@@ -305,28 +310,28 @@ void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map
     bool hadspace = false;
 
     // if space, consume the whitespace
-    if ( isSpace(c) ) {
+    if (isSpace(c)) {
       hadspace = true;
-      XMLPARSER_TFE( getSpace(c)!=0, "EOF before start element was terminated");
+      XMLPARSER_TFE(getSpace(c) != 0, "EOF before start element was terminated");
     }
 
     // now, either Attribute | '>' | '/>'
-    if ( (isLetter(c) || c=='_' || c==':') && hadspace ) {
+    if ((isLetter(c) || c == '_' || c == ':') && hadspace) {
 
       // Attribute
       // get attribute name, starting with contents of c
       std::string attname, attval;
       attname = c;
       do {
-        XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before start element was terminated");
-        if ( isNameChar(c) ) {
+        XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before start element was terminated");
+        if (isNameChar(c)) {
           attname.push_back(c);
         }
-        else if ( isSpace(c) || c=='=' ) {
+        else if (isSpace(c) || c == '=') {
           break;
         }
         else {
-          XMLPARSER_TFE(1,  "attribute not well-formed: expected whitespace or '='");
+          XMLPARSER_TFE(1, "attribute not well-formed: expected whitespace or '='");
         }
       } while (1);
 
@@ -336,11 +341,11 @@ void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map
       }
       // should be on '='
       if (c != '=') {
-        XMLPARSER_TFE(1,  "attribute not well-formed: expected '='");
+        XMLPARSER_TFE(1, "attribute not well-formed: expected '='");
       }
 
       // get any whitespace following the '='
-      XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before start element was terminated");
+      XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before start element was terminated");
       if (isSpace(c)) {
         getSpace(c);
       }
@@ -355,35 +360,35 @@ void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map
         apost = false;
       }
       else {
-        XMLPARSER_TFE(1,  "attribute value must be quoted with either ''' or '\"'");
+        XMLPARSER_TFE(1, "attribute value must be quoted with either ''' or '\"'");
       }
       do {
-        XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before start element was terminated");
-        if (apost && c=='\'') {
+        XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before start element was terminated");
+        if (apost && c == '\'') {
           // end of attval
           break;
         }
-        else if (!apost && c=='\"') {
+        else if (!apost && c == '\"') {
           // end of attval
           break;
         }
-        else if ( c == '&' ) {
+        else if (c == '&') {
           // finish: need to add support for Reference
           std::string refstr;
           getReference(refstr);
           attval += refstr;
         }
-        else if ( c!='<' ) {
+        else if (c != '<') {
           // valid character for attval
           attval.push_back(c);
         }
         else {
-          XMLPARSER_TFE(1,  "invalid character in attribute value");
+          XMLPARSER_TFE(1, "invalid character in attribute value");
         }
-      } while(1);
+      } while (1);
 
       // add attribute to list
-      XMLPARSER_TFE( attrs.find(attname) != attrs.end() ,  "cannot have two attributes with the same name");
+      XMLPARSER_TFE(attrs.find(attname) != attrs.end(), "cannot have two attributes with the same name");
       attrs[attname] = attval;
     }
     else if (c == '>') {
@@ -391,23 +396,21 @@ void ROL::XMLParser::getSTag(unsigned char lookahead, std::string &tag, std::map
       break;
     }
     else if (c == '/') {
-      XMLPARSER_TFE(assertChar('>')!=0, "empty element tag not well-formed: expected '>'");
+      XMLPARSER_TFE(assertChar('>') != 0, "empty element tag not well-formed: expected '>'");
       emptytag = true;
       break;
     }
     else {
-      XMLPARSER_TFE(1,  "start element not well-formed: invalid character");
+      XMLPARSER_TFE(1, "start element not well-formed: invalid character");
     }
 
     // get next char
-    XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before start element was terminated");
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before start element was terminated");
 
-  } while(1);
+  } while (1);
 }
 
-
-void ROL::XMLParser::getComment(long startLine)
-{
+void ROL::XMLParser::getComment(long startLine) {
   /* Recall from the specification:
         Comment   ::= '<!--' ((Char - '-') | ('-' (Char - '-')))* '-->'
                       that is, '<!--' txt '-->', where txt does not contain '--'
@@ -417,28 +420,29 @@ void ROL::XMLParser::getComment(long startLine)
   */
   unsigned char c;
   while (1) {
-    XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before terminating comment begun at line " << _lineNo );
-    if (c == '\n') ++_lineNo;
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before terminating comment begun at line " << _lineNo);
+    if (c == '\n')
+      ++_lineNo;
     // if we have a -
-    if (c=='-') {
+    if (c == '-') {
       // then it must be the end of the comment or be a Char
-      XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before terminating comment begun at line " << _lineNo );
-      if (c == '\n') ++_lineNo;
-      if (c=='-') {
+      XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before terminating comment begun at line " << _lineNo);
+      if (c == '\n')
+        ++_lineNo;
+      if (c == '-') {
         // this had better be leading to the end of the comment
-        XMLPARSER_TFE( assertChar('>')!=0, "comment not well-formed: missing expected '>' at line " << _lineNo );
+        XMLPARSER_TFE(assertChar('>') != 0, "comment not well-formed: missing expected '>' at line " << _lineNo);
         break;
       }
       else if (!isChar(c)) {
-        XMLPARSER_TFE(1,  "comment not well-formed: invalid character at line " << _lineNo );
+        XMLPARSER_TFE(1, "comment not well-formed: invalid character at line " << _lineNo);
       }
     }
     else if (!isChar(c)) {
-      XMLPARSER_TFE(1,  "comment not well-formed: invalid character at line " << _lineNo );
+      XMLPARSER_TFE(1, "comment not well-formed: invalid character at line " << _lineNo);
     }
   }
 }
-
 
 void ROL::XMLParser::getReference(std::string &refstr) {
   // finish: does CharRef support only dec, or hex as well?
@@ -446,13 +450,13 @@ void ROL::XMLParser::getReference(std::string &refstr) {
   unsigned int num, base;
   refstr = "";
   // none of these bytes read are allowed to be a newline, so don't do any incrementing of _lineNo
-  XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before reference was terminated");
+  XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before reference was terminated");
   if (c == '#') {
     // get a CharRef
     // CharRef   ::= '&#' [0-9]+ ';'
     //               | '&#x' [0-9]+ ';'
     // get first number
-    XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before reference was terminated");
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before reference was terminated");
     if (c == 'x') {
       base = 16;
       num = 0;
@@ -462,106 +466,93 @@ void ROL::XMLParser::getReference(std::string &refstr) {
       num = c - '0';
     }
     else {
-      XMLPARSER_TFE(1,  "invalid character in character reference: expected 'x' or [0-9]");
+      XMLPARSER_TFE(1, "invalid character in character reference: expected 'x' or [0-9]");
     }
 
     do {
-      XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before reference was terminated");
-      XMLPARSER_TFE( c != ';' && !('0' <= c && c <= '9') ,  "invalid character in character reference: expected [0-9] or ';'");
+      XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before reference was terminated");
+      XMLPARSER_TFE(c != ';' && !('0' <= c && c <= '9'),
+                    "invalid character in character reference: expected [0-9] or ';'");
       if (c == ';') {
         break;
       }
-      num = num*base + (c-'0');
+      num = num * base + (c - '0');
     } while (1);
-    XMLPARSER_TFE(num > 0xFF,  "character reference value out of range");
-    refstr.push_back( (unsigned char)num );
+    XMLPARSER_TFE(num > 0xFF, "character reference value out of range");
+    refstr.push_back((unsigned char)num);
   }
-  else if (isLetter(c) || c=='_' || c==':') {
+  else if (isLetter(c) || c == '_' || c == ':') {
     // get an EntityRef
     // EntityRef ::= '&' Name ';'
     std::string entname = "";
     entname.push_back(c);
     do {
-      XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before reference was terminated");
-      if (c==';') {
+      XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before reference was terminated");
+      if (c == ';') {
         break;
       }
-      else if ( isLetter(c) || ('0' <= c && c <= '9')
-                || c=='.' || c=='-' || c=='_' || c==':'
-                || c==0xB7 ) {
+      else if (isLetter(c) || ('0' <= c && c <= '9') || c == '.' || c == '-' || c == '_' || c == ':' || c == 0xB7) {
         entname.push_back(c);
       }
       else {
-        XMLPARSER_TFE(1,  "entity reference not well-formed: invalid character");
+        XMLPARSER_TFE(1, "entity reference not well-formed: invalid character");
       }
     } while (1);
-    XMLPARSER_TFE( _entities.find(entname) == _entities.end(),  "entity reference not well-formed: undefined entity");
+    XMLPARSER_TFE(_entities.find(entname) == _entities.end(), "entity reference not well-formed: undefined entity");
     refstr = _entities[entname];
   }
   else {
-    XMLPARSER_TFE(1,  "reference not well-formed: expected name or '#'");
+    XMLPARSER_TFE(1, "reference not well-formed: expected name or '#'");
   }
 }
-
 
 int ROL::XMLParser::getSpace(unsigned char &lookahead) {
   // if space, consume the whitespace
   do {
-    if (lookahead == '\n') ++_lineNo;
-    if (_is.readBytes(&lookahead,1) < 1) {
+    if (lookahead == '\n')
+      ++_lineNo;
+    if (_is.readBytes(&lookahead, 1) < 1) {
       return 1; // inform caller that we reached the end
     }
-  }
-  while (isSpace(lookahead));
+  } while (isSpace(lookahead));
   return 0;
 }
 
-
 bool ROL::XMLParser::isLetter(unsigned char c) {
-  if ( (0x41 <= c && c <= 0x5A) || (0x61 <= c && c <= 0x7A) ||
-       (0xC0 <= c && c <= 0xD6) || (0xD8 <= c && c <= 0xF6) ||
-       (0xF8 <= c) /* unsigned char must be <= 0xFF */         )
-  {
+  if ((0x41 <= c && c <= 0x5A) || (0x61 <= c && c <= 0x7A) || (0xC0 <= c && c <= 0xD6) || (0xD8 <= c && c <= 0xF6) ||
+      (0xF8 <= c) /* unsigned char must be <= 0xFF */) {
     return true;
   }
   return false;
 }
-
 
 bool ROL::XMLParser::isNameChar(unsigned char c) {
-  if ( isLetter(c) || ('0' <= c && c <= '9') ||
-       c=='.' || c=='-' || c=='_' || c==':' || c==0xB7 )
-  {
+  if (isLetter(c) || ('0' <= c && c <= '9') || c == '.' || c == '-' || c == '_' || c == ':' || c == 0xB7) {
     return true;
   }
   return false;
 }
-
 
 bool ROL::XMLParser::isSpace(unsigned char c) {
-  if ( c==0x20 || c==0x9 || c==0xD || c==0xA )
-  {
+  if (c == 0x20 || c == 0x9 || c == 0xD || c == 0xA) {
     return true;
   }
   return false;
 }
-
 
 bool ROL::XMLParser::isChar(unsigned char c) {
-  if ( c==0x9 || c==0xA || c==0xD || 0x20 <= c) {  // unsigned char must be <= 0xFF
+  if (c == 0x9 || c == 0xA || c == 0xD || 0x20 <= c) { // unsigned char must be <= 0xFF
     return true;
   }
   return false;
 }
 
-
-int ROL::XMLParser::assertChar(unsigned char cexp)
-{
+int ROL::XMLParser::assertChar(unsigned char cexp) {
   // pull the next character off the stream and verify that it is what is expected
   // if not, return an error to the caller
   unsigned char c;
   // don't worry about newlines; assertChar is always wrapped in TEST_FOR_EXCEPTION, so we don't want to advance the line counter
-  if (_is.readBytes(&c,1) < 1) {
+  if (_is.readBytes(&c, 1) < 1) {
     return 1;
   }
   if (c != cexp) {
@@ -570,19 +561,19 @@ int ROL::XMLParser::assertChar(unsigned char cexp)
   return 0;
 }
 
-void ROL::XMLParser::ignoreXMLDeclaration()
-{
+void ROL::XMLParser::ignoreXMLDeclaration() {
   /* Be a little lax on the spec here; read until we get to '?', then assert '>'
      We have already consumed: <xml
   */
   unsigned char c;
   while (1) {
-    XMLPARSER_TFE(_is.readBytes(&c,1) < 1,  "EOF before terminating XML declaration begun at line " << _lineNo );
-    if (c == '\n') ++_lineNo;
+    XMLPARSER_TFE(_is.readBytes(&c, 1) < 1, "EOF before terminating XML declaration begun at line " << _lineNo);
+    if (c == '\n')
+      ++_lineNo;
     // if we have a -
-    if (c=='?') {
+    if (c == '?') {
       // this had better be leading to the end of the declaration
-      XMLPARSER_TFE( assertChar('>')!=0, "XML declaration not well-formed: missing expected '>' at line " << _lineNo );
+      XMLPARSER_TFE(assertChar('>') != 0, "XML declaration not well-formed: missing expected '>' at line " << _lineNo);
       break;
     }
   }

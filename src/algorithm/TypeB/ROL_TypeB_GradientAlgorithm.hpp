@@ -32,28 +32,28 @@ private:
   using TypeB::Algorithm<Real>::state_;
   using TypeB::Algorithm<Real>::proj_;
 
-  void initialize(Vector<Real>          &x,
-                  const Vector<Real>    &g,
-                  Objective<Real>       &obj,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
                   BoundConstraint<Real> &bnd,
-                  std::ostream &outStream = std::cout); 
+                  std::ostream &outStream = std::cout);
 
 public:
 
   GradientAlgorithm(ParameterList &list);
 
   using TypeB::Algorithm<Real>::run;
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g, 
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            std::ostream          &outStream = std::cout) override;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool write_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool write_header = false) const override;
 
 }; // class ROL::TypeB::GradientAlgorithm
 

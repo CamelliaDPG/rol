@@ -41,7 +41,7 @@ template<class Real>
 class HMCR : public RandVarFunctional<Real> {
 private:
   // User inputs
-  ROL::Ptr<PlusFunction<Real> > plusFunction_;
+  ROL::Ptr<PlusFunction<Real>> plusFunction_;
   Real prob_;
   Real lambda_;
   unsigned order_;
@@ -50,7 +50,7 @@ private:
   Real coeff_;
 
   // Temporary vector storage
-  ROL::Ptr<Vector<Real> > mDualVector_;
+  ROL::Ptr<Vector<Real>> mDualVector_;
 
   // Temporary scalar storage
   Real pnorm_;
@@ -78,13 +78,12 @@ private:
   void checkInputs(void) const {
     const Real zero(0), one(1);
     ROL_TEST_FOR_EXCEPTION((prob_ <= zero) || (prob_ >= one), std::invalid_argument,
-      ">>> ERROR (ROL::HMCR): Confidence level must be between 0 and 1!");
+                           ">>> ERROR (ROL::HMCR): Confidence level must be between 0 and 1!");
     ROL_TEST_FOR_EXCEPTION((lambda_ < zero) || (lambda_ > one), std::invalid_argument,
-      ">>> ERROR (ROL::HMCR): Convex combination parameter must be positive!");
-    ROL_TEST_FOR_EXCEPTION((order_ < 2), std::invalid_argument,
-      ">>> ERROR (ROL::HMCR): Norm order is less than 2!");
+                           ">>> ERROR (ROL::HMCR): Convex combination parameter must be positive!");
+    ROL_TEST_FOR_EXCEPTION((order_ < 2), std::invalid_argument, ">>> ERROR (ROL::HMCR): Norm order is less than 2!");
     ROL_TEST_FOR_EXCEPTION(plusFunction_ == ROL::nullPtr, std::invalid_argument,
-      ">>> ERROR (ROL::HMCR): PlusFunction pointer is null!");
+                           ">>> ERROR (ROL::HMCR): PlusFunction pointer is null!");
   }
 
 public:
@@ -97,15 +96,12 @@ public:
       @param[in]     order   is the order of higher moment coherent risk measure
       @param[in]     pf      is the plus function or an approximation
   */
-  HMCR( const Real prob, const Real lambda, const unsigned order,
-        const ROL::Ptr<PlusFunction<Real> > &pf )
-    : RandVarFunctional<Real>(),
-      plusFunction_(pf), prob_(prob), lambda_(lambda), order_(order),
-      pnorm_(0), coeff0_(0), coeff1_(0), coeff2_(0),
-      HMCR_firstReset_(true) {
+  HMCR(const Real prob, const Real lambda, const unsigned order, const ROL::Ptr<PlusFunction<Real>> &pf)
+      : RandVarFunctional<Real>(), plusFunction_(pf), prob_(prob), lambda_(lambda), order_(order), pnorm_(0),
+        coeff0_(0), coeff1_(0), coeff2_(0), HMCR_firstReset_(true) {
     checkInputs();
     const Real one(1);
-    coeff_ = one/(one-prob_);
+    coeff_ = one / (one - prob_);
   }
 
   /** \brief Constructor.
@@ -119,190 +115,183 @@ public:
       \li "Order" (unsigned integer)
       \li A sublist for plus function information.
   */
-  HMCR( ROL::ParameterList &parlist )
-    : RandVarFunctional<Real>(),
-      pnorm_(0), coeff0_(0), coeff1_(0), coeff2_(0),
-      HMCR_firstReset_(true) {
-    ROL::ParameterList &list
-      = parlist.sublist("SOL").sublist("Risk Measure").sublist("HMCR");
+  HMCR(ROL::ParameterList &parlist)
+      : RandVarFunctional<Real>(), pnorm_(0), coeff0_(0), coeff1_(0), coeff2_(0), HMCR_firstReset_(true) {
+    ROL::ParameterList &list = parlist.sublist("SOL").sublist("Risk Measure").sublist("HMCR");
     // Check HMCR inputs
-    prob_  = list.get<Real>("Confidence Level");
+    prob_ = list.get<Real>("Confidence Level");
     lambda_ = list.get<Real>("Convex Combination Parameter");
-    order_ = (unsigned)list.get<int>("Order",2);
+    order_ = (unsigned)list.get<int>("Order", 2);
     // Build (approximate) plus function
-    plusFunction_ = ROL::makePtr<PlusFunction<Real> >(list);
+    plusFunction_ = ROL::makePtr<PlusFunction<Real>>(list);
     // Check inputs
     checkInputs();
     const Real one(1);
-    coeff_ = one/(one-prob_);
+    coeff_ = one / (one - prob_);
   }
 
   void initialize(const Vector<Real> &x) {
     RandVarFunctional<Real>::initialize(x);
     // Initialize additional vector storage
-    if ( HMCR_firstReset_ ) {
+    if (HMCR_firstReset_) {
       mDualVector_ = x.dual().clone();
-      HMCR_firstReset_  = false;
+      HMCR_firstReset_ = false;
     }
     // Zero temporary storage
     const Real zero(0);
     mDualVector_->zero();
-    pnorm_  = zero; coeff0_ = zero;
-    coeff1_ = zero; coeff2_ = zero;
+    pnorm_ = zero;
+    coeff0_ = zero;
+    coeff1_ = zero;
+    coeff2_ = zero;
   }
 
-  void updateValue(Objective<Real>         &obj,
-                   const Vector<Real>      &x,
-                   const std::vector<Real> &xstat,
-                   Real                    &tol) {
+  void updateValue(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     const Real rorder = static_cast<Real>(order_);
     // Expected value
-    Real val = computeValue(obj,x,tol);
-    val_    += weight_*val;
+    Real val = computeValue(obj, x, tol);
+    val_ += weight_ * val;
     // Higher moment
-    Real pf  = plusFunction_->evaluate(val-xstat[0],0);
-    pnorm_  += weight_*std::pow(pf,rorder);
+    Real pf = plusFunction_->evaluate(val - xstat[0], 0);
+    pnorm_ += weight_ * std::pow(pf, rorder);
   }
 
-  Real getValue(const Vector<Real>      &x,
-                const std::vector<Real> &xstat,
-                SampleGenerator<Real>   &sampler) {
+  Real getValue(const Vector<Real> &x, const std::vector<Real> &xstat, SampleGenerator<Real> &sampler) {
     const Real one(1);
-    const Real power = one/static_cast<Real>(order_);
+    const Real power = one / static_cast<Real>(order_);
     std::vector<Real> val_in(2), val_out(2);
     val_in[0] = val_;
     val_in[1] = pnorm_;
-    sampler.sumAll(&val_in[0],&val_out[0],2);
-    return (one-lambda_)*val_out[0]
-          + lambda_*(xstat[0] + coeff_*std::pow(val_out[1],power));
+    sampler.sumAll(&val_in[0], &val_out[0], 2);
+    return (one - lambda_) * val_out[0] + lambda_ * (xstat[0] + coeff_ * std::pow(val_out[1], power));
   }
 
-  void updateGradient(Objective<Real>         &obj,
-                      const Vector<Real>      &x,
-                      const std::vector<Real> &xstat,
-                      Real                    &tol) {
+  void updateGradient(Objective<Real> &obj, const Vector<Real> &x, const std::vector<Real> &xstat, Real &tol) {
     const Real one(1);
     const Real rorder0 = static_cast<Real>(order_);
     const Real rorder1 = rorder0 - one;
     // Expected value
-    computeGradient(*dualVector_,obj,x,tol);
-    g_->axpy(weight_,*dualVector_);
+    computeGradient(*dualVector_, obj, x, tol);
+    g_->axpy(weight_, *dualVector_);
     // Higher moment
-    Real val = computeValue(obj,x,tol);
-    Real pf0 = plusFunction_->evaluate(val-xstat[0],0);
-    Real pf1 = plusFunction_->evaluate(val-xstat[0],1);
+    Real val = computeValue(obj, x, tol);
+    Real pf0 = plusFunction_->evaluate(val - xstat[0], 0);
+    Real pf1 = plusFunction_->evaluate(val - xstat[0], 1);
 
-    Real pf0p0 = std::pow(pf0,rorder0);
-    Real pf0p1 = std::pow(pf0,rorder1);
+    Real pf0p0 = std::pow(pf0, rorder0);
+    Real pf0p1 = std::pow(pf0, rorder1);
 
-    pnorm_  += weight_*pf0p0;
-    coeff0_ += weight_*pf0p1*pf1;
+    pnorm_ += weight_ * pf0p0;
+    coeff0_ += weight_ * pf0p1 * pf1;
 
-    hv_->axpy(weight_*pf0p1*pf1,*dualVector_);
+    hv_->axpy(weight_ * pf0p1 * pf1, *dualVector_);
   }
 
-  void getGradient(Vector<Real>            &g,
-                   std::vector<Real>       &gstat,
-                   const Vector<Real>      &x,
+  void getGradient(Vector<Real> &g,
+                   std::vector<Real> &gstat,
+                   const Vector<Real> &x,
                    const std::vector<Real> &xstat,
-                   SampleGenerator<Real>   &sampler) {
+                   SampleGenerator<Real> &sampler) {
     const Real zero(0), one(1);
     std::vector<Real> val_in(2), val_out(2);
-    val_in[0] = pnorm_; val_in[1] = coeff0_;
+    val_in[0] = pnorm_;
+    val_in[1] = coeff0_;
 
-    sampler.sumAll(&val_in[0],&val_out[0],2);
-    sampler.sumAll(*g_,g);
-    g.scale(one-lambda_);
+    sampler.sumAll(&val_in[0], &val_out[0], 2);
+    sampler.sumAll(*g_, g);
+    g.scale(one - lambda_);
     Real var = lambda_;
     // If the higher moment term is positive then compute gradient
-    if ( val_out[0] > zero ) {
+    if (val_out[0] > zero) {
       const Real rorder0 = static_cast<Real>(order_);
       const Real rorder1 = rorder0 - one;
-      Real denom = std::pow(val_out[0],rorder1/rorder0);
+      Real denom = std::pow(val_out[0], rorder1 / rorder0);
       // Sum higher moment contribution
       dualVector_->zero();
-      sampler.sumAll(*hv_,*dualVector_);
-      g.axpy(lambda_*coeff_/denom,*dualVector_);
+      sampler.sumAll(*hv_, *dualVector_);
+      g.axpy(lambda_ * coeff_ / denom, *dualVector_);
       // Compute statistic gradient
-      var -= lambda_*coeff_*((denom > zero) ? val_out[1]/denom : zero);
+      var -= lambda_ * coeff_ * ((denom > zero) ? val_out[1] / denom : zero);
     }
     gstat[0] = var;
   }
 
-  void updateHessVec(Objective<Real>         &obj,
-                     const Vector<Real>      &v,
+  void updateHessVec(Objective<Real> &obj,
+                     const Vector<Real> &v,
                      const std::vector<Real> &vstat,
-                     const Vector<Real>      &x,
+                     const Vector<Real> &x,
                      const std::vector<Real> &xstat,
-                     Real                    &tol) {
+                     Real &tol) {
     const Real one(1);
     const Real rorder0 = static_cast<Real>(order_);
-    const Real rorder1 = rorder0-one;
-    const Real rorder2 = rorder1-one;
+    const Real rorder1 = rorder0 - one;
+    const Real rorder2 = rorder1 - one;
     // Expected value
-    computeHessVec(*dualVector_,obj,v,x,tol);
-    hv_->axpy(weight_,*dualVector_);
+    computeHessVec(*dualVector_, obj, v, x, tol);
+    hv_->axpy(weight_, *dualVector_);
     // Higher moment
-    Real val = computeValue(obj,x,tol);
-    Real pf0 = plusFunction_->evaluate(val-xstat[0],0);
-    Real pf1 = plusFunction_->evaluate(val-xstat[0],1);
-    Real pf2 = plusFunction_->evaluate(val-xstat[0],2);
+    Real val = computeValue(obj, x, tol);
+    Real pf0 = plusFunction_->evaluate(val - xstat[0], 0);
+    Real pf1 = plusFunction_->evaluate(val - xstat[0], 1);
+    Real pf2 = plusFunction_->evaluate(val - xstat[0], 2);
 
-    Real pf0p0 = std::pow(pf0,rorder0);
-    Real pf0p1 = std::pow(pf0,rorder1);
-    Real pf0p2 = std::pow(pf0,rorder2);
+    Real pf0p0 = std::pow(pf0, rorder0);
+    Real pf0p1 = std::pow(pf0, rorder1);
+    Real pf0p2 = std::pow(pf0, rorder2);
 
-    Real scale1 = pf0p1*pf1;
-    g_->axpy(weight_*scale1,*dualVector_);
+    Real scale1 = pf0p1 * pf1;
+    g_->axpy(weight_ * scale1, *dualVector_);
 
-    Real gv     = computeGradVec(*dualVector_,obj,v,x,tol);
-    Real scale0 = (rorder1*pf0p2*pf1*pf1 + pf0p1*pf2)*(gv-vstat[0]);
+    Real gv = computeGradVec(*dualVector_, obj, v, x, tol);
+    Real scale0 = (rorder1 * pf0p2 * pf1 * pf1 + pf0p1 * pf2) * (gv - vstat[0]);
 
-    pnorm_  += weight_*pf0p0;
-    coeff0_ += weight_*scale0;
-    coeff1_ += weight_*scale1;
-    coeff2_ += weight_*rorder1*scale1*(vstat[0]-gv);
+    pnorm_ += weight_ * pf0p0;
+    coeff0_ += weight_ * scale0;
+    coeff1_ += weight_ * scale1;
+    coeff2_ += weight_ * rorder1 * scale1 * (vstat[0] - gv);
 
-    g_->axpy(weight_*scale0,*dualVector_);
-    mDualVector_->axpy(weight_*scale1,*dualVector_);
+    g_->axpy(weight_ * scale0, *dualVector_);
+    mDualVector_->axpy(weight_ * scale1, *dualVector_);
   }
 
-  void getHessVec(Vector<Real>            &hv,
-                  std::vector<Real>       &hvstat,
-                  const Vector<Real>      &v,
+  void getHessVec(Vector<Real> &hv,
+                  std::vector<Real> &hvstat,
+                  const Vector<Real> &v,
                   const std::vector<Real> &vstat,
-                  const Vector<Real>      &x,
+                  const Vector<Real> &x,
                   const std::vector<Real> &xstat,
-                  SampleGenerator<Real>   &sampler) {
+                  SampleGenerator<Real> &sampler) {
     const Real zero(0), one(1);
     std::vector<Real> val_in(4), val_out(4);
-    val_in[0] = pnorm_;  val_in[1] = coeff0_;
-    val_in[2] = coeff1_; val_in[3] = coeff2_;
+    val_in[0] = pnorm_;
+    val_in[1] = coeff0_;
+    val_in[2] = coeff1_;
+    val_in[3] = coeff2_;
 
-    sampler.sumAll(&val_in[0],&val_out[0],4);
-    sampler.sumAll(*hv_,hv);
+    sampler.sumAll(&val_in[0], &val_out[0], 4);
+    sampler.sumAll(*hv_, hv);
 
     Real var = zero;
-    hv.scale(one-lambda_);
+    hv.scale(one - lambda_);
 
-    if ( val_out[0] > zero ) {
+    if (val_out[0] > zero) {
       const Real rorder0 = static_cast<Real>(order_);
-      const Real rorder1 = rorder0-one;
+      const Real rorder1 = rorder0 - one;
       const Real rorder2 = rorder0 + rorder1;
-      const Real coeff   = lambda_*coeff_;
+      const Real coeff = lambda_ * coeff_;
 
-      Real denom1 = std::pow(val_out[0],rorder1/rorder0);
-      Real denom2 = std::pow(val_out[0],rorder2/rorder0);
-
-      dualVector_->zero();
-      sampler.sumAll(*g_,*dualVector_);
-      hv.axpy(coeff/denom1,*dualVector_);
+      Real denom1 = std::pow(val_out[0], rorder1 / rorder0);
+      Real denom2 = std::pow(val_out[0], rorder2 / rorder0);
 
       dualVector_->zero();
-      sampler.sumAll(*mDualVector_,*dualVector_);
-      hv.axpy(coeff*val_out[3]/denom2,*dualVector_);
+      sampler.sumAll(*g_, *dualVector_);
+      hv.axpy(coeff / denom1, *dualVector_);
 
-      var = -coeff*(val_out[1]/denom1 + val_out[3]*val_out[2]/denom2);
+      dualVector_->zero();
+      sampler.sumAll(*mDualVector_, *dualVector_);
+      hv.axpy(coeff * val_out[3] / denom2, *dualVector_);
+
+      var = -coeff * (val_out[1] / denom1 + val_out[3] * val_out[2] / denom2);
     }
     hvstat[0] = var;
   }

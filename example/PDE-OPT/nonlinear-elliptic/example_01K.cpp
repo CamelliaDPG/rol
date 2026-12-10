@@ -46,16 +46,15 @@ int main(int argc, char *argv[]) {
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
-  ROL::Ptr<const Teuchos::Comm<int> > comm
-    = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0))
     outStream = ROL::makePtrFromRef(std::cout);
   else
     outStream = ROL::makePtrFromRef(bhs);
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -64,77 +63,85 @@ int main(int argc, char *argv[]) {
     std::string filename = "input.xml";
     auto parlist = ROL::getParametersFromXmlFile(filename);
 
-    RealT controlPenalty = parlist->sublist("Problem").get("Control penalty parameter",static_cast<RealT>(1.e-4));
+    RealT controlPenalty = parlist->sublist("Problem").get("Control penalty parameter", static_cast<RealT>(1.e-4));
 
     /*** Initialize main data structure. ***/
-    auto meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT,DeviceT>>(*parlist);
+    auto meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT, DeviceT>>(*parlist);
     // Initialize PDE describe Poisson's equation
-    auto pde = ROL::makePtr<PDE_Nonlinear_Elliptic<RealT,DeviceT>>(*parlist);
-    auto con = ROL::makePtr<PDE_Constraint<RealT,DeviceT>>(pde,meshMgr,comm,*parlist,*outStream);
+    auto pde = ROL::makePtr<PDE_Nonlinear_Elliptic<RealT, DeviceT>>(*parlist);
+    auto con = ROL::makePtr<PDE_Constraint<RealT, DeviceT>>(pde, meshMgr, comm, *parlist, *outStream);
     auto assembler = con->getAssembler();
 
     // Create state vectors
-    auto u_ptr  = assembler->createStateVector(); u_ptr->randomize();
-    auto p_ptr  = assembler->createStateVector(); p_ptr->randomize();
-    auto du_ptr = assembler->createStateVector(); du_ptr->randomize();
-    auto r_ptr  = assembler->createResidualVector(); r_ptr->putScalar(0.0);
-    auto up     = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(u_ptr,pde,assembler,*parlist);
-    auto pp     = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(p_ptr,pde,assembler,*parlist);
-    auto dup    = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(du_ptr,pde,assembler,*parlist);
-    auto rp     = ROL::makePtr<PDE_DualSimVector<RealT,DeviceT>>(r_ptr,pde,assembler,*parlist);
+    auto u_ptr = assembler->createStateVector();
+    u_ptr->randomize();
+    auto p_ptr = assembler->createStateVector();
+    p_ptr->randomize();
+    auto du_ptr = assembler->createStateVector();
+    du_ptr->randomize();
+    auto r_ptr = assembler->createResidualVector();
+    r_ptr->putScalar(0.0);
+    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, assembler, *parlist);
+    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr, pde, assembler, *parlist);
+    auto dup = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(du_ptr, pde, assembler, *parlist);
+    auto rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, assembler, *parlist);
     // Create control vectors
-    auto z_ptr  = assembler->createControlVector(); z_ptr->randomize();
-    auto dz_ptr = assembler->createControlVector(); dz_ptr->randomize();
-    auto zp     = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(z_ptr,pde,assembler,*parlist);
-    auto dzp    = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(dz_ptr,pde,assembler,*parlist);
+    auto z_ptr = assembler->createControlVector();
+    z_ptr->randomize();
+    auto dz_ptr = assembler->createControlVector();
+    dz_ptr->randomize();
+    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr, pde, assembler, *parlist);
+    auto dzp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(dz_ptr, pde, assembler, *parlist);
     // Create ROL SimOpt vectors
-    ROL::Vector_SimOpt<RealT> x(up,zp);
-    ROL::Vector_SimOpt<RealT> d(dup,dzp);
+    ROL::Vector_SimOpt<RealT> x(up, zp);
+    ROL::Vector_SimOpt<RealT> d(dup, dzp);
 
     // Initialize bound constraints.
-    auto lo_ptr = assembler->createControlVector(); lo_ptr->putScalar(0.0);
-    auto hi_ptr = assembler->createControlVector(); hi_ptr->putScalar(1.0);
-    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lo_ptr,hi_ptr);
+    auto lo_ptr = assembler->createControlVector();
+    lo_ptr->putScalar(0.0);
+    auto hi_ptr = assembler->createControlVector();
+    hi_ptr->putScalar(1.0);
+    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lo_ptr, hi_ptr);
 
     // Initialize quadratic objective function
-    std::vector<ROL::Ptr<QoI<RealT,DeviceT>>> qoi_vec(2,ROL::nullPtr);
-    qoi_vec[0] = ROL::makePtr<QoI_StateTracking_Nonlinear_Elliptic<RealT,DeviceT>>(pde->getFE());
-    qoi_vec[1] = ROL::makePtr<QoI_ControlPenalty_Nonlinear_Elliptic<RealT,DeviceT>>(pde->getFE());
+    std::vector<ROL::Ptr<QoI<RealT, DeviceT>>> qoi_vec(2, ROL::nullPtr);
+    qoi_vec[0] = ROL::makePtr<QoI_StateTracking_Nonlinear_Elliptic<RealT, DeviceT>>(pde->getFE());
+    qoi_vec[1] = ROL::makePtr<QoI_ControlPenalty_Nonlinear_Elliptic<RealT, DeviceT>>(pde->getFE());
     std::vector<RealT> weights = {static_cast<RealT>(1), controlPenalty};
-    auto obj = ROL::makePtr<PDE_Objective<RealT,DeviceT>>(qoi_vec,weights,assembler);
-    auto robj = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj,con,up,zp,pp,true,false);
+    auto obj = ROL::makePtr<PDE_Objective<RealT, DeviceT>>(qoi_vec, weights, assembler);
+    auto robj = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, pp, true, false);
 
     // Run derivative checks
-    obj->checkGradient(x,d,true,*outStream);
-    obj->checkHessVec(x,d,true,*outStream);
+    obj->checkGradient(x, d, true, *outStream);
+    obj->checkHessVec(x, d, true, *outStream);
 
-    con->checkApplyJacobian(x,d,*rp,true,*outStream);
-    con->checkApplyJacobian_1(*up,*zp,*dup,*rp,true,*outStream);
-    con->checkApplyJacobian_2(*up,*zp,*dzp,*rp,true,*outStream);
-    con->checkApplyAdjointHessian(x,*dup,d,x,true,*outStream);
-    con->checkAdjointConsistencyJacobian(*dup,d,x,true,*outStream);
-    con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
+    con->checkApplyJacobian(x, d, *rp, true, *outStream);
+    con->checkApplyJacobian_1(*up, *zp, *dup, *rp, true, *outStream);
+    con->checkApplyJacobian_2(*up, *zp, *dzp, *rp, true, *outStream);
+    con->checkApplyAdjointHessian(x, *dup, d, x, true, *outStream);
+    con->checkAdjointConsistencyJacobian(*dup, d, x, true, *outStream);
+    con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
 
     auto step = ROL::makePtr<ROL::TrustRegionStep<RealT>>(*parlist);
     auto status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-    ROL::Algorithm<RealT> algo(step,status,false);
-    algo.run(*zp,*robj,*bnd,true,*outStream);
+    ROL::Algorithm<RealT> algo(step, status, false);
+    algo.run(*zp, *robj, *bnd, true, *outStream);
 
     // Output.
     assembler->printMeshData(*outStream);
     RealT tol(1.e-8);
-    con->solve(*rp,*up,*zp,tol);
-    con->outputTpetraVector(u_ptr,"state.txt");
-    con->outputTpetraVector(z_ptr,"control.txt");
+    con->solve(*rp, *up, *zp, tol);
+    con->outputTpetraVector(u_ptr, "state.txt");
+    con->outputTpetraVector(z_ptr, "control.txt");
 
-    Teuchos::Array<RealT> res(1,0);
-    con->value(*rp,*up,*zp,tol);
-    r_ptr->norm2(res.view(0,1));
+    Teuchos::Array<RealT> res(1, 0);
+    con->value(*rp, *up, *zp, tol);
+    r_ptr->norm2(res.view(0, 1));
     *outStream << "Residual Norm: " << res[0] << std::endl;
     errorFlag += (res[0] > 1.e-6 ? 1 : 0);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

@@ -38,7 +38,7 @@ using DeviceT = Kokkos::HostSpace;
 
 int main(int argc, char *argv[]) {
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
@@ -53,26 +53,26 @@ int main(int argc, char *argv[]) {
   else {
     outStream = ROL::makePtrFromRef(bhs);
   }
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
-    RealT tol(1e-8);// one(1);
+    RealT tol(1e-8); // one(1);
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    auto parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    auto parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
     auto meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT, DeviceT>>(*parlist);
     // Initialize PDE describing elasticity equations.
     auto pde = ROL::makePtr<PDE_Helmholtz<RealT, DeviceT>>(*parlist);
-    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con
-      = ROL::makePtr<Linear_PDE_Constraint<RealT, DeviceT>>(pde, meshMgr, comm, *parlist, *outStream);
+    ROL::Ptr<ROL::Constraint_SimOpt<RealT>> con =
+        ROL::makePtr<Linear_PDE_Constraint<RealT, DeviceT>>(pde, meshMgr, comm, *parlist, *outStream);
     // Cast the constraint and get the assembler.
-    ROL::Ptr<Linear_PDE_Constraint<RealT, DeviceT>> pdecon
-      = ROL::dynamicPtrCast<Linear_PDE_Constraint<RealT, DeviceT>>(con);
+    ROL::Ptr<Linear_PDE_Constraint<RealT, DeviceT>> pdecon =
+        ROL::dynamicPtrCast<Linear_PDE_Constraint<RealT, DeviceT>>(con);
     ROL::Ptr<Assembler<RealT, DeviceT>> assembler = pdecon->getAssembler();
     con->setSolveParameters(*parlist);
 
@@ -116,105 +116,103 @@ int main(int argc, char *argv[]) {
     ROL::Vector_SimOpt<RealT> d(dup, dzp);
 
     // Initialize compliance objective function.
-    bool storage = parlist->sublist("Problem").get("Use Storage",true);
-    std::vector<ROL::Ptr<QoI<RealT, DeviceT>>> qoi_vec(2,ROL::nullPtr);
-    qoi_vec[0] = ROL::makePtr<QoI_Helmholtz_StateTracking<RealT, DeviceT>>(pde->getFE(),
-                                                                           pde->getFieldHelper(),
-                                                                           *parlist);
-    qoi_vec[1] = ROL::makePtr<QoI_Helmholtz_ControlPenalty<RealT, DeviceT>>(pde->getFE(),
-                                                                            pde->getFieldHelper(),
-                                                                            *parlist);
+    bool storage = parlist->sublist("Problem").get("Use Storage", true);
+    std::vector<ROL::Ptr<QoI<RealT, DeviceT>>> qoi_vec(2, ROL::nullPtr);
+    qoi_vec[0] =
+        ROL::makePtr<QoI_Helmholtz_StateTracking<RealT, DeviceT>>(pde->getFE(), pde->getFieldHelper(), *parlist);
+    qoi_vec[1] =
+        ROL::makePtr<QoI_Helmholtz_ControlPenalty<RealT, DeviceT>>(pde->getFE(), pde->getFieldHelper(), *parlist);
     auto obj = ROL::makePtr<PDE_Objective<RealT, DeviceT>>(qoi_vec, assembler);
     auto robj = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, pp, storage, false);
 
     // Run derivative checks
-    bool checkDeriv = parlist->sublist("Problem").get("Check derivatives",false);
-    if ( checkDeriv ) {
+    bool checkDeriv = parlist->sublist("Problem").get("Check derivatives", false);
+    if (checkDeriv) {
       *outStream << "\n\nCheck Opt Vector\n";
       zp->checkVector(*dzp, *rzp, true, *outStream);
 
-      std::vector<ROL::Ptr<ROL::Objective_SimOpt<RealT> > > obj_vec(2,ROL::nullPtr);
+      std::vector<ROL::Ptr<ROL::Objective_SimOpt<RealT>>> obj_vec(2, ROL::nullPtr);
       obj_vec[0] = ROL::makePtr<IntegralObjective<RealT, DeviceT>>(qoi_vec[0], assembler);
       obj_vec[1] = ROL::makePtr<IntegralObjective<RealT, DeviceT>>(qoi_vec[1], assembler);
 
       *outStream << "\n\nCheck Gradient of State Objective Function\n";
-      obj_vec[0]->checkGradient(x,d,true,*outStream);
+      obj_vec[0]->checkGradient(x, d, true, *outStream);
       *outStream << "\n\nCheck Gradient_1 of State Objective Function\n";
-      obj_vec[0]->checkGradient_1(*up,*zp,*dup,true,*outStream);
+      obj_vec[0]->checkGradient_1(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Gradient_2 of State Objective Function\n";
-      obj_vec[0]->checkGradient_2(*up,*zp,*dzp,true,*outStream);
+      obj_vec[0]->checkGradient_2(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian of State Objective Function\n";
-      obj_vec[0]->checkHessVec(x,d,true,*outStream);
+      obj_vec[0]->checkHessVec(x, d, true, *outStream);
       *outStream << "\n\nCheck Hessian_11 of State Objective Function\n";
-      obj_vec[0]->checkHessVec_11(*up,*zp,*dup,true,*outStream);
+      obj_vec[0]->checkHessVec_11(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_12 of State Objective Function\n";
-      obj_vec[0]->checkHessVec_12(*up,*zp,*dzp,true,*outStream);
+      obj_vec[0]->checkHessVec_12(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian_21 of State Objective Function\n";
-      obj_vec[0]->checkHessVec_21(*up,*zp,*dup,true,*outStream);
+      obj_vec[0]->checkHessVec_21(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_22 of State Objective Function\n";
-      obj_vec[0]->checkHessVec_22(*up,*zp,*dzp,true,*outStream);
+      obj_vec[0]->checkHessVec_22(*up, *zp, *dzp, true, *outStream);
 
       *outStream << "\n\nCheck Gradient of Control Objective Function\n";
-      obj_vec[1]->checkGradient(x,d,true,*outStream);
+      obj_vec[1]->checkGradient(x, d, true, *outStream);
       *outStream << "\n\nCheck Gradient_1 of Control Objective Function\n";
-      obj_vec[1]->checkGradient_1(*up,*zp,*dup,true,*outStream);
+      obj_vec[1]->checkGradient_1(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Gradient_2 of Control Objective Function\n";
-      obj_vec[1]->checkGradient_2(*up,*zp,*dzp,true,*outStream);
+      obj_vec[1]->checkGradient_2(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian of Control Objective Function\n";
-      obj_vec[1]->checkHessVec(x,d,true,*outStream);
+      obj_vec[1]->checkHessVec(x, d, true, *outStream);
       *outStream << "\n\nCheck Hessian_11 of Control Objective Function\n";
-      obj_vec[1]->checkHessVec_11(*up,*zp,*dup,true,*outStream);
+      obj_vec[1]->checkHessVec_11(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_12 of State Objective Function\n";
-      obj_vec[1]->checkHessVec_12(*up,*zp,*dzp,true,*outStream);
+      obj_vec[1]->checkHessVec_12(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian_21 of State Objective Function\n";
-      obj_vec[1]->checkHessVec_21(*up,*zp,*dup,true,*outStream);
+      obj_vec[1]->checkHessVec_21(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_22 of Control Objective Function\n";
-      obj_vec[1]->checkHessVec_22(*up,*zp,*dzp,true,*outStream);
+      obj_vec[1]->checkHessVec_22(*up, *zp, *dzp, true, *outStream);
 
       *outStream << "\n\nCheck Gradient of Full Objective Function\n";
-      obj->checkGradient(x,d,true,*outStream);
+      obj->checkGradient(x, d, true, *outStream);
       *outStream << "\n\nCheck Gradient_1 of Full Objective Function\n";
-      obj->checkGradient_1(*up,*zp,*dup,true,*outStream);
+      obj->checkGradient_1(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Gradient_2 of Full Objective Function\n";
-      obj->checkGradient_2(*up,*zp,*dzp,true,*outStream);
+      obj->checkGradient_2(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian of Full Objective Function\n";
-      obj->checkHessVec(x,d,true,*outStream);
+      obj->checkHessVec(x, d, true, *outStream);
       *outStream << "\n\nCheck Hessian_11 of Full Objective Function\n";
-      obj->checkHessVec_11(*up,*zp,*dup,true,*outStream);
+      obj->checkHessVec_11(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_12 of State Objective Function\n";
-      obj->checkHessVec_12(*up,*zp,*dzp,true,*outStream);
+      obj->checkHessVec_12(*up, *zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian_21 of State Objective Function\n";
-      obj->checkHessVec_21(*up,*zp,*dup,true,*outStream);
+      obj->checkHessVec_21(*up, *zp, *dup, true, *outStream);
       *outStream << "\n\nCheck Hessian_22 of Full Objective Function\n";
-      obj->checkHessVec_22(*up,*zp,*dzp,true,*outStream);
+      obj->checkHessVec_22(*up, *zp, *dzp, true, *outStream);
 
       *outStream << "\n\nCheck Full Jacobian of PDE Constraint\n";
-      con->checkApplyJacobian(x,d,*rp,true,*outStream);
+      con->checkApplyJacobian(x, d, *rp, true, *outStream);
       *outStream << "\n\nCheck Jacobian_1 of PDE Constraint\n";
-      con->checkApplyJacobian_1(*up,*zp,*dup,*rp,true,*outStream);
+      con->checkApplyJacobian_1(*up, *zp, *dup, *rp, true, *outStream);
       *outStream << "\n\nCheck Jacobian_2 of PDE Constraint\n";
-      con->checkApplyJacobian_2(*up,*zp,*dzp,*rp,true,*outStream);
+      con->checkApplyJacobian_2(*up, *zp, *dzp, *rp, true, *outStream);
       *outStream << "\n\nCheck Full Hessian of PDE Constraint\n";
-      con->checkApplyAdjointHessian(x,*pp,d,x,true,*outStream);
+      con->checkApplyAdjointHessian(x, *pp, d, x, true, *outStream);
       *outStream << "\n\nCheck Hessian_11 of PDE Constraint\n";
-      con->checkApplyAdjointHessian_11(*up,*zp,*pp,*dup,*dualup,true,*outStream);
+      con->checkApplyAdjointHessian_11(*up, *zp, *pp, *dup, *dualup, true, *outStream);
       *outStream << "\n\nCheck Hessian_21 of PDE Constraint\n";
-      con->checkApplyAdjointHessian_21(*up,*zp,*pp,*dzp,*dualup,true,*outStream);
+      con->checkApplyAdjointHessian_21(*up, *zp, *pp, *dzp, *dualup, true, *outStream);
       *outStream << "\n\nCheck Hessian_12 of PDE Constraint\n";
-      con->checkApplyAdjointHessian_12(*up,*zp,*pp,*dup,*dualzp,true,*outStream);
+      con->checkApplyAdjointHessian_12(*up, *zp, *pp, *dup, *dualzp, true, *outStream);
       *outStream << "\n\nCheck Hessian_22 of PDE Constraint\n";
-      con->checkApplyAdjointHessian_22(*up,*zp,*pp,*dzp,*dualzp,true,*outStream);
+      con->checkApplyAdjointHessian_22(*up, *zp, *pp, *dzp, *dualzp, true, *outStream);
       *outStream << "\n";
-      con->checkAdjointConsistencyJacobian(*dup,d,x,true,*outStream);
+      con->checkAdjointConsistencyJacobian(*dup, d, x, true, *outStream);
       *outStream << "\n";
-      con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
+      con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
       *outStream << "\n";
-      con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
+      con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
 
       *outStream << "\n\nCheck Gradient of Reduced Objective Function\n";
-      robj->checkGradient(*zp,*dzp,true,*outStream);
+      robj->checkGradient(*zp, *dzp, true, *outStream);
       *outStream << "\n\nCheck Hessian of Reduced Objective Function\n";
-      robj->checkHessVec(*zp,*dzp,true,*outStream);
+      robj->checkHessVec(*zp, *dzp, true, *outStream);
     }
 
     // Output uncontrolled state.
@@ -223,14 +221,14 @@ int main(int argc, char *argv[]) {
     con->solve(*rp, *up, *zp, tol);
     pdecon->outputTpetraVector(u_ptr, "state_uncontrolled.txt");
 
-    bool useFullSpace = parlist->sublist("Problem").get("Full space",false);
+    bool useFullSpace = parlist->sublist("Problem").get("Full space", false);
     ROL::Ptr<ROL::Problem<RealT>> optProb;
-    if ( useFullSpace ) {
+    if (useFullSpace) {
       optProb = ROL::makePtr<ROL::Problem<RealT>>(obj, makePtrFromRef(x));
       optProb->addConstraint("PDE", con, rp);
     }
     else {
-      optProb = ROL::makePtr<ROL::Problem<RealT>>(robj,zp);
+      optProb = ROL::makePtr<ROL::Problem<RealT>>(robj, zp);
     }
     ROL::Solver<RealT> optSolver(optProb, *parlist);
     Teuchos::Time algoTimer("Algorithm Time", true);
@@ -247,7 +245,7 @@ int main(int argc, char *argv[]) {
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

@@ -13,7 +13,7 @@
 
 typedef double RealT;
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
@@ -26,7 +26,7 @@ int main(int argc, char* argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   try {
     /**********************************************************************************************/
@@ -40,15 +40,14 @@ int main(int argc, char* argv[]) {
     /**********************************************************************************************/
     /************************* SOLVE **************************************************************/
     /**********************************************************************************************/
-    ROL::Ptr<ROL::PEBBL::StdBranchHelper<RealT>> bHelper
-      = ROL::makePtr<ROL::PEBBL::StdBranchHelper<RealT>>();
-    ROL::PEBBL::BranchAndBound<RealT> pebbl(factory,parlist,bHelper,3,outStream);
-    pebbl.solve(argc,argv,*outStream);
+    ROL::Ptr<ROL::PEBBL::StdBranchHelper<RealT>> bHelper = ROL::makePtr<ROL::PEBBL::StdBranchHelper<RealT>>();
+    ROL::PEBBL::BranchAndBound<RealT> pebbl(factory, parlist, bHelper, 3, outStream);
+    pebbl.solve(argc, argv, *outStream);
     *outStream << "Solution Vector:" << std::endl << "  ";
     pebbl.getSolution()->print(*outStream);
     *outStream << std::endl;
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

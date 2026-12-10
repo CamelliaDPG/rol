@@ -42,35 +42,35 @@ class PoissonData {
 private:
   using GO = typename Tpetra::Map<>::global_ordinal_type;
 
-  ROL::Ptr<MeshManager<Real> > meshMgr_;
-  ROL::Ptr<DofManager<Real> >  dofMgr_;
-  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real> > > > basisPtrs_;
+  ROL::Ptr<MeshManager<Real>> meshMgr_;
+  ROL::Ptr<DofManager<Real>> dofMgr_;
+  std::vector<ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>>> basisPtrs_;
 
-  ROL::Ptr<const Teuchos::Comm<int> > commPtr_;
+  ROL::Ptr<const Teuchos::Comm<int>> commPtr_;
   int myRank_;
   int numProcs_;
 
   Real alpha_;
-  int  basisOrder_;
+  int basisOrder_;
 
-  ROL::Ptr<const Tpetra::Map<> >    myOverlapMap_;
-  ROL::Ptr<const Tpetra::Map<> >    myUniqueMap_;
-  ROL::Ptr<Tpetra::CrsGraph<> >     matGraph_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matA_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matA_dirichlet_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matA_dirichlet_trans_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matM_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matM_dirichlet_;
-  ROL::Ptr<Tpetra::CrsMatrix<> >    matM_dirichlet_trans_;
-  ROL::Ptr<Tpetra::MultiVector<> >  vecUd_;
-  ROL::Ptr<Tpetra::MultiVector<> >  vecF_;
-  ROL::Ptr<Tpetra::MultiVector<> >  vecF_overlap_;
-  ROL::Ptr<Tpetra::MultiVector<> >  vecF_dirichlet_;
+  ROL::Ptr<const Tpetra::Map<>> myOverlapMap_;
+  ROL::Ptr<const Tpetra::Map<>> myUniqueMap_;
+  ROL::Ptr<Tpetra::CrsGraph<>> matGraph_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matA_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matA_dirichlet_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matA_dirichlet_trans_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matM_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matM_dirichlet_;
+  ROL::Ptr<Tpetra::CrsMatrix<>> matM_dirichlet_trans_;
+  ROL::Ptr<Tpetra::MultiVector<>> vecUd_;
+  ROL::Ptr<Tpetra::MultiVector<>> vecF_;
+  ROL::Ptr<Tpetra::MultiVector<>> vecF_overlap_;
+  ROL::Ptr<Tpetra::MultiVector<>> vecF_dirichlet_;
 
   Teuchos::Array<GO> myCellIds_;
 
-  ROL::Ptr<Amesos2::Solver< Tpetra::CrsMatrix<>, Tpetra::MultiVector<> > > solverA_;
-  ROL::Ptr<Amesos2::Solver< Tpetra::CrsMatrix<>, Tpetra::MultiVector<> > > solverA_trans_;
+  ROL::Ptr<Amesos2::Solver<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>> solverA_;
+  ROL::Ptr<Amesos2::Solver<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>> solverA_trans_;
 
   shards::CellTopology cellType_;
   int spaceDim_;
@@ -81,39 +81,39 @@ private:
   GO totalNumDofs_;
   GO numCells_;
 
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cubPoints_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cubWeights_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cellNodes_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cellJac_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cellJacInv_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cellJacDet_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cellWeightedMeasure_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > valReference_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > gradReference_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > valPhysical_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > gradPhysical_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > valPhysicalWeighted_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > gradPhysicalWeighted_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > gradgradMats_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > valvalMats_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > cubPointsPhysical_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > dataF_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > datavalVecF_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > dofPoints_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > dofPointsPhysical_;
-  ROL::Ptr<Intrepid::FieldContainer<Real> > dataUd_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cubPoints_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cubWeights_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cellNodes_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cellJac_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cellJacInv_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cellJacDet_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cellWeightedMeasure_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> valReference_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> gradReference_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> valPhysical_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> gradPhysical_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> valPhysicalWeighted_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> gradPhysicalWeighted_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> gradgradMats_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> valvalMats_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> cubPointsPhysical_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> dataF_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> datavalVecF_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> dofPoints_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> dofPointsPhysical_;
+  ROL::Ptr<Intrepid::FieldContainer<Real>> dataUd_;
 
 public:
 
-  PoissonData(const ROL::Ptr<const Teuchos::Comm<int> > &comm,
+  PoissonData(const ROL::Ptr<const Teuchos::Comm<int>> &comm,
               const Teuchos::RCP<Teuchos::ParameterList> &parlist,
               const ROL::Ptr<std::ostream> &outStream) {
 
     /************************************/
     /*** Retrieve communication data. ***/
     /************************************/
-    commPtr_  = comm;
-    myRank_   = commPtr_->getRank();
+    commPtr_ = comm;
+    myRank_ = commPtr_->getRank();
     numProcs_ = commPtr_->getSize();
     *outStream << "Total number of processors: " << numProcs_ << std::endl;
     /************************************/
@@ -136,18 +136,18 @@ public:
     meshMgr_ = ROL::makePtr<MeshManager_Rectangle<Real>>(*parlist);
     printMeshData(*outStream);
     // Finite element fields.
-    ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real> > > basisPtr;
+    ROL::Ptr<Intrepid::Basis<Real, Intrepid::FieldContainer<Real>>> basisPtr;
     if (basisOrder_ == 1) {
-      basisPtr = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C1_FEM<Real, Intrepid::FieldContainer<Real> >>();
+      basisPtr = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C1_FEM<Real, Intrepid::FieldContainer<Real>>>();
     }
     else if (basisOrder_ == 2) {
-      basisPtr = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C2_FEM<Real, Intrepid::FieldContainer<Real> >>();
+      basisPtr = ROL::makePtr<Intrepid::Basis_HGRAD_QUAD_C2_FEM<Real, Intrepid::FieldContainer<Real>>>();
     }
     basisPtrs_.resize(1, ROL::nullPtr);
     basisPtrs_[0] = basisPtr;
     // DOF coordinate interface.
-    ROL::Ptr<Intrepid::DofCoordsInterface<Intrepid::FieldContainer<Real> > > coord_iface =
-      ROL::dynamicPtrCast<Intrepid::DofCoordsInterface<Intrepid::FieldContainer<Real> > >(basisPtrs_[0]);
+    ROL::Ptr<Intrepid::DofCoordsInterface<Intrepid::FieldContainer<Real>>> coord_iface =
+        ROL::dynamicPtrCast<Intrepid::DofCoordsInterface<Intrepid::FieldContainer<Real>>>(basisPtrs_[0]);
     // Degree-of-freedom manager.
     dofMgr_ = ROL::makePtr<DofManager<Real>>(meshMgr_, basisPtrs_);
     // Retrieve total number of cells in the mesh.
@@ -157,7 +157,6 @@ public:
 
     /****************************************************************************/
     /****************************************************************************/
-
 
     /****************************************************/
     /*** Build parallel communication infrastructure. ***/
@@ -169,47 +168,48 @@ public:
     Teuchos::Array<GO> cellOffsets_(numProcs_, 0);
     GO cellsPerProc = totalNumCells_ / numProcs_;
     numCells_ = cellsPerProc;
-    switch(cellSplit) {
-      case 0:
-        if (myRank_ == 0) {  // remainder in the first
-          numCells_ += totalNumCells_ % numProcs_;
-        }
-        for (int i=1; i<numProcs_; ++i) {
-          cellOffsets_[i] = cellOffsets_[i-1] + cellsPerProc + (static_cast<int>(i==1))*(totalNumCells_ % numProcs_);
-        }
-        break;
-      case 1:
-        if (myRank_ == numProcs_-1) { // remainder in the last
-          numCells_ += totalNumCells_ % numProcs_;
-        }
-        for (int i=1; i<numProcs_; ++i) {
-          cellOffsets_[i] = cellOffsets_[i-1] + cellsPerProc;
-        }
-        break;
-      case 2:
-        if (myRank_ < (totalNumCells_%numProcs_)) { // spread remainder, starting from the first
-          numCells_++;
-        }
-        for (int i=1; i<numProcs_; ++i) {
-          cellOffsets_[i] = cellOffsets_[i-1] + cellsPerProc + (static_cast<int>(i-1<(totalNumCells_%numProcs_)));
-        }
-        break;
+    switch (cellSplit) {
+    case 0:
+      if (myRank_ == 0) { // remainder in the first
+        numCells_ += totalNumCells_ % numProcs_;
+      }
+      for (int i = 1; i < numProcs_; ++i) {
+        cellOffsets_[i] =
+            cellOffsets_[i - 1] + cellsPerProc + (static_cast<int>(i == 1)) * (totalNumCells_ % numProcs_);
+      }
+      break;
+    case 1:
+      if (myRank_ == numProcs_ - 1) { // remainder in the last
+        numCells_ += totalNumCells_ % numProcs_;
+      }
+      for (int i = 1; i < numProcs_; ++i) {
+        cellOffsets_[i] = cellOffsets_[i - 1] + cellsPerProc;
+      }
+      break;
+    case 2:
+      if (myRank_ < (totalNumCells_ % numProcs_)) { // spread remainder, starting from the first
+        numCells_++;
+      }
+      for (int i = 1; i < numProcs_; ++i) {
+        cellOffsets_[i] = cellOffsets_[i - 1] + cellsPerProc + (static_cast<int>(i - 1 < (totalNumCells_ % numProcs_)));
+      }
+      break;
     }
     Intrepid::FieldContainer<GO> &cellDofs = *(dofMgr_->getCellDofs());
     int numLocalDofs = cellDofs.dimension(1);
     *outStream << "Cell offsets across processors: " << cellOffsets_ << std::endl;
-    for (int i=0; i<numCells_; ++i) {
-      myCellIds_.push_back(cellOffsets_[myRank_]+i);
-      for (int j=0; j<numLocalDofs; ++j) {
-        myGlobIds_.push_back( cellDofs(cellOffsets_[myRank_]+i,j) );
+    for (int i = 0; i < numCells_; ++i) {
+      myCellIds_.push_back(cellOffsets_[myRank_] + i);
+      for (int j = 0; j < numLocalDofs; ++j) {
+        myGlobIds_.push_back(cellDofs(cellOffsets_[myRank_] + i, j));
       }
     }
     std::sort(myGlobIds_.begin(), myGlobIds_.end());
-    myGlobIds_.erase( std::unique(myGlobIds_.begin(), myGlobIds_.end()), myGlobIds_.end() );
+    myGlobIds_.erase(std::unique(myGlobIds_.begin(), myGlobIds_.end()), myGlobIds_.end());
 
     // Build maps.
-    myOverlapMap_ = ROL::makePtr<Tpetra::Map<>>(Teuchos::OrdinalTraits<Tpetra::global_size_t>::invalid(),
-                                                   myGlobIds_, 0, comm);
+    myOverlapMap_ =
+        ROL::makePtr<Tpetra::Map<>>(Teuchos::OrdinalTraits<Tpetra::global_size_t>::invalid(), myGlobIds_, 0, comm);
     //std::cout << std::endl << myOverlapMap_->getLocalElementList();
     /** One can also use the non-member function:
           myOverlapMap_ = Tpetra::createNonContigMap<int,int>(myGlobIds_, comm);
@@ -221,54 +221,53 @@ public:
     /****************************************************/
     /****************************************************/
 
-
     /****************************************************/
     /*** Set up local discretization data and arrays. ***/
     /****************************************************/
 
     // Retrieve some basic cell information.
-    cellType_ = (basisPtrs_[0])->getBaseCellTopology();   // get the cell type from any basis
-    spaceDim_ = cellType_.getDimension();                 // retrieve spatial dimension
-    numNodesPerCell_ = cellType_.getNodeCount();          // retrieve number of nodes per cell
+    cellType_ = (basisPtrs_[0])->getBaseCellTopology(); // get the cell type from any basis
+    spaceDim_ = cellType_.getDimension(); // retrieve spatial dimension
+    numNodesPerCell_ = cellType_.getNodeCount(); // retrieve number of nodes per cell
 
     // Cubature data.
-    Intrepid::DefaultCubatureFactory<Real> cubFactory;                                          // create cubature factory
-    int cubDegree = 4;                                                                          // set cubature degree, e.g., 2
-    ROL::Ptr<Intrepid::Cubature<Real> > cellCub = cubFactory.create(cellType_, cubDegree);  // create default cubature
-    numCubPoints_ = cellCub->getNumPoints();                                                    // retrieve number of cubature points
+    Intrepid::DefaultCubatureFactory<Real> cubFactory; // create cubature factory
+    int cubDegree = 4; // set cubature degree, e.g., 2
+    ROL::Ptr<Intrepid::Cubature<Real>> cellCub = cubFactory.create(cellType_, cubDegree); // create default cubature
+    numCubPoints_ = cellCub->getNumPoints(); // retrieve number of cubature points
 
     int lfs = dofMgr_->getLocalFieldSize(0);
 
-    // Discretization data. 
-    cubPoints_            = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCubPoints_, spaceDim_);
-    cubWeights_           = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCubPoints_);
-    cubPointsPhysical_    = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_);
-    dofPoints_            = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, spaceDim_);
-    dofPointsPhysical_    = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, spaceDim_);
-    cellNodes_            = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numNodesPerCell_, spaceDim_);
-    cellJac_              = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_, spaceDim_);
-    cellJacInv_           = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_, spaceDim_);
-    cellJacDet_           = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
-    cellWeightedMeasure_  = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
-    valReference_         = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, numCubPoints_);  
-    gradReference_        = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, numCubPoints_, spaceDim_);  
-    valPhysical_          = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_);
-    gradPhysical_         = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_, spaceDim_);
-    valPhysicalWeighted_  = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_);
+    // Discretization data.
+    cubPoints_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCubPoints_, spaceDim_);
+    cubWeights_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCubPoints_);
+    cubPointsPhysical_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_);
+    dofPoints_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, spaceDim_);
+    dofPointsPhysical_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, spaceDim_);
+    cellNodes_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numNodesPerCell_, spaceDim_);
+    cellJac_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_, spaceDim_);
+    cellJacInv_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_, spaceDim_, spaceDim_);
+    cellJacDet_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
+    cellWeightedMeasure_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
+    valReference_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, numCubPoints_);
+    gradReference_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(lfs, numCubPoints_, spaceDim_);
+    valPhysical_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_);
+    gradPhysical_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_, spaceDim_);
+    valPhysicalWeighted_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_);
     gradPhysicalWeighted_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, numCubPoints_, spaceDim_);
-    gradgradMats_         = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, lfs);
-    valvalMats_           = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, lfs);
-    dataF_                = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
-    datavalVecF_          = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs);
-    dataUd_               = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs);
+    gradgradMats_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, lfs);
+    valvalMats_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs, lfs);
+    dataF_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, numCubPoints_);
+    datavalVecF_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs);
+    dataUd_ = ROL::makePtr<Intrepid::FieldContainer<Real>>(numCells_, lfs);
 
     // Geometric definition of the cells in the mesh, based on the cell-to-node map and the domain partition.
     Intrepid::FieldContainer<Real> &nodes = *meshMgr_->getNodes();
-    Intrepid::FieldContainer<GO>  &ctn   = *meshMgr_->getCellToNodeMap();
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numNodesPerCell_; ++j) {
-        for (int k=0; k<spaceDim_; ++k) {
-          (*cellNodes_)(i, j, k) = nodes(ctn(myCellIds_[i],j), k);
+    Intrepid::FieldContainer<GO> &ctn = *meshMgr_->getCellToNodeMap();
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numNodesPerCell_; ++j) {
+        for (int k = 0; k < spaceDim_; ++k) {
+          (*cellNodes_)(i, j, k) = nodes(ctn(myCellIds_[i], j), k);
         }
       }
     }
@@ -276,69 +275,58 @@ public:
     /****************************************************/
     /****************************************************/
 
-
     /****************************************************************/
     /*** Assemble cellwise contributions to vectors and matrices. ***/
     /****************************************************************/
 
-    cellCub->getCubature(*cubPoints_, *cubWeights_);                                         // retrieve cubature points and weights
-    (*basisPtrs_[0]).getValues(*gradReference_, *cubPoints_, Intrepid::OPERATOR_GRAD);       // evaluate grad operator at cubature points
-    (*basisPtrs_[0]).getValues(*valReference_, *cubPoints_, Intrepid::OPERATOR_VALUE);       // evaluate value operator at cubature points
+    cellCub->getCubature(*cubPoints_, *cubWeights_); // retrieve cubature points and weights
+    (*basisPtrs_[0])
+        .getValues(*gradReference_, *cubPoints_, Intrepid::OPERATOR_GRAD); // evaluate grad operator at cubature points
+    (*basisPtrs_[0])
+        .getValues(*valReference_, *cubPoints_, Intrepid::OPERATOR_VALUE); // evaluate value operator at cubature points
 
-    Intrepid::CellTools<Real>::setJacobian(*cellJac_, *cubPoints_, *cellNodes_, cellType_);  // compute cell Jacobians
-    Intrepid::CellTools<Real>::setJacobianInv(*cellJacInv_, *cellJac_);                      // compute inverses of cell Jacobians
-    Intrepid::CellTools<Real>::setJacobianDet(*cellJacDet_, *cellJac_);                      // compute determinants of cell Jacobians
+    Intrepid::CellTools<Real>::setJacobian(*cellJac_, *cubPoints_, *cellNodes_, cellType_); // compute cell Jacobians
+    Intrepid::CellTools<Real>::setJacobianInv(*cellJacInv_, *cellJac_); // compute inverses of cell Jacobians
+    Intrepid::CellTools<Real>::setJacobianDet(*cellJacDet_, *cellJac_); // compute determinants of cell Jacobians
 
-    Intrepid::FunctionSpaceTools::computeCellMeasure<Real>(*cellWeightedMeasure_,            // compute weighted cell measure
-                                                           *cellJacDet_,
-                                                           *cubWeights_);
+    Intrepid::FunctionSpaceTools::computeCellMeasure<Real>(*cellWeightedMeasure_, // compute weighted cell measure
+                                                           *cellJacDet_, *cubWeights_);
 
-    Intrepid::FunctionSpaceTools::HGRADtransformGRAD<Real>(*gradPhysical_,                   // transform reference gradients into physical space
-                                                           *cellJacInv_,
-                                                           *gradReference_);
-    Intrepid::FunctionSpaceTools::multiplyMeasure<Real>(*gradPhysicalWeighted_,              // multiply with weighted measure
-                                                        *cellWeightedMeasure_,
-                                                        *gradPhysical_);
-    Intrepid::FunctionSpaceTools::integrate<Real>(*gradgradMats_,                            // compute local grad.grad (stiffness) matrices
-                                                  *gradPhysical_,
-                                                  *gradPhysicalWeighted_,
-                                                  Intrepid::COMP_CPP);
+    Intrepid::FunctionSpaceTools::HGRADtransformGRAD<Real>(
+        *gradPhysical_, // transform reference gradients into physical space
+        *cellJacInv_, *gradReference_);
+    Intrepid::FunctionSpaceTools::multiplyMeasure<Real>(*gradPhysicalWeighted_, // multiply with weighted measure
+                                                        *cellWeightedMeasure_, *gradPhysical_);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*gradgradMats_, // compute local grad.grad (stiffness) matrices
+                                                  *gradPhysical_, *gradPhysicalWeighted_, Intrepid::COMP_CPP);
 
-    Intrepid::FunctionSpaceTools::HGRADtransformVALUE<Real>(*valPhysical_,                   // transform reference values into physical space
-                                                            *valReference_);
-    Intrepid::FunctionSpaceTools::multiplyMeasure<Real>(*valPhysicalWeighted_,               // multiply with weighted measure
-                                                        *cellWeightedMeasure_,
-                                                        *valPhysical_);
-    Intrepid::FunctionSpaceTools::integrate<Real>(*valvalMats_,                              // compute local val.val (mass) matrices
-                                                  *valPhysical_,
-                                                  *valPhysicalWeighted_,
-                                                  Intrepid::COMP_CPP);
+    Intrepid::FunctionSpaceTools::HGRADtransformVALUE<Real>(
+        *valPhysical_, // transform reference values into physical space
+        *valReference_);
+    Intrepid::FunctionSpaceTools::multiplyMeasure<Real>(*valPhysicalWeighted_, // multiply with weighted measure
+                                                        *cellWeightedMeasure_, *valPhysical_);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*valvalMats_, // compute local val.val (mass) matrices
+                                                  *valPhysical_, *valPhysicalWeighted_, Intrepid::COMP_CPP);
 
-    Intrepid::CellTools<Real>::mapToPhysicalFrame(*cubPointsPhysical_,                        // map reference cubature points to physical space
-                                                  *cubPoints_,
-                                                  *cellNodes_,
-                                                  cellType_);
-    for (GO i=0; i<numCells_; ++i) {                                                         // evaluate functions at these points
-      for (int j=0; j<numCubPoints_; ++j) {
+    Intrepid::CellTools<Real>::mapToPhysicalFrame(
+        *cubPointsPhysical_, // map reference cubature points to physical space
+        *cubPoints_, *cellNodes_, cellType_);
+    for (GO i = 0; i < numCells_; ++i) { // evaluate functions at these points
+      for (int j = 0; j < numCubPoints_; ++j) {
         (*dataF_)(i, j) = funcRHS((*cubPointsPhysical_)(i, j, 0), (*cubPointsPhysical_)(i, j, 1));
       }
     }
-    Intrepid::FunctionSpaceTools::integrate<Real>(*datavalVecF_,                              // compute local data.val vectors for RHS F
-                                                  *dataF_,
-                                                  *valPhysicalWeighted_,
-                                                  Intrepid::COMP_CPP);
+    Intrepid::FunctionSpaceTools::integrate<Real>(*datavalVecF_, // compute local data.val vectors for RHS F
+                                                  *dataF_, *valPhysicalWeighted_, Intrepid::COMP_CPP);
 
-    coord_iface->getDofCoords(*dofPoints_);                                                   // get coordinates of DOFs in reference cell
-    Intrepid::CellTools<Real>::mapToPhysicalFrame(*dofPointsPhysical_,                        // map reference DOF locations to physical space
-                                                  *dofPoints_,
-                                                  *cellNodes_,
-                                                  cellType_);
-    for (GO i=0; i<numCells_; ++i) {                                                         // evaluate functions at these points
-      for (int j=0; j<lfs; ++j) {
+    coord_iface->getDofCoords(*dofPoints_); // get coordinates of DOFs in reference cell
+    Intrepid::CellTools<Real>::mapToPhysicalFrame(*dofPointsPhysical_, // map reference DOF locations to physical space
+                                                  *dofPoints_, *cellNodes_, cellType_);
+    for (GO i = 0; i < numCells_; ++i) { // evaluate functions at these points
+      for (int j = 0; j < lfs; ++j) {
         (*dataUd_)(i, j) = funcTarget((*dofPointsPhysical_)(i, j, 0), (*dofPointsPhysical_)(i, j, 1));
       }
     }
-
 
     /****************************************************************/
     /****************************************************************/
@@ -350,17 +338,18 @@ public:
     // Assemble graph.
     Teuchos::ArrayRCP<const GO> cellDofsArrayRCP = cellDofs.getData();
     Teuchos::Array<size_t> graphEntriesPerRow(myUniqueMap_->getLocalNumElements());
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numLocalDofs; ++j) {
-        GO gid = cellDofs(myCellIds_[i],j);
-        if(myUniqueMap_->isNodeGlobalElement(gid))
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numLocalDofs; ++j) {
+        GO gid = cellDofs(myCellIds_[i], j);
+        if (myUniqueMap_->isNodeGlobalElement(gid))
           graphEntriesPerRow[myUniqueMap_->getLocalElement(gid)] += numLocalDofs;
       }
     }
     matGraph_ = ROL::makePtr<Tpetra::CrsGraph<>>(myUniqueMap_, graphEntriesPerRow());
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numLocalDofs; ++j) {
-        matGraph_->insertGlobalIndices(cellDofs(myCellIds_[i],j), cellDofsArrayRCP(myCellIds_[i]*numLocalDofs, numLocalDofs));
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numLocalDofs; ++j) {
+        matGraph_->insertGlobalIndices(cellDofs(myCellIds_[i], j),
+                                       cellDofsArrayRCP(myCellIds_[i] * numLocalDofs, numLocalDofs));
       }
     }
     matGraph_->fillComplete();
@@ -368,13 +357,13 @@ public:
     // Assemble matrices.
     // Stiffness matrix A.
     matA_ = ROL::makePtr<Tpetra::CrsMatrix<>>(matGraph_);
-    int numLocalMatEntries = numLocalDofs*numLocalDofs;
+    int numLocalMatEntries = numLocalDofs * numLocalDofs;
     Teuchos::ArrayRCP<const Real> gradgradArrayRCP = gradgradMats_->getData();
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numLocalDofs; ++j) {
-        matA_->sumIntoGlobalValues(cellDofs(myCellIds_[i],j),
-                                   cellDofsArrayRCP(myCellIds_[i]*numLocalDofs, numLocalDofs),
-                                   gradgradArrayRCP(i*numLocalMatEntries+j*numLocalDofs, numLocalDofs));
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numLocalDofs; ++j) {
+        matA_->sumIntoGlobalValues(cellDofs(myCellIds_[i], j),
+                                   cellDofsArrayRCP(myCellIds_[i] * numLocalDofs, numLocalDofs),
+                                   gradgradArrayRCP(i * numLocalMatEntries + j * numLocalDofs, numLocalDofs));
       }
     }
     matA_->fillComplete();
@@ -382,11 +371,11 @@ public:
     // Mass matrix M.
     matM_ = ROL::makePtr<Tpetra::CrsMatrix<>>(matGraph_);
     Teuchos::ArrayRCP<const Real> valvalArrayRCP = valvalMats_->getData();
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numLocalDofs; ++j) {
-        matM_->sumIntoGlobalValues(cellDofs(myCellIds_[i],j),
-                                   cellDofsArrayRCP(myCellIds_[i]*numLocalDofs, numLocalDofs),
-                                   valvalArrayRCP(i*numLocalMatEntries+j*numLocalDofs, numLocalDofs));
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numLocalDofs; ++j) {
+        matM_->sumIntoGlobalValues(cellDofs(myCellIds_[i], j),
+                                   cellDofsArrayRCP(myCellIds_[i] * numLocalDofs, numLocalDofs),
+                                   valvalArrayRCP(i * numLocalMatEntries + j * numLocalDofs, numLocalDofs));
       }
     }
     matM_->fillComplete();
@@ -395,27 +384,23 @@ public:
     // vecF_ requires assembly using vecF_overlap_ and redistribution
     vecF_ = ROL::makePtr<Tpetra::MultiVector<>>(matA_->getRangeMap(), 1, true);
     vecF_overlap_ = ROL::makePtr<Tpetra::MultiVector<>>(myOverlapMap_, 1, true);
-    for (GO i=0; i<numCells_; ++i) {                                                 // assembly on the overlap map
-      for (int j=0; j<numLocalDofs; ++j) {
-        vecF_overlap_->sumIntoGlobalValue(cellDofs(myCellIds_[i],j),
-                                          0,
-                                          (*datavalVecF_)[i*numLocalDofs+j]);
+    for (GO i = 0; i < numCells_; ++i) { // assembly on the overlap map
+      for (int j = 0; j < numLocalDofs; ++j) {
+        vecF_overlap_->sumIntoGlobalValue(cellDofs(myCellIds_[i], j), 0, (*datavalVecF_)[i * numLocalDofs + j]);
       }
     }
-    Tpetra::Export<> exporter(vecF_overlap_->getMap(), vecF_->getMap());              // redistribution:
-    vecF_->doExport(*vecF_overlap_, exporter, Tpetra::ADD);                           // from the overlap map to the unique map
+    Tpetra::Export<> exporter(vecF_overlap_->getMap(), vecF_->getMap()); // redistribution:
+    vecF_->doExport(*vecF_overlap_, exporter, Tpetra::ADD); // from the overlap map to the unique map
     // vecUd_ does not require assembly
     vecUd_ = ROL::makePtr<Tpetra::MultiVector<>>(matA_->getDomainMap(), 1, true);
-    for (GO i=0; i<numCells_; ++i) {
-      for (int j=0; j<numLocalDofs; ++j) {
-        if (vecUd_->getMap()->isNodeGlobalElement(cellDofs(myCellIds_[i],j))) {
-          vecUd_->replaceGlobalValue(cellDofs(myCellIds_[i],j),
-                                     0,
-                                     (*dataUd_)[i*numLocalDofs+j]);
+    for (GO i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < numLocalDofs; ++j) {
+        if (vecUd_->getMap()->isNodeGlobalElement(cellDofs(myCellIds_[i], j))) {
+          vecUd_->replaceGlobalValue(cellDofs(myCellIds_[i], j), 0, (*dataUd_)[i * numLocalDofs + j]);
         }
       }
     }
-    
+
     // Apply Dirichlet conditions.
     // Stiffness matrix with Dirichlet conditions:
     //  AD = [ A11  A12 ]  where A = [ A11 A12 ]
@@ -430,26 +415,26 @@ public:
     matM_dirichlet_ = ROL::makePtr<Tpetra::CrsMatrix<>>(*matM_, Teuchos::DataAccess::Copy);
     vecF_dirichlet_ = ROL::makePtr<Tpetra::MultiVector<>>(matA_->getRangeMap(), 1, true);
     Tpetra::deep_copy(*vecF_dirichlet_, *vecF_);
-    ROL::Ptr<std::vector<std::vector<Intrepid::FieldContainer<GO> > > > dirichletSideSets = meshMgr_->getSideSets();
-    std::vector<std::vector<Intrepid::FieldContainer<GO> > > &dss = *dirichletSideSets;
+    ROL::Ptr<std::vector<std::vector<Intrepid::FieldContainer<GO>>>> dirichletSideSets = meshMgr_->getSideSets();
+    std::vector<std::vector<Intrepid::FieldContainer<GO>>> &dss = *dirichletSideSets;
     Teuchos::Array<GO> mySortedCellIds_(myCellIds_);
     std::sort(mySortedCellIds_.begin(), mySortedCellIds_.end());
-    mySortedCellIds_.erase( std::unique(mySortedCellIds_.begin(), mySortedCellIds_.end()), mySortedCellIds_.end() );
-    std::vector<Teuchos::Array<GO> > myDirichletCellIds_(dss[0].size());
-    for (int i=0; i<static_cast<int>(dss[0].size()); ++i) {
-      for (int j=0; j<dss[0][i].dimension(0); ++j) {
+    mySortedCellIds_.erase(std::unique(mySortedCellIds_.begin(), mySortedCellIds_.end()), mySortedCellIds_.end());
+    std::vector<Teuchos::Array<GO>> myDirichletCellIds_(dss[0].size());
+    for (int i = 0; i < static_cast<int>(dss[0].size()); ++i) {
+      for (int j = 0; j < dss[0][i].dimension(0); ++j) {
         if (std::binary_search(mySortedCellIds_.begin(), mySortedCellIds_.end(), dss[0][i](j))) {
           myDirichletCellIds_[i].push_back(dss[0][i](j));
         }
       }
     }
-    Intrepid::FieldContainer<GO>  &cte      = *(meshMgr_->getCellToEdgeMap());
-    Intrepid::FieldContainer<GO>  &nodeDofs = *(dofMgr_->getNodeDofs());
-    Intrepid::FieldContainer<GO>  &edgeDofs = *(dofMgr_->getEdgeDofs());
-    std::vector<std::vector<int> > dofTags = (basisPtrs_[0])->getAllDofTags();
+    Intrepid::FieldContainer<GO> &cte = *(meshMgr_->getCellToEdgeMap());
+    Intrepid::FieldContainer<GO> &nodeDofs = *(dofMgr_->getNodeDofs());
+    Intrepid::FieldContainer<GO> &edgeDofs = *(dofMgr_->getEdgeDofs());
+    std::vector<std::vector<int>> dofTags = (basisPtrs_[0])->getAllDofTags();
     int numDofsPerNode = 0;
     int numDofsPerEdge = 0;
-    for (int j=0; j<(basisPtrs_[0])->getCardinality(); ++j) {
+    for (int j = 0; j < (basisPtrs_[0])->getCardinality(); ++j) {
       if (dofTags[j][0] == 0) {
         numDofsPerNode = dofTags[j][3];
       }
@@ -458,34 +443,35 @@ public:
       }
     }
     Teuchos::Array<GO> myDirichletDofs_;
-    for (int i=0; i<static_cast<int>(myDirichletCellIds_.size()); ++i) {
-      for (int j=0; j<myDirichletCellIds_[i].size(); ++j) {
-        for (int k=0; k<numDofsPerNode; ++k) {
-          const CellTopologyData * ctd = cellType_.getCellTopologyData();
-          Teuchos::ArrayView<unsigned> locNodes(const_cast<unsigned *>(ctd->subcell[spaceDim_-1][i].node), cellType_.getVertexCount(spaceDim_-1, i));
-          for (int l=0; l<static_cast<int>(cellType_.getVertexCount(spaceDim_-1, i)); ++l) {
+    for (int i = 0; i < static_cast<int>(myDirichletCellIds_.size()); ++i) {
+      for (int j = 0; j < myDirichletCellIds_[i].size(); ++j) {
+        for (int k = 0; k < numDofsPerNode; ++k) {
+          const CellTopologyData *ctd = cellType_.getCellTopologyData();
+          Teuchos::ArrayView<unsigned> locNodes(const_cast<unsigned *>(ctd->subcell[spaceDim_ - 1][i].node),
+                                                cellType_.getVertexCount(spaceDim_ - 1, i));
+          for (int l = 0; l < static_cast<int>(cellType_.getVertexCount(spaceDim_ - 1, i)); ++l) {
             myDirichletDofs_.push_back(nodeDofs(ctn(myDirichletCellIds_[i][j], locNodes[l]), k));
           }
         }
-        for (int k=0; k<numDofsPerEdge; ++k) {
-           myDirichletDofs_.push_back(edgeDofs(cte(myDirichletCellIds_[i][j], i), k));
+        for (int k = 0; k < numDofsPerEdge; ++k) {
+          myDirichletDofs_.push_back(edgeDofs(cte(myDirichletCellIds_[i][j], i), k));
         }
       }
     }
     std::sort(myDirichletDofs_.begin(), myDirichletDofs_.end());
-    myDirichletDofs_.erase( std::unique(myDirichletDofs_.begin(), myDirichletDofs_.end()), myDirichletDofs_.end() );
+    myDirichletDofs_.erase(std::unique(myDirichletDofs_.begin(), myDirichletDofs_.end()), myDirichletDofs_.end());
     matA_dirichlet_->resumeFill();
     matM_dirichlet_->resumeFill();
-    for (int i=0; i<myDirichletDofs_.size(); ++i) {
+    for (int i = 0; i < myDirichletDofs_.size(); ++i) {
       if (myUniqueMap_->isNodeGlobalElement(myDirichletDofs_[i])) {
         size_t numRowEntries = matA_dirichlet_->getNumEntriesInGlobalRow(myDirichletDofs_[i]);
-        Teuchos::Array<GO> indices(numRowEntries, 0);    
+        Teuchos::Array<GO> indices(numRowEntries, 0);
         Teuchos::Array<Real> values(numRowEntries, 0);
-        Teuchos::Array<Real> canonicalValues(numRowEntries, 0);    
-        Teuchos::Array<Real> zeroValues(numRowEntries, 0);    
+        Teuchos::Array<Real> canonicalValues(numRowEntries, 0);
+        Teuchos::Array<Real> zeroValues(numRowEntries, 0);
         matA_dirichlet_->getGlobalRowCopy(myDirichletDofs_[i], indices, values, numRowEntries);
         matM_dirichlet_->getGlobalRowCopy(myDirichletDofs_[i], indices, values, numRowEntries);
-        for (int j=0; j<indices.size(); ++j) {
+        for (int j = 0; j < indices.size(); ++j) {
           if (myDirichletDofs_[i] == indices[j]) {
             canonicalValues[j] = 1.0;
           }
@@ -504,35 +490,33 @@ public:
     matA_dirichlet_trans_ = transposerA.createTranspose();
     matM_dirichlet_trans_ = transposerM.createTranspose();
 
-
     /*********************************/
     /*** Construct solver objects. ***/
     /*********************************/
 
     // Construct solver using Amesos2 factory.
-    try{
-      solverA_ = Amesos2::create< Tpetra::CrsMatrix<>,Tpetra::MultiVector<> >("KLU2", matA_dirichlet_);
-    } catch (std::invalid_argument& e) {
+    try {
+      solverA_ = Amesos2::create<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>("KLU2", matA_dirichlet_);
+    }
+    catch (std::invalid_argument &e) {
       std::cout << e.what() << std::endl;
     }
-    try{
-      solverA_trans_ = Amesos2::create< Tpetra::CrsMatrix<>,Tpetra::MultiVector<> >("KLU2", matA_dirichlet_trans_);
-    } catch (std::invalid_argument& e) {
+    try {
+      solverA_trans_ = Amesos2::create<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>("KLU2", matA_dirichlet_trans_);
+    }
+    catch (std::invalid_argument &e) {
       std::cout << e.what() << std::endl;
     }
     solverA_->numericFactorization();
     solverA_trans_->numericFactorization();
 
-
     /****************************************/
     /****************************************/
 
     //outputTpetraData();
-
   }
 
-
-  ROL::Ptr<Tpetra::CrsMatrix<> > getMatA(const bool &transpose = false) const {
+  ROL::Ptr<Tpetra::CrsMatrix<>> getMatA(const bool &transpose = false) const {
     if (transpose) {
       return matA_dirichlet_trans_;
     }
@@ -541,8 +525,7 @@ public:
     }
   }
 
-
-  ROL::Ptr<Tpetra::CrsMatrix<> > getMatB(const bool &transpose = false) const {
+  ROL::Ptr<Tpetra::CrsMatrix<>> getMatB(const bool &transpose = false) const {
     if (transpose) {
       return matM_dirichlet_trans_;
     }
@@ -551,28 +534,15 @@ public:
     }
   }
 
+  ROL::Ptr<Tpetra::CrsMatrix<>> getMatM() const { return matM_; }
 
-  ROL::Ptr<Tpetra::CrsMatrix<> > getMatM() const {
-    return matM_;
-  }
+  ROL::Ptr<Tpetra::CrsMatrix<>> getMatR() const { return matM_; }
 
+  ROL::Ptr<Tpetra::MultiVector<>> getVecUd() const { return vecUd_; }
 
-  ROL::Ptr<Tpetra::CrsMatrix<> > getMatR() const {
-    return matM_;
-  }
+  ROL::Ptr<Tpetra::MultiVector<>> getVecF() const { return vecF_dirichlet_; }
 
-
-  ROL::Ptr<Tpetra::MultiVector<> > getVecUd() const {
-    return vecUd_;
-  }
-
-
-  ROL::Ptr<Tpetra::MultiVector<> > getVecF() const {
-    return vecF_dirichlet_;
-  }
-
-
-  ROL::Ptr<Amesos2::Solver< Tpetra::CrsMatrix<>, Tpetra::MultiVector<> > > getSolver(const bool &transpose = false) const {
+  ROL::Ptr<Amesos2::Solver<Tpetra::CrsMatrix<>, Tpetra::MultiVector<>>> getSolver(const bool &transpose = false) const {
     if (transpose) {
       return solverA_trans_;
     }
@@ -581,33 +551,29 @@ public:
     }
   }
 
-
   Real funcRHS(const Real &x1, const Real &x2) const {
-    return 2.0*M_PI*M_PI*std::sin(M_PI*x1)*std::sin(M_PI*x2) + (1.0/(alpha_*128.0*M_PI*M_PI))*std::sin(8.0*M_PI*x1)*std::sin(8.0*M_PI*x2);
+    return 2.0 * M_PI * M_PI * std::sin(M_PI * x1) * std::sin(M_PI * x2) +
+           (1.0 / (alpha_ * 128.0 * M_PI * M_PI)) * std::sin(8.0 * M_PI * x1) * std::sin(8.0 * M_PI * x2);
   }
-
 
   Real funcTarget(const Real &x1, const Real &x2) const {
-    return std::sin(M_PI*x1)*std::sin(M_PI*x2) - std::sin(8.0*M_PI*x1)*std::sin(8.0*M_PI*x2);
+    return std::sin(M_PI * x1) * std::sin(M_PI * x2) - std::sin(8.0 * M_PI * x1) * std::sin(8.0 * M_PI * x2);
   }
 
+  Real funcStateSolution(const Real &x1, const Real &x2) const { return std::sin(M_PI * x1) * std::sin(M_PI * x2); }
 
-  Real funcStateSolution(const Real &x1, const Real &x2) const {
-    return std::sin(M_PI*x1)*std::sin(M_PI*x2);
-  }
+  Real computeStateError(const ROL::Ptr<const Tpetra::MultiVector<>> &soln) const {
 
+    ROL::Ptr<Tpetra::MultiVector<>> soln_overlap =
+        ROL::makePtr<Tpetra::MultiVector<>>(vecF_overlap_->getMap(), 1, true);
+    Tpetra::Import<> importer(vecUd_->getMap(), soln_overlap->getMap()); // redistribution:
+    soln_overlap->doImport(*soln, importer, Tpetra::REPLACE); // from the unique map to the overlap map
 
-  Real computeStateError(const ROL::Ptr<const Tpetra::MultiVector<> > &soln) const {
-
-    ROL::Ptr<Tpetra::MultiVector<> > soln_overlap =
-      ROL::makePtr<Tpetra::MultiVector<>>(vecF_overlap_->getMap(), 1, true);
-    Tpetra::Import<> importer(vecUd_->getMap(), soln_overlap->getMap());              // redistribution:
-    soln_overlap->doImport(*soln, importer, Tpetra::REPLACE);                         // from the unique map to the overlap map
-
-    Intrepid::DefaultCubatureFactory<Real> cubFactory;                                       // create cubature factory
-    int cubDeg = 6;                                                                          // set cubature degree, e.g., 6
-    ROL::Ptr<Intrepid::Cubature<Real> > cellCub = cubFactory.create(cellType_, cubDeg);  // create cubature for error computation
-    int numCubPts = cellCub->getNumPoints();                                                 // retrieve number of cubature points
+    Intrepid::DefaultCubatureFactory<Real> cubFactory; // create cubature factory
+    int cubDeg = 6; // set cubature degree, e.g., 6
+    ROL::Ptr<Intrepid::Cubature<Real>> cellCub =
+        cubFactory.create(cellType_, cubDeg); // create cubature for error computation
+    int numCubPts = cellCub->getNumPoints(); // retrieve number of cubature points
     int lfs = dofMgr_->getLocalFieldSize(0);
     Intrepid::FieldContainer<Real> cubPts(numCubPts, spaceDim_);
     Intrepid::FieldContainer<Real> cubWts(numCubPts);
@@ -622,66 +588,59 @@ public:
     Intrepid::FieldContainer<Real> funcValsWt(numCells_, numCubPts);
     Intrepid::FieldContainer<Real> normSquaredError(numCells_);
 
-    cellCub->getCubature(cubPts, cubWts);                                         // retrieve cubature points and weights
-    (*basisPtrs_[0]).getValues(valRef, cubPts, Intrepid::OPERATOR_VALUE);         // evaluate value operator at cubature points
+    cellCub->getCubature(cubPts, cubWts); // retrieve cubature points and weights
+    (*basisPtrs_[0]).getValues(valRef, cubPts, Intrepid::OPERATOR_VALUE); // evaluate value operator at cubature points
 
-    Intrepid::CellTools<Real>::setJacobian(jac, cubPts, *cellNodes_, cellType_);  // compute cell Jacobians
-    Intrepid::CellTools<Real>::setJacobianDet(jacDet, jac);                       // compute determinants of cell Jacobians
+    Intrepid::CellTools<Real>::setJacobian(jac, cubPts, *cellNodes_, cellType_); // compute cell Jacobians
+    Intrepid::CellTools<Real>::setJacobianDet(jacDet, jac); // compute determinants of cell Jacobians
 
-    Intrepid::FunctionSpaceTools::HGRADtransformVALUE<Real>(valPhys,              // transform reference values into physical space
+    Intrepid::FunctionSpaceTools::HGRADtransformVALUE<Real>(valPhys, // transform reference values into physical space
                                                             valRef);
 
-    Intrepid::FunctionSpaceTools::computeCellMeasure<Real>(wtMeas,                // compute weighted cell measure
-                                                           jacDet,
-                                                           cubWts);
+    Intrepid::FunctionSpaceTools::computeCellMeasure<Real>(wtMeas, // compute weighted cell measure
+                                                           jacDet, cubWts);
 
-    Intrepid::CellTools<Real>::mapToPhysicalFrame(cubPtsPhys,                     // map reference cubature points to physical space
-                                                  cubPts,
-                                                  *cellNodes_,
-                                                  cellType_);
+    Intrepid::CellTools<Real>::mapToPhysicalFrame(cubPtsPhys, // map reference cubature points to physical space
+                                                  cubPts, *cellNodes_, cellType_);
 
     Intrepid::FieldContainer<GO> &cellDofs = *(dofMgr_->getCellDofs());
-    Teuchos::ArrayRCP<const Real> soln_data = soln_overlap->get1dView();                // populate inCoeffs
-    for (int i=0; i<numCells_; ++i) {
-      for (int j=0; j<lfs; ++j) {
-        inCoeffs(i, j) = soln_data[soln_overlap->getMap()->getLocalElement(cellDofs(myCellIds_[i],j))];
+    Teuchos::ArrayRCP<const Real> soln_data = soln_overlap->get1dView(); // populate inCoeffs
+    for (int i = 0; i < numCells_; ++i) {
+      for (int j = 0; j < lfs; ++j) {
+        inCoeffs(i, j) = soln_data[soln_overlap->getMap()->getLocalElement(cellDofs(myCellIds_[i], j))];
       }
     }
 
     Intrepid::FunctionSpaceTools::evaluate<Real>(funcVals, inCoeffs, valPhys);
 
-    for (int i=0; i<numCells_; ++i) {                                                   // compute error
-      for (int j=0; j<numCubPts; ++j) {
+    for (int i = 0; i < numCells_; ++i) { // compute error
+      for (int j = 0; j < numCubPts; ++j) {
         funcVals(i, j) -= funcStateSolution(cubPtsPhys(i, j, 0), cubPtsPhys(i, j, 1));
       }
     }
 
-    Intrepid::FunctionSpaceTools::scalarMultiplyDataData<Real>(funcValsWt,              // multiply with weighted measure
-                                                               wtMeas,
-                                                               funcVals);
+    Intrepid::FunctionSpaceTools::scalarMultiplyDataData<Real>(funcValsWt, // multiply with weighted measure
+                                                               wtMeas, funcVals);
 
-    Intrepid::FunctionSpaceTools::integrate<Real>(normSquaredError,                     // compute norm squared of local error
-                                                  funcVals,
-                                                  funcValsWt,
-                                                  Intrepid::COMP_CPP);
+    Intrepid::FunctionSpaceTools::integrate<Real>(normSquaredError, // compute norm squared of local error
+                                                  funcVals, funcValsWt, Intrepid::COMP_CPP);
 
     Real localErrorSum(0);
     Real globalErrorSum(0);
-    for (int i=0; i<numCells_; ++i) {
+    for (int i = 0; i < numCells_; ++i) {
       localErrorSum += normSquaredError(i);
     }
-    ROL::Ptr<const Teuchos::Comm<int> > comm = soln_overlap->getMap()->getComm();
+    ROL::Ptr<const Teuchos::Comm<int>> comm = soln_overlap->getMap()->getComm();
     Teuchos::reduceAll<int, Real>(*comm, Teuchos::REDUCE_SUM, 1, &localErrorSum, &globalErrorSum);
 
     return globalErrorSum;
   }
 
-
   void printMeshData(std::ostream &outStream) const {
-    ROL::Ptr<Intrepid::FieldContainer<Real> > nodesPtr = meshMgr_->getNodes();
-    ROL::Ptr<Intrepid::FieldContainer<GO> >  cellToNodeMapPtr = meshMgr_->getCellToNodeMap();
-    Intrepid::FieldContainer<Real>  &nodes = *nodesPtr;
-    Intrepid::FieldContainer<GO>    &cellToNodeMap = *cellToNodeMapPtr;
+    ROL::Ptr<Intrepid::FieldContainer<Real>> nodesPtr = meshMgr_->getNodes();
+    ROL::Ptr<Intrepid::FieldContainer<GO>> cellToNodeMapPtr = meshMgr_->getCellToNodeMap();
+    Intrepid::FieldContainer<Real> &nodes = *nodesPtr;
+    Intrepid::FieldContainer<GO> &cellToNodeMap = *cellToNodeMapPtr;
     outStream << "Number of nodes = " << meshMgr_->getNumNodes() << std::endl;
     outStream << "Number of cells = " << meshMgr_->getNumCells() << std::endl;
     outStream << "Number of edges = " << meshMgr_->getNumEdges() << std::endl;
@@ -689,30 +648,30 @@ public:
     if ((myRank_ == 0)) {
       std::ofstream meshfile;
       meshfile.open("cell_to_node_quad.txt");
-      for (int i=0; i<cellToNodeMap.dimension(0); ++i) {
-        for (int j=0; j<cellToNodeMap.dimension(1); ++j) {
-          meshfile << cellToNodeMap(i,j) << "  ";
+      for (int i = 0; i < cellToNodeMap.dimension(0); ++i) {
+        for (int j = 0; j < cellToNodeMap.dimension(1); ++j) {
+          meshfile << cellToNodeMap(i, j) << "  ";
         }
         meshfile << std::endl;
       }
       meshfile.close();
       meshfile.open("cell_to_node_tri.txt");
-      for (int i=0; i<cellToNodeMap.dimension(0); ++i) {
-        for (int j=0; j<3; ++j) {
-          meshfile << cellToNodeMap(i,j) << "  ";
+      for (int i = 0; i < cellToNodeMap.dimension(0); ++i) {
+        for (int j = 0; j < 3; ++j) {
+          meshfile << cellToNodeMap(i, j) << "  ";
         }
         meshfile << std::endl;
-        for (int j=2; j<5; ++j) {
-          meshfile << cellToNodeMap(i,j%4) << "  ";
+        for (int j = 2; j < 5; ++j) {
+          meshfile << cellToNodeMap(i, j % 4) << "  ";
         }
         meshfile << std::endl;
       }
       meshfile.close();
       meshfile.open("nodes.txt");
       meshfile.precision(16);
-      for (int i=0; i<nodes.dimension(0); ++i) {
-        for (int j=0; j<nodes.dimension(1); ++j) {
-          meshfile << std::scientific << nodes(i,j) << "  ";
+      for (int i = 0; i < nodes.dimension(0); ++i) {
+        for (int j = 0; j < nodes.dimension(1); ++j) {
+          meshfile << std::scientific << nodes(i, j) << "  ";
         }
         meshfile << std::endl;
       }
@@ -733,19 +692,16 @@ public:
     }
   }
 
-
   void outputTpetraData() const {
-    Tpetra::MatrixMarket::Writer< Tpetra::CrsMatrix<> >   matWriter;
+    Tpetra::MatrixMarket::Writer<Tpetra::CrsMatrix<>> matWriter;
     matWriter.writeSparseFile("stiffness_mat", matA_);
     matWriter.writeSparseFile("dirichlet_mat", matA_dirichlet_);
     matWriter.writeSparseFile("mass_mat", matM_);
     matWriter.writeDenseFile("Ud_vec", vecUd_);
   }
 
-
-  void outputTpetraVector(const ROL::Ptr<const Tpetra::MultiVector<> > &vec,
-                          const std::string &filename) const {
-    Tpetra::MatrixMarket::Writer< Tpetra::CrsMatrix<> > vecWriter;
+  void outputTpetraVector(const ROL::Ptr<const Tpetra::MultiVector<>> &vec, const std::string &filename) const {
+    Tpetra::MatrixMarket::Writer<Tpetra::CrsMatrix<>> vecWriter;
     vecWriter.writeDenseFile(filename, vec);
   }
 

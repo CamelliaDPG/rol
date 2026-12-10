@@ -17,8 +17,8 @@ namespace ROL {
 
 template<typename Real>
 class MonteCarloGenerator : public SampleGenerator<Real> {
-private: 
-  std::vector<std::vector<Real>> data_; 
+private:
+  std::vector<std::vector<Real>> data_;
   const std::vector<Ptr<Distribution<Real>>> dist_;
 
   const bool use_normal_;
@@ -36,23 +36,23 @@ protected:
   int nSamp_;
   const bool use_SA_;
   const bool adaptive_;
-  const int  numNewSamps_;
+  const int numNewSamps_;
   const int seed_;
 
   virtual std::vector<std::vector<Real>> sample(int nSamp, bool store = true, bool refine = false);
 
 public:
   MonteCarloGenerator(int nSamp,
-                      const std::vector<Ptr<Distribution<Real>>> &dist, 
-                      const Ptr<BatchManager<Real>> &bman, 
+                      const std::vector<Ptr<Distribution<Real>>> &dist,
+                      const Ptr<BatchManager<Real>> &bman,
                       bool use_SA = false,
                       bool adaptive = false,
                       int numNewSamps = 0,
                       int seed = 123454321);
 
   MonteCarloGenerator(int nSamp,
-                      std::vector<std::vector<Real>> &bounds, 
-                      const Ptr<BatchManager<Real>> &bman,  
+                      std::vector<std::vector<Real>> &bounds,
+                      const Ptr<BatchManager<Real>> &bman,
                       bool use_SA = false,
                       bool adaptive = false,
                       int numNewSamps = 0,
@@ -60,25 +60,24 @@ public:
 
   MonteCarloGenerator(int nSamp,
                       const std::vector<Real> &mean,
-                      const std::vector<Real> &std, 
+                      const std::vector<Real> &std,
                       const Ptr<BatchManager<Real>> &bman,
                       bool use_SA = false,
                       bool adaptive = false,
                       int numNewSamps = 0,
                       int seed = 123454321);
 
-  MonteCarloGenerator(const Ptr<BatchManager<Real>>& bman,
+  MonteCarloGenerator(const Ptr<BatchManager<Real>> &bman,
                       bool use_SA = false,
                       bool adaptive = false,
                       int numNewSamps = 0,
                       int seed = 123454321);
 
-  void update( const Vector<Real> &x ) override;
-  Real computeError( std::vector<Real> &vals ) override;
-  Real computeError( std::vector<Ptr<Vector<Real>>> &vals, const Vector<Real> &x ) override;
+  void update(const Vector<Real> &x) override;
+  Real computeError(std::vector<Real> &vals) override;
+  Real computeError(std::vector<Ptr<Vector<Real>>> &vals, const Vector<Real> &x) override;
   void refine(void) override;
   int numGlobalSamples(void) const override;
-
 };
 
 }

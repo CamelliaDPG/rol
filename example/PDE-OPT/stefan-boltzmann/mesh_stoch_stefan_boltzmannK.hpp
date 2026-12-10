@@ -9,22 +9,20 @@
 
 #include "../TOOLS/meshmanagerK.hpp"
 
-template <class Real, class DeviceType>
-class StochasticStefanBoltzmannMeshManager : public MeshManager_Rectangle<Real,DeviceType> {
+template<class Real, class DeviceType>
+class StochasticStefanBoltzmannMeshManager : public MeshManager_Rectangle<Real, DeviceType> {
 private:
 
   int nx_, ny_;
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>>  meshSideSets_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> meshSideSets_;
 
-public: 
+public:
 
-  StochasticStefanBoltzmannMeshManager(ROL::ParameterList &parlist)
-    : MeshManager_Rectangle<Real, DeviceType>(parlist) {
+  StochasticStefanBoltzmannMeshManager(ROL::ParameterList &parlist) : MeshManager_Rectangle<Real, DeviceType>(parlist) {
     nx_ = parlist.sublist("Geometry").get("NX", 3);
     ny_ = parlist.sublist("Geometry").get("NY", 3);
     computeSideSets();
   }
-
 
   void computeSideSets(void) {
 
@@ -74,29 +72,28 @@ public:
     (*meshSideSets_)[6][2].resize(0);
     (*meshSideSets_)[6][3].resize(0);
 
-    for (int i=0; i<nx_; ++i) {
+    for (int i = 0; i < nx_; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[1][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[1][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[3][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[3][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[4][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[4][3][i] = i * nx_;
     }
 
   } // computeSideSets
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(
-              const bool verbose = false,
-              std::ostream & outStream = std::cout) const { 
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(const bool verbose = false,
+                                                                   std::ostream &outStream = std::cout) const {
     if (verbose) {
       outStream << "Mesh_stoch_adv_diff: getSideSets called" << std::endl;
-      outStream << "Mesh_stoch_adv_diff: numSideSets = "     << meshSideSets_->size() << std::endl;
+      outStream << "Mesh_stoch_adv_diff: numSideSets = " << meshSideSets_->size() << std::endl;
     }
     return meshSideSets_;
   }
-  
+
 }; // MeshManager_stoch_adv_diff

@@ -12,7 +12,6 @@
     \author Created by G. von Winckel
  */
 
-
 #ifndef ROL_HS39_HPP
 #define ROL_HS39_HPP
 
@@ -34,33 +33,28 @@ namespace ZOO {
 template<class Real>
 class Objective_HS39 : public Objective<Real> {
 
-  typedef std::vector<Real>    vector;
+  typedef std::vector<Real> vector;
 
-  typedef StdVector<Real>   SV;
-
-
+  typedef StdVector<Real> SV;
 
 public:
 
-  Real value( const Vector<Real> &x, Real &tol ) {
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+  Real value(const Vector<Real> &x, Real &tol) {
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
     return -(*xp)[0];
   }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
-    ROL::Ptr<vector> gp = dynamic_cast<SV&>(g).getVector();
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
+    ROL::Ptr<vector> gp = dynamic_cast<SV &>(g).getVector();
 
     (*gp)[0] = -1.0;
-    (*gp)[1] =  0.0;
-    (*gp)[2] =  0.0;
-    (*gp)[3] =  0.0; 
-
+    (*gp)[1] = 0.0;
+    (*gp)[2] = 0.0;
+    (*gp)[3] = 0.0;
   }
 
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-    hv.zero();  
-  } 
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) { hv.zero(); }
 };
 
 // First of two equality constraints
@@ -68,60 +62,53 @@ template<class Real>
 class Constraint_HS39a : public Constraint<Real> {
 
   typedef std::vector<Real> vector;
-  typedef StdVector<Real>   SV;
+  typedef StdVector<Real> SV;
 
 public:
   Constraint_HS39a(void) {}
- 
-  void value( Vector<Real> &c, const Vector<Real> &x, Real &tol ) {
 
-    ROL::Ptr<vector> cp = dynamic_cast<SV&>(c).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
 
-    (*cp)[0] = (*xp)[1]-std::pow((*xp)[0],3)-std::pow((*xp)[2],2);
-  }  
+    ROL::Ptr<vector> cp = dynamic_cast<SV &>(c).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v,
-                     const Vector<Real> &x, Real &tol) {
-
-    ROL::Ptr<vector> jvp = dynamic_cast<SV&>(jv).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
-
-    (*jvp)[0] = (*vp)[1] - 3.0*(*xp)[0]*(*xp)[0]*(*vp)[0] - 2.0*(*xp)[2]*(*vp)[2];
-
+    (*cp)[0] = (*xp)[1] - std::pow((*xp)[0], 3) - std::pow((*xp)[2], 2);
   }
 
-  void applyAdjointJacobian( Vector<Real> &ajv, const Vector<Real> &v,
-                             const Vector<Real> &x, Real &tol ) {
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-    ROL::Ptr<vector> ajvp = dynamic_cast<SV&>(ajv).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+    ROL::Ptr<vector> jvp = dynamic_cast<SV &>(jv).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-    (*ajvp)[0] = -3.0*(*xp)[0]*(*xp)[0]*(*vp)[0];
+    (*jvp)[0] = (*vp)[1] - 3.0 * (*xp)[0] * (*xp)[0] * (*vp)[0] - 2.0 * (*xp)[2] * (*vp)[2];
+  }
+
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+
+    ROL::Ptr<vector> ajvp = dynamic_cast<SV &>(ajv).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
+
+    (*ajvp)[0] = -3.0 * (*xp)[0] * (*xp)[0] * (*vp)[0];
     (*ajvp)[1] = (*vp)[0];
-    (*ajvp)[2] = -2.0*(*xp)[2]*(*vp)[0];
+    (*ajvp)[2] = -2.0 * (*xp)[2] * (*vp)[0];
     (*ajvp)[3] = 0.0;
   }
 
-  void applyAdjointHessian(Vector<Real> &ahuv, const Vector<Real> &u,
-                           const Vector<Real> &v, const Vector<Real> &x,
-                           Real &tol) {
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-    ROL::Ptr<vector> ahuvp = dynamic_cast<SV&>(ahuv).getVector();
-    ROL::Ptr<const vector> up = dynamic_cast<const SV&>(u).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+    ROL::Ptr<vector> ahuvp = dynamic_cast<SV &>(ahuv).getVector();
+    ROL::Ptr<const vector> up = dynamic_cast<const SV &>(u).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-    (*ahuvp)[0] = -6.0*(*up)[0]*(*xp)[0]*(*vp)[0]; 
+    (*ahuvp)[0] = -6.0 * (*up)[0] * (*xp)[0] * (*vp)[0];
     (*ahuvp)[1] = 0.0;
-    (*ahuvp)[2] = -2.0*(*up)[0]*(*vp)[2];
+    (*ahuvp)[2] = -2.0 * (*up)[0] * (*vp)[2];
     (*ahuvp)[3] = 0.0;
-
   }
-
-
 };
 
 // Second of two equality constraints
@@ -129,60 +116,54 @@ template<class Real>
 class Constraint_HS39b : public Constraint<Real> {
 
   typedef std::vector<Real> vector;
-  typedef StdVector<Real>   SV;
+  typedef StdVector<Real> SV;
 
 public:
   Constraint_HS39b(void) {}
- 
-  void value( Vector<Real> &c, const Vector<Real> &x, Real &tol ) {
-    ROL::Ptr<vector> cp = dynamic_cast<SV&>(c).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
 
-    (*cp)[0] = std::pow((*xp)[0],2)-(*xp)[1]-std::pow((*xp)[3],2);
-  }  
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
+    ROL::Ptr<vector> cp = dynamic_cast<SV &>(c).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v,
-                     const Vector<Real> &x, Real &tol) {
-
-    ROL::Ptr<vector> jvp = dynamic_cast<SV&>(jv).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
-
-    (*jvp)[0] = 2.0*(*xp)[0]*(*vp)[0] - (*vp)[1] - 2.0*(*xp)[3]*(*vp)[3];
-
+    (*cp)[0] = std::pow((*xp)[0], 2) - (*xp)[1] - std::pow((*xp)[3], 2);
   }
 
-  void applyAdjointJacobian( Vector<Real> &ajv, const Vector<Real> &v,
-                             const Vector<Real> &x, Real &tol ) {
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-    ROL::Ptr<vector> ajvp = dynamic_cast<SV&>(ajv).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+    ROL::Ptr<vector> jvp = dynamic_cast<SV &>(jv).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-    (*ajvp)[0] = 2.0*(*xp)[0]*(*vp)[0];
-    (*ajvp)[1] = -(*vp)[0]; 
-    (*ajvp)[2] = 0.0; 
-    (*ajvp)[3] = -2.0*(*vp)[0]*(*xp)[3];
+    (*jvp)[0] = 2.0 * (*xp)[0] * (*vp)[0] - (*vp)[1] - 2.0 * (*xp)[3] * (*vp)[3];
   }
 
-  void applyAdjointHessian(Vector<Real> &ahuv, const Vector<Real> &u,
-                           const Vector<Real> &v, const Vector<Real> &x,
-                           Real &tol) {
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-    ROL::Ptr<vector> ahuvp = dynamic_cast<SV&>(ahuv).getVector();
-    ROL::Ptr<const vector> up = dynamic_cast<const SV&>(u).getVector();
-    ROL::Ptr<const vector> vp = dynamic_cast<const SV&>(v).getVector();
-    ROL::Ptr<const vector> xp = dynamic_cast<const SV&>(x).getVector();
+    ROL::Ptr<vector> ajvp = dynamic_cast<SV &>(ajv).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
 
-  //  (*cp)[0] = std::pow((*xp)[0],2)-(*xp)[1]-std::pow((*xp)[3],2);
+    (*ajvp)[0] = 2.0 * (*xp)[0] * (*vp)[0];
+    (*ajvp)[1] = -(*vp)[0];
+    (*ajvp)[2] = 0.0;
+    (*ajvp)[3] = -2.0 * (*vp)[0] * (*xp)[3];
+  }
 
-    (*ahuvp)[0] = 2.0*(*up)[0]*(*vp)[0];
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+
+    ROL::Ptr<vector> ahuvp = dynamic_cast<SV &>(ahuv).getVector();
+    ROL::Ptr<const vector> up = dynamic_cast<const SV &>(u).getVector();
+    ROL::Ptr<const vector> vp = dynamic_cast<const SV &>(v).getVector();
+    ROL::Ptr<const vector> xp = dynamic_cast<const SV &>(x).getVector();
+
+    //  (*cp)[0] = std::pow((*xp)[0],2)-(*xp)[1]-std::pow((*xp)[3],2);
+
+    (*ahuvp)[0] = 2.0 * (*up)[0] * (*vp)[0];
     (*ahuvp)[1] = 0.0;
     (*ahuvp)[2] = 0.0;
-    (*ahuvp)[3] = -2.0*(*up)[0]*(*vp)[3];
+    (*ahuvp)[3] = -2.0 * (*up)[0] * (*vp)[3];
   }
-
-
 };
 
 template<class Real>
@@ -199,7 +180,7 @@ public:
     // Problem dimension
     int n = 4;
     // Get Initial Guess
-    ROL::Ptr<std::vector<Real> > x0p = ROL::makePtr<std::vector<Real>>(n,2.0);
+    ROL::Ptr<std::vector<Real>> x0p = ROL::makePtr<std::vector<Real>>(n, 2.0);
     return ROL::makePtr<StdVector<Real>>(x0p);
   }
 
@@ -207,7 +188,7 @@ public:
     // Problem dimension
     int n = 4;
     // Get Solution
-    ROL::Ptr<std::vector<Real> > xp = ROL::makePtr<std::vector<Real>>(n,0.0);
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
     (*xp)[0] = static_cast<Real>(1);
     (*xp)[1] = static_cast<Real>(1);
     (*xp)[2] = static_cast<Real>(0);
@@ -224,13 +205,11 @@ public:
 
   Ptr<Vector<Real>> getEqualityMultiplier(void) const {
     std::vector<Ptr<Vector<Real>>> lvec(2);
-    lvec[0] = makePtr<StdVector<Real>>(makePtr<std::vector<Real>>(1,0.0));
-    lvec[1] = makePtr<StdVector<Real>>(makePtr<std::vector<Real>>(1,0.0));
+    lvec[0] = makePtr<StdVector<Real>>(makePtr<std::vector<Real>>(1, 0.0));
+    lvec[1] = makePtr<StdVector<Real>>(makePtr<std::vector<Real>>(1, 0.0));
     return ROL::makePtr<PartitionedVector<Real>>(lvec);
   }
 };
-
-
 
 } // End ZOO Namespace
 } // End ROL Namespace

@@ -16,11 +16,11 @@
 
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class Reduced_Constraint_SimOpt : public Constraint<Real> {
 private:
   const ROL::Ptr<Constraint_SimOpt<Real>> conVal_, conRed_;
-  const ROL::Ptr<VectorController<Real>>  stateStore_, adjointStore_;
+  const ROL::Ptr<VectorController<Real>> stateStore_, adjointStore_;
 
   // Primal vectors
   const ROL::Ptr<Vector<Real>> state_, adjoint_, residual_;
@@ -37,7 +37,7 @@ private:
   unsigned nstat_, nadjo_, nssen_, nasen_;
 
   bool updateFlag_;
-  int  updateIter_;
+  int updateIter_;
   UpdateType updateType_;
   bool newUpdate_;
   bool isUpdated_;
@@ -78,16 +78,15 @@ public:
       @param[in] storage      is a flag whether or not to store computed states and adjoints.
       @param[in] useFDhessVec is a flag whether or not to use a finite-difference Hessian approximation.
   */
-  Reduced_Constraint_SimOpt(
-      const ROL::Ptr<Constraint_SimOpt<Real>> &conVal,
-      const ROL::Ptr<Constraint_SimOpt<Real>> &conRed,
-      const ROL::Ptr<VectorController<Real>> &stateStore,
-      const ROL::Ptr<Vector<Real>> &state,
-      const ROL::Ptr<Vector<Real>> &control,
-      const ROL::Ptr<Vector<Real>> &adjoint,
-      const ROL::Ptr<Vector<Real>> &residual,
-      bool storage = true,
-      bool useFDhessVec = false);
+  Reduced_Constraint_SimOpt(const ROL::Ptr<Constraint_SimOpt<Real>> &conVal,
+                            const ROL::Ptr<Constraint_SimOpt<Real>> &conRed,
+                            const ROL::Ptr<VectorController<Real>> &stateStore,
+                            const ROL::Ptr<Vector<Real>> &state,
+                            const ROL::Ptr<Vector<Real>> &control,
+                            const ROL::Ptr<Vector<Real>> &adjoint,
+                            const ROL::Ptr<Vector<Real>> &residual,
+                            bool storage = true,
+                            bool useFDhessVec = false);
 
   /** \brief Secondary, general constructor for use with dual optimization vector spaces
              where the user does not define the dual() method.
@@ -105,20 +104,19 @@ public:
       @param[in] storage      is a flag whether or not to store computed states and adjoints.
       @param[in] useFDhessVec is a flag whether or not to use a finite-difference Hessian approximation.
   */
-  Reduced_Constraint_SimOpt(
-      const ROL::Ptr<Constraint_SimOpt<Real>> &conVal,
-      const ROL::Ptr<Constraint_SimOpt<Real>> &conRed,
-      const ROL::Ptr<VectorController<Real>> &stateStore,
-      const ROL::Ptr<Vector<Real>> &state,
-      const ROL::Ptr<Vector<Real>> &control,
-      const ROL::Ptr<Vector<Real>> &adjoint,
-      const ROL::Ptr<Vector<Real>> &residual,
-      const ROL::Ptr<Vector<Real>> &dualstate,
-      const ROL::Ptr<Vector<Real>> &dualcontrol,
-      const ROL::Ptr<Vector<Real>> &dualadjoint,
-      const ROL::Ptr<Vector<Real>> &dualresidual,
-      bool storage = true,
-      bool useFDhessVec = false);
+  Reduced_Constraint_SimOpt(const ROL::Ptr<Constraint_SimOpt<Real>> &conVal,
+                            const ROL::Ptr<Constraint_SimOpt<Real>> &conRed,
+                            const ROL::Ptr<VectorController<Real>> &stateStore,
+                            const ROL::Ptr<Vector<Real>> &state,
+                            const ROL::Ptr<Vector<Real>> &control,
+                            const ROL::Ptr<Vector<Real>> &adjoint,
+                            const ROL::Ptr<Vector<Real>> &residual,
+                            const ROL::Ptr<Vector<Real>> &dualstate,
+                            const ROL::Ptr<Vector<Real>> &dualcontrol,
+                            const ROL::Ptr<Vector<Real>> &dualadjoint,
+                            const ROL::Ptr<Vector<Real>> &dualresidual,
+                            bool storage = true,
+                            bool useFDhessVec = false);
 
   void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const;
 
@@ -126,34 +124,31 @@ public:
 
   /** \brief Update the SimOpt objective function and equality constraint.
   */
-  void update( const Vector<Real> &z, bool flag = true, int iter = -1 );
-  void update( const Vector<Real> &z, UpdateType type, int iter = -1 );
+  void update(const Vector<Real> &z, bool flag = true, int iter = -1);
+  void update(const Vector<Real> &z, UpdateType type, int iter = -1);
 
   /** \brief Given \f$z\in\mathcal{Z}\f$, evaluate the equality constraint 
              \f$\widehat{c}(z) = c(u(z),z)\f$ where 
              \f$u=u(z)\in\mathcal{U}\f$ solves \f$e(u,z) = 0\f$.
   */
-  void value( Vector<Real> &c, const Vector<Real> &z, Real &tol );
+  void value(Vector<Real> &c, const Vector<Real> &z, Real &tol);
 
   /** \brief Given \f$z\in\mathcal{Z}\f$, apply the Jacobian to a vector
              \f$\widehat{c}'(z)v = c_u(u,z)s + c_z(u,z)v\f$ where 
              \f$s=s(u,z,v)\in\mathcal{U}^*\f$ solves 
              \f$e_u(u,z)s+e_z(u,z)v = 0\f$.
   */
-  void applyJacobian( Vector<Real> &jv, const Vector<Real> &v,
-                      const Vector<Real> &z, Real &tol );
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &z, Real &tol);
 
-  void applyAdjointJacobian( Vector<Real> &ajw, const Vector<Real> &w,
-                             const Vector<Real> &z, Real &tol );
+  void applyAdjointJacobian(Vector<Real> &ajw, const Vector<Real> &w, const Vector<Real> &z, Real &tol);
 
   /** \brief Given \f$z\in\mathcal{Z}\f$, evaluate the Hessian of the objective function 
              \f$\nabla^2\widehat{J}(z)\f$ in the direction \f$v\in\mathcal{Z}\f$.
   */
-  void applyAdjointHessian( Vector<Real> &ahwv, const Vector<Real> &w,
-                            const Vector<Real> &v, const Vector<Real> &z,
-                            Real &tol );
+  void applyAdjointHessian(
+      Vector<Real> &ahwv, const Vector<Real> &w, const Vector<Real> &v, const Vector<Real> &z, Real &tol);
 
-// For parametrized (stochastic) objective functions and constraints
+  // For parametrized (stochastic) objective functions and constraints
 public:
   void setParameter(const std::vector<Real> &param) {
     Constraint<Real>::setParameter(param);

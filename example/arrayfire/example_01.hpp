@@ -12,9 +12,8 @@
     \addtogroup examples_group
 */
 
-
 // Whether or not to use the exact Hessian-times-a-vector
-#ifndef USE_HESSVEC 
+#ifndef USE_HESSVEC
 #define USE_HESSVEC 0
 #endif
 
@@ -26,7 +25,7 @@
 
 /** \brief Rosenbrock's function with ArrayFire data structures.
 */
-template< class Real, class Element = Real>
+template<class Real, class Element = Real>
 class Objective_Rosenbrock_AF : public ROL::Objective<Real> {
 
 private:
@@ -36,35 +35,37 @@ public:
 
   Objective_Rosenbrock_AF(Element alpha = 100.0) : alpha_(alpha) {}
 
-
   Real value(const ROL::Vector<Real> &x, Real &tol) {
 
-    const ROL::ArrayFireVector<Real, Element> &ex = dynamic_cast<const ROL::ArrayFireVector<Real, Element>&>(x);
+    const ROL::ArrayFireVector<Real, Element> &ex = dynamic_cast<const ROL::ArrayFireVector<Real, Element> &>(x);
     ROL::Ptr<const af::array> afVector = ex.getVector();
 
     Element one(1);
 
-    af::array val = af::sum(alpha_ * af::pow(af::pow((*afVector)(af::seq(0, af::end, 2)), 2) - (*afVector)(af::seq(1, af::end, 2)), 2) +
-                            af::pow((*afVector)(af::seq(0, af::end, 2)) - one, 2), -1);
+    af::array val = af::sum(
+        alpha_ * af::pow(af::pow((*afVector)(af::seq(0, af::end, 2)), 2) - (*afVector)(af::seq(1, af::end, 2)), 2) +
+            af::pow((*afVector)(af::seq(0, af::end, 2)) - one, 2),
+        -1);
 
-    return(static_cast<Real>(val.scalar<Element>()));
-  }	
-
+    return (static_cast<Real>(val.scalar<Element>()));
+  }
 
   void gradient(ROL::Vector<Real> &g, const ROL::Vector<Real> &x, Real &tol) {
 
-    const ROL::ArrayFireVector<Real, Element> &ex = dynamic_cast<const ROL::ArrayFireVector<Real, Element>&>(x);
-    ROL::ArrayFireVector<Real, Element> &eg = dynamic_cast<ROL::ArrayFireVector<Real, Element>&>(g);
+    const ROL::ArrayFireVector<Real, Element> &ex = dynamic_cast<const ROL::ArrayFireVector<Real, Element> &>(x);
+    ROL::ArrayFireVector<Real, Element> &eg = dynamic_cast<ROL::ArrayFireVector<Real, Element> &>(g);
     ROL::Ptr<const af::array> afx = ex.getVector();
     ROL::Ptr<af::array> afg = eg.getVector();
 
     Element one(1), two(2), four(4);
 
     // Vectorized implementation.
-    (*afg)(af::seq(0, af::end, 2), 2) =  four * alpha_ * (*afx)(af::seq(0, af::end, 2)) *
-                                                         ( af::pow((*afx)(af::seq(0, af::end, 2)), 2) - (*afx)(af::seq(1, af::end, 2)) ) +
-                                         two * ( (*afx)(af::seq(0, af::end, 2)) - one );
-    (*afg)(af::seq(1, af::end, 2), 2) = -two * alpha_ *  ( af::pow((*afx)(af::seq(0, af::end, 2)), 2) - (*afx)(af::seq(1, af::end, 2)) );
+    (*afg)(af::seq(0, af::end, 2), 2) =
+        four * alpha_ * (*afx)(af::seq(0, af::end, 2)) *
+            (af::pow((*afx)(af::seq(0, af::end, 2)), 2) - (*afx)(af::seq(1, af::end, 2))) +
+        two * ((*afx)(af::seq(0, af::end, 2)) - one);
+    (*afg)(af::seq(1, af::end, 2), 2) =
+        -two * alpha_ * (af::pow((*afx)(af::seq(0, af::end, 2)), 2) - (*afx)(af::seq(1, af::end, 2)));
 
     /*
     // Componentwise implementation.
@@ -97,8 +98,6 @@ public:
 		}
   */
 #endif
-
 };
-
 
 #endif //ROL_ROSENBROCK_AF_HPP

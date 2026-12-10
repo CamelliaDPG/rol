@@ -30,7 +30,7 @@ int main(int argc, char *argv[]) {
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFromRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
 
@@ -46,28 +46,28 @@ int main(int argc, char *argv[]) {
 
     // Set parameters.
     ROL::ParameterList parlist;
-    parlist.sublist("General").set("Output Level",1);
-    parlist.sublist("Step").set("Type","Trust Region");
-    parlist.sublist("Status Test").set("Gradient Tolerance",1.e-12);
-    parlist.sublist("Status Test").set("Step Tolerance",1.e-14);
-    parlist.sublist("Status Test").set("Iteration Limit",100);
+    parlist.sublist("General").set("Output Level", 1);
+    parlist.sublist("Step").set("Type", "Trust Region");
+    parlist.sublist("Status Test").set("Gradient Tolerance", 1.e-12);
+    parlist.sublist("Status Test").set("Step Tolerance", 1.e-14);
+    parlist.sublist("Status Test").set("Iteration Limit", 100);
 
     // Define optimization problem.
-    int dim      = 256; // Set problem dimension.
-    auto obj     = ROL::makePtr<ROL::ZOO::Objective_PoissonInversion<RealT>>(dim);
-    auto x       = ROL::makePtr<ROL::StdVector<RealT>>(dim, 1.5);
-    auto problem = ROL::makePtr<ROL::Problem<RealT>>(obj,x);
-    problem->finalize(false,true,*outStream);
+    int dim = 256; // Set problem dimension.
+    auto obj = ROL::makePtr<ROL::ZOO::Objective_PoissonInversion<RealT>>(dim);
+    auto x = ROL::makePtr<ROL::StdVector<RealT>>(dim, 1.5);
+    auto problem = ROL::makePtr<ROL::Problem<RealT>>(obj, x);
+    problem->finalize(false, true, *outStream);
 
     // Initialize StatusTest
     auto startTime = std::chrono::steady_clock::now();
     auto status = ROL::makePtr<TimeOutStatusTest<RealT>>(startTime, 1.0);
 
     // Run Algorithm
-    ROL::Solver<RealT> solver(problem,parlist);
-    solver.solve(*outStream,status,true);
+    ROL::Solver<RealT> solver(problem, parlist);
+    solver.solve(*outStream, status, true);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -78,6 +78,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

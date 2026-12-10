@@ -20,38 +20,38 @@
 
 #include <iostream>
 
-int main( int argc, char* argv[] ) {
-  using RealT     = double;
+int main(int argc, char *argv[]) {
+  using RealT = double;
   using size_type = std::vector<RealT>::size_type;
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  auto outStream = ROL::makeStreamPtr( std::cout, argc > 1 );
-  int errorFlag  = 0;
+  auto outStream = ROL::makeStreamPtr(std::cout, argc > 1);
+  int errorFlag = 0;
 
-  try {     // *** Example body.
+  try { // *** Example body.
     // Parse input parameter list
-    ROL::Ptr<ROL::ParameterList> pl_ptr  = ROL::getParametersFromXmlFile("parameters_ex04.xml");
-//    RealT height    = pl_ptr->get("Height of Tank",       10.0);  // Unused
-//    RealT Qin00     = pl_ptr->get("Corner Inflow",       100.0);  // Unused
-    RealT h_init    = pl_ptr->get("Initial Fluid Level",   2.0);
-    RealT T         = pl_ptr->get("Total Time",           20.0);
-    size_type Nt    = static_cast<size_type>(pl_ptr->get("Number of Time Stamps",100));
-    size_type nrows = static_cast<size_type>(pl_ptr->get("Number of Rows"   ,3));
-    size_type ncols = static_cast<size_type>(pl_ptr->get("Number of Columns",3));
-    RealT dt = T/Nt;
+    ROL::Ptr<ROL::ParameterList> pl_ptr = ROL::getParametersFromXmlFile("parameters_ex04.xml");
+    //    RealT height    = pl_ptr->get("Height of Tank",       10.0);  // Unused
+    //    RealT Qin00     = pl_ptr->get("Corner Inflow",       100.0);  // Unused
+    RealT h_init = pl_ptr->get("Initial Fluid Level", 2.0);
+    RealT T = pl_ptr->get("Total Time", 20.0);
+    size_type Nt = static_cast<size_type>(pl_ptr->get("Number of Time Stamps", 100));
+    size_type nrows = static_cast<size_type>(pl_ptr->get("Number of Rows", 3));
+    size_type ncols = static_cast<size_type>(pl_ptr->get("Number of Columns", 3));
+    RealT dt = T / Nt;
 
     // Construct dynamic constraint and objective function
     ROL::Ptr<ROL::DynamicConstraint<RealT>> dyn_con = Tanks::DynamicConstraint<RealT>::create(*pl_ptr);
-    ROL::Ptr<ROL::DynamicObjective<RealT>>  dyn_obj = ROL::makePtr<Tanks::DynamicObjective<RealT>>(*pl_ptr);
+    ROL::Ptr<ROL::DynamicObjective<RealT>> dyn_obj = ROL::makePtr<Tanks::DynamicObjective<RealT>>(*pl_ptr);
 
     // Create control vectors
-    ROL::Ptr<Tanks::ControlVector<RealT>>  zk  = Tanks::ControlVector<RealT>::create(*pl_ptr, "Control");
-    ROL::Ptr<ROL::PartitionedVector<RealT>> z  = ROL::PartitionedVector<RealT>::create(*zk, Nt);
+    ROL::Ptr<Tanks::ControlVector<RealT>> zk = Tanks::ControlVector<RealT>::create(*pl_ptr, "Control");
+    ROL::Ptr<ROL::PartitionedVector<RealT>> z = ROL::PartitionedVector<RealT>::create(*zk, Nt);
     ROL::Ptr<ROL::PartitionedVector<RealT>> dz = ROL::PartitionedVector<RealT>::create(*zk, Nt);
     ROL::Ptr<ROL::PartitionedVector<RealT>> hz = ROL::PartitionedVector<RealT>::create(*zk, Nt);
-    for( size_type i=0; i<Nt; ++i ) {
+    for (size_type i = 0; i < Nt; ++i) {
       z->get(i)->randomize();
       dz->get(i)->randomize();
       hz->get(i)->randomize();
@@ -67,9 +67,9 @@ int main( int argc, char* argv[] ) {
     ROL::Ptr<Tanks::StateVector<RealT>> u0 = Tanks::StateVector<RealT>::create(*pl_ptr, "Initial State");
     ROL::Ptr<Tanks::StateVector<RealT>> uo = Tanks::StateVector<RealT>::create(*pl_ptr, "Old State");
     ROL::Ptr<Tanks::StateVector<RealT>> un = Tanks::StateVector<RealT>::create(*pl_ptr, "New State");
-    for( size_type i=0; i<nrows; ++i ) {
-      for( size_type j=0; j<ncols; ++j ) {
-        u0->h(i,j) = h_init;
+    for (size_type i = 0; i < nrows; ++i) {
+      for (size_type j = 0; j < ncols; ++j) {
+        u0->h(i, j) = h_init;
       }
     }
 
@@ -77,35 +77,35 @@ int main( int argc, char* argv[] ) {
     uo->randomize();
     un->randomize();
     zk->randomize();
-    ROL::ValidateFunction<RealT> validate(1,13,20,11,true,*outStream);
-    ROL::DynamicObjectiveCheck<RealT>::check(*dyn_obj,validate,*uo,*un,*zk);
-    ROL::DynamicConstraintCheck<RealT>::check(*dyn_con,validate,*uo,*un,*zk);
+    ROL::ValidateFunction<RealT> validate(1, 13, 20, 11, true, *outStream);
+    ROL::DynamicObjectiveCheck<RealT>::check(*dyn_obj, validate, *uo, *un, *zk);
+    ROL::DynamicConstraintCheck<RealT>::check(*dyn_con, validate, *uo, *un, *zk);
 
     // Create constraint vector
     ROL::Ptr<Tanks::StateVector<RealT>> ck = Tanks::StateVector<RealT>::create(*pl_ptr, "Constraint");
 
     // Construct reduced dynamic objective
     std::vector<ROL::TimeStamp<RealT>> timeStamp(Nt);
-    for( size_type k=0; k<Nt; ++k ) {
+    for (size_type k = 0; k < Nt; ++k) {
       timeStamp.at(k).t.resize(2);
-      timeStamp.at(k).t.at(0) = k*dt;
-      timeStamp.at(k).t.at(1) = (k+1)*dt;
+      timeStamp.at(k).t.at(0) = k * dt;
+      timeStamp.at(k).t.at(1) = (k + 1) * dt;
     }
     ROL::ParameterList &rpl = pl_ptr->sublist("Reduced Dynamic Objective");
-    ROL::Ptr<ROL::ReducedDynamicObjective<RealT>> obj
-      = ROL::makePtr<ROL::ReducedDynamicObjective<RealT>>(dyn_obj, dyn_con, u0, zk, ck, timeStamp, rpl);
+    ROL::Ptr<ROL::ReducedDynamicObjective<RealT>> obj =
+        ROL::makePtr<ROL::ReducedDynamicObjective<RealT>>(dyn_obj, dyn_con, u0, zk, ck, timeStamp, rpl);
 
     // Check gradient of reduced dynamic objective
-    obj->checkGradient(*z,*dz,true,*outStream);
-    obj->checkHessVec(*z,*dz,true,*outStream);
-    obj->checkHessSym(*z,*dz,*hz,true,*outStream);
+    obj->checkGradient(*z, *dz, true, *outStream);
+    obj->checkHessVec(*z, *dz, true, *outStream);
+    obj->checkHessSym(*z, *dz, *hz, true, *outStream);
 
     // Set up optimization problem
-    ROL::Ptr<ROL::ParameterList> rol_ptr  = ROL::getParametersFromXmlFile("rol-parameters.xml");
+    ROL::Ptr<ROL::ParameterList> rol_ptr = ROL::getParametersFromXmlFile("rol-parameters.xml");
     z->zero();
     //ROL::OptimizationProblem<RealT> problem(obj,z,z_bnd);
-    ROL::OptimizationProblem<RealT> problem(obj,z);
-    ROL::OptimizationSolver<RealT> solver(problem,*rol_ptr);
+    ROL::OptimizationProblem<RealT> problem(obj, z);
+    ROL::OptimizationSolver<RealT> solver(problem, *rol_ptr);
     solver.solve(*outStream);
   }
   catch (std::logic_error &err) {

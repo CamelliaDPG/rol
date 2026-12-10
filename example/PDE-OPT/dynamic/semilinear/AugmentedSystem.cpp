@@ -56,9 +56,8 @@ public:
   int myRank;
   ROL::Ptr<std::ostream> outStream;
 
-  void apply( ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol ) const override
-  {
-    pint_con->applyAugmentedKKT(Hv,v,*state,*control,tol);
+  void apply(ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol) const override {
+    pint_con->applyAugmentedKKT(Hv, v, *state, *control, tol);
   }
 };
 
@@ -70,14 +69,12 @@ public:
   int myRank;
   ROL::Ptr<std::ostream> outStream;
 
-  void apply( ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol ) const override
-  {
+  void apply(ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol) const override {
     assert(false);
-    pint_con->applyMultigridAugmentedKKT(Hv,v,*state,*control,tol);
+    pint_con->applyMultigridAugmentedKKT(Hv, v, *state, *control, tol);
   }
-  void applyInverse( ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol ) const override
-  {
-    pint_con->applyMultigridAugmentedKKT(Hv,v,*state,*control,tol);
+  void applyInverse(ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol) const override {
+    pint_con->applyMultigridAugmentedKKT(Hv, v, *state, *control, tol);
   }
 };
 
@@ -89,20 +86,15 @@ public:
   int myRank;
   ROL::Ptr<std::ostream> outStream;
 
-  void apply( ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol ) const override
-  {
-    assert(false);
-  }
-  void applyInverse( ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol ) const override
-  {
-    pint_con->applyWathenInverse(Hv,v,*state,*control,tol,false,0); 
+  void apply(ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol) const override { assert(false); }
+  void applyInverse(ROL::Vector<RealT> &Hv, const ROL::Vector<RealT> &v, RealT &tol) const override {
+    pint_con->applyWathenInverse(Hv, v, *state, *control, tol, false, 0);
   }
 };
 
-inline void pauseToAttach(MPI_Comm mpicomm)
-{
-  Teuchos::RCP<Teuchos::Comm<int> > comm =
-    Teuchos::createMpiComm<int>(Teuchos::rcp(new Teuchos::OpaqueWrapper<MPI_Comm>(mpicomm)));
+inline void pauseToAttach(MPI_Comm mpicomm) {
+  Teuchos::RCP<Teuchos::Comm<int>> comm =
+      Teuchos::createMpiComm<int>(Teuchos::rcp(new Teuchos::OpaqueWrapper<MPI_Comm>(mpicomm)));
   Teuchos::FancyOStream out(Teuchos::rcpFromRef(std::cout));
   out.setShowProcRank(true);
   out.setOutputToRootOnly(-1);
@@ -117,19 +109,19 @@ inline void pauseToAttach(MPI_Comm mpicomm)
   comm->barrier();
 }
 
-ROL::Ptr<ROL::Vector<RealT>> 
-solveKKTSystem(const std::string & prefix,
-               bool useWathenPrec,int myRank,
-               double absTol,double relTol,
-               const Teuchos::RCP<Teuchos::StackedTimer> & timer,
-               const ROL::Ptr<std::ostream> & outStream,
-               const ROL::Ptr<ROL::PinTConstraint<RealT>> & pint_con,
-               const ROL::Ptr<ROL::Vector<RealT>> & kkt_b,
-               const ROL::Ptr<ROL::PinTVector<RealT>> & state,
-               const ROL::Ptr<ROL::PinTVector<RealT>> & control);
+ROL::Ptr<ROL::Vector<RealT>> solveKKTSystem(const std::string &prefix,
+                                            bool useWathenPrec,
+                                            int myRank,
+                                            double absTol,
+                                            double relTol,
+                                            const Teuchos::RCP<Teuchos::StackedTimer> &timer,
+                                            const ROL::Ptr<std::ostream> &outStream,
+                                            const ROL::Ptr<ROL::PinTConstraint<RealT>> &pint_con,
+                                            const ROL::Ptr<ROL::Vector<RealT>> &kkt_b,
+                                            const ROL::Ptr<ROL::PinTVector<RealT>> &state,
+                                            const ROL::Ptr<ROL::PinTVector<RealT>> &control);
 
-int main(int argc, char *argv[]) 
-{
+int main(int argc, char *argv[]) {
 
   using Teuchos::RCP;
 
@@ -138,62 +130,62 @@ int main(int argc, char *argv[])
 
   // pauseToAttach(MPI_COMM_WORLD);
 
-  ROL::Ptr<const Teuchos::Comm<int> > comm = Tpetra::getDefaultComm();
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
   const int myRank = comm->getRank();
-  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr( std::cout, (argc > 1) && (myRank==0) );
+  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr(std::cout, (argc > 1) && (myRank == 0));
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     ROL::Ptr<ROL::ParameterList> parlist = ROL::getParametersFromXmlFile("input_ex01.xml");
-    int nt         = parlist->sublist("Time Discretization").get("Number of Time Steps", 100);
-    RealT T        = parlist->sublist("Time Discretization").get("End Time",             1.0);
-    RealT dt       = T/static_cast<RealT>(nt);
+    int nt = parlist->sublist("Time Discretization").get("Number of Time Steps", 100);
+    RealT T = parlist->sublist("Time Discretization").get("End Time", 1.0);
+    RealT dt = T / static_cast<RealT>(nt);
 
-    const Teuchos::ParameterList & geomlist = parlist->sublist("Geometry");
-    RealT dx       = geomlist.get<double>("Width") / geomlist.get<int>("NX");
-    RealT dy       = geomlist.get<double>("Height") / geomlist.get<int>("NY");
+    const Teuchos::ParameterList &geomlist = parlist->sublist("Geometry");
+    RealT dx = geomlist.get<double>("Width") / geomlist.get<int>("NX");
+    RealT dy = geomlist.get<double>("Height") / geomlist.get<int>("NY");
 
     // Add MGRIT parameter list stuff
-    int sweeps         = parlist->get("MGRIT Sweeps", 1);
-    RealT omega        = parlist->get("MGRIT Relaxation",2.0/3.0);
-    int coarseSweeps   = parlist->get("MGRIT Coarse Sweeps", 1);
-    RealT coarseOmega  = parlist->get("MGRIT Coarse Relaxation",1.0);
-    int numLevels      = parlist->get("MGRIT Levels",3);
-    double relTol      = parlist->get("MGRIT Krylov Relative Tolerance",1e-4);
-    double absTol      = parlist->get("MGRIT Krylov Absolute Tolerance",1e-4);
-    int spaceProc      = parlist->get("MGRIT Spatial Procs",1);
-    double globalScale = parlist->get("MGRIT Global Scale",1.0);
-    bool rebalance     = parlist->get("MGRIT Rebalance",false);
-    int cgIterations   = parlist->get("MGRIT CG Iterations",1);
-    double cntrlRegPar = parlist->get("MGRIT Control Regularization Parameter",1.0);
+    int sweeps = parlist->get("MGRIT Sweeps", 1);
+    RealT omega = parlist->get("MGRIT Relaxation", 2.0 / 3.0);
+    int coarseSweeps = parlist->get("MGRIT Coarse Sweeps", 1);
+    RealT coarseOmega = parlist->get("MGRIT Coarse Relaxation", 1.0);
+    int numLevels = parlist->get("MGRIT Levels", 3);
+    double relTol = parlist->get("MGRIT Krylov Relative Tolerance", 1e-4);
+    double absTol = parlist->get("MGRIT Krylov Absolute Tolerance", 1e-4);
+    int spaceProc = parlist->get("MGRIT Spatial Procs", 1);
+    double globalScale = parlist->get("MGRIT Global Scale", 1.0);
+    bool rebalance = parlist->get("MGRIT Rebalance", false);
+    int cgIterations = parlist->get("MGRIT CG Iterations", 1);
+    double cntrlRegPar = parlist->get("MGRIT Control Regularization Parameter", 1.0);
 
-    ROL::Ptr<const ROL::PinTCommunicators> communicators           = ROL::makePtr<ROL::PinTCommunicators>(MPI_COMM_WORLD,spaceProc);
-    ROL::Ptr<const Teuchos::Comm<int>> mpiSpaceComm = ROL::makePtr<Teuchos::MpiComm<int>>(communicators->getSpaceCommunicator());
+    ROL::Ptr<const ROL::PinTCommunicators> communicators =
+        ROL::makePtr<ROL::PinTCommunicators>(MPI_COMM_WORLD, spaceProc);
+    ROL::Ptr<const Teuchos::Comm<int>> mpiSpaceComm =
+        ROL::makePtr<Teuchos::MpiComm<int>>(communicators->getSpaceCommunicator());
 
     // for "serial" in time cases, use the wathen preconditioner
-    bool useWathenPrec = communicators->getTimeSize()==spaceProc;
+    bool useWathenPrec = communicators->getTimeSize() == spaceProc;
 
     /*************************************************************************/
     /***************** BUILD GOVERNING PDE ***********************************/
     /*************************************************************************/
     /*** Initialize mesh data structure. ***/
-    ROL::Ptr<MeshManager<RealT>> meshMgr
-      = ROL::makePtr<MeshManager_Rectangle<RealT>>(*parlist);
+    ROL::Ptr<MeshManager<RealT>> meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT>>(*parlist);
     // Initialize PDE describe semilinear equation
-    ROL::Ptr<DynamicPDE_Semilinear<RealT>> pde
-      = ROL::makePtr<DynamicPDE_Semilinear<RealT>>(*parlist);
+    ROL::Ptr<DynamicPDE_Semilinear<RealT>> pde = ROL::makePtr<DynamicPDE_Semilinear<RealT>>(*parlist);
 
     /*************************************************************************/
     /***************** BUILD CONSTRAINT **************************************/
     /*************************************************************************/
-    ROL::Ptr<DynConstraint<RealT> > dyn_con
-      = ROL::makePtr<DynConstraint<RealT>>(pde,meshMgr,mpiSpaceComm,*parlist,*outStream);
+    ROL::Ptr<DynConstraint<RealT>> dyn_con =
+        ROL::makePtr<DynConstraint<RealT>>(pde, meshMgr, mpiSpaceComm, *parlist, *outStream);
     const ROL::Ptr<Assembler<RealT>> assembler = dyn_con->getAssembler();
     dyn_con->setSolveParameters(*parlist);
     dyn_con->getAssembler()->printMeshData(*outStream);
@@ -204,19 +196,23 @@ int main(int argc, char *argv[])
     ROL::Ptr<Tpetra::MultiVector<>> u0_ptr = assembler->createStateVector();
     ROL::Ptr<Tpetra::MultiVector<>> zk_ptr = assembler->createControlVector();
     ROL::Ptr<ROL::Vector<RealT>> u0, zk;
-    u0 = ROL::makePtr<PDE_PrimalSimVector<RealT>>(u0_ptr,pde,*assembler,*parlist);
-    zk = ROL::makePtr<PDE_PrimalOptVector<RealT>>(zk_ptr,pde,*assembler,*parlist);
+    u0 = ROL::makePtr<PDE_PrimalSimVector<RealT>>(u0_ptr, pde, *assembler, *parlist);
+    zk = ROL::makePtr<PDE_PrimalOptVector<RealT>>(zk_ptr, pde, *assembler, *parlist);
 
     // ROL::Ptr<const ROL::PinTVectorCommunication<RealT>> vectorComm = ROL::makePtr<ROL::PinTVectorCommunication_Tpetra<RealT>>();
-    ROL::Ptr<const ROL::PinTVectorCommunication<RealT>> vectorComm = ROL::makePtr<ROL::PinTVectorCommunication_StdTpetraComposite<RealT>>();
-    ROL::Ptr<ROL::PinTVector<RealT>> state   = ROL::buildStatePinTVector<RealT>(   communicators, vectorComm, nt,     u0); // for Euler, Crank-Nicolson, stencil = [-1,0]
-    ROL::Ptr<ROL::PinTVector<RealT>> control = ROL::buildControlPinTVector<RealT>( communicators, vectorComm, nt,     zk); // time discontinous, stencil = [0]
+    ROL::Ptr<const ROL::PinTVectorCommunication<RealT>> vectorComm =
+        ROL::makePtr<ROL::PinTVectorCommunication_StdTpetraComposite<RealT>>();
+    ROL::Ptr<ROL::PinTVector<RealT>> state = ROL::buildStatePinTVector<RealT>(
+        communicators, vectorComm, nt, u0); // for Euler, Crank-Nicolson, stencil = [-1,0]
+    ROL::Ptr<ROL::PinTVector<RealT>> control =
+        ROL::buildControlPinTVector<RealT>(communicators, vectorComm, nt, zk); // time discontinous, stencil = [0]
 
     // make sure we are globally consistent
     state->boundaryExchange();
     control->boundaryExchange();
-  
-    ROL::Ptr<ROL::Vector<RealT>> kkt_vector = ROL::makePtr<ROL::PartitionedVector<RealT>>({state->clone(),control->clone(),state->clone()});
+
+    ROL::Ptr<ROL::Vector<RealT>> kkt_vector =
+        ROL::makePtr<ROL::PartitionedVector<RealT>>({state->clone(), control->clone(), state->clone()});
 
     /*************************************************************************/
     /***************** BUILD PINT CONSTRAINT *********************************/
@@ -227,26 +223,26 @@ int main(int argc, char *argv[])
     /*************************************************************************/
     auto timeStamp = ROL::makePtr<std::vector<ROL::TimeStamp<RealT>>>(control->numOwnedSteps());
 
-    double myFinalTime = dt*timeStamp->size();
-    double timeOffset  = 0.0;
-    MPI_Exscan(&myFinalTime,&timeOffset,1,MPI_DOUBLE,MPI_SUM,communicators->getTimeCommunicator());
-    
-    for( uint k=0; k<timeStamp->size(); ++k ) {
+    double myFinalTime = dt * timeStamp->size();
+    double timeOffset = 0.0;
+    MPI_Exscan(&myFinalTime, &timeOffset, 1, MPI_DOUBLE, MPI_SUM, communicators->getTimeCommunicator());
+
+    for (uint k = 0; k < timeStamp->size(); ++k) {
       timeStamp->at(k).t.resize(2);
-      timeStamp->at(k).t.at(0) = k*dt+timeOffset;
-      timeStamp->at(k).t.at(1) = (k+1)*dt+timeOffset;
+      timeStamp->at(k).t.at(0) = k * dt + timeOffset;
+      timeStamp->at(k).t.at(1) = (k + 1) * dt + timeOffset;
     }
 
-    if(myRank==0) {
-      (*outStream) << "Sweeps        = " << sweeps       << std::endl;
-      (*outStream) << "Omega         = " << omega        << std::endl;
-      (*outStream) << "Levels        = " << numLevels    << std::endl;
+    if (myRank == 0) {
+      (*outStream) << "Sweeps        = " << sweeps << std::endl;
+      (*outStream) << "Omega         = " << omega << std::endl;
+      (*outStream) << "Levels        = " << numLevels << std::endl;
       (*outStream) << "Coarse Sweeps = " << coarseSweeps << std::endl;
-      (*outStream) << "Coarse Omega  = " << coarseOmega  << std::endl;
-      (*outStream) << "Global Scale  = " << globalScale  << std::endl;
-      (*outStream) << "Rebalance     = " << rebalance    << std::endl;
+      (*outStream) << "Coarse Omega  = " << coarseOmega << std::endl;
+      (*outStream) << "Global Scale  = " << globalScale << std::endl;
+      (*outStream) << "Rebalance     = " << rebalance << std::endl;
       (*outStream) << "CG Iterations = " << cgIterations;
-      if(cgIterations==0)
+      if (cgIterations == 0)
         *(outStream) << " (apply Wathen smoothing)" << std::endl;
       else
         *(outStream) << " (apply CG fix to Wathen smoothing)" << std::endl;
@@ -254,8 +250,8 @@ int main(int argc, char *argv[])
     }
 
     // build the parallel in time constraint from the user constraint
-    ROL::Ptr<ROL::PinTConstraint<RealT>> pint_con = ROL::makePtr<ROL::PinTConstraint<RealT>>(dyn_con,u0,timeStamp);
-    pint_con->applyMultigrid(numLevels,communicators,vectorComm,rebalance);
+    ROL::Ptr<ROL::PinTConstraint<RealT>> pint_con = ROL::makePtr<ROL::PinTConstraint<RealT>>(dyn_con, u0, timeStamp);
+    pint_con->applyMultigrid(numLevels, communicators, vectorComm, rebalance);
     pint_con->setSweeps(sweeps);
     pint_con->setRelaxation(omega);
     pint_con->setCoarseSweeps(coarseSweeps);
@@ -278,25 +274,25 @@ int main(int argc, char *argv[])
     // setup and solve the lagrange multiplier RHS of the SQP algorithm
     ///////////////////////////////////////////////////////////////////////////
     {
-      auto kkt_b     = kkt_vector->clone();
+      auto kkt_b = kkt_vector->clone();
       kkt_b->setScalar(1.0);
-      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(0)->scale(dt*dx*dy); // u
-      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(1)->scale(dt*dx*dy); // z
-      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(2)->scale(0.0);      // lambda
+      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(0)->scale(dt * dx * dy); // u
+      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(1)->scale(dt * dx * dy); // z
+      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(2)->scale(0.0); // lambda
 
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
 
-      solveKKTSystem("LAGR MULTIPLIER STEP: ",
-          useWathenPrec,myRank,absTol,relTol,
-          timer,outStream,
-          pint_con,kkt_b,state,control);
+      solveKKTSystem("LAGR MULTIPLIER STEP: ", useWathenPrec, myRank, absTol, relTol, timer, outStream, pint_con, kkt_b,
+                     state, control);
 
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
     }
 
     // compute quasi normal step
     ///////////////////////////////////////////////////////////////////////////
-    
+
     ROL::Ptr<ROL::Vector<RealT>> g_k; // this will be use in tangential step
     {
       ROL::Ptr<ROL::Vector<RealT>> residual = state->clone();
@@ -304,28 +300,28 @@ int main(int argc, char *argv[])
       ROL::Ptr<ROL::Vector<RealT>> cau_pt_2;
 
       // residual = c(x_k)
-      pint_con->value(*residual,*state,*control,tol );
+      pint_con->value(*residual, *state, *control, tol);
 
       {
-        ROL::Ptr<ROL::Vector<RealT>> jv_1     = state->clone();
-        ROL::Ptr<ROL::Vector<RealT>> jv_2     = state->clone();
-        ROL::Ptr<ROL::Vector<RealT>> ajv_1    = state->clone();
-        ROL::Ptr<ROL::Vector<RealT>> ajv_2    = control->clone();
+        ROL::Ptr<ROL::Vector<RealT>> jv_1 = state->clone();
+        ROL::Ptr<ROL::Vector<RealT>> jv_2 = state->clone();
+        ROL::Ptr<ROL::Vector<RealT>> ajv_1 = state->clone();
+        ROL::Ptr<ROL::Vector<RealT>> ajv_2 = control->clone();
 
         // ajv = c'(x_k)^* c(x_k)
-        pint_con->applyAdjointJacobian_1(*ajv_1,*residual,*state,*control,tol);
-        pint_con->applyAdjointJacobian_2(*ajv_2,*residual,*state,*control,tol);
+        pint_con->applyAdjointJacobian_1(*ajv_1, *residual, *state, *control, tol);
+        pint_con->applyAdjointJacobian_2(*ajv_2, *residual, *state, *control, tol);
 
         // jv = c'(x_k) c'(x_k)^* c(x_k)
-        pint_con->applyJacobian_1(*jv_1,*ajv_1,*state,*control,tol);
-        pint_con->applyJacobian_2(*jv_2,*ajv_2,*state,*control,tol);
+        pint_con->applyJacobian_1(*jv_1, *ajv_1, *state, *control, tol);
+        pint_con->applyJacobian_2(*jv_2, *ajv_2, *state, *control, tol);
 
-        RealT norm_ajv_sqr = std::pow(ajv_1->norm(),2.0) + std::pow(ajv_2->norm(),2.0);
-        RealT norm_jv_sqr = std::pow(jv_1->norm(),2.0) + std::pow(jv_2->norm(),2.0);
+        RealT norm_ajv_sqr = std::pow(ajv_1->norm(), 2.0) + std::pow(ajv_2->norm(), 2.0);
+        RealT norm_jv_sqr = std::pow(jv_1->norm(), 2.0) + std::pow(jv_2->norm(), 2.0);
 
         // now we we will modify the jacobian components
-        jv_1->scale(norm_ajv_sqr/norm_jv_sqr);
-        jv_2->scale(norm_ajv_sqr/norm_jv_sqr);
+        jv_1->scale(norm_ajv_sqr / norm_jv_sqr);
+        jv_2->scale(norm_ajv_sqr / norm_jv_sqr);
         residual->plus(*jv_1);
         residual->plus(*jv_2);
 
@@ -333,32 +329,34 @@ int main(int argc, char *argv[])
         jv_2 = ROL::nullPtr;
 
         // cauchy point
-        cau_pt_1 = ajv_1; cau_pt_1->scale(norm_ajv_sqr/norm_jv_sqr);
-        cau_pt_2 = ajv_2; cau_pt_2->scale(norm_ajv_sqr/norm_jv_sqr);
+        cau_pt_1 = ajv_1;
+        cau_pt_1->scale(norm_ajv_sqr / norm_jv_sqr);
+        cau_pt_2 = ajv_2;
+        cau_pt_2->scale(norm_ajv_sqr / norm_jv_sqr);
       }
 
       // build RHS vector
-      auto kkt_b     = kkt_vector->clone();
+      auto kkt_b = kkt_vector->clone();
       ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(0)->set(*cau_pt_1); // u
       ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(1)->set(*cau_pt_2); // z
       ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(2)->set(*residual); // lambda
 
       residual = ROL::nullPtr;
 
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
 
-      auto delta_nk = solveKKTSystem("QUASI-NORMAL STEP: ",
-                      useWathenPrec,myRank,absTol,relTol,
-                      timer,outStream,
-                      pint_con,kkt_b,state,control);
+      auto delta_nk = solveKKTSystem("QUASI-NORMAL STEP: ", useWathenPrec, myRank, absTol, relTol, timer, outStream,
+                                     pint_con, kkt_b, state, control);
 
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
 
       kkt_b->setScalar(1.0);
       kkt_b->plus(*delta_nk);
 
-      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(0)->scale(dt*dx*dy); // u
-      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(1)->scale(dt*dx*dy); // z
+      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(0)->scale(dt * dx * dy); // u
+      ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(1)->scale(dt * dx * dy); // z
       ROL::dynamicPtrCast<ROL::PartitionedVector<double>>(kkt_b)->get(2)->setScalar(0.0); // lambda
 
       g_k = kkt_b;
@@ -367,19 +365,19 @@ int main(int argc, char *argv[])
     // compute tangential step step
     ///////////////////////////////////////////////////////////////////////////
     {
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
 
-      solveKKTSystem("TANG STEP: ",
-          useWathenPrec,myRank,absTol,relTol,
-          timer,outStream,
-          pint_con,g_k,state,control);
+      solveKKTSystem("TANG STEP: ", useWathenPrec, myRank, absTol, relTol, timer, outStream, pint_con, g_k, state,
+                     control);
 
-      if(myRank==0) (*outStream) << std::endl;
+      if (myRank == 0)
+        (*outStream) << std::endl;
     }
 
     // setup and solve the quasi normal step
 
-    #if 0
+#if 0
     {
       // This was useful for debugging, maintaing it so that we can recreate it if required.
       // However, its not consistent right now so I don't want to mislead.
@@ -488,14 +486,14 @@ int main(int argc, char *argv[])
         (*outStream) << "  Norm of Aug*1_u modified = " << scratch->norm() << "\n";
       }
     }
-    #endif
+#endif
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
 
-  if(myRank==0) {
+  if (myRank == 0) {
     if (errorFlag != 0)
       std::cout << "End Result: TEST FAILED " << myRank << "\n";
     else
@@ -505,17 +503,17 @@ int main(int argc, char *argv[])
   return 0;
 }
 
-ROL::Ptr<ROL::Vector<RealT>> 
-solveKKTSystem(const std::string & prefix,
-               bool useWathenPrec,int myRank,
-               double absTol,double relTol,
-               const Teuchos::RCP<Teuchos::StackedTimer> & timer,
-               const ROL::Ptr<std::ostream> & outStream,
-               const ROL::Ptr<ROL::PinTConstraint<RealT>> & pint_con,
-               const ROL::Ptr<ROL::Vector<RealT>> & kkt_b,
-               const ROL::Ptr<ROL::PinTVector<RealT>> & state,
-               const ROL::Ptr<ROL::PinTVector<RealT>> & control)
-{
+ROL::Ptr<ROL::Vector<RealT>> solveKKTSystem(const std::string &prefix,
+                                            bool useWathenPrec,
+                                            int myRank,
+                                            double absTol,
+                                            double relTol,
+                                            const Teuchos::RCP<Teuchos::StackedTimer> &timer,
+                                            const ROL::Ptr<std::ostream> &outStream,
+                                            const ROL::Ptr<ROL::PinTConstraint<RealT>> &pint_con,
+                                            const ROL::Ptr<ROL::Vector<RealT>> &kkt_b,
+                                            const ROL::Ptr<ROL::PinTVector<RealT>> &state,
+                                            const ROL::Ptr<ROL::PinTVector<RealT>> &control) {
   using Teuchos::RCP;
 
   RealT res0 = kkt_b->norm();
@@ -533,8 +531,8 @@ solveKKTSystem(const std::string & prefix,
 
   RCP<ROL::LinearOperator<RealT>> precOperator;
 
-  // build the preconditioner 
-  if(useWathenPrec) {
+  // build the preconditioner
+  if (useWathenPrec) {
     RCP<WathenKKTOperator> wathenOperator(new WathenKKTOperator);
     wathenOperator->pint_con = pint_con;
     wathenOperator->state = state;
@@ -557,10 +555,10 @@ solveKKTSystem(const std::string & prefix,
 
   Teuchos::ParameterList parlist;
   ROL::ParameterList &krylovList = parlist.sublist("General").sublist("Krylov");
-  krylovList.set("Absolute Tolerance",absTol);
-  krylovList.set("Relative Tolerance",relTol);
+  krylovList.set("Absolute Tolerance", absTol);
+  krylovList.set("Relative Tolerance", relTol);
 
-  if(myRank==0)
+  if (myRank == 0)
     (*outStream) << "Relative tolerance = " << relTol << std::endl;
 
   ROL::GMRES<RealT> krylov(parlist); // TODO: Do Belos
@@ -569,10 +567,9 @@ solveKKTSystem(const std::string & prefix,
   int flag = 0;
   int iter = 0;
 
-
-  if(myRank==0) {
+  if (myRank == 0) {
     (*outStream) << "Solving KKT system: ";
-    if(useWathenPrec)
+    if (useWathenPrec)
       (*outStream) << "using Wathen preconditioner" << std::endl;
     else
       (*outStream) << "using MGRIT preconditioner" << std::endl;
@@ -582,7 +579,7 @@ solveKKTSystem(const std::string & prefix,
   double t0 = MPI_Wtime();
 
   timer->start("krylov");
-  RealT finalTol = krylov.run(*kkt_x_out,kktOperator,*kkt_b,*precOperator,iter,flag);
+  RealT finalTol = krylov.run(*kkt_x_out, kktOperator, *kkt_b, *precOperator, iter, flag);
   timer->stop("krylov");
 
   MPI_Barrier(MPI_COMM_WORLD);
@@ -599,45 +596,45 @@ solveKKTSystem(const std::string & prefix,
   auto norm_myAxmb = tmp->norm();
   auto norm_mysoln = kkt_x_out->norm();
 
-  if(myRank==0) {
-     (*outStream) << prefix << "Krylov Iteration = " << iter << " " << (finalTol / res0) << " " << tf-t0 << std::endl;
-     (*outStream) << "||x||=" << norm_mysoln << "  ||b||=" << norm_myb << "  ||Ax-b||=" << norm_myAxmb << std::endl;
+  if (myRank == 0) {
+    (*outStream) << prefix << "Krylov Iteration = " << iter << " " << (finalTol / res0) << " " << tf - t0 << std::endl;
+    (*outStream) << "||x||=" << norm_mysoln << "  ||b||=" << norm_myb << "  ||Ax-b||=" << norm_myAxmb << std::endl;
 
-     const std::map<int,std::vector<double>> & preSmooth = pint_con->getPreSmoothResidualReductions();
-     const std::map<int,std::vector<double>> & postSmooth = pint_con->getPostSmoothResidualReduction();
-     const std::vector<double> & coarseSmooth = pint_con->getCoarseResidualReduction();
+    const std::map<int, std::vector<double>> &preSmooth = pint_con->getPreSmoothResidualReductions();
+    const std::map<int, std::vector<double>> &postSmooth = pint_con->getPostSmoothResidualReduction();
+    const std::vector<double> &coarseSmooth = pint_con->getCoarseResidualReduction();
 
-     if(not useWathenPrec) {
-       // loop over presmoother residual reductions
-       *outStream << "Presmooth Reductions: " << std::endl;
-       for(auto iter_l : preSmooth) {
-         double average = std::accumulate( iter_l.second.begin(), iter_l.second.end(), 0.0)/coarseSmooth.size(); 
-         double min = *std::min_element(iter_l.second.begin(),iter_l.second.end());
-         double max = *std::max_element(iter_l.second.begin(),iter_l.second.end());
-         *outStream << "  level ";
-         *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
-       }
+    if (not useWathenPrec) {
+      // loop over presmoother residual reductions
+      *outStream << "Presmooth Reductions: " << std::endl;
+      for (auto iter_l : preSmooth) {
+        double average = std::accumulate(iter_l.second.begin(), iter_l.second.end(), 0.0) / coarseSmooth.size();
+        double min = *std::min_element(iter_l.second.begin(), iter_l.second.end());
+        double max = *std::max_element(iter_l.second.begin(), iter_l.second.end());
+        *outStream << "  level ";
+        *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
+      }
 
-       // loop over postsmoother residual reductions
-       *outStream << "Postsmooth Reductions: " << std::endl;
-       for(auto iter_l : postSmooth) {
-         double average = std::accumulate( iter_l.second.begin(), iter_l.second.end(), 0.0)/coarseSmooth.size(); 
-         double min = *std::min_element(iter_l.second.begin(),iter_l.second.end());
-         double max = *std::max_element(iter_l.second.begin(),iter_l.second.end());
-         *outStream << "  level ";
-         *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
-       }
+      // loop over postsmoother residual reductions
+      *outStream << "Postsmooth Reductions: " << std::endl;
+      for (auto iter_l : postSmooth) {
+        double average = std::accumulate(iter_l.second.begin(), iter_l.second.end(), 0.0) / coarseSmooth.size();
+        double min = *std::min_element(iter_l.second.begin(), iter_l.second.end());
+        double max = *std::max_element(iter_l.second.begin(), iter_l.second.end());
+        *outStream << "  level ";
+        *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
+      }
 
-       // loop over coarse residual reductions
-       {
-         *outStream << "Coarse Reductions: ";
-         double average = std::accumulate( coarseSmooth.begin(), coarseSmooth.end(), 0.0)/coarseSmooth.size(); 
-         double min = *std::min_element(coarseSmooth.begin(),coarseSmooth.end());
-         double max = *std::max_element(coarseSmooth.begin(),coarseSmooth.end());
-         *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
-         *outStream << std::endl;
-       }
-     }
+      // loop over coarse residual reductions
+      {
+        *outStream << "Coarse Reductions: ";
+        double average = std::accumulate(coarseSmooth.begin(), coarseSmooth.end(), 0.0) / coarseSmooth.size();
+        double min = *std::min_element(coarseSmooth.begin(), coarseSmooth.end());
+        double max = *std::max_element(coarseSmooth.begin(), coarseSmooth.end());
+        *outStream << "min,avg,max = " << min << ", " << average << ", " << max << std::endl;
+        *outStream << std::endl;
+      }
+    }
   }
 
   pint_con->clearResidualReduction();

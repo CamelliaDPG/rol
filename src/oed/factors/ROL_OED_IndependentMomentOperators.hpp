@@ -18,14 +18,14 @@ namespace OED {
 template<typename Real>
 class IndependentMomentOperator : public MomentOperator<Real> {
 private:
-  const std::vector<const Ptr<MomentOperator<Real>> Mvec_;
+  const std::vector < const Ptr<MomentOperator<Real>> Mvec_;
 
 protected:
-  using ProfiledClass<Real,std::string>::startTimer;
-  using ProfiledClass<Real,std::string>::stopTimer;
+  using ProfiledClass<Real, std::string>::startTimer;
+  using ProfiledClass<Real, std::string>::stopTimer;
 
 public:
-  IndependentMomentOperator(const std::vector<const Ptr<MomentOperator<Real>> &Mvec);
+  IndependentMomentOperator(const std::vector < const Ptr<MomentOperator<Real>> &Mvec);
 
   virtual Ptr<MomentOperator<Real>> clone() const;
   void setMatrixNumber(int matNum);
@@ -34,20 +34,14 @@ public:
   virtual void setPerturbation(const Ptr<LinearOperator<Real>> &pOp);
 
   // Compute M(p)x where M(p) = p_1 X_1 S_1 X_1' + ... + p_N X_N S_N X_N'
-  virtual void apply(Vector<Real> &Mx,
-                     const Vector<Real> &x,
-                     const Vector<Real> &p);
+  virtual void apply(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &p);
 
   // Compute M(q)x where M(q) = q_1 X_1 S_1 X_1' + ... + q_N X_N S_N X_N'
   // This function is distinct from apply to allow the user to store M(p)
-  virtual void applyDeriv(Vector<Real> &Mx,
-                          const Vector<Real> &x,
-                          const Vector<Real> &q);
+  virtual void applyDeriv(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &q);
 
   // Compute inv(M(p))x where M(p) = p_1 X_1 S_1 X_1' + ... + p_N X_N S_N X_N'
-  virtual void applyInverse(Vector<Real> &Mx,
-                            const Vector<Real> &x,
-                            const Vector<Real> &p);
+  virtual void applyInverse(Vector<Real> &Mx, const Vector<Real> &x, const Vector<Real> &p);
 
   virtual void applySampleMatrices(Vector<Real> &uXv, const Vector<Real> &u, const Vector<Real> &v);
 
@@ -55,8 +49,7 @@ public:
 
   Real getNoise(int k) const;
 
-  void getRegressionInfo(RegressionType &regType, bool &homNoise,
-                         Ptr<Noise<Real>> &noise) const;
+  void getRegressionInfo(RegressionType &regType, bool &homNoise, Ptr<Noise<Real>> &noise) const;
 
   virtual Real logDeterminant(const Vector<Real> &z);
 

@@ -16,7 +16,7 @@ namespace ROL {
 
 template<typename Real>
 class UniformSimplexGenerator : public MonteCarloGenerator<Real> {
-private: 
+private:
   const int dim_;
 
 protected:
@@ -25,11 +25,10 @@ protected:
 public:
   UniformSimplexGenerator(int nSamp,
                           int dim,
-                          const Ptr<BatchManager<Real>> &bman, 
+                          const Ptr<BatchManager<Real>> &bman,
                           bool use_SA = false,
                           bool adaptive = false,
                           int numNewSamps = 0);
-
 };
 
 }

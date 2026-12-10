@@ -27,7 +27,7 @@ int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a
   // (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -41,16 +41,16 @@ int main(int argc, char *argv[]) {
     RealT tol = std::sqrt(ROL::ROL_EPSILON<RealT>());
 
     ROL::ParameterList list;
-    list.sublist("Status Test").set("Gradient Tolerance",1e-8);
-    list.sublist("Status Test").set("Constraint Tolerance",1e-8);
-    list.sublist("Status Test").set("Step Tolerance",1e-12);
+    list.sublist("Status Test").set("Gradient Tolerance", 1e-8);
+    list.sublist("Status Test").set("Constraint Tolerance", 1e-8);
+    list.sublist("Status Test").set("Step Tolerance", 1e-12);
     list.sublist("Status Test").set("Iteration Limit", 250);
-    list.sublist("Step").set("Type","Spectral Gradient");
-    list.sublist("General").set("Output Level",iprint);
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
+    list.sublist("Step").set("Type", "Spectral Gradient");
+    list.sublist("General").set("Output Level", iprint);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
 
-    ROL::Ptr<ROL::Vector<RealT>>     sol, mul;
-    ROL::Ptr<ROL::Objective<RealT>>  obj;
+    ROL::Ptr<ROL::Vector<RealT>> sol, mul;
+    ROL::Ptr<ROL::Objective<RealT>> obj;
     ROL::Ptr<ROL::Constraint<RealT>> con;
     ROL::Ptr<ROL::BoundConstraint<RealT>> bnd;
     ROL::Ptr<ROL::Problem<RealT>> problem;
@@ -67,26 +67,26 @@ int main(int argc, char *argv[]) {
     bnd = HS41.getBoundConstraint();
 
     if (mul->dimension() == 1)
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Dai-Fletcher");
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Dai-Fletcher");
     else
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
-    problem = ROL::makePtr<ROL::Problem<RealT>>(obj,sol);
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
+    problem = ROL::makePtr<ROL::Problem<RealT>>(obj, sol);
     problem->addBoundConstraint(bnd);
-    problem->addLinearConstraint("LEC",con,mul);
+    problem->addLinearConstraint("LEC", con, mul);
     problem->setProjectionAlgorithm(list);
     algo = ROL::makePtr<ROL::TypeB::SpectralGradientAlgorithm<RealT>>(list);
-    algo->run(*problem,*outStream);
+    algo->run(*problem, *outStream);
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3] << std::endl;
-    e1 = (data[0]-static_cast<RealT>(2.0/3.0));
-    e2 = (data[1]-static_cast<RealT>(1.0/3.0));
-    e3 = (data[2]-static_cast<RealT>(1.0/3.0));
-    e4 = (data[3]-static_cast<RealT>(2.0));
-    err = std::max(std::max(std::max(std::abs(e1),std::abs(e2)),std::abs(e3)),std::abs(e4));
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << std::endl;
+    e1 = (data[0] - static_cast<RealT>(2.0 / 3.0));
+    e2 = (data[1] - static_cast<RealT>(1.0 / 3.0));
+    e3 = (data[2] - static_cast<RealT>(1.0 / 3.0));
+    e4 = (data[3] - static_cast<RealT>(2.0));
+    err = std::max(std::max(std::max(std::abs(e1), std::abs(e2)), std::abs(e3)), std::abs(e4));
     *outStream << "  Max-Error = " << err << std::endl;
-    errorFlag += (err > 1e1*tol ? 1 : 0);
+    errorFlag += (err > 1e1 * tol ? 1 : 0);
 
     *outStream << std::endl << "Hock and Schittkowski Problem #53" << std::endl << std::endl;
     ROL::ZOO::getHS53<RealT> HS53;
@@ -97,31 +97,30 @@ int main(int argc, char *argv[]) {
     bnd = HS53.getBoundConstraint();
 
     if (mul->dimension() == 1)
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Dai-Fletcher");
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Dai-Fletcher");
     else
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
-    problem = ROL::makePtr<ROL::Problem<RealT>>(obj,sol);
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
+    problem = ROL::makePtr<ROL::Problem<RealT>>(obj, sol);
     problem->addBoundConstraint(bnd);
-    problem->addLinearConstraint("LEC",con,mul);
+    problem->addLinearConstraint("LEC", con, mul);
     problem->setProjectionAlgorithm(list);
     algo = ROL::makePtr<ROL::TypeB::SpectralGradientAlgorithm<RealT>>(list);
-    algo->run(*problem,*outStream);
+    algo->run(*problem, *outStream);
 
     data = *ROL::staticPtrCast<ROL::StdVector<RealT>>(sol)->getVector();
-    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1]
-               << "  x3 = " << data[2] << "  x4 = " << data[3]
-               << "  x5 = " << data[4] << std::endl;
-    e1 = (data[0]-static_cast<RealT>(-33.0/43.0));
-    e2 = (data[1]-static_cast<RealT>( 11.0/43.0));
-    e3 = (data[2]-static_cast<RealT>( 27.0/43.0));
-    e4 = (data[3]-static_cast<RealT>( -5.0/43.0));
-    e5 = (data[4]-static_cast<RealT>( 11.0/43.0));
-    err = std::max(std::max(std::max(std::max(std::abs(e1),std::abs(e2)),std::abs(e3)),std::abs(e4)),std::abs(e5));
+    *outStream << "  Result:     x1 = " << data[0] << "  x2 = " << data[1] << "  x3 = " << data[2]
+               << "  x4 = " << data[3] << "  x5 = " << data[4] << std::endl;
+    e1 = (data[0] - static_cast<RealT>(-33.0 / 43.0));
+    e2 = (data[1] - static_cast<RealT>(11.0 / 43.0));
+    e3 = (data[2] - static_cast<RealT>(27.0 / 43.0));
+    e4 = (data[3] - static_cast<RealT>(-5.0 / 43.0));
+    e5 = (data[4] - static_cast<RealT>(11.0 / 43.0));
+    err = std::max(std::max(std::max(std::max(std::abs(e1), std::abs(e2)), std::abs(e3)), std::abs(e4)), std::abs(e5));
     *outStream << "  Max-Error = " << err << std::endl;
     errorFlag += (err > tol ? 1 : 0);
   }
-  
-  catch (std::logic_error& err) {
+
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -133,4 +132,3 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
-

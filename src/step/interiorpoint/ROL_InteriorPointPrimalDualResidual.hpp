@@ -34,52 +34,45 @@ namespace InteriorPoint {
     --- 
 */
 
-
-template<class Real> class PrimalDualSymmetrizer;
-
+template<class Real>
+class PrimalDualSymmetrizer;
 
 template<class Real>
 class PrimalDualResidual : public Constraint<Real> {
 
 private:
-  typedef Vector<Real>             V;
-  typedef PartitionedVector<Real>  PV;
-  typedef Objective<Real>          OBJ;
+  typedef Vector<Real> V;
+  typedef PartitionedVector<Real> PV;
+  typedef Objective<Real> OBJ;
   typedef Constraint<Real> CON;
 
+  typedef typename PV::size_type size_type;
 
-  typedef typename PV::size_type   size_type;
+  ROL::Ptr<OBJ> obj_; // Objective function
+  ROL::Ptr<CON> eqcon_; //  Constraint
+  ROL::Ptr<CON> incon_; // Inequality Constraint
 
-  ROL::Ptr<OBJ> obj_;    // Objective function
-  ROL::Ptr<CON> eqcon_;  //  Constraint
-  ROL::Ptr<CON> incon_;  // Inequality Constraint
+  ROL::Ptr<V> qo_; // Storage for optimization variables
+  ROL::Ptr<V> qs_; // Storage for slack variables
+  ROL::Ptr<V> qe_; // Storage for equality multiplier variables
+  ROL::Ptr<V> qi_; // Storage for inequality multiplier variables
 
-  ROL::Ptr<V> qo_;       // Storage for optimization variables
-  ROL::Ptr<V> qs_;       // Storage for slack variables
-  ROL::Ptr<V> qe_;       // Storage for equality multiplier variables
-  ROL::Ptr<V> qi_;       // Storage for inequality multiplier variables
+  Real mu_; // Penalty parameter
 
-  Real mu_;                  // Penalty parameter
+  ROL::Ptr<LinearOperator<Real>> sym_;
 
-  ROL::Ptr<LinearOperator<Real> > sym_;
-
-  const static size_type OPT   = 0;  // Optimization vector
-  const static size_type SLACK = 1;  // Slack vector
-  const static size_type EQUAL = 2;  // Lagrange multipliers for equality constraint
-  const static size_type INEQ  = 3;  // Lagrange multipliers for inequality constraint
-
-
+  const static size_type OPT = 0; // Optimization vector
+  const static size_type SLACK = 1; // Slack vector
+  const static size_type EQUAL = 2; // Lagrange multipliers for equality constraint
+  const static size_type INEQ = 3; // Lagrange multipliers for inequality constraint
 
 public:
 
-  PrimalDualResidual( const ROL::Ptr<OBJ> &obj, 
-                      const ROL::Ptr<CON> &eqcon,
-                      const ROL::Ptr<CON> &incon,
-                      const V& x ) : 
-                      obj_(obj), eqcon_(eqcon), incon_(incon), mu_(1.0) {
+  PrimalDualResidual(const ROL::Ptr<OBJ> &obj, const ROL::Ptr<CON> &eqcon, const ROL::Ptr<CON> &incon, const V &x)
+      : obj_(obj), eqcon_(eqcon), incon_(incon), mu_(1.0) {
 
     // Allocate storage vectors
-    const PV &xpv = dynamic_cast<const PV&>(x);
+    const PV &xpv = dynamic_cast<const PV &>(x);
 
     qo_ = xpv.get(OPT)->clone();
     qs_ = xpv.get(SLACK)->clone();
@@ -87,23 +80,20 @@ public:
     qi_ = xpv.get(INEQ)->clone();
 
     sym_ = ROL::makePtr<PrimalDualSymmetrizer<Real>>(*qs_);
-
   }
 
-  void value( V &c, const V &x, Real &tol ) {
-
-    
+  void value(V &c, const V &x, Real &tol) {
 
     // Downcast to partitioned vectors
-    PV &cpv = dynamic_cast<PV&>(c);
-    const PV &xpv = dynamic_cast<const PV&>(x);
+    PV &cpv = dynamic_cast<PV &>(c);
+    const PV &xpv = dynamic_cast<const PV &>(x);
 
     ROL::Ptr<const V> xo = xpv.get(OPT);
     ROL::Ptr<const V> xs = xpv.get(SLACK);
     ROL::Ptr<const V> xe = xpv.get(EQUAL);
     ROL::Ptr<const V> xi = xpv.get(INEQ);
 
-    c.zero();    
+    c.zero();
 
     ROL::Ptr<V> co = cpv.get(OPT);
     ROL::Ptr<V> cs = cpv.get(SLACK);
@@ -111,49 +101,46 @@ public:
     ROL::Ptr<V> ci = cpv.get(INEQ);
 
     // Optimization components
-    obj_->gradient(*co,*xo,tol); 
+    obj_->gradient(*co, *xo, tol);
 
     // Apply adjoint equality Jacobian at xo to xe and store in qo
-    eqcon_->applyAdjointJacobian(*qo_,*xe,*xo,tol);
-    co->axpy(-1.0,*qo_);
+    eqcon_->applyAdjointJacobian(*qo_, *xe, *xo, tol);
+    co->axpy(-1.0, *qo_);
 
-    incon_->applyAdjointJacobian(*qo_,*xi,*xo,tol);
-    co->axpy(-1.0,*qo_);
+    incon_->applyAdjointJacobian(*qo_, *xi, *xo, tol);
+    co->axpy(-1.0, *qo_);
 
     // Slack components
     cs->set(*xs);
 
     Elementwise::Multiply<Real> mult;
-    cs->applyBinary(mult,*xi);
- 
+    cs->applyBinary(mult, *xi);
+
     Elementwise::Fill<Real> fill(-mu_);
     qs_->applyUnary(fill);
 
-    cs->plus(*qs_);               // Sz-e
+    cs->plus(*qs_); // Sz-e
 
     //  component
     eqcon_->value(*ce, *xo, tol); // c_e(x)
 
     // Inequality component
     incon_->value(*ci, *xo, tol); // c_i(x)-s
-    ci->axpy(-1.0, *xs); 
+    ci->axpy(-1.0, *xs);
 
     sym_->update(*xs);
-    sym_->apply(c,c,tol);
-    sym_->applyInverse(c,c,tol);
+    sym_->apply(c, c, tol);
+    sym_->applyInverse(c, c, tol);
+  }
 
-  }   
-
-  void applyJacobian( V &jv, const V &v, const V &x, Real &tol ) {
-
-    
+  void applyJacobian(V &jv, const V &v, const V &x, Real &tol) {
 
     jv.zero();
 
     // Downcast to partitioned vectors
-    PV &jvpv = dynamic_cast<PV&>(jv);
-    const PV &vpv = dynamic_cast<const PV&>(v);
-    const PV &xpv = dynamic_cast<const PV&>(x);
+    PV &jvpv = dynamic_cast<PV &>(jv);
+    const PV &vpv = dynamic_cast<const PV &>(v);
+    const PV &xpv = dynamic_cast<const PV &>(x);
 
     ROL::Ptr<V> jvo = jvpv.get(OPT);
     ROL::Ptr<V> jvs = jvpv.get(SLACK);
@@ -171,100 +158,87 @@ public:
     ROL::Ptr<const V> xi = xpv.get(INEQ);
 
     // Optimization components
-    obj_->hessVec(*jvo,*vo,*xo,tol);
-    
-    eqcon_->applyAdjointHessian(*qo_,*xe,*vo,*xo,tol);
+    obj_->hessVec(*jvo, *vo, *xo, tol);
 
-    jvo->axpy(-1.0,*qo_);
+    eqcon_->applyAdjointHessian(*qo_, *xe, *vo, *xo, tol);
 
-    incon_->applyAdjointHessian(*qo_,*xi,*vo,*xo,tol);
-    
-    jvo->axpy(-1.0,*qo_);
-    
-    eqcon_->applyAdjointJacobian(*qo_,*ve,*xo,tol);
+    jvo->axpy(-1.0, *qo_);
 
-    jvo->axpy(-1.0,*qo_);
- 
-    incon_->applyAdjointJacobian(*qo_,*vi,*xo,tol);
+    incon_->applyAdjointHessian(*qo_, *xi, *vo, *xo, tol);
 
-    jvo->axpy(-1.0,*qo_);
-    
+    jvo->axpy(-1.0, *qo_);
+
+    eqcon_->applyAdjointJacobian(*qo_, *ve, *xo, tol);
+
+    jvo->axpy(-1.0, *qo_);
+
+    incon_->applyAdjointJacobian(*qo_, *vi, *xo, tol);
+
+    jvo->axpy(-1.0, *qo_);
 
     // Slack components
     jvs->set(*vs);
 
     Elementwise::Multiply<Real> mult;
- 
-    jvs->applyBinary(mult,*xi);
+
+    jvs->applyBinary(mult, *xi);
 
     qs_->set(*vi);
 
-    qs_->applyBinary(mult,*xs);
-    
+    qs_->applyBinary(mult, *xs);
+
     jvs->plus(*qs_);
 
     //  component
-    eqcon_->applyJacobian(*jve,*vo,*xo,tol);
-    
+    eqcon_->applyJacobian(*jve, *vo, *xo, tol);
+
     // Inequality components
-    incon_->applyJacobian(*jvi,*vo,*xo,tol);
-    
-    jvi->axpy(-1.0,*vs);
+    incon_->applyJacobian(*jvi, *vo, *xo, tol);
+
+    jvi->axpy(-1.0, *vs);
 
     sym_->update(*xs);
-    sym_->apply(jv,jv,tol);
-    sym_->applyInverse(jv,jv,tol); 
-
-
-
+    sym_->apply(jv, jv, tol);
+    sym_->applyInverse(jv, jv, tol);
   }
 
-  void updatePenalty( Real mu ) { 
-    mu_ = mu;
-  }
+  void updatePenalty(Real mu) { mu_ = mu; }
 
-};  // class PrimalDualResidual
-
-
+}; // class PrimalDualResidual
 
 // Applying this operator to the left- and right-hand-sides, will
 // symmetrize the Primal-Dual Interior-Point KKT system, yielding
 // equation (19.13) from Nocedal & Wright
 
-template<class Real> 
+template<class Real>
 class PrimalDualSymmetrizer : public LinearOperator<Real> {
 
-  typedef Vector<Real>             V;  
-  typedef PartitionedVector<Real>  PV;
+  typedef Vector<Real> V;
+  typedef PartitionedVector<Real> PV;
 
-  typedef typename PV::size_type   size_type;
+  typedef typename PV::size_type size_type;
 
 private:
   ROL::Ptr<V> s_;
 
-  const static size_type OPT   = 0;  // Optimization vector
-  const static size_type SLACK = 1;  // Slack vector
-  const static size_type EQUAL = 2;  // Lagrange multipliers for equality constraint
-  const static size_type INEQ  = 3;  // Lagrange multipliers for inequality constraint
+  const static size_type OPT = 0; // Optimization vector
+  const static size_type SLACK = 1; // Slack vector
+  const static size_type EQUAL = 2; // Lagrange multipliers for equality constraint
+  const static size_type INEQ = 3; // Lagrange multipliers for inequality constraint
 
 public:
-  
-  PrimalDualSymmetrizer( const V &s ) {
+
+  PrimalDualSymmetrizer(const V &s) {
     s_ = s.clone();
     s_->set(s);
   }
 
-  void update( const V& s, bool flag = true, int iter = -1 ) {
-    s_->set(s);  
-  }
+  void update(const V &s, bool flag = true, int iter = -1) { s_->set(s); }
 
-  void apply( V &Hv, const V &v, Real &tol ) const {
+  void apply(V &Hv, const V &v, Real &tol) const {
 
-    
-    
-
-    const PV &vpv = dynamic_cast<const PV&>(v);
-    PV &Hvpv = dynamic_cast<PV&>(Hv);
+    const PV &vpv = dynamic_cast<const PV &>(v);
+    PV &Hvpv = dynamic_cast<PV &>(Hv);
 
     ROL::Ptr<const V> vo = vpv.get(OPT);
     ROL::Ptr<const V> vs = vpv.get(SLACK);
@@ -280,23 +254,19 @@ public:
 
     Hvs->set(*vs);
     Elementwise::Divide<Real> div;
-    Hvs->applyBinary(div,*s_);
+    Hvs->applyBinary(div, *s_);
 
     Hve->set(*ve);
     Hve->scale(-1.0);
 
     Hvi->set(*vi);
     Hvi->scale(-1.0);
-
   }
 
-  void applyInverse( V &Hv, const V &v, Real &tol ) const {
+  void applyInverse(V &Hv, const V &v, Real &tol) const {
 
-    
-    
-
-    const PV &vpv = dynamic_cast<const PV&>(v);
-    PV &Hvpv = dynamic_cast<PV&>(Hv);
+    const PV &vpv = dynamic_cast<const PV &>(v);
+    PV &Hvpv = dynamic_cast<PV &>(Hv);
 
     ROL::Ptr<const V> vo = vpv.get(OPT);
     ROL::Ptr<const V> vs = vpv.get(SLACK);
@@ -312,26 +282,18 @@ public:
 
     Hvs->set(*vs);
     Elementwise::Multiply<Real> mult;
-    Hvs->applyBinary(mult,*s_);
+    Hvs->applyBinary(mult, *s_);
 
     Hve->set(*ve);
     Hve->scale(-1.0);
 
     Hvi->set(*vi);
     Hvi->scale(-1.0);
-
   }
 }; // class PrimalDualSymmetrizer
 
-
 } // namespace InteriorPoint
-
-
-
-
 
 } // namespace ROL
 
-
 #endif // ROL_INTERIORPOINT_PRIMALDUAL_RESIDUAL_H
-

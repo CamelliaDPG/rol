@@ -37,20 +37,20 @@ private:
 
 public:
 
-  DykstraProjection(const Vector<Real>               &xprim,
-                    const Vector<Real>               &xdual,
+  DykstraProjection(const Vector<Real> &xprim,
+                    const Vector<Real> &xdual,
                     const Ptr<BoundConstraint<Real>> &bnd,
-                    const Ptr<Constraint<Real>>      &con,
-                    const Vector<Real>               &mul,
-                    const Vector<Real>               &res);
+                    const Ptr<Constraint<Real>> &con,
+                    const Vector<Real> &mul,
+                    const Vector<Real> &res);
 
-  DykstraProjection(const Vector<Real>               &xprim,
-                    const Vector<Real>               &xdual,
+  DykstraProjection(const Vector<Real> &xprim,
+                    const Vector<Real> &xdual,
                     const Ptr<BoundConstraint<Real>> &bnd,
-                    const Ptr<Constraint<Real>>      &con,
-                    const Vector<Real>               &mul,
-                    const Vector<Real>               &res,
-                    ParameterList                    &list);
+                    const Ptr<Constraint<Real>> &con,
+                    const Vector<Real> &mul,
+                    const Vector<Real> &res,
+                    ParameterList &list);
 
   void project(Vector<Real> &x, std::ostream &stream = std::cout) override;
 

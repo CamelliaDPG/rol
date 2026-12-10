@@ -13,24 +13,24 @@
 namespace ROL {
 
 template<typename Real>
-void NewConstraintManager<Real>::initializeSlackVariable(const Ptr<Constraint<Real>>      &con,
+void NewConstraintManager<Real>::initializeSlackVariable(const Ptr<Constraint<Real>> &con,
                                                          const Ptr<BoundConstraint<Real>> &cbnd,
-                                                         const Ptr<Vector<Real>>          &s,
-                                                         const Ptr<Vector<Real>>          &x) const {
+                                                         const Ptr<Vector<Real>> &s,
+                                                         const Ptr<Vector<Real>> &x) const {
   // Set slack variable to s = proj(c(x))
   Real tol = std::sqrt(ROL_EPSILON<Real>());
-  con->value(*s,*x,tol);
+  con->value(*s, *x, tol);
   cbnd->project(*s);
 }
 
 template<typename Real>
-void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string,ConstraintData<Real>> &input_con,
-                                            const Ptr<Vector<Real>>                                    &xprim,
-                                            const Ptr<Vector<Real>>                                    &xdual,
-                                            const Ptr<BoundConstraint<Real>>                           &bnd) {
+void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string, ConstraintData<Real>> &input_con,
+                                            const Ptr<Vector<Real>> &xprim,
+                                            const Ptr<Vector<Real>> &xdual,
+                                            const Ptr<BoundConstraint<Real>> &bnd) {
   // If bnd is null, then make a null BoundConstraint
   Ptr<BoundConstraint<Real>> bnd0;
-  if ( bnd == nullPtr ) {
+  if (bnd == nullPtr) {
     bnd0 = makePtr<BoundConstraint<Real>>(*xprim);
     bnd0->deactivate();
   }
@@ -38,21 +38,26 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     bnd0 = bnd;
   }
   // Build slack variables
-  psvec_.clear(); psvec_.push_back(xprim);
-  dsvec_.clear(); dsvec_.push_back(xdual);
-  sbnd_.clear(); sbnd_.push_back(bnd0);
-  cvec_.clear(); lvec_.clear(); rvec_.clear();
+  psvec_.clear();
+  psvec_.push_back(xprim);
+  dsvec_.clear();
+  dsvec_.push_back(xdual);
+  sbnd_.clear();
+  sbnd_.push_back(bnd0);
+  cvec_.clear();
+  lvec_.clear();
+  rvec_.clear();
   isInequality_.clear();
   int cnt = 1, cnt_con = 0;
   isNull_ = true;
   hasInequality_ = false;
   for (auto it = input_con.begin(); it != input_con.end(); ++it) {
-    Ptr<Constraint<Real>>      con  = it->second.constraint;
-    Ptr<Vector<Real>>          l    = it->second.multiplier;
-    Ptr<Vector<Real>>          r    = it->second.residual;
+    Ptr<Constraint<Real>> con = it->second.constraint;
+    Ptr<Vector<Real>> l = it->second.multiplier;
+    Ptr<Vector<Real>> r = it->second.residual;
     Ptr<BoundConstraint<Real>> cbnd = it->second.bounds;
     if (con != nullPtr) {
-      if ( con->isActivated() ) {
+      if (con->isActivated()) {
         // Set default type to equality
         isInequality_.push_back(false);
         // Fill constraint and multiplier vectors
@@ -60,13 +65,13 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
         lvec_.push_back(l);
         rvec_.push_back(r);
         if (cbnd != nullPtr) {
-          if ( cbnd->isActivated() ) {
+          if (cbnd->isActivated()) {
             // Set type to inequality
             isInequality_.back() = true;
             // Create slack variables
             psvec_.push_back(r->clone());
             dsvec_.push_back(l->clone());
-            initializeSlackVariable(con,cbnd,psvec_[cnt],xprim);
+            initializeSlackVariable(con, cbnd, psvec_[cnt], xprim);
             // Create slack bound
             sbnd_.push_back(cbnd);
             // Update inequality constraint counter
@@ -80,9 +85,9 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     }
   }
   // Create partitioned constraint and multiplier vector
-  if ( !isNull_ ) {
-    if ( cnt_con > 1 || hasInequality_ ) {
-      con_ = makePtr<Constraint_Partitioned<Real>>(cvec_,isInequality_);
+  if (!isNull_) {
+    if (cnt_con > 1 || hasInequality_) {
+      con_ = makePtr<Constraint_Partitioned<Real>>(cvec_, isInequality_);
       mul_ = makePtr<PartitionedVector<Real>>(lvec_);
       res_ = makePtr<PartitionedVector<Real>>(rvec_);
     }
@@ -98,27 +103,27 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     res_ = nullPtr;
   }
   // Create partitioned optimization vector and bound constraint
-  if ( hasInequality_ ) {
+  if (hasInequality_) {
     xprim_ = makePtr<PartitionedVector<Real>>(psvec_);
     xdual_ = makePtr<PartitionedVector<Real>>(dsvec_);
-    bnd_   = makePtr<BoundConstraint_Partitioned<Real>>(sbnd_,psvec_);
+    bnd_ = makePtr<BoundConstraint_Partitioned<Real>>(sbnd_, psvec_);
   }
   else {
     xprim_ = xprim;
     xdual_ = xdual;
-    bnd_   = bnd0;
+    bnd_ = bnd0;
   }
 }
 
 template<typename Real>
-void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string,ConstraintData<Real>> &input_con,
-                                            const std::unordered_map<std::string,ConstraintData<Real>> &input_lcon,
-                                            const Ptr<Vector<Real>>                                    &xprim,
-                                            const Ptr<Vector<Real>>                                    &xdual,
-                                            const Ptr<BoundConstraint<Real>>                           &bnd) {
+void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string, ConstraintData<Real>> &input_con,
+                                            const std::unordered_map<std::string, ConstraintData<Real>> &input_lcon,
+                                            const Ptr<Vector<Real>> &xprim,
+                                            const Ptr<Vector<Real>> &xdual,
+                                            const Ptr<BoundConstraint<Real>> &bnd) {
   // If bnd is null, then make a null BoundConstraint
   Ptr<BoundConstraint<Real>> bnd0;
-  if ( bnd == nullPtr ) {
+  if (bnd == nullPtr) {
     bnd0 = makePtr<BoundConstraint<Real>>(*xprim);
     bnd0->deactivate();
   }
@@ -126,22 +131,30 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     bnd0 = bnd;
   }
   // Build slack variables
-  psvec_.clear(); psvec_.push_back(xprim);
-  dsvec_.clear(); dsvec_.push_back(xdual);
-  sbnd_.clear();  sbnd_.push_back(bnd0);
-  cvec_.clear();  lvec_.clear();  rvec_.clear();
-  lcvec_.clear(); llvec_.clear(); lrvec_.clear();
-  isInequality_.clear(); isLinearInequality_.clear();
+  psvec_.clear();
+  psvec_.push_back(xprim);
+  dsvec_.clear();
+  dsvec_.push_back(xdual);
+  sbnd_.clear();
+  sbnd_.push_back(bnd0);
+  cvec_.clear();
+  lvec_.clear();
+  rvec_.clear();
+  lcvec_.clear();
+  llvec_.clear();
+  lrvec_.clear();
+  isInequality_.clear();
+  isLinearInequality_.clear();
   int cnt = 1, cnt_con = 0, cnt_lcon = 0;
   isNull_ = true;
   hasInequality_ = false;
   for (auto it = input_con.begin(); it != input_con.end(); ++it) {
-    Ptr<Constraint<Real>>      con  = it->second.constraint;
-    Ptr<Vector<Real>>          l    = it->second.multiplier;
-    Ptr<Vector<Real>>          r    = it->second.residual;
+    Ptr<Constraint<Real>> con = it->second.constraint;
+    Ptr<Vector<Real>> l = it->second.multiplier;
+    Ptr<Vector<Real>> r = it->second.residual;
     Ptr<BoundConstraint<Real>> cbnd = it->second.bounds;
     if (con != nullPtr) {
-      if ( con->isActivated() ) {
+      if (con->isActivated()) {
         // Set default type to equality
         isInequality_.push_back(false);
         // Fill constraint and multiplier vectors
@@ -149,13 +162,13 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
         lvec_.push_back(l);
         rvec_.push_back(r);
         if (cbnd != nullPtr) {
-          if ( cbnd->isActivated() ) {
+          if (cbnd->isActivated()) {
             // Set type to inequality
             isInequality_.back() = true;
             // Create slack variables
             psvec_.push_back(r->clone());
             dsvec_.push_back(l->clone());
-            initializeSlackVariable(con,cbnd,psvec_[cnt],xprim);
+            initializeSlackVariable(con, cbnd, psvec_[cnt], xprim);
             // Create slack bound
             sbnd_.push_back(cbnd);
             // Update inequality constraint counter
@@ -169,12 +182,12 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     }
   }
   for (auto it = input_lcon.begin(); it != input_lcon.end(); ++it) {
-    Ptr<Constraint<Real>>      con  = it->second.constraint;
-    Ptr<Vector<Real>>          l    = it->second.multiplier;
-    Ptr<Vector<Real>>          r    = it->second.residual;
+    Ptr<Constraint<Real>> con = it->second.constraint;
+    Ptr<Vector<Real>> l = it->second.multiplier;
+    Ptr<Vector<Real>> r = it->second.residual;
     Ptr<BoundConstraint<Real>> cbnd = it->second.bounds;
     if (con != nullPtr) {
-      if ( con->isActivated() ) {
+      if (con->isActivated()) {
         // Set default type to equality
         isLinearInequality_.push_back(false);
         // Fill constraint and multiplier vectors
@@ -182,13 +195,13 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
         llvec_.push_back(l);
         lrvec_.push_back(r);
         if (cbnd != nullPtr) {
-          if ( cbnd->isActivated() ) {
+          if (cbnd->isActivated()) {
             // Set type to inequality
             isLinearInequality_.back() = true;
             // Create slack variables
             psvec_.push_back(r->clone());
             dsvec_.push_back(l->clone());
-            initializeSlackVariable(con,cbnd,psvec_[cnt],xprim);
+            initializeSlackVariable(con, cbnd, psvec_[cnt], xprim);
             // Create slack bound
             sbnd_.push_back(cbnd);
             // Update inequality constraint counter
@@ -202,19 +215,19 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     }
   }
   // Create partitioned constraint and multiplier vector
-  if ( !isNull_ ) {
-    if ( cnt_con > 1 || hasInequality_ ) {
-      con_  = makePtr<Constraint_Partitioned<Real>>(cvec_,isInequality_);
-      mul_  = makePtr<PartitionedVector<Real>>(lvec_);
-      res_  = makePtr<PartitionedVector<Real>>(rvec_);
+  if (!isNull_) {
+    if (cnt_con > 1 || hasInequality_) {
+      con_ = makePtr<Constraint_Partitioned<Real>>(cvec_, isInequality_);
+      mul_ = makePtr<PartitionedVector<Real>>(lvec_);
+      res_ = makePtr<PartitionedVector<Real>>(rvec_);
     }
     else {
-      con_  = cvec_[0];
-      mul_  = lvec_[0];
-      res_  = rvec_[0];
+      con_ = cvec_[0];
+      mul_ = lvec_[0];
+      res_ = rvec_[0];
     }
-    if ( cnt_lcon > 1 || hasInequality_ ) {
-      linear_con_ = makePtr<Constraint_Partitioned<Real>>(lcvec_,isLinearInequality_,cnt_con);
+    if (cnt_lcon > 1 || hasInequality_) {
+      linear_con_ = makePtr<Constraint_Partitioned<Real>>(lcvec_, isLinearInequality_, cnt_con);
       linear_mul_ = makePtr<PartitionedVector<Real>>(llvec_);
       linear_res_ = makePtr<PartitionedVector<Real>>(lrvec_);
     }
@@ -225,43 +238,44 @@ void NewConstraintManager<Real>::initialize(const std::unordered_map<std::string
     }
   }
   else {
-    con_  = nullPtr;
-    mul_  = nullPtr;
-    res_  = nullPtr;
+    con_ = nullPtr;
+    mul_ = nullPtr;
+    res_ = nullPtr;
     linear_con_ = nullPtr;
     linear_mul_ = nullPtr;
     linear_res_ = nullPtr;
   }
   // Create partitioned optimization vector and bound constraint
-  if ( hasInequality_ ) {
+  if (hasInequality_) {
     xprim_ = makePtr<PartitionedVector<Real>>(psvec_);
     xdual_ = makePtr<PartitionedVector<Real>>(dsvec_);
-    bnd_   = makePtr<BoundConstraint_Partitioned<Real>>(sbnd_,psvec_);
+    bnd_ = makePtr<BoundConstraint_Partitioned<Real>>(sbnd_, psvec_);
   }
   else {
     xprim_ = xprim;
     xdual_ = xdual;
-    bnd_   = bnd0;
+    bnd_ = bnd0;
   }
 }
 
 template<typename Real>
-NewConstraintManager<Real>::NewConstraintManager(const std::unordered_map<std::string,ConstraintData<Real>> &con,
-                                                 const Ptr<Vector<Real>>                                    &xprim,
-                                                 const Ptr<Vector<Real>>                                    &xdual,
-                                                 const Ptr<BoundConstraint<Real>>                           &bnd)
-  : isNull_(true), hasInequality_(false) {
-  initialize(con,xprim,xdual,bnd);
+NewConstraintManager<Real>::NewConstraintManager(const std::unordered_map<std::string, ConstraintData<Real>> &con,
+                                                 const Ptr<Vector<Real>> &xprim,
+                                                 const Ptr<Vector<Real>> &xdual,
+                                                 const Ptr<BoundConstraint<Real>> &bnd)
+    : isNull_(true), hasInequality_(false) {
+  initialize(con, xprim, xdual, bnd);
 }
 
 template<typename Real>
-NewConstraintManager<Real>::NewConstraintManager(const std::unordered_map<std::string,ConstraintData<Real>> &con,
-                                                 const std::unordered_map<std::string,ConstraintData<Real>> &linear_con,
-                                                 const Ptr<Vector<Real>>                                    &xprim,
-                                                 const Ptr<Vector<Real>>                                    &xdual,
-                                                 const Ptr<BoundConstraint<Real>>                           &bnd)
-  : isNull_(true), hasInequality_(false) {
-  initialize(con,linear_con,xprim,xdual,bnd);
+NewConstraintManager<Real>::NewConstraintManager(
+    const std::unordered_map<std::string, ConstraintData<Real>> &con,
+    const std::unordered_map<std::string, ConstraintData<Real>> &linear_con,
+    const Ptr<Vector<Real>> &xprim,
+    const Ptr<Vector<Real>> &xdual,
+    const Ptr<BoundConstraint<Real>> &bnd)
+    : isNull_(true), hasInequality_(false) {
+  initialize(con, linear_con, xprim, xdual, bnd);
 }
 
 template<typename Real>
@@ -327,7 +341,7 @@ void NewConstraintManager<Real>::resetSlackVariables(void) {
     for (int i = 0; i < size; ++i) {
       if (isInequality_[i]) {
         // Reset slack variables
-        initializeSlackVariable(cvec_[i],sbnd_[cnt],psvec_[cnt],psvec_[0]);
+        initializeSlackVariable(cvec_[i], sbnd_[cnt], psvec_[cnt], psvec_[0]);
         cnt++;
       }
     }
@@ -335,7 +349,7 @@ void NewConstraintManager<Real>::resetSlackVariables(void) {
     for (int i = 0; i < size; ++i) {
       if (isLinearInequality_[i]) {
         // Reset slack variables
-        initializeSlackVariable(lcvec_[i],sbnd_[cnt],psvec_[cnt],psvec_[0]);
+        initializeSlackVariable(lcvec_[i], sbnd_[cnt], psvec_[cnt], psvec_[0]);
         cnt++;
       }
     }

@@ -13,41 +13,48 @@
 namespace ROL {
 
 template<typename Real>
-MeanValueConstraint<Real>::MeanValueConstraint( const Ptr<Constraint<Real>>      &con,
-                                                const Ptr<SampleGenerator<Real>> &sampler)
-  : con_(con) {
+MeanValueConstraint<Real>::MeanValueConstraint(const Ptr<Constraint<Real>> &con,
+                                               const Ptr<SampleGenerator<Real>> &sampler)
+    : con_(con) {
   std::vector<Real> param = computeSampleMean(sampler);
   con_->setParameter(param);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::update( const Vector<Real> &x, bool flag, int iter ) {
-  con_->update(x,flag,iter);
+void MeanValueConstraint<Real>::update(const Vector<Real> &x, bool flag, int iter) {
+  con_->update(x, flag, iter);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::update( const Vector<Real> &x, UpdateType type, int iter ) {
-  con_->update(x,type,iter);
+void MeanValueConstraint<Real>::update(const Vector<Real> &x, UpdateType type, int iter) {
+  con_->update(x, type, iter);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::value(Vector<Real> &c, const Vector<Real> &x, Real &tol ) {
-  con_->value(c,x,tol);
+void MeanValueConstraint<Real>::value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
+  con_->value(c, x, tol);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
-  con_->applyJacobian(jv,v,x,tol);
+void MeanValueConstraint<Real>::applyJacobian(Vector<Real> &jv,
+                                              const Vector<Real> &v,
+                                              const Vector<Real> &x,
+                                              Real &tol) {
+  con_->applyJacobian(jv, v, x, tol);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
-  con_->applyAdjointJacobian(ajv,v,x,tol);
+void MeanValueConstraint<Real>::applyAdjointJacobian(Vector<Real> &ajv,
+                                                     const Vector<Real> &v,
+                                                     const Vector<Real> &x,
+                                                     Real &tol) {
+  con_->applyAdjointJacobian(ajv, v, x, tol);
 }
 
 template<typename Real>
-void MeanValueConstraint<Real>::applyAdjointHessian(Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
-  con_->applyAdjointHessian(ahuv,u,v,x,tol);
+void MeanValueConstraint<Real>::applyAdjointHessian(
+    Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+  con_->applyAdjointHessian(ahuv, u, v, x, tol);
 }
 
 template<typename Real>
@@ -60,10 +67,10 @@ std::vector<Real> MeanValueConstraint<Real>::computeSampleMean(const Ptr<SampleG
     pt = sampler->getMyPoint(i);
     wt = sampler->getMyWeight(i);
     for (int j = 0; j < dim; j++) {
-      loc[j] += wt*pt[j];
+      loc[j] += wt * pt[j];
     }
   }
-  sampler->sumAll(&loc[0],&mean[0],dim);
+  sampler->sumAll(&loc[0], &mean[0], dim);
   return mean;
 }
 

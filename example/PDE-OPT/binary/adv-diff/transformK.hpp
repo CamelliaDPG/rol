@@ -12,22 +12,18 @@
 
 #include "ROL_PEBBL_StdIntegerTransformation.hpp"
 
-template <class Real>
+template<class Real>
 class AdvDiffIntegerTransformation : public ROL::PEBBL::StdIntegerTransformation<Real> {
 private:
-  ROL::StdVector<Real> getParameter(ROL::Vector<Real> &x) const {
-    return dynamic_cast<ROL::StdVector<Real>&>(x);
-  }
+  ROL::StdVector<Real> getParameter(ROL::Vector<Real> &x) const { return dynamic_cast<ROL::StdVector<Real> &>(x); }
 
 public:
-  AdvDiffIntegerTransformation(void)
-    : ROL::PEBBL::StdIntegerTransformation<Real>() {}
+  AdvDiffIntegerTransformation(void) : ROL::PEBBL::StdIntegerTransformation<Real>() {}
 
-  AdvDiffIntegerTransformation(const AdvDiffIntegerTransformation &T)
-    : ROL::PEBBL::StdIntegerTransformation<Real>(T) {}
+  AdvDiffIntegerTransformation(const AdvDiffIntegerTransformation &T) : ROL::PEBBL::StdIntegerTransformation<Real>(T) {}
 
   void fixValues(ROL::Vector<Real> &c, bool zero = false) const {
-    ROL::PEBBL::StdIntegerTransformation<Real>::fixValues(c,zero);
+    ROL::PEBBL::StdIntegerTransformation<Real>::fixValues(c, zero);
   }
 
 }; // class AdvDiffIntegerTransformation

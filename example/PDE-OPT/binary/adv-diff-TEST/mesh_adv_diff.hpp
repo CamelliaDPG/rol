@@ -9,24 +9,22 @@
 
 #include "../../TOOLS/meshmanager.hpp"
 
-template <class Real>
+template<class Real>
 class MeshManager_adv_diff : public MeshManager_Rectangle<Real> {
 
 private:
 
   int nx_;
   int ny_;
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>>  meshSideSets_;
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> meshSideSets_;
 
-public: 
+public:
 
-  MeshManager_adv_diff(Teuchos::ParameterList &parlist) : MeshManager_Rectangle<Real>(parlist)
-  {
+  MeshManager_adv_diff(Teuchos::ParameterList &parlist) : MeshManager_Rectangle<Real>(parlist) {
     nx_ = parlist.sublist("Geometry").get("NX", 3);
     ny_ = parlist.sublist("Geometry").get("NY", 3);
     computeSideSets();
   }
-
 
   void computeSideSets() {
 
@@ -45,30 +43,29 @@ public:
     (*meshSideSets_)[1][1].resize(ny_);
     (*meshSideSets_)[1][2].resize(0);
     (*meshSideSets_)[1][3].resize(0);
-    
-    for (int i=0; i<nx_; ++i) {
+
+    for (int i = 0; i < nx_; ++i) {
       (*meshSideSets_)[0][0][i] = i;
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[1][1][i] = (i+1)*nx_-1;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[1][1][i] = (i + 1) * nx_ - 1;
     }
-    for (int i=0; i<nx_; ++i) {
-      (*meshSideSets_)[0][2][i] = i + nx_*(ny_-1);
+    for (int i = 0; i < nx_; ++i) {
+      (*meshSideSets_)[0][2][i] = i + nx_ * (ny_ - 1);
     }
-    for (int i=0; i<ny_; ++i) {
-      (*meshSideSets_)[0][3][i] = i*nx_;
+    for (int i = 0; i < ny_; ++i) {
+      (*meshSideSets_)[0][3][i] = i * nx_;
     }
 
   } // computeSideSets
 
-  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(
-              const bool verbose = false,
-              std::ostream & outStream = std::cout) const { 
+  ROL::Ptr<std::vector<std::vector<std::vector<int>>>> getSideSets(const bool verbose = false,
+                                                                   std::ostream &outStream = std::cout) const {
     if (verbose) {
       outStream << "Mesh_stoch_adv_diff: getSideSets called" << std::endl;
-      outStream << "Mesh_stoch_adv_diff: numSideSets = "     << meshSideSets_->size() << std::endl;
+      outStream << "Mesh_stoch_adv_diff: numSideSets = " << meshSideSets_->size() << std::endl;
     }
     return meshSideSets_;
   }
-  
+
 }; // MeshManager_stoch_adv_diff

@@ -18,54 +18,34 @@
 #include "ROL_Ptr.hpp"
 #include <vector>
 
-enum EBoundaryType {
-  DIRICHLET = 0,
-  NEUMANN,
-  ROBIN,
-  USERDEFINED,
-  LAST
-};
+enum EBoundaryType { DIRICHLET = 0, NEUMANN, ROBIN, USERDEFINED, LAST };
 
-template <class Real>
+template<class Real>
 class BoundaryCells {
 private:
   const int boundaryID_;
   const EBoundaryType boundaryType_;
   const std::vector<int> localCellIndex_;
-  const ROL::Ptr<Intrepid::FieldContainer<Real> > cellNodes_;
+  const ROL::Ptr<Intrepid::FieldContainer<Real>> cellNodes_;
   const int localCellSideID_;
 
 public:
   BoundaryCells(const int &boundaryID,
                 const EBoundaryType &boundaryType,
                 const std::vector<int> &localCellIndex,
-                const ROL::Ptr<Intrepid::FieldContainer<Real> > &cellNodes,
+                const ROL::Ptr<Intrepid::FieldContainer<Real>> &cellNodes,
                 const int &localCellSideID)
-    : boundaryID_(boundaryID),
-      boundaryType_(boundaryType),
-      localCellIndex_(localCellIndex),
-      cellNodes_(cellNodes),
-      localCellSideID_(localCellSideID) {}
-  
-  const int getBoundaryID(void) const {
-    return boundaryID_; 
-  }
-   
-  const EBoundaryType getBoundaryType(void) const {
-    return boundaryType_; 
-  }
-  
-  const std::vector<int> getBoundaryCellLocalIndex(void) const {
-    return localCellIndex_; 
-  }
+      : boundaryID_(boundaryID), boundaryType_(boundaryType), localCellIndex_(localCellIndex), cellNodes_(cellNodes),
+        localCellSideID_(localCellSideID) {}
 
-  const ROL::Ptr<Intrepid::FieldContainer<Real> > getCellNodes(void) const {
-    return cellNodes_; 
-  }
+  const int getBoundaryID(void) const { return boundaryID_; }
 
-  const int getLocalCellSideID(void) const {
-    return localCellSideID_;
-  }
-  
+  const EBoundaryType getBoundaryType(void) const { return boundaryType_; }
+
+  const std::vector<int> getBoundaryCellLocalIndex(void) const { return localCellIndex_; }
+
+  const ROL::Ptr<Intrepid::FieldContainer<Real>> getCellNodes(void) const { return cellNodes_; }
+
+  const int getLocalCellSideID(void) const { return localCellSideID_; }
 };
 #endif

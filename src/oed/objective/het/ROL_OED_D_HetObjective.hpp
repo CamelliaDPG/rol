@@ -29,44 +29,44 @@ namespace OED {
 namespace Het {
 
 template<typename Real>
-class D_Objective : public ObjectiveBase<Real,std::vector<Real>> {
+class D_Objective : public ObjectiveBase<Real, std::vector<Real>> {
 private:
   const Ptr<BilinearConstraint<Real>> con0_;
-  const Ptr<VectorController<Real,int>> ustore_;
+  const Ptr<VectorController<Real, int>> ustore_;
   const Ptr<Vector<Real>> u_, g_;
   const int dim_;
   Ptr<Vector<Real>> p_;
   Real det0_, det1_;
   bool isDetComputed_;
 
-  using ObjectiveBase<Real,std::vector<Real>>::setConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::setStorage;
-  using ObjectiveBase<Real,std::vector<Real>>::setUpdate;
-  using ObjectiveBase<Real,std::vector<Real>>::initialize;
-  using ObjectiveBase<Real,std::vector<Real>>::getConstraint;
-  using ObjectiveBase<Real,std::vector<Real>>::getState;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_equation;
-  using ObjectiveBase<Real,std::vector<Real>>::getStateSens;
-  using ObjectiveBase<Real,std::vector<Real>>::solve_state_sensitivity;
+  using ObjectiveBase<Real, std::vector<Real>>::setConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::setStorage;
+  using ObjectiveBase<Real, std::vector<Real>>::setUpdate;
+  using ObjectiveBase<Real, std::vector<Real>>::initialize;
+  using ObjectiveBase<Real, std::vector<Real>>::getConstraint;
+  using ObjectiveBase<Real, std::vector<Real>>::getState;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_equation;
+  using ObjectiveBase<Real, std::vector<Real>>::getStateSens;
+  using ObjectiveBase<Real, std::vector<Real>>::solve_state_sensitivity;
 
   void solve(int key, const Vector<Real> &z, Real &tol);
   void solveSens(const Vector<Real> &v, const Vector<Real> &z, Real &tol);
 
 public:
-  D_Objective( const Ptr<BilinearConstraint<Real>> &con0, // Objective Moment Operator
-               const Ptr<BilinearConstraint<Real>> &con1, // Constraint Moment Operator
-               const Ptr<Vector<Real>>           &state,
-               bool storage = true);
+  D_Objective(const Ptr<BilinearConstraint<Real>> &con0, // Objective Moment Operator
+              const Ptr<BilinearConstraint<Real>> &con1, // Constraint Moment Operator
+              const Ptr<Vector<Real>> &state,
+              bool storage = true);
 
   void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
-  Real value( const Vector<Real> &z, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &z, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol ) override;
+  Real value(const Vector<Real> &z, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &z, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &z, Real &tol) override;
 
-  void summarize(std::ostream &stream,
-           const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
-    ObjectiveBase<Real,std::vector<Real>>::summarize(stream,bman);
-    if (con0_!=nullPtr) con0_->summarize(stream,bman);
+  void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+    ObjectiveBase<Real, std::vector<Real>>::summarize(stream, bman);
+    if (con0_ != nullPtr)
+      con0_->summarize(stream, bman);
   }
 };
 

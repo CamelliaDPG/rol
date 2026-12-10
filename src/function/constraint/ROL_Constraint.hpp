@@ -45,10 +45,9 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class Constraint {
 private:
   bool activated_;
@@ -65,7 +64,7 @@ public:
       @param[in]          type   is the type of update requested.
       @param[in]          iter   is the outer algorithm iterations count.
   */
-  virtual void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) {
+  virtual void update(const Vector<Real> &x, UpdateType type, int iter = -1) {
     ROL_UNUSED(x);
     ROL_UNUSED(type);
     ROL_UNUSED(iter);
@@ -76,7 +75,7 @@ public:
                 flag = true if optimization variable is changed,
                 iter is the outer algorithm iterations count.
   */
-  virtual void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) {}
+  virtual void update(const Vector<Real> &x, bool flag = true, int iter = -1) {}
 
   /** \brief Evaluate the constraint operator \f$c:\mathcal{X} \rightarrow \mathcal{C}\f$
              at \f$x\f$.
@@ -90,11 +89,8 @@ public:
 
              ---
   */
-  virtual void value(Vector<Real> &c,
-                     const Vector<Real> &x,
-                     Real &tol) = 0;
+  virtual void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) = 0;
 
- 
   /** \brief Apply the constraint Jacobian at \f$x\f$, \f$c'(x) \in L(\mathcal{X}, \mathcal{C})\f$,
              to vector \f$v\f$.
 
@@ -109,11 +105,7 @@ public:
 
              ---
   */
-  virtual void applyJacobian(Vector<Real> &jv,
-                             const Vector<Real> &v,
-                             const Vector<Real> &x,
-                             Real &tol);
-
+  virtual void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol);
 
   /** \brief Apply the adjoint of the the constraint Jacobian at \f$x\f$, \f$c'(x)^* \in L(\mathcal{C}^*, \mathcal{X}^*)\f$,
              to vector \f$v\f$.
@@ -129,11 +121,7 @@ public:
 
              ---
   */
-  virtual void applyAdjointJacobian(Vector<Real> &ajv,
-                                    const Vector<Real> &v,
-                                    const Vector<Real> &x,
-                                    Real &tol);
-
+  virtual void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol);
 
   /** \brief Apply the adjoint of the the constraint Jacobian at \f$x\f$, \f$c'(x)^* \in L(\mathcal{C}^*, \mathcal{X}^*)\f$,
              to vector \f$v\f$.
@@ -151,12 +139,8 @@ public:
              ---
   */
 
-  virtual void applyAdjointJacobian(Vector<Real> &ajv,
-                                    const Vector<Real> &v,
-                                    const Vector<Real> &x,
-                                    const Vector<Real> &dualv,
-                                    Real &tol);
-
+  virtual void applyAdjointJacobian(
+      Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &dualv, Real &tol);
 
   /** \brief Apply the derivative of the adjoint of the constraint Jacobian at \f$x\f$
              to vector \f$u\f$ in direction \f$v\f$,
@@ -174,12 +158,8 @@ public:
 
              ---
   */
-  virtual void applyAdjointHessian(Vector<Real> &ahuv,
-                                   const Vector<Real> &u,
-                                   const Vector<Real> &v,
-                                   const Vector<Real> &x,
-                                   Real &tol);
-
+  virtual void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol);
 
   /** \brief Approximately solves the <em> augmented system </em>
              \f[
@@ -226,7 +206,6 @@ public:
                                                  const Vector<Real> &x,
                                                  Real &tol);
 
-
   /** \brief Apply a constraint preconditioner at \f$x\f$, \f$P(x) \in L(\mathcal{C}, \mathcal{C}^*)\f$,
              to vector \f$v\f$.  Ideally, this preconditioner satisfies the following relationship:
              \f[
@@ -246,64 +225,60 @@ public:
 
              ---
   */
-  virtual void applyPreconditioner(Vector<Real> &pv,
-                                   const Vector<Real> &v,
-                                   const Vector<Real> &x,
-                                   const Vector<Real> &g,
-                                   Real &tol) {
+  virtual void applyPreconditioner(
+      Vector<Real> &pv, const Vector<Real> &v, const Vector<Real> &x, const Vector<Real> &g, Real &tol) {
     pv.set(v.dual());
   }
 
   /** \brief Turn on constraints 
   */
-  void activate(void)    { activated_ = true;  }
+  void activate(void) { activated_ = true; }
 
   /** \brief Turn off constraints
   */
-  void deactivate(void)  { activated_ = false; }
+  void deactivate(void) { activated_ = false; }
 
   /** \brief Check if constraints are on
   */
-  bool isActivated(void) { return activated_;  }
+  bool isActivated(void) { return activated_; }
 
   /** \brief Finite-difference check for the constraint Jacobian application.
 
       Details here.
   */
-  virtual std::vector<std::vector<Real> > checkApplyJacobian( const Vector<Real> &x,
-                                                              const Vector<Real> &v,
-                                                              const Vector<Real> &jv,
-                                                              const std::vector<Real> &steps,
-                                                              const bool printToStream = true,
-                                                              std::ostream & outStream = std::cout,
-                                                              const int order = 1 ) ;
-
+  virtual std::vector<std::vector<Real>> checkApplyJacobian(const Vector<Real> &x,
+                                                            const Vector<Real> &v,
+                                                            const Vector<Real> &jv,
+                                                            const std::vector<Real> &steps,
+                                                            const bool printToStream = true,
+                                                            std::ostream &outStream = std::cout,
+                                                            const int order = 1);
 
   /** \brief Finite-difference check for the constraint Jacobian application.
 
       Details here.
 
   */
-  virtual std::vector<std::vector<Real> > checkApplyJacobian( const Vector<Real> &x,
-                                                              const Vector<Real> &v,
-                                                              const Vector<Real> &jv,
-                                                              const bool printToStream = true,
-                                                              std::ostream & outStream = std::cout,
-                                                              const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                              const int order = 1 ) ;
+  virtual std::vector<std::vector<Real>> checkApplyJacobian(const Vector<Real> &x,
+                                                            const Vector<Real> &v,
+                                                            const Vector<Real> &jv,
+                                                            const bool printToStream = true,
+                                                            std::ostream &outStream = std::cout,
+                                                            const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                            const int order = 1);
 
   /** \brief Finite-difference check for the application of the adjoint of constraint Jacobian.
 
       Details here. (This function should be deprecated)
 
   */
-  virtual std::vector<std::vector<Real> > checkApplyAdjointJacobian(const Vector<Real> &x,
-                                                                    const Vector<Real> &v,
-                                                                    const Vector<Real> &c,
-                                                                    const Vector<Real> &ajv,
-                                                                    const bool printToStream = true,
-                                                                    std::ostream & outStream = std::cout,
-                                                                    const int numSteps = ROL_NUM_CHECKDERIV_STEPS ) ;
+  virtual std::vector<std::vector<Real>> checkApplyAdjointJacobian(const Vector<Real> &x,
+                                                                   const Vector<Real> &v,
+                                                                   const Vector<Real> &c,
+                                                                   const Vector<Real> &ajv,
+                                                                   const bool printToStream = true,
+                                                                   std::ostream &outStream = std::cout,
+                                                                   const int numSteps = ROL_NUM_CHECKDERIV_STEPS);
 
   /* \brief Check the consistency of the Jacobian and its adjoint. Verify that the deviation 
      \f$|\langle w^\top,Jv\rangle-\langle adj(J)w,v|\f$ is sufficiently small. 
@@ -321,59 +296,54 @@ public:
                                                const Vector<Real> &v,
                                                const Vector<Real> &x,
                                                const bool printToStream = true,
-                                               std::ostream & outStream = std::cout) {
+                                               std::ostream &outStream = std::cout) {
     return checkAdjointConsistencyJacobian(w, v, x, w.dual(), v.dual(), printToStream, outStream);
   }
 
   virtual Real checkAdjointConsistencyJacobian(const Vector<Real> &w,
                                                const Vector<Real> &v,
                                                const Vector<Real> &x,
-                                               const Vector<Real> &dualw, 
-                                               const Vector<Real> &dualv, 
+                                               const Vector<Real> &dualw,
+                                               const Vector<Real> &dualv,
                                                const bool printToStream = true,
-                                               std::ostream & outStream = std::cout);
-
+                                               std::ostream &outStream = std::cout);
 
   /** \brief Finite-difference check for the application of the adjoint of constraint Hessian.
 
       Details here.
 
   */
-  virtual std::vector<std::vector<Real> > checkApplyAdjointHessian(const Vector<Real> &x,
-                                                                   const Vector<Real> &u,
-                                                                   const Vector<Real> &v,
-                                                                   const Vector<Real> &hv,
-                                                                   const std::vector<Real> &step,
-                                                                   const bool printToScreen = true,
-                                                                   std::ostream & outStream = std::cout,
-                                                                   const int order = 1 ) ;
+  virtual std::vector<std::vector<Real>> checkApplyAdjointHessian(const Vector<Real> &x,
+                                                                  const Vector<Real> &u,
+                                                                  const Vector<Real> &v,
+                                                                  const Vector<Real> &hv,
+                                                                  const std::vector<Real> &step,
+                                                                  const bool printToScreen = true,
+                                                                  std::ostream &outStream = std::cout,
+                                                                  const int order = 1);
   /** \brief Finite-difference check for the application of the adjoint of constraint Hessian.
 
       Details here.
 
   */
-  virtual std::vector<std::vector<Real> > checkApplyAdjointHessian(const Vector<Real> &x,
-                                                                   const Vector<Real> &u,
-                                                                   const Vector<Real> &v,
-                                                                   const Vector<Real> &hv,
-                                                                   const bool printToScreen = true,
-                                                                   std::ostream & outStream = std::cout,
-                                                                   const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
-                                                                   const int order = 1 ) ;
+  virtual std::vector<std::vector<Real>> checkApplyAdjointHessian(const Vector<Real> &x,
+                                                                  const Vector<Real> &u,
+                                                                  const Vector<Real> &v,
+                                                                  const Vector<Real> &hv,
+                                                                  const bool printToScreen = true,
+                                                                  std::ostream &outStream = std::cout,
+                                                                  const int numSteps = ROL_NUM_CHECKDERIV_STEPS,
+                                                                  const int order = 1);
 
-// Definitions for parametrized (stochastic) constraints
+  // Definitions for parametrized (stochastic) constraints
 private:
   std::vector<Real> param_;
 
 protected:
-  const std::vector<Real> getParameter(void) const {
-    return param_;
-  }
+  const std::vector<Real> getParameter(void) const { return param_; }
 
 public:
-  virtual void setParameter(const std::vector<Real> &param) {
-    param_.assign(param.begin(),param.end());
-  }
+  virtual void setParameter(const std::vector<Real> &param) { param_.assign(param.begin(), param.end()); }
 
 }; // class Constraint
 

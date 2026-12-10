@@ -22,7 +22,6 @@
 namespace ROL {
 namespace TypeG {
 
-
 template<typename Real>
 class AugmentedLagrangianAlgorithm : public TypeG::Algorithm<Real> {
 private:
@@ -68,34 +67,34 @@ private:
   using TypeG::Algorithm<Real>::status_;
   using TypeG::Algorithm<Real>::proj_;
 
-  void initialize(Vector<Real>                       &x,
-                  const Vector<Real>                 &g,
-                  const Vector<Real>                 &l,
-                  const Vector<Real>                 &c,
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  const Vector<Real> &l,
+                  const Vector<Real> &c,
                   AugmentedLagrangianObjective<Real> &alobj,
-                  BoundConstraint<Real>              &bnd,
-                  Constraint<Real>                   &con,
-                  std::ostream                       &outStream = std::cout);
+                  BoundConstraint<Real> &bnd,
+                  Constraint<Real> &con,
+                  std::ostream &outStream = std::cout);
 
 public:
 
   AugmentedLagrangianAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
   using TypeG::Algorithm<Real>::run;
-  void run( Vector<Real>          &x,
-            const Vector<Real>    &g,
-            Objective<Real>       &obj,
-            BoundConstraint<Real> &bnd,
-            Constraint<Real>      &econ,
-            Vector<Real>          &emul,
-            const Vector<Real>    &eres,
-            std::ostream          &outStream = std::cout) override ;
+  void run(Vector<Real> &x,
+           const Vector<Real> &g,
+           Objective<Real> &obj,
+           BoundConstraint<Real> &bnd,
+           Constraint<Real> &econ,
+           Vector<Real> &emul,
+           const Vector<Real> &eres,
+           std::ostream &outStream = std::cout) override;
 
-  void writeHeader( std::ostream& os ) const override;
+  void writeHeader(std::ostream &os) const override;
 
-  void writeName( std::ostream& os ) const override;
+  void writeName(std::ostream &os) const override;
 
-  void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeG::AugmentedLagrangianAlgorithm
 

@@ -23,32 +23,29 @@
     ---
 */
 
-
 namespace ROL {
 namespace PEBBL {
 
-template <class Ordinal, class Real>
+template<class Ordinal, class Real>
 class TeuchosIntegerTransformation : public IntegerTransformation<Real> {
 private:
-  Ptr<Teuchos::SerialDenseVector<Ordinal,Real>> getData(Vector<Real> &x) const {
-    return dynamic_cast<TeuchosVector<Ordinal,Real>&>(x).getVector();
+  Ptr<Teuchos::SerialDenseVector<Ordinal, Real>> getData(Vector<Real> &x) const {
+    return dynamic_cast<TeuchosVector<Ordinal, Real> &>(x).getVector();
   }
 
-  Ptr<const Teuchos::SerialDenseVector<Ordinal,Real>> getConstData(const Vector<Real> &x) const {
-    return dynamic_cast<const TeuchosVector<Ordinal,Real>&>(x).getVector();
+  Ptr<const Teuchos::SerialDenseVector<Ordinal, Real>> getConstData(const Vector<Real> &x) const {
+    return dynamic_cast<const TeuchosVector<Ordinal, Real> &>(x).getVector();
   }
 
- using IntegerTransformation<Real>::map_; 
+  using IntegerTransformation<Real>::map_;
 
 public:
-  TeuchosIntegerTransformation(void)
-    : IntegerTransformation<Real>() {}
+  TeuchosIntegerTransformation(void) : IntegerTransformation<Real>() {}
 
-  TeuchosIntegerTransformation(const TeuchosIntegerTransformation &T)
-    : IntegerTransformation<Real>(T) {}
+  TeuchosIntegerTransformation(const TeuchosIntegerTransformation &T) : IntegerTransformation<Real>(T) {}
 
   void fixValues(Vector<Real> &c, bool zero = false) const {
-    for (auto it=map_.begin(); it!=map_.end(); ++it) {
+    for (auto it = map_.begin(); it != map_.end(); ++it) {
       (*getData(c))(it->first) = (zero ? static_cast<Real>(0) : it->second);
     }
   }

@@ -38,13 +38,13 @@ using DeviceT = Kokkos::HostSpace;
 
 int main(int argc, char *argv[]) {
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
   ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
@@ -53,15 +53,15 @@ int main(int argc, char *argv[]) {
   else {
     outStream = ROL::makePtrFromRef(bhs);
   }
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
 
     /*** Read in XML input ***/
     std::string filename = "input.xml";
-    auto parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    auto parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     /*** Initialize main data structure. ***/
     auto meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT, DeviceT>>(*parlist);
@@ -89,56 +89,67 @@ int main(int argc, char *argv[]) {
     du_ptr->randomize();
     dz_ptr->putScalar(0.0);
     ROL::Ptr<ROL::Vector<RealT>> up, zp, pp, rp, dup, dzp;
-    up  = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr,pde,con->getAssembler());
-    zp  = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr,pde,con->getAssembler());
-    pp  = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr,pde,con->getAssembler());
-    rp  = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr,pde,con->getAssembler());
-    dup = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(du_ptr,pde,con->getAssembler());
-    dzp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(dz_ptr,pde,con->getAssembler());
+    up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, con->getAssembler());
+    zp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr, pde, con->getAssembler());
+    pp = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr, pde, con->getAssembler());
+    rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, con->getAssembler());
+    dup = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(du_ptr, pde, con->getAssembler());
+    dzp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(dz_ptr, pde, con->getAssembler());
     // Create ROL SimOpt vectors
     ROL::Ptr<ROL::Vector_SimOpt<RealT>> x, d;
     x = ROL::makePtr<ROL::Vector_SimOpt<RealT>>(up, zp);
     d = ROL::makePtr<ROL::Vector_SimOpt<RealT>>(dup, dzp);
 
     // Run derivative checks
-    obj->checkGradient(*x,*d,true,*outStream);
-    obj->checkHessVec(*x,*d,true,*outStream);
-    con->checkApplyJacobian(*x,*d,*up,true,*outStream);
-    con->checkApplyAdjointHessian(*x,*dup,*d,*x,true,*outStream);
-    con->checkAdjointConsistencyJacobian(*dup,*d,*x,true,*outStream);
-    con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
-    con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
+    obj->checkGradient(*x, *d, true, *outStream);
+    obj->checkHessVec(*x, *d, true, *outStream);
+    con->checkApplyJacobian(*x, *d, *up, true, *outStream);
+    con->checkApplyAdjointHessian(*x, *dup, *d, *x, true, *outStream);
+    con->checkAdjointConsistencyJacobian(*dup, *d, *x, true, *outStream);
+    con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
+    con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
 
     ROL::Ptr<ROL::Vector<RealT>> b = x->clone();
     b->zero();
     ROL::Ptr<ROL::LinearOperator<RealT>> A = ROL::makePtr<ROL::IdentityOperator<RealT>>();
-    ROL::Ptr<ROL::Constraint<RealT>> constraint = ROL::makePtr<ROL::LinearConstraint<RealT>>(A,b);
-    auto lou1_ptr =  con->getAssembler()->createStateVector();  lou1_ptr->putScalar(-2./3.);
-    auto hiu1_ptr =  con->getAssembler()->createStateVector();  hiu1_ptr->putScalar(ROL::ROL_INF<RealT>());
-    auto loz1_ptr = con->getAssembler()->createControlVector(); loz1_ptr->putScalar(ROL::ROL_NINF<RealT>());
-    auto hiz1_ptr = con->getAssembler()->createControlVector(); hiz1_ptr->putScalar(ROL::ROL_INF<RealT>());
-    auto bnd1u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou1_ptr,hiu1_ptr);
-    auto bnd1z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz1_ptr,hiz1_ptr);
-    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd1 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd1u,bnd1z);
-    auto lou2_ptr = con->getAssembler()->createStateVector();   lou2_ptr->putScalar(ROL::ROL_NINF<RealT>());
-    auto hiu2_ptr = con->getAssembler()->createStateVector();   hiu2_ptr->putScalar(ROL::ROL_INF<RealT>());
-    auto loz2_ptr = con->getAssembler()->createControlVector(); loz2_ptr->putScalar(-10.0);
-    auto hiz2_ptr = con->getAssembler()->createControlVector(); hiz2_ptr->putScalar(ROL::ROL_INF<RealT>());
-    auto bnd2u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou2_ptr,hiu2_ptr);
-    auto bnd2z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz2_ptr,hiz2_ptr);
-    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd2 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd2u,bnd2z);
-    auto lou3_ptr = con->getAssembler()->createStateVector();   lou3_ptr->putScalar(ROL::ROL_NINF<RealT>());
-    auto hiu3_ptr = con->getAssembler()->createStateVector();   hiu3_ptr->putScalar(ROL::ROL_INF<RealT>());
-    auto loz3_ptr = con->getAssembler()->createControlVector(); loz3_ptr->putScalar(ROL::ROL_NINF<RealT>());
-    auto hiz3_ptr = con->getAssembler()->createControlVector(); hiz3_ptr->putScalar(-1.0);
-    auto bnd3u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou3_ptr,hiu3_ptr);
-    auto bnd3z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz3_ptr,hiz3_ptr);
-    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd3 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd3u,bnd3z);
+    ROL::Ptr<ROL::Constraint<RealT>> constraint = ROL::makePtr<ROL::LinearConstraint<RealT>>(A, b);
+    auto lou1_ptr = con->getAssembler()->createStateVector();
+    lou1_ptr->putScalar(-2. / 3.);
+    auto hiu1_ptr = con->getAssembler()->createStateVector();
+    hiu1_ptr->putScalar(ROL::ROL_INF<RealT>());
+    auto loz1_ptr = con->getAssembler()->createControlVector();
+    loz1_ptr->putScalar(ROL::ROL_NINF<RealT>());
+    auto hiz1_ptr = con->getAssembler()->createControlVector();
+    hiz1_ptr->putScalar(ROL::ROL_INF<RealT>());
+    auto bnd1u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou1_ptr, hiu1_ptr);
+    auto bnd1z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz1_ptr, hiz1_ptr);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd1 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd1u, bnd1z);
+    auto lou2_ptr = con->getAssembler()->createStateVector();
+    lou2_ptr->putScalar(ROL::ROL_NINF<RealT>());
+    auto hiu2_ptr = con->getAssembler()->createStateVector();
+    hiu2_ptr->putScalar(ROL::ROL_INF<RealT>());
+    auto loz2_ptr = con->getAssembler()->createControlVector();
+    loz2_ptr->putScalar(-10.0);
+    auto hiz2_ptr = con->getAssembler()->createControlVector();
+    hiz2_ptr->putScalar(ROL::ROL_INF<RealT>());
+    auto bnd2u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou2_ptr, hiu2_ptr);
+    auto bnd2z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz2_ptr, hiz2_ptr);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd2 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd2u, bnd2z);
+    auto lou3_ptr = con->getAssembler()->createStateVector();
+    lou3_ptr->putScalar(ROL::ROL_NINF<RealT>());
+    auto hiu3_ptr = con->getAssembler()->createStateVector();
+    hiu3_ptr->putScalar(ROL::ROL_INF<RealT>());
+    auto loz3_ptr = con->getAssembler()->createControlVector();
+    loz3_ptr->putScalar(ROL::ROL_NINF<RealT>());
+    auto hiz3_ptr = con->getAssembler()->createControlVector();
+    hiz3_ptr->putScalar(-1.0);
+    auto bnd3u = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(lou3_ptr, hiu3_ptr);
+    auto bnd3z = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(loz3_ptr, hiz3_ptr);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> bnd3 = ROL::makePtr<ROL::BoundConstraint_SimOpt<RealT>>(bnd3u, bnd3z);
 
     RealT tol(1.e-8);
     // con->solve(*rp, *up, *zp, tol);
     pp->zero();
-
 
     auto problem = ROL::makePtr<ROL::Problem<RealT>>(obj, x);
     problem->addConstraint("PDE", con, pp);
@@ -172,7 +183,7 @@ int main(int argc, char *argv[]) {
     *outStream << "Residual Norm: " << res[0] << std::endl;
     errorFlag += (res[0] > 1.e-6 ? 1 : 0);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

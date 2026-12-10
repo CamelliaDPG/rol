@@ -37,16 +37,15 @@ typedef double RealT;
 
 int main(int argc, char *argv[]) {
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv);
-  ROL::Ptr<const Teuchos::Comm<int>> comm
-    = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
   const int numProcs = (comm->getSize() > 1) ? comm->getSize() : 0;
   const int myRank = comm->getRank();
-  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr( std::cout, (argc > 1) && (myRank==0) );
+  ROL::Ptr<std::ostream> outStream = ROL::makeStreamPtr(std::cout, (argc > 1) && (myRank == 0));
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -54,66 +53,65 @@ int main(int argc, char *argv[]) {
 
     /*** Read in XML input ***/
     std::string filename = "input_ex01.xml";
-    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp( new Teuchos::ParameterList() );
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
-    int example = parlist->sublist("Problem").get("Example",1);
+    Teuchos::RCP<Teuchos::ParameterList> parlist = Teuchos::rcp(new Teuchos::ParameterList());
+    Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
+    int example = parlist->sublist("Problem").get("Example", 1);
 
     /*** Initialize main data structure. ***/
     ROL::Ptr<MeshManager<RealT>> meshMgr;
-    if (example==1) {
+    if (example == 1) {
       meshMgr = ROL::makePtr<MeshReader<RealT>>(*parlist, numProcs);
     }
     else {
       meshMgr = ROL::makePtr<MeshManager_Rectangle<RealT>>(*parlist);
     }
     // Initialize PDE describing real components of the Helmholtz equation.
-    ROL::Ptr<PDE_Helmholtz_Real<RealT>> pde_real
-      = ROL::makePtr<PDE_Helmholtz_Real<RealT>>(*parlist);
-    ROL::Ptr<Assembler<RealT>> assembler_real
-      = ROL::makePtr<Assembler<RealT>>(pde_real->getFields(),meshMgr,comm,*parlist,*outStream);
+    ROL::Ptr<PDE_Helmholtz_Real<RealT>> pde_real = ROL::makePtr<PDE_Helmholtz_Real<RealT>>(*parlist);
+    ROL::Ptr<Assembler<RealT>> assembler_real =
+        ROL::makePtr<Assembler<RealT>>(pde_real->getFields(), meshMgr, comm, *parlist, *outStream);
     assembler_real->setCellNodes(*pde_real);
     // Initialize PDE describing imaginary components of the Helmholtz equation.
-    ROL::Ptr<PDE_Helmholtz_Imag<RealT>> pde_imag
-      = ROL::makePtr<PDE_Helmholtz_Imag<RealT>>(*parlist);
-    ROL::Ptr<Assembler<RealT>> assembler_imag
-      = ROL::makePtr<Assembler<RealT>>(pde_imag->getFields(),meshMgr,comm,*parlist,*outStream);
+    ROL::Ptr<PDE_Helmholtz_Imag<RealT>> pde_imag = ROL::makePtr<PDE_Helmholtz_Imag<RealT>>(*parlist);
+    ROL::Ptr<Assembler<RealT>> assembler_imag =
+        ROL::makePtr<Assembler<RealT>>(pde_imag->getFields(), meshMgr, comm, *parlist, *outStream);
     assembler_imag->setCellNodes(*pde_imag);
     // Initialize objective functions
     ROL::Ptr<QoI<RealT>> qoi_state_real, qoi_state_imag, qoi_ctrl;
-    qoi_state_real = ROL::makePtr<QoI_Helmholtz_StateTracking<RealT>>(pde_real->getFE(),
-                                                                      *parlist, 0);
-    qoi_state_imag = ROL::makePtr<QoI_Helmholtz_StateTracking<RealT>>(pde_real->getFE(),
-                                                                      *parlist, 1);
-    qoi_ctrl       = ROL::makePtr<QoI_Helmholtz_ControlPenalty<RealT>>(pde_real->getFE(),
-                                                                       *parlist);
+    qoi_state_real = ROL::makePtr<QoI_Helmholtz_StateTracking<RealT>>(pde_real->getFE(), *parlist, 0);
+    qoi_state_imag = ROL::makePtr<QoI_Helmholtz_StateTracking<RealT>>(pde_real->getFE(), *parlist, 1);
+    qoi_ctrl = ROL::makePtr<QoI_Helmholtz_ControlPenalty<RealT>>(pde_real->getFE(), *parlist);
 
     // Create state vector.
     ROL::Ptr<Tpetra::MultiVector<>> u_ptr, z_ptr, r_ptr;
-    u_ptr = assembler_real->createStateVector();    u_ptr->putScalar(0.0);
-    z_ptr = assembler_real->createControlVector();  z_ptr->putScalar(0.0);
-    r_ptr = assembler_real->createResidualVector(); r_ptr->putScalar(0.0);
+    u_ptr = assembler_real->createStateVector();
+    u_ptr->putScalar(0.0);
+    z_ptr = assembler_real->createControlVector();
+    z_ptr->putScalar(0.0);
+    r_ptr = assembler_real->createResidualVector();
+    r_ptr->putScalar(0.0);
 
     ROL::Ptr<Tpetra::CrsMatrix<>> A, B, L, M, C, R;
     ROL::Ptr<Tpetra::MultiVector<>> wr, wi;
-    assembler_real->assemblePDEJacobian1(A,pde_real,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_imag->assemblePDEJacobian1(B,pde_imag,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_real->assemblePDEJacobian2(L,pde_real,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_real->assemblePDERieszMap2(M,pde_real);
-    assembler_real->assembleQoIHessian11(C,qoi_state_real,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_real->assembleQoIHessian22(R,qoi_ctrl,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_real->assembleQoIGradient1(wr,qoi_state_real,u_ptr,z_ptr,ROL::nullPtr);
-    assembler_real->assembleQoIGradient1(wi,qoi_state_imag,u_ptr,z_ptr,ROL::nullPtr);
-    wr->scale(-1.0); wi->scale(-1.0);
+    assembler_real->assemblePDEJacobian1(A, pde_real, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_imag->assemblePDEJacobian1(B, pde_imag, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_real->assemblePDEJacobian2(L, pde_real, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_real->assemblePDERieszMap2(M, pde_real);
+    assembler_real->assembleQoIHessian11(C, qoi_state_real, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_real->assembleQoIHessian22(R, qoi_ctrl, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_real->assembleQoIGradient1(wr, qoi_state_real, u_ptr, z_ptr, ROL::nullPtr);
+    assembler_real->assembleQoIGradient1(wi, qoi_state_imag, u_ptr, z_ptr, ROL::nullPtr);
+    wr->scale(-1.0);
+    wi->scale(-1.0);
 
     Tpetra::MatrixMarket::Writer<Tpetra::CrsMatrix<>> matWriter;
-    matWriter.writeSparseFile("Amatrix.txt",A);
-    matWriter.writeSparseFile("Bmatrix.txt",B);
-    matWriter.writeSparseFile("Lmatrix.txt",L);
-    matWriter.writeSparseFile("Mmatrix.txt",M);
-    matWriter.writeSparseFile("Cmatrix.txt",C);
-    matWriter.writeSparseFile("Rmatrix.txt",R);
+    matWriter.writeSparseFile("Amatrix.txt", A);
+    matWriter.writeSparseFile("Bmatrix.txt", B);
+    matWriter.writeSparseFile("Lmatrix.txt", L);
+    matWriter.writeSparseFile("Mmatrix.txt", M);
+    matWriter.writeSparseFile("Cmatrix.txt", C);
+    matWriter.writeSparseFile("Rmatrix.txt", R);
 
-    Tpetra::MatrixMarket::Writer< Tpetra::CrsMatrix<>> vecWriter;
+    Tpetra::MatrixMarket::Writer<Tpetra::CrsMatrix<>> vecWriter;
     vecWriter.writeDenseFile("WRvector.txt", wr);
     vecWriter.writeDenseFile("WIvector.txt", wi);
     std::string mapfile = "map.txt" + filename;
@@ -121,7 +119,7 @@ int main(int argc, char *argv[]) {
 
     assembler_real->printMeshData(*outStream);
 
-/*
+    /*
     // Initialize compliance objective function.
     bool storage = parlist->sublist("Problem").get("Use Storage",true);
     std::vector<ROL::Ptr<QoI<RealT> > > qoi_vec(2,ROL::nullPtr);
@@ -260,7 +258,7 @@ int main(int argc, char *argv[]) {
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

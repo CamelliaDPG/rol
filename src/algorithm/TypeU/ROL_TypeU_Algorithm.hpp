@@ -20,7 +20,7 @@
 */
 
 namespace ROL {
-namespace TypeU { 
+namespace TypeU {
 
 template<typename Real>
 struct AlgorithmState : public ROL::AlgorithmState<Real> {
@@ -28,10 +28,7 @@ struct AlgorithmState : public ROL::AlgorithmState<Real> {
   Ptr<Vector<Real>> stepVec;
   Ptr<Vector<Real>> gradientVec;
 
-  AlgorithmState()
-    : searchSize(1),
-      stepVec(nullPtr),
-      gradientVec(nullPtr) {}
+  AlgorithmState() : searchSize(1), stepVec(nullPtr), gradientVec(nullPtr) {}
 
   void reset() {
     ROL::AlgorithmState<Real>::reset();
@@ -49,9 +46,9 @@ template<typename Real>
 class Algorithm {
 protected:
   const Ptr<CombinedStatusTest<Real>> status_;
-  const Ptr<AlgorithmState<Real>>   state_;
+  const Ptr<AlgorithmState<Real>> state_;
 
-  void initialize(const Vector<Real> &x, const Vector<Real> &g); 
+  void initialize(const Vector<Real> &x, const Vector<Real> &g);
 
 public:
 
@@ -61,68 +58,62 @@ public:
   */
   Algorithm();
 
-  void setStatusTest(const Ptr<StatusTest<Real>> &status,
-                     bool combineStatus = false);
+  void setStatusTest(const Ptr<StatusTest<Real>> &status, bool combineStatus = false);
 
   /** \brief Run algorithm on unconstrained problems (Type-U).
              This is the primary Type-U interface.
   */
-  virtual void run( Problem<Real> &problem,
-                    std::ostream &outStream = std::cout );
+  virtual void run(Problem<Real> &problem, std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on unconstrained problems (Type-U).
              This is the primary Type-U interface.
   */
-  virtual void run( Vector<Real>    &x,
-                    Objective<Real> &obj,
-                    std::ostream    &outStream = std::cout );
+  virtual void run(Vector<Real> &x, Objective<Real> &obj, std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on unconstrained problems with explicit
              linear equality constraints (Type-U).
 	     This is the primary Type-U with explicit linear equality
              constraints interface.
   */
-  virtual void run( Vector<Real>     &x,
-                    Objective<Real>  &obj,
-                    Constraint<Real> &linear_con,
-                    Vector<Real>     &linear_mul,
-                    std::ostream     &outStream = std::cout );
+  virtual void run(Vector<Real> &x,
+                   Objective<Real> &obj,
+                   Constraint<Real> &linear_con,
+                   Vector<Real> &linear_mul,
+                   std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on unconstrained problems with explicit
              linear equality constraints (Type-U).
              This general interface supports the use of dual optimization vector spaces,
              where the user does not define the dual() method.
   */
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g,
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &linear_con,
-                    Vector<Real>       &linear_mul,
-		    const Vector<Real> &linear_c,
-                    std::ostream       &outStream = std::cout );
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   Constraint<Real> &linear_con,
+                   Vector<Real> &linear_mul,
+                   const Vector<Real> &linear_c,
+                   std::ostream &outStream = std::cout);
 
   /** \brief Run algorithm on unconstrained problems (Type-U).
              This general interface supports the use of dual optimization vector spaces,
              where the user does not define the dual() method.
   */
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g, 
-                    Objective<Real>    &obj,
-                    std::ostream       &outStream = std::cout) = 0;
+  virtual void
+  run(Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj, std::ostream &outStream = std::cout) = 0;
 
   /** \brief Print iterate header.
   */
-  virtual void writeHeader( std::ostream& os ) const;
+  virtual void writeHeader(std::ostream &os) const;
 
   /** \brief Print step name.
   */
-  virtual void writeName( std::ostream& os ) const;
+  virtual void writeName(std::ostream &os) const;
 
   /** \brief Print iterate status.
   */
-  virtual void writeOutput( std::ostream& os, const bool write_header = false ) const;
+  virtual void writeOutput(std::ostream &os, const bool write_header = false) const;
 
-  virtual void writeExitStatus( std::ostream& os ) const;
+  virtual void writeExitStatus(std::ostream &os) const;
 
   //Ptr<const AlgorithmState<Real>>& getState() const;
   Ptr<const AlgorithmState<Real>> getState() const;

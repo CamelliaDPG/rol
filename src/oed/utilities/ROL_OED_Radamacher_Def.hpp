@@ -15,14 +15,14 @@ namespace OED {
 
 template<typename Real>
 Radamacher<Real>::Radamacher(const Ptr<Vector<Real>> &theta, int size) {
-  ProfiledClass<Real,std::string>::rename("OED::Radamacher");
+  ProfiledClass<Real, std::string>::rename("OED::Radamacher");
   startTimer("Radamacher");
   Ptr<Vector<Real>> g = theta->dual().clone();
   std::vector<Real> param(1);
   for (int i = 0; i < size; ++i) {
     param[0] = static_cast<Real>(i);
     generate(*g);
-    TraceSampler<Real>::setInStorage(*g,param);
+    TraceSampler<Real>::setInStorage(*g, param);
   }
   stopTimer("Radamacher");
 }
@@ -40,10 +40,10 @@ void Radamacher<Real>::generate(Vector<Real> &g) const {
 template<typename Real>
 void Radamacher<Real>::get(Vector<Real> &F, const std::vector<Real> &param) {
   startTimer("get");
-  bool isComputed = TraceSampler<Real>::getFromStorage(F,param);
+  bool isComputed = TraceSampler<Real>::getFromStorage(F, param);
   if (!isComputed) {
     generate(F);
-    TraceSampler<Real>::setInStorage(F,param);
+    TraceSampler<Real>::setInStorage(F, param);
   }
   stopTimer("get");
 }

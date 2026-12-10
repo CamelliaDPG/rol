@@ -20,14 +20,12 @@ namespace ROL {
 template<typename T>
 class ToStringTraits {
 public:
-  static std::string toString( const T &t )
-    {
-      std::ostringstream oss;
-      oss << t;
-      return oss.str();
-    }
+  static std::string toString(const T &t) {
+    std::ostringstream oss;
+    oss << t;
+    return oss.str();
+  }
 };
-
 
 /** \brief Utility function for returning a pretty string representation of
  * a object of type T.
@@ -37,48 +35,40 @@ public:
  * ToStringTraits.
  */
 template<typename T>
-inline
-std::string toString(const T& t)
-{
+inline std::string toString(const T &t) {
   return ToStringTraits<T>::toString(t);
 }
-
 
 /** \brief Specialization for bool. */
 template<>
 class ToStringTraits<bool> {
 public:
-  static std::string toString( const bool &t )
-    {
-      if (t)
-        return "true";
-      return "false";
-    }
+  static std::string toString(const bool &t) {
+    if (t)
+      return "true";
+    return "false";
+  }
 };
-
 
 /** \brief Specialization for std::string. */
 template<>
 class ToStringTraits<std::string> {
 public:
-  static std::string toString( const std::string &t )
-    {
-      return t;
-    }
+  static std::string toString(const std::string &t) { return t; }
 };
 
 /** \brief Specialization for double. */
 template<>
 class ToStringTraits<double> {
 public:
-  static std::string toString (const double& t) {
+  static std::string toString(const double &t) {
     std::ostringstream os;
-    os.setf (std::ios::scientific);
+    os.setf(std::ios::scientific);
     // 17 = round(52 * log10(2)) + 1.  That's one decimal digit more
     // than the binary precision justifies, which should be plenty.
     // Guy Steele et al. have a better algorithm for floating-point
     // I/O, but using a lot of digits is the lazy approach.
-    os.precision (17);
+    os.precision(17);
     os << t;
     return os.str();
   }
@@ -88,14 +78,14 @@ public:
 template<>
 class ToStringTraits<float> {
 public:
-  static std::string toString (const float& t) {
+  static std::string toString(const float &t) {
     std::ostringstream os;
-    os.setf (std::ios::scientific);
+    os.setf(std::ios::scientific);
     // 8 = round(23 * log10(2)) + 1.  That's one decimal digit more
     // than the binary precision justifies, which should be plenty.
     // Guy Steele et al. have a better algorithm for floating-point
     // I/O, but using a lot of digits is the lazy approach.
-    os.precision (8);
+    os.precision(8);
     os << t;
     return os.str();
   }
@@ -105,9 +95,9 @@ public:
 ///
 /// \note This relies on operator<< working for T1 and T2.
 template<typename T1, typename T2>
-class ToStringTraits<std::pair<T1, T2> > {
+class ToStringTraits<std::pair<T1, T2>> {
 public:
-  static std::string toString (const std::pair<T1, T2>& t) {
+  static std::string toString(const std::pair<T1, T2> &t) {
     std::ostringstream oss;
     oss << "(" << t.first << "," << t.second << ")";
     return oss.str();
@@ -115,6 +105,5 @@ public:
 };
 
 } // end namespace ROL
-
 
 #endif // ROL_TO_STRING_HPP

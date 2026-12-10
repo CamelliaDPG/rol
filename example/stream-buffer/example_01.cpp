@@ -25,15 +25,17 @@
 
 typedef double RealT;
 
-template<class charT=char, class Traits=std::char_traits<charT>>
-class mybuffer : public std::basic_streambuf<charT,Traits> {
+template<class charT = char, class Traits = std::char_traits<charT>>
+class mybuffer : public std::basic_streambuf<charT, Traits> {
 public:
-  const std::stringstream& getStringStream() const { return ss; }
+  const std::stringstream &getStringStream() const { return ss; }
 
 protected:
   inline virtual int overflow(int c = Traits::eof()) {
-    if (c != Traits::eof())          ss << static_cast<charT>(c);
-    if (putchar(c) == Traits::eof()) return Traits::eof();
+    if (c != Traits::eof())
+      ss << static_cast<charT>(c);
+    if (putchar(c) == Traits::eof())
+      return Traits::eof();
     return c;
   }
 
@@ -47,7 +49,7 @@ int main(int argc, char *argv[]) {
 
   // This little trick lets us print to std::cout only if a
   // (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   mybuffer<> buf;
   ROL::nullstream bhs; // outputs nothing
@@ -62,17 +64,17 @@ int main(int argc, char *argv[]) {
     //RealT tol = std::sqrt(ROL::ROL_EPSILON<RealT>());
 
     ROL::ParameterList list;
-    list.sublist("Status Test").set("Gradient Tolerance",1e-8);
-    list.sublist("Status Test").set("Constraint Tolerance",1e-8);
-    list.sublist("Status Test").set("Step Tolerance",1e-12);
+    list.sublist("Status Test").set("Gradient Tolerance", 1e-8);
+    list.sublist("Status Test").set("Constraint Tolerance", 1e-8);
+    list.sublist("Status Test").set("Step Tolerance", 1e-12);
     list.sublist("Status Test").set("Iteration Limit", 250);
-    list.sublist("General").set("Output Level",iprint);
-    list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
-    list.sublist("General").sublist("Polyhedral Projection").set("Iteration Limit",5000);
-    list.sublist("General").sublist("Secant").set("Type","Limited-Memory BFGS");
+    list.sublist("General").set("Output Level", iprint);
+    list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
+    list.sublist("General").sublist("Polyhedral Projection").set("Iteration Limit", 5000);
+    list.sublist("General").sublist("Secant").set("Type", "Limited-Memory BFGS");
 
-    ROL::Ptr<ROL::Vector<RealT>>     sol, mul;
-    ROL::Ptr<ROL::Objective<RealT>>  obj;
+    ROL::Ptr<ROL::Vector<RealT>> sol, mul;
+    ROL::Ptr<ROL::Objective<RealT>> obj;
     ROL::Ptr<ROL::Constraint<RealT>> con;
     ROL::Ptr<ROL::BoundConstraint<RealT>> bnd;
     ROL::Ptr<ROL::Problem<RealT>> problem;
@@ -87,22 +89,23 @@ int main(int argc, char *argv[]) {
     bnd = HS41.getBoundConstraint();
 
     if (mul->dimension() == 1)
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Dai-Fletcher");
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Dai-Fletcher");
     else
-      list.sublist("General").sublist("Polyhedral Projection").set("Type","Semismooth Newton");
-    problem = ROL::makePtr<ROL::Problem<RealT>>(obj,sol);
+      list.sublist("General").sublist("Polyhedral Projection").set("Type", "Semismooth Newton");
+    problem = ROL::makePtr<ROL::Problem<RealT>>(obj, sol);
     problem->addBoundConstraint(bnd);
-    problem->addLinearConstraint("LEC",con,mul);
+    problem->addLinearConstraint("LEC", con, mul);
     problem->setProjectionAlgorithm(list);
     algo = ROL::makePtr<ROL::TypeB::TrustRegionSPGAlgorithm<RealT>>(list);
-    algo->run(*problem,*outStream);
+    algo->run(*problem, *outStream);
 
     if (iprint > 0)
-      std::cout << std::endl << "Output from stored stringstream" << std::endl
+      std::cout << std::endl
+                << "Output from stored stringstream" << std::endl
                 << buf.getStringStream().str() << std::endl;
   }
-  
-  catch (std::logic_error& err) {
+
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -114,4 +117,3 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
-

@@ -41,14 +41,13 @@ using RealT = double;
 using DeviceT = Kokkos::HostSpace;
 
 template<class Real>
-Real random(const Teuchos::Comm<int> &comm,
-            Real a = -1, Real b = 1) {
+Real random(const Teuchos::Comm<int> &comm, Real a = -1, Real b = 1) {
   Real val(0), u(0);
-  if ( Teuchos::rank<int>(comm)==0 ) {
-    u   = static_cast<Real>(rand())/static_cast<Real>(RAND_MAX);
-    val = (b-a)*u + a;
+  if (Teuchos::rank<int>(comm) == 0) {
+    u = static_cast<Real>(rand()) / static_cast<Real>(RAND_MAX);
+    val = (b - a) * u + a;
   }
-  Teuchos::broadcast<int,Real>(comm,0,1,&val);
+  Teuchos::broadcast<int, Real>(comm, 0, 1, &val);
   return val;
 }
 
@@ -61,8 +60,8 @@ int main(int argc, char *argv[]) {
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
   auto comm = Tpetra::getDefaultComm();
   auto serial_comm = ROL::makePtr<Teuchos::SerialComm<int>>();
   const int myRank = comm->getRank();
@@ -70,7 +69,7 @@ int main(int argc, char *argv[]) {
     outStream = ROL::makePtrFromRef(std::cout);
   else
     outStream = ROL::makePtrFromRef(bhs);
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -81,17 +80,17 @@ int main(int argc, char *argv[]) {
 
     // Problem dimensions
     const int stochDim = 32;
-    const RealT one(1); 
+    const RealT one(1);
 
     /*************************************************************************/
     /***************** BUILD GOVERNING PDE ***********************************/
     /*************************************************************************/
     /*** Initialize main data structure. ***/
-    auto meshMgr = ROL::makePtr<MeshManager_BackwardFacingStepChannel<RealT,DeviceT>>(*parlist);
+    auto meshMgr = ROL::makePtr<MeshManager_BackwardFacingStepChannel<RealT, DeviceT>>(*parlist);
     //  = ROL::makePtr<StochasticStefanBoltzmannMeshManager<RealT>>(*parlist);
     // Initialize Stefan-Boltzmann PDE.
-    auto pde = ROL::makePtr<StochasticStefanBoltzmannPDE<RealT,DeviceT>>(*parlist);
-    auto con = ROL::makePtr<PDE_Constraint<RealT,DeviceT>>(pde,meshMgr,serial_comm,*parlist,*outStream);
+    auto pde = ROL::makePtr<StochasticStefanBoltzmannPDE<RealT, DeviceT>>(*parlist);
+    auto con = ROL::makePtr<PDE_Constraint<RealT, DeviceT>>(pde, meshMgr, serial_comm, *parlist, *outStream);
     con->setSolveParameters(*parlist);
     // Cast the constraint and get the assembler.
     auto assembler = con->getAssembler();
@@ -99,42 +98,43 @@ int main(int argc, char *argv[]) {
     /*************************************************************************/
     /***************** BUILD VECTORS *****************************************/
     /*************************************************************************/
-    auto  u_ptr = assembler->createStateVector();
-    auto  p_ptr = assembler->createStateVector();
+    auto u_ptr = assembler->createStateVector();
+    auto p_ptr = assembler->createStateVector();
     auto du_ptr = assembler->createStateVector();
-    u_ptr->randomize();  //u_ptr->putScalar(static_cast<RealT>(1));
-    p_ptr->randomize();  //p_ptr->putScalar(static_cast<RealT>(1));
+    u_ptr->randomize(); //u_ptr->putScalar(static_cast<RealT>(1));
+    p_ptr->randomize(); //p_ptr->putScalar(static_cast<RealT>(1));
     du_ptr->randomize(); //du_ptr->putScalar(static_cast<RealT>(0));
-    auto up  = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(u_ptr,pde,assembler,*parlist);
-    auto pp  = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(p_ptr,pde,assembler,*parlist);
-    auto dup = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(du_ptr,pde,assembler,*parlist);
+    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, assembler, *parlist);
+    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr, pde, assembler, *parlist);
+    auto dup = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(du_ptr, pde, assembler, *parlist);
     // Create residual vectors
     auto r_ptr = assembler->createResidualVector();
     r_ptr->randomize(); //r_ptr->putScalar(static_cast<RealT>(1));
-    auto rp = ROL::makePtr<PDE_DualSimVector<RealT,DeviceT>>(r_ptr,pde,assembler,*parlist);
+    auto rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, assembler, *parlist);
     // Create control vector and set to ones
-    auto  z_ptr = assembler->createControlVector();
+    auto z_ptr = assembler->createControlVector();
     auto dz_ptr = assembler->createControlVector();
     auto yz_ptr = assembler->createControlVector();
-    z_ptr->randomize();  z_ptr->putScalar(static_cast<RealT>(280));
+    z_ptr->randomize();
+    z_ptr->putScalar(static_cast<RealT>(280));
     dz_ptr->randomize(); //dz_ptr->putScalar(static_cast<RealT>(0));
     yz_ptr->randomize(); //yz_ptr->putScalar(static_cast<RealT>(0));
-    auto zp  = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(z_ptr,pde,assembler,*parlist);
-    auto dzp = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(dz_ptr,pde,assembler,*parlist);
-    auto yzp = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(yz_ptr,pde,assembler,*parlist);
+    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr, pde, assembler, *parlist);
+    auto dzp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(dz_ptr, pde, assembler, *parlist);
+    auto yzp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(yz_ptr, pde, assembler, *parlist);
     // Create ROL SimOpt vectors
-    ROL::Vector_SimOpt<RealT> x(up,zp);
-    ROL::Vector_SimOpt<RealT> d(dup,dzp);
+    ROL::Vector_SimOpt<RealT> x(up, zp);
+    ROL::Vector_SimOpt<RealT> d(dup, dzp);
 
     /*************************************************************************/
     /***************** BUILD COST FUNCTIONAL *********************************/
     /*************************************************************************/
-    std::vector<ROL::Ptr<QoI<RealT,DeviceT>>> qoi_vec(2,ROL::nullPtr);
-    qoi_vec[0] = ROL::makePtr<QoI_StateCost<RealT,DeviceT>>(pde->getVolFE(),*parlist);
-    qoi_vec[1] = ROL::makePtr<QoI_ControlCost<RealT,DeviceT>>(
-      pde->getVolFE(),pde->getBdryFE(0),pde->getBdryCellLocIds(0),*parlist);
+    std::vector<ROL::Ptr<QoI<RealT, DeviceT>>> qoi_vec(2, ROL::nullPtr);
+    qoi_vec[0] = ROL::makePtr<QoI_StateCost<RealT, DeviceT>>(pde->getVolFE(), *parlist);
+    qoi_vec[1] = ROL::makePtr<QoI_ControlCost<RealT, DeviceT>>(pde->getVolFE(), pde->getBdryFE(0),
+                                                               pde->getBdryCellLocIds(0), *parlist);
     auto std_obj = ROL::makePtr<StochasticStefanBoltzmannStdObjective<RealT>>(*parlist);
-    auto obj = ROL::makePtr<PDE_Objective<RealT,DeviceT>>(qoi_vec,std_obj,assembler);
+    auto obj = ROL::makePtr<PDE_Objective<RealT, DeviceT>>(qoi_vec, std_obj, assembler);
     auto objReduced = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(obj, con, up, zp, pp, true, false);
 
     /*************************************************************************/
@@ -144,60 +144,60 @@ int main(int argc, char *argv[]) {
     auto zhi_ptr = assembler->createControlVector();
     zlo_ptr->putScalar(static_cast<RealT>(280));
     zhi_ptr->putScalar(static_cast<RealT>(370));
-    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(zlo_ptr,zhi_ptr);
+    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(zlo_ptr, zhi_ptr);
 
     /*************************************************************************/
     /***************** BUILD SAMPLER *****************************************/
     /*************************************************************************/
-    int nsamp = parlist->sublist("Problem").get("Number of Samples",100);
-    std::vector<RealT> tmp = {-one,one};
-    std::vector<std::vector<RealT>> bounds(stochDim,tmp);
+    int nsamp = parlist->sublist("Problem").get("Number of Samples", 100);
+    std::vector<RealT> tmp = {-one, one};
+    std::vector<std::vector<RealT>> bounds(stochDim, tmp);
     auto bman = ROL::makePtr<ROL::TpetraTeuchosBatchManager<RealT>>(comm);
     //auto bman = ROL::makePtr<PDE_OptVector_BatchManager<RealT,DeviceT>>(comm);
-    auto sampler = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp,bounds,bman);
+    auto sampler = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp, bounds, bman);
 
     /*************************************************************************/
     /***************** BUILD STOCHASTIC PROBLEM ******************************/
     /*************************************************************************/
-    auto opt = ROL::makePtr<ROL::StochasticProblem<RealT>>(objReduced,zp);
+    auto opt = ROL::makePtr<ROL::StochasticProblem<RealT>>(objReduced, zp);
     opt->addBoundConstraint(bnd);
     parlist->sublist("SOL").set("Initial Statistic", one);
-    opt->makeObjectiveStochastic(*parlist,sampler);
-    opt->finalize(false,true,*outStream);
+    opt->makeObjectiveStochastic(*parlist, sampler);
+    opt->finalize(false, true, *outStream);
 
     /*************************************************************************/
     /***************** RUN VECTOR AND DERIVATIVE CHECKS **********************/
     /*************************************************************************/
-    bool checkDeriv = parlist->sublist("Problem").get("Check Derivatives",false);
-    if ( checkDeriv ) {
-      up->checkVector(*pp,*dup,true,*outStream);
-      zp->checkVector(*yzp,*dzp,true,*outStream);
-      std::vector<RealT> param(stochDim,0);
+    bool checkDeriv = parlist->sublist("Problem").get("Check Derivatives", false);
+    if (checkDeriv) {
+      up->checkVector(*pp, *dup, true, *outStream);
+      zp->checkVector(*yzp, *dzp, true, *outStream);
+      std::vector<RealT> param(stochDim, 0);
       objReduced->setParameter(param);
-      obj->checkGradient(x,d,true,*outStream);
-      obj->checkHessVec(x,d,true,*outStream);
+      obj->checkGradient(x, d, true, *outStream);
+      obj->checkHessVec(x, d, true, *outStream);
       con->setParameter(param);
-      con->checkApplyJacobian(x,d,*up,true,*outStream);
-      con->checkApplyAdjointHessian(x,*dup,d,x,true,*outStream);
-      con->checkAdjointConsistencyJacobian(*dup,d,x,true,*outStream);
-      con->checkInverseJacobian_1(*up,*up,*up,*zp,true,*outStream);
-      con->checkInverseAdjointJacobian_1(*up,*up,*up,*zp,true,*outStream);
-      objReduced->checkGradient(*zp,*dzp,true,*outStream);
-      objReduced->checkHessVec(*zp,*dzp,true,*outStream);
-      opt->check(true,*outStream);
+      con->checkApplyJacobian(x, d, *up, true, *outStream);
+      con->checkApplyAdjointHessian(x, *dup, d, x, true, *outStream);
+      con->checkAdjointConsistencyJacobian(*dup, d, x, true, *outStream);
+      con->checkInverseJacobian_1(*up, *up, *up, *zp, true, *outStream);
+      con->checkInverseAdjointJacobian_1(*up, *up, *up, *zp, true, *outStream);
+      objReduced->checkGradient(*zp, *dzp, true, *outStream);
+      objReduced->checkHessVec(*zp, *dzp, true, *outStream);
+      opt->check(true, *outStream);
     }
 
     /*************************************************************************/
     /***************** SOLVE OPTIMIZATION PROBLEM ****************************/
     /*************************************************************************/
-    parlist->sublist("Step").set("Type","Trust Region");
-    ROL::Solver<RealT> solver(opt,*parlist);
+    parlist->sublist("Step").set("Type", "Trust Region");
+    ROL::Solver<RealT> solver(opt, *parlist);
     //zp->zero();
     std::clock_t timer = std::clock();
     solver.solve(*outStream);
-    *outStream << "Optimization time: "
-               << static_cast<RealT>(std::clock()-timer)/static_cast<RealT>(CLOCKS_PER_SEC)
-               << " seconds." << std::endl << std::endl;
+    *outStream << "Optimization time: " << static_cast<RealT>(std::clock() - timer) / static_cast<RealT>(CLOCKS_PER_SEC)
+               << " seconds." << std::endl
+               << std::endl;
 
     /*************************************************************************/
     /***************** OUTPUT RESULTS ****************************************/
@@ -205,9 +205,11 @@ int main(int argc, char *argv[]) {
     std::clock_t timer_print = std::clock();
     assembler->printMeshData(*outStream);
     // Output control to file
-    con->outputTpetraVector(z_ptr,"control.txt");
+    con->outputTpetraVector(z_ptr, "control.txt");
     // Output expected state and samples to file
-    up->zero(); pp->zero(); dup->zero();
+    up->zero();
+    pp->zero();
+    dup->zero();
     RealT tol(1.e-8);
     auto bman_Eu = ROL::makePtr<ROL::TpetraTeuchosBatchManager<RealT>>(comm);
     std::vector<RealT> sample(stochDim);
@@ -219,24 +221,24 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < sampler->numMySamples(); ++i) {
       sample = sampler->getMyPoint(i);
       con->setParameter(sample);
-      con->solve(*rp,*dup,*zp,tol);
-      up->axpy(sampler->getMyWeight(i),*dup);
+      con->solve(*rp, *dup, *zp, tol);
+      up->axpy(sampler->getMyWeight(i), *dup);
       for (int j = 0; j < stochDim; ++j) {
         file_samp << std::setw(25) << std::left << sample[j];
       }
       file_samp << std::endl;
     }
     file_samp.close();
-    bman_Eu->sumAll(*up,*pp);
-    con->outputTpetraVector(p_ptr,"mean_state.txt");
+    bman_Eu->sumAll(*up, *pp);
+    con->outputTpetraVector(p_ptr, "mean_state.txt");
     // Build objective function distribution
     RealT val1(0), val2(0);
-    int nsamp_dist = parlist->sublist("Problem").get("Number of Output Samples",100);
-    auto stateCost = ROL::makePtr<IntegralObjective<RealT,DeviceT>>(qoi_vec[0],assembler);
+    int nsamp_dist = parlist->sublist("Problem").get("Number of Output Samples", 100);
+    auto stateCost = ROL::makePtr<IntegralObjective<RealT, DeviceT>>(qoi_vec[0], assembler);
     auto redStateCost = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(stateCost, con, up, zp, pp, true, false);
-    auto ctrlCost = ROL::makePtr<IntegralObjective<RealT,DeviceT>>(qoi_vec[1],assembler);
+    auto ctrlCost = ROL::makePtr<IntegralObjective<RealT, DeviceT>>(qoi_vec[1], assembler);
     auto redCtrlCost = ROL::makePtr<ROL::Reduced_Objective_SimOpt<RealT>>(ctrlCost, con, up, zp, pp, true, false);
-    auto sampler_dist = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp_dist,bounds,bman);
+    auto sampler_dist = ROL::makePtr<ROL::MonteCarloGenerator<RealT>>(nsamp_dist, bounds, bman);
     std::stringstream name;
     name << "obj_samples_" << bman->batchID() << ".txt";
     std::ofstream file;
@@ -245,9 +247,9 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < sampler_dist->numMySamples(); ++i) {
       sample = sampler_dist->getMyPoint(i);
       redStateCost->setParameter(sample);
-      val1 = redStateCost->value(*zp,tol);
+      val1 = redStateCost->value(*zp, tol);
       redCtrlCost->setParameter(sample);
-      val2 = redCtrlCost->value(*zp,tol);
+      val2 = redCtrlCost->value(*zp, tol);
       for (int j = 0; j < stochDim; ++j) {
         file << std::setw(25) << std::left << sample[j];
       }
@@ -255,13 +257,13 @@ int main(int argc, char *argv[]) {
       file << std::setw(25) << std::left << val2 << std::endl;
     }
     file.close();
-    *outStream << "Output time: "
-               << static_cast<RealT>(std::clock()-timer_print)/static_cast<RealT>(CLOCKS_PER_SEC)
-               << " seconds." << std::endl << std::endl;
+    *outStream << "Output time: " << static_cast<RealT>(std::clock() - timer_print) / static_cast<RealT>(CLOCKS_PER_SEC)
+               << " seconds." << std::endl
+               << std::endl;
 
-    Teuchos::Array<RealT> res(1,0);
-    con->solve(*rp,*up,*zp,tol);
-    r_ptr->norm2(res.view(0,1));
+    Teuchos::Array<RealT> res(1, 0);
+    con->solve(*rp, *up, *zp, tol);
+    r_ptr->norm2(res.view(0, 1));
 
     /*************************************************************************/
     /***************** CHECK RESIDUAL NORM ***********************************/
@@ -269,7 +271,7 @@ int main(int argc, char *argv[]) {
     *outStream << "Residual Norm: " << res[0] << std::endl << std::endl;
     errorFlag += (res[0] > 1.e-6 ? 1 : 0);
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

@@ -27,20 +27,19 @@ template<typename Real>
 class ObjectiveFromConstraint : public Objective<Real> {
 private:
   Ptr<Constraint<Real>> con_;
-  Ptr<Vector<Real>>     l_;      // Lagrange multiplier 
-  Ptr<Vector<Real>>     c_;      // Constraint vector
+  Ptr<Vector<Real>> l_; // Lagrange multiplier
+  Ptr<Vector<Real>> c_; // Constraint vector
 
 public:
   virtual ~ObjectiveFromConstraint() {}
-  ObjectiveFromConstraint( const Ptr<Constraint<Real>> &con, 
-                           const Vector<Real> &l );
+  ObjectiveFromConstraint(const Ptr<Constraint<Real>> &con, const Vector<Real> &l);
 
-  void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) override;
-  void update( const Vector<Real> &x, bool flag = true, int iter = -1 ) override;
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
-  void updateMultiplier( const Vector<Real> &l );
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) override;
+  void update(const Vector<Real> &x, bool flag = true, int iter = -1) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
+  void updateMultiplier(const Vector<Real> &l);
 
 }; // class ObjectiveFromConstraint
 

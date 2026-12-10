@@ -88,44 +88,43 @@
     These methods are chosen through the ETrustRegion enum.
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class TrustRegionStep : public Step<Real> {
 private:
 
   // ADDITIONAL VECTOR STORAGE
   Ptr<Vector<Real>> xnew_; ///< Container for updated iteration vector.
   Ptr<Vector<Real>> xold_; ///< Container for previous iteration vector.
-  Ptr<Vector<Real>> gp_;   ///< Container for previous gradient vector.
+  Ptr<Vector<Real>> gp_; ///< Container for previous gradient vector.
 
   // TRUST REGION INFORMATION
-  Ptr<TrustRegion<Real>>                trustRegion_; ///< Container for trust-region solver object.
-  Ptr<TrustRegionModel<Real>>           model_;       ///< Container for trust-region model.
-  ETrustRegion                          etr_;         ///< Trust-region subproblem solver type.
-  ETrustRegionModel                     TRmodel_;     ///< Trust-region subproblem model type.
-  Real                                  delMax_;      ///< Maximum trust-region radius.
-  ETrustRegionFlag                      TRflag_;      ///< Trust-region exit flag.
-  int                                   SPflag_;      ///< Subproblem solver termination flag.
-  int                                   SPiter_;      ///< Subproblem solver iteration count.
-  bool                                  bndActive_;   ///< Flag whether bound is activated.
+  Ptr<TrustRegion<Real>> trustRegion_; ///< Container for trust-region solver object.
+  Ptr<TrustRegionModel<Real>> model_; ///< Container for trust-region model.
+  ETrustRegion etr_; ///< Trust-region subproblem solver type.
+  ETrustRegionModel TRmodel_; ///< Trust-region subproblem model type.
+  Real delMax_; ///< Maximum trust-region radius.
+  ETrustRegionFlag TRflag_; ///< Trust-region exit flag.
+  int SPflag_; ///< Subproblem solver termination flag.
+  int SPiter_; ///< Subproblem solver iteration count.
+  bool bndActive_; ///< Flag whether bound is activated.
 
   // SECANT INFORMATION
-  Ptr<Secant<Real>> secant_;                     ///< Container for secant approximation.
-  ESecant                     esec_;             ///< Secant type.
-  bool                        useSecantHessVec_; ///< Flag whether to use a secant Hessian.
-  bool                        useSecantPrecond_; ///< Flag whether to use a secant preconditioner. 
+  Ptr<Secant<Real>> secant_; ///< Container for secant approximation.
+  ESecant esec_; ///< Secant type.
+  bool useSecantHessVec_; ///< Flag whether to use a secant Hessian.
+  bool useSecantPrecond_; ///< Flag whether to use a secant preconditioner.
 
   // BOUND CONSTRAINED PARAMETERS
-  Real scaleEps_;         ///< Scaling for epsilon-active sets.
+  Real scaleEps_; ///< Scaling for epsilon-active sets.
   bool useProjectedGrad_; ///< Flag whether to use the projected gradient criticality measure.
 
   // POST SMOOTHING PARAMETERS
   Real alpha_init_; ///< Initial line-search parameter for projected methods.
-  int  max_fval_;   ///< Maximum function evaluations in line-search for projected methods.
-  Real mu_;         ///< Post-Smoothing tolerance for projected methods.
-  Real beta_;       ///< Post-Smoothing rate for projected methods.
+  int max_fval_; ///< Maximum function evaluations in line-search for projected methods.
+  Real mu_; ///< Post-Smoothing tolerance for projected methods.
+  Real beta_; ///< Post-Smoothing rate for projected methods.
 
   // COLEMAN-LI PARAMETERS
   Real stepBackMax_;
@@ -134,8 +133,8 @@ private:
 
   // INEXACT COMPUTATION PARAMETERS
   std::vector<bool> useInexact_; ///< Flags for inexact (0) objective function, (1) gradient, (2) Hessian.
-  Real              scale0_;     ///< Scale for inexact gradient computation.
-  Real              scale1_;     ///< Scale for inexact gradient computation.
+  Real scale0_; ///< Scale for inexact gradient computation.
+  Real scale1_; ///< Scale for inexact gradient computation.
 
   // VERBOSITY SETTING
   int verbosity_; ///< Print additional information to screen if > 0.
@@ -150,41 +149,41 @@ private:
     ROL::Ptr<StepState<Real>> step_state = Step<Real>::getState();
     // Trust-Region Parameters
     ROL::ParameterList &slist = parlist.sublist("Step");
-    ROL::ParameterList &list  = slist.sublist("Trust Region");
+    ROL::ParameterList &list = slist.sublist("Trust Region");
     step_state->searchSize = list.get("Initial Radius", static_cast<Real>(-1));
-    delMax_                = list.get("Maximum Radius", static_cast<Real>(1.e8));
+    delMax_ = list.get("Maximum Radius", static_cast<Real>(1.e8));
     // Inexactness Information
     ROL::ParameterList &glist = parlist.sublist("General");
     useInexact_.clear();
-    bool inexactObj     = glist.get("Inexact Objective Function",     false);
-    bool inexactGrad    = glist.get("Inexact Gradient",               false);
+    bool inexactObj = glist.get("Inexact Objective Function", false);
+    bool inexactGrad = glist.get("Inexact Gradient", false);
     bool inexactHessVec = glist.get("Inexact Hessian-Times-A-Vector", false);
-    useInexact_.push_back(inexactObj    );
-    useInexact_.push_back(inexactGrad   );
+    useInexact_.push_back(inexactObj);
+    useInexact_.push_back(inexactGrad);
     useInexact_.push_back(inexactHessVec);
     // Trust-Region Inexactness Parameters
     ROL::ParameterList &ilist = list.sublist("Inexact").sublist("Gradient");
-    scale0_ = ilist.get("Tolerance Scaling",  static_cast<Real>(0.1));
-    scale1_ = ilist.get("Relative Tolerance", static_cast<Real>(2)); 
+    scale0_ = ilist.get("Tolerance Scaling", static_cast<Real>(0.1));
+    scale1_ = ilist.get("Relative Tolerance", static_cast<Real>(2));
     // Initialize Trust Region Subproblem Solver Object
     std::string solverName = list.get("Subproblem Solver", "Dogleg");
-    etr_              = StringToETrustRegion(solverName);  
+    etr_ = StringToETrustRegion(solverName);
     std::string modelName = list.get("Subproblem Model", "Kelley-Sachs");
-    TRmodel_          = StringToETrustRegionModel(modelName);
+    TRmodel_ = StringToETrustRegionModel(modelName);
     useProjectedGrad_ = glist.get("Projected Gradient Criticality Measure", false);
-    trustRegion_      = TrustRegionFactory<Real>(parlist);
+    trustRegion_ = TrustRegionFactory<Real>(parlist);
     // Scale for epsilon active sets
-    scaleEps_  = glist.get("Scale for Epsilon Active Sets", static_cast<Real>(1));
-    verbosity_ = glist.get("Print Verbosity",               0);
+    scaleEps_ = glist.get("Scale for Epsilon Active Sets", static_cast<Real>(1));
+    verbosity_ = glist.get("Print Verbosity", 0);
     // Post-smoothing parameters
-    max_fval_    = list.sublist("Post-Smoothing").get("Function Evaluation Limit", 20);
-    alpha_init_  = list.sublist("Post-Smoothing").get("Initial Step Size", static_cast<Real>(1));
-    mu_          = list.sublist("Post-Smoothing").get("Tolerance",         static_cast<Real>(0.9999));
-    beta_        = list.sublist("Post-Smoothing").get("Rate",              static_cast<Real>(0.01));
+    max_fval_ = list.sublist("Post-Smoothing").get("Function Evaluation Limit", 20);
+    alpha_init_ = list.sublist("Post-Smoothing").get("Initial Step Size", static_cast<Real>(1));
+    mu_ = list.sublist("Post-Smoothing").get("Tolerance", static_cast<Real>(0.9999));
+    beta_ = list.sublist("Post-Smoothing").get("Rate", static_cast<Real>(0.01));
     // Coleman-Li parameters
-    stepBackMax_   = list.sublist("Coleman-Li").get("Maximum Step Back",  static_cast<Real>(0.9999));
+    stepBackMax_ = list.sublist("Coleman-Li").get("Maximum Step Back", static_cast<Real>(0.9999));
     stepBackScale_ = list.sublist("Coleman-Li").get("Maximum Step Scale", static_cast<Real>(1));
-    singleReflect_ = list.sublist("Coleman-Li").get("Single Reflection",  true);
+    singleReflect_ = list.sublist("Coleman-Li").get("Single Reflection", true);
   }
 
   /** \brief Update gradient to iteratively satisfy inexactness condition.
@@ -201,10 +200,10 @@ private:
       @param[in]      bnd        is the bound constraint.
       @param[in,out]  algo_state is the algorithm state.
   */
-  void updateGradient( Vector<Real> &x, Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                       AlgorithmState<Real> &algo_state ) {
+  void
+  updateGradient(Vector<Real> &x, Objective<Real> &obj, BoundConstraint<Real> &bnd, AlgorithmState<Real> &algo_state) {
     Ptr<StepState<Real>> state = Step<Real>::getState();
-    if ( useInexact_[1] ) {
+    if (useInexact_[1]) {
       const Real one(1);
       //const Real oem2(1.e-2), oe4(1.e4);
       //Real c = scale0_*std::max(oem2,std::min(one,oe4*algo_state.gnorm));
@@ -218,22 +217,22 @@ private:
       //  gtol1 = c*std::min(algo_state.gnorm,state->searchSize);
       //}
       //algo_state.ngrad++;
-      Real gtol1  = scale0_*state->searchSize;
+      Real gtol1 = scale0_ * state->searchSize;
       //Real gtol1  = scale0_*std::min(algo_state.gnorm,state->searchSize);
-      Real gtol0  = gtol1 + one;
-      while ( gtol0 > gtol1 ) {
-        obj.gradient(*(state->gradientVec),x,gtol1);
-        algo_state.gnorm = computeCriticalityMeasure(*(state->gradientVec),x,bnd);
+      Real gtol0 = gtol1 + one;
+      while (gtol0 > gtol1) {
+        obj.gradient(*(state->gradientVec), x, gtol1);
+        algo_state.gnorm = computeCriticalityMeasure(*(state->gradientVec), x, bnd);
         gtol0 = gtol1;
-        gtol1 = scale0_*std::min(algo_state.gnorm,state->searchSize);
+        gtol1 = scale0_ * std::min(algo_state.gnorm, state->searchSize);
       }
       algo_state.ngrad++;
     }
     else {
       Real gtol = std::sqrt(ROL_EPSILON<Real>());
-      obj.gradient(*(state->gradientVec),x,gtol);
+      obj.gradient(*(state->gradientVec), x, gtol);
       algo_state.ngrad++;
-      algo_state.gnorm = computeCriticalityMeasure(*(state->gradientVec),x,bnd);
+      algo_state.gnorm = computeCriticalityMeasure(*(state->gradientVec), x, bnd);
     }
   }
 
@@ -245,19 +244,19 @@ private:
        @param[in]       x     is the current iterate.
        @param[in]       bnd   is the bound constraint.
   */
-  Real computeCriticalityMeasure( const Vector<Real> &g, const Vector<Real> &x, BoundConstraint<Real> &bnd ) {
-    if ( bnd.isActivated() ) {
-      if ( useProjectedGrad_ ) {
+  Real computeCriticalityMeasure(const Vector<Real> &g, const Vector<Real> &x, BoundConstraint<Real> &bnd) {
+    if (bnd.isActivated()) {
+      if (useProjectedGrad_) {
         gp_->set(g);
-        bnd.computeProjectedGradient( *gp_, x );
+        bnd.computeProjectedGradient(*gp_, x);
         return gp_->norm();
       }
       else {
         Real one(1);
         xnew_->set(x);
-        xnew_->axpy(-one,g.dual());
+        xnew_->axpy(-one, g.dual());
         bnd.project(*xnew_);
-        xnew_->axpy(-one,x);
+        xnew_->axpy(-one, x);
         return xnew_->norm();
       }
     }
@@ -281,29 +280,22 @@ public:
 
       @param[in]     parlist    is a parameter list containing algorithmic specifications
   */
-  TrustRegionStep( ROL::ParameterList & parlist )
-    : Step<Real>(),
-      xnew_(nullPtr), xold_(nullPtr), gp_(nullPtr),
-      trustRegion_(nullPtr), model_(nullPtr),
-      etr_(TRUSTREGION_DOGLEG), TRmodel_(TRUSTREGION_MODEL_KELLEYSACHS),
-      delMax_(1e8), TRflag_(TRUSTREGION_FLAG_SUCCESS),
-      SPflag_(0), SPiter_(0), bndActive_(false),
-      secant_(nullPtr), esec_(SECANT_LBFGS),
-      useSecantHessVec_(false), useSecantPrecond_(false),
-      scaleEps_(1), useProjectedGrad_(false),
-      alpha_init_(1), max_fval_(20), mu_(0.9999), beta_(0.01),
-      stepBackMax_(0.9999), stepBackScale_(1), singleReflect_(true),
-      scale0_(1), scale1_(1),
-      verbosity_(0) {
+  TrustRegionStep(ROL::ParameterList &parlist)
+      : Step<Real>(), xnew_(nullPtr), xold_(nullPtr), gp_(nullPtr), trustRegion_(nullPtr), model_(nullPtr),
+        etr_(TRUSTREGION_DOGLEG), TRmodel_(TRUSTREGION_MODEL_KELLEYSACHS), delMax_(1e8),
+        TRflag_(TRUSTREGION_FLAG_SUCCESS), SPflag_(0), SPiter_(0), bndActive_(false), secant_(nullPtr),
+        esec_(SECANT_LBFGS), useSecantHessVec_(false), useSecantPrecond_(false), scaleEps_(1), useProjectedGrad_(false),
+        alpha_init_(1), max_fval_(20), mu_(0.9999), beta_(0.01), stepBackMax_(0.9999), stepBackScale_(1),
+        singleReflect_(true), scale0_(1), scale1_(1), verbosity_(0) {
     // Parse input parameterlist
     parseParameterList(parlist);
     // Create secant object
     ROL::ParameterList &glist = parlist.sublist("General");
-    std::string secantName = glist.sublist("Secant").get("Type","Limited-Memory BFGS");
-    esec_             = StringToESecant(secantName);
+    std::string secantName = glist.sublist("Secant").get("Type", "Limited-Memory BFGS");
+    esec_ = StringToESecant(secantName);
     useSecantPrecond_ = glist.sublist("Secant").get("Use as Preconditioner", false);
-    useSecantHessVec_ = glist.sublist("Secant").get("Use as Hessian",        false);
-    secant_           = SecantFactory<Real>(parlist);
+    useSecantHessVec_ = glist.sublist("Secant").get("Use as Hessian", false);
+    secant_ = SecantFactory<Real>(parlist);
   }
 
   /** \brief Constructor.
@@ -315,30 +307,23 @@ public:
       @param[in]     secant     is a user-defined secant object
       @param[in]     parlist    is a parameter list containing algorithmic specifications
   */
-  TrustRegionStep( ROL::Ptr<Secant<Real> > &secant, ROL::ParameterList &parlist ) 
-    : Step<Real>(),
-      xnew_(nullPtr), xold_(nullPtr), gp_(nullPtr),
-      trustRegion_(nullPtr), model_(nullPtr),
-      etr_(TRUSTREGION_DOGLEG), TRmodel_(TRUSTREGION_MODEL_KELLEYSACHS),
-      delMax_(1e8), TRflag_(TRUSTREGION_FLAG_SUCCESS),
-      SPflag_(0), SPiter_(0), bndActive_(false),
-      secant_(nullPtr), esec_(SECANT_LBFGS),
-      useSecantHessVec_(false), useSecantPrecond_(false),
-      scaleEps_(1), useProjectedGrad_(false),
-      alpha_init_(1), max_fval_(20), mu_(0.9999), beta_(0.01),
-      stepBackMax_(0.9999), stepBackScale_(1), singleReflect_(true),
-      scale0_(1), scale1_(1),
-      verbosity_(0) {
+  TrustRegionStep(ROL::Ptr<Secant<Real>> &secant, ROL::ParameterList &parlist)
+      : Step<Real>(), xnew_(nullPtr), xold_(nullPtr), gp_(nullPtr), trustRegion_(nullPtr), model_(nullPtr),
+        etr_(TRUSTREGION_DOGLEG), TRmodel_(TRUSTREGION_MODEL_KELLEYSACHS), delMax_(1e8),
+        TRflag_(TRUSTREGION_FLAG_SUCCESS), SPflag_(0), SPiter_(0), bndActive_(false), secant_(nullPtr),
+        esec_(SECANT_LBFGS), useSecantHessVec_(false), useSecantPrecond_(false), scaleEps_(1), useProjectedGrad_(false),
+        alpha_init_(1), max_fval_(20), mu_(0.9999), beta_(0.01), stepBackMax_(0.9999), stepBackScale_(1),
+        singleReflect_(true), scale0_(1), scale1_(1), verbosity_(0) {
     // Parse input parameterlist
     parseParameterList(parlist);
     // Create secant object
     ROL::ParameterList &glist = parlist.sublist("General");
     useSecantPrecond_ = glist.sublist("Secant").get("Use as Preconditioner", false);
-    useSecantHessVec_ = glist.sublist("Secant").get("Use as Hessian",        false);
-    if ( ROL::is_nullPtr(secant_) ) {
+    useSecantHessVec_ = glist.sublist("Secant").get("Use as Hessian", false);
+    if (ROL::is_nullPtr(secant_)) {
       ROL::ParameterList Slist;
-      Slist.sublist("General").sublist("Secant").set("Type","Limited-Memory BFGS");
-      Slist.sublist("General").sublist("Secant").set("Maximum Storage",10);
+      Slist.sublist("General").sublist("Secant").set("Type", "Limited-Memory BFGS");
+      Slist.sublist("General").sublist("Secant").set("Maximum Storage", 10);
       secant_ = SecantFactory<Real>(Slist);
     }
   }
@@ -351,27 +336,30 @@ public:
       @param[in]     bnd         is the bound constraint.
       @param[in]     algo_state  is the algorithm state.
   */
-  void initialize( Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g, 
-                   Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                   AlgorithmState<Real> &algo_state ) {
-    if (!isValidTrustRegionSubproblem(etr_,TRmodel_,bnd.isActivated())) {
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &s,
+                  const Vector<Real> &g,
+                  Objective<Real> &obj,
+                  BoundConstraint<Real> &bnd,
+                  AlgorithmState<Real> &algo_state) {
+    if (!isValidTrustRegionSubproblem(etr_, TRmodel_, bnd.isActivated())) {
       throw Exception::NotImplemented(">>> ROL::TrustRegionStep : Invalid Trust Region Solver and Model pair!");
     }
     Real p1(0.1), oe10(1.e10), zero(0), one(1), half(0.5), three(3), two(2), six(6);
     Ptr<StepState<Real>> step_state = Step<Real>::getState();
     bndActive_ = bnd.isActivated();
 
-    trustRegion_->initialize(x,s,g);
+    trustRegion_->initialize(x, s, g);
 
     Real htol = std::sqrt(ROL_EPSILON<Real>());
-    Real ftol = p1*ROL_OVERFLOW<Real>(); 
+    Real ftol = p1 * ROL_OVERFLOW<Real>();
 
-    step_state->descentVec  = s.clone();
+    step_state->descentVec = s.clone();
     step_state->gradientVec = g.clone();
 
-    if ( bnd.isActivated() ) {
+    if (bnd.isActivated()) {
       // Make initial guess feasible
-      if ( TRmodel_ == TRUSTREGION_MODEL_COLEMANLI ) {
+      if (TRmodel_ == TRUSTREGION_MODEL_COLEMANLI) {
         bnd.projectInterior(x);
       }
       else {
@@ -383,20 +371,19 @@ public:
     gp_ = g.clone();
 
     // Update approximate gradient and approximate objective function.
-    obj.update(x,true,algo_state.iter);    
+    obj.update(x, true, algo_state.iter);
     algo_state.snorm = oe10;
-    algo_state.value = obj.value(x,ftol); 
+    algo_state.value = obj.value(x, ftol);
     algo_state.nfval++;
     algo_state.gnorm = ROL_INF<Real>();
-    updateGradient(x,obj,bnd,algo_state);
+    updateGradient(x, obj, bnd, algo_state);
 
     // Try to apply inverse Hessian
-    if ( !useSecantHessVec_ &&
-        (etr_ == TRUSTREGION_DOGLEG || etr_ == TRUSTREGION_DOUBLEDOGLEG) ) {
+    if (!useSecantHessVec_ && (etr_ == TRUSTREGION_DOGLEG || etr_ == TRUSTREGION_DOUBLEDOGLEG)) {
       try {
-        Ptr<Vector<Real>> v  = g.clone();
+        Ptr<Vector<Real>> v = g.clone();
         Ptr<Vector<Real>> hv = x.clone();
-        obj.invHessVec(*hv,*v,x,htol);
+        obj.invHessVec(*hv, *v, x, htol);
       }
       catch (std::exception &e) {
         useSecantHessVec_ = true;
@@ -405,109 +392,85 @@ public:
 
     // Evaluate Objective Function at Cauchy Point
     bool autoRad = false;
-    if ( step_state->searchSize <= zero ) {
+    if (step_state->searchSize <= zero) {
       autoRad = true;
       Ptr<Vector<Real>> Bg = g.clone();
-      if ( useSecantHessVec_ ) {
-        secant_->applyB(*Bg,(step_state->gradientVec)->dual());
+      if (useSecantHessVec_) {
+        secant_->applyB(*Bg, (step_state->gradientVec)->dual());
       }
       else {
-        obj.hessVec(*Bg,(step_state->gradientVec)->dual(),x,htol);
+        obj.hessVec(*Bg, (step_state->gradientVec)->dual(), x, htol);
       }
       Real gBg = Bg->dot(*(step_state->gradientVec));
       Real alpha = one;
-      if ( gBg > ROL_EPSILON<Real>() ) {
-        alpha = algo_state.gnorm*algo_state.gnorm/gBg;
+      if (gBg > ROL_EPSILON<Real>()) {
+        alpha = algo_state.gnorm * algo_state.gnorm / gBg;
       }
       // Evaluate the objective function at the Cauchy point
       Ptr<Vector<Real>> cp = s.clone();
-      cp->set((step_state->gradientVec)->dual()); 
+      cp->set((step_state->gradientVec)->dual());
       cp->scale(-alpha);
       Ptr<Vector<Real>> xcp = x.clone();
       xcp->set(x);
       xcp->plus(*cp);
-      if ( bnd.isActivated() ) {
+      if (bnd.isActivated()) {
         bnd.project(*xcp);
       }
       obj.update(*xcp);
-      Real fnew = obj.value(*xcp,ftol); // MUST DO SOMETHING HERE WITH FTOL
+      Real fnew = obj.value(*xcp, ftol); // MUST DO SOMETHING HERE WITH FTOL
       algo_state.nfval++;
       // Perform cubic interpolation to determine initial trust region radius
       Real gs = cp->dot((step_state->gradientVec)->dual());
-      Real a  = fnew - algo_state.value - gs - half*alpha*alpha*gBg;
-      if ( std::abs(a) < ROL_EPSILON<Real>() ) { 
+      Real a = fnew - algo_state.value - gs - half * alpha * alpha * gBg;
+      if (std::abs(a) < ROL_EPSILON<Real>()) {
         // a = 0 implies the objective is quadratic in the negative gradient direction
-        step_state->searchSize = std::min(alpha*algo_state.gnorm,delMax_);
+        step_state->searchSize = std::min(alpha * algo_state.gnorm, delMax_);
       }
       else {
-        Real b  = half*alpha*alpha*gBg;
-        Real c  = gs;
-        if ( b*b-three*a*c > ROL_EPSILON<Real>() ) {
+        Real b = half * alpha * alpha * gBg;
+        Real c = gs;
+        if (b * b - three * a * c > ROL_EPSILON<Real>()) {
           // There is at least one critical point
-          Real t1 = (-b-std::sqrt(b*b-three*a*c))/(three*a);
-          Real t2 = (-b+std::sqrt(b*b-three*a*c))/(three*a);
-          if ( six*a*t1 + two*b > zero ) {
+          Real t1 = (-b - std::sqrt(b * b - three * a * c)) / (three * a);
+          Real t2 = (-b + std::sqrt(b * b - three * a * c)) / (three * a);
+          if (six * a * t1 + two * b > zero) {
             // t1 is the minimizer
-            step_state->searchSize = std::min(t1*alpha*algo_state.gnorm,delMax_);
+            step_state->searchSize = std::min(t1 * alpha * algo_state.gnorm, delMax_);
           }
           else {
             // t2 is the minimizer
-            step_state->searchSize = std::min(t2*alpha*algo_state.gnorm,delMax_);
+            step_state->searchSize = std::min(t2 * alpha * algo_state.gnorm, delMax_);
           }
         }
         else {
-          step_state->searchSize = std::min(alpha*algo_state.gnorm,delMax_);
+          step_state->searchSize = std::min(alpha * algo_state.gnorm, delMax_);
         }
       }
-      if (step_state->searchSize <= ROL_EPSILON<Real>()*algo_state.gnorm && autoRad) {
+      if (step_state->searchSize <= ROL_EPSILON<Real>() * algo_state.gnorm && autoRad) {
         step_state->searchSize = one;
       }
-      obj.update(x,true,algo_state.iter);
+      obj.update(x, true, algo_state.iter);
     }
     // Build trust-region model
-    if (bnd.isActivated()) { 
-      if ( TRmodel_ == TRUSTREGION_MODEL_KELLEYSACHS ) {
-        model_ = makePtr<KelleySachsModel<Real>>(obj,
-                                                 bnd,
-                                                 x,
-                                                 *(step_state->gradientVec),
-                                                 secant_,
-                                                 useSecantPrecond_,
+    if (bnd.isActivated()) {
+      if (TRmodel_ == TRUSTREGION_MODEL_KELLEYSACHS) {
+        model_ = makePtr<KelleySachsModel<Real>>(obj, bnd, x, *(step_state->gradientVec), secant_, useSecantPrecond_,
                                                  useSecantHessVec_);
       }
-      else if ( TRmodel_ == TRUSTREGION_MODEL_COLEMANLI ) {
-        model_ = makePtr<ColemanLiModel<Real>>(obj,
-                                               bnd,
-                                               x,
-                                               *(step_state->gradientVec),
-                                               stepBackMax_,
-                                               stepBackScale_,
-                                               singleReflect_,
-                                               secant_,
-                                               useSecantPrecond_,
-                                               useSecantHessVec_);
-      } 
-      else if ( TRmodel_ == TRUSTREGION_MODEL_LINMORE ) {
-        model_ = makePtr<LinMoreModel<Real>>(obj,
-                                             bnd,
-                                             x,
-                                             *(step_state->gradientVec),
-                                             secant_,
-                                             useSecantPrecond_,
+      else if (TRmodel_ == TRUSTREGION_MODEL_COLEMANLI) {
+        model_ = makePtr<ColemanLiModel<Real>>(obj, bnd, x, *(step_state->gradientVec), stepBackMax_, stepBackScale_,
+                                               singleReflect_, secant_, useSecantPrecond_, useSecantHessVec_);
+      }
+      else if (TRmodel_ == TRUSTREGION_MODEL_LINMORE) {
+        model_ = makePtr<LinMoreModel<Real>>(obj, bnd, x, *(step_state->gradientVec), secant_, useSecantPrecond_,
                                              useSecantHessVec_);
       }
       else {
-        ROL_TEST_FOR_EXCEPTION( true, std::invalid_argument,
-          ">>> ERROR (TrustRegionStep): Invalid trust-region model!");
+        ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument, ">>> ERROR (TrustRegionStep): Invalid trust-region model!");
       }
     }
     else {
-      model_ = makePtr<TrustRegionModel<Real>>(obj,
-                                               bnd,
-                                               x,
-                                               *(step_state->gradientVec),
-                                               secant_,
-                                               useSecantPrecond_,
+      model_ = makePtr<TrustRegionModel<Real>>(obj, bnd, x, *(step_state->gradientVec), secant_, useSecantPrecond_,
                                                useSecantHessVec_);
     }
   }
@@ -522,27 +485,29 @@ public:
       @param[in]       bnd        are the bound constraints
       @param[in]       algo_state contains the current state of the algorithm
   */
-  void compute( Vector<Real> &s, const Vector<Real> &x,
-                Objective<Real> &obj, BoundConstraint<Real> &bnd, 
-                AlgorithmState<Real> &algo_state ) {
+  void compute(Vector<Real> &s,
+               const Vector<Real> &x,
+               Objective<Real> &obj,
+               BoundConstraint<Real> &bnd,
+               AlgorithmState<Real> &algo_state) {
     // Get step state
     Ptr<StepState<Real>> step_state = Step<Real>::getState();
     // Build trust-region model
-    model_->update(obj,bnd,x,*step_state->gradientVec,secant_);
+    model_->update(obj, bnd, x, *step_state->gradientVec, secant_);
     if (bnd.isActivated()) {
-      if ( TRmodel_ == TRUSTREGION_MODEL_KELLEYSACHS ) {
-//      Real eps = scaleEps_*algo_state.gnorm;
-        Real eps = scaleEps_ * std::min(std::pow(algo_state.gnorm,static_cast<Real>(0.75)),
-                                        static_cast<Real>(0.001));
+      if (TRmodel_ == TRUSTREGION_MODEL_KELLEYSACHS) {
+        //      Real eps = scaleEps_*algo_state.gnorm;
+        Real eps = scaleEps_ * std::min(std::pow(algo_state.gnorm, static_cast<Real>(0.75)), static_cast<Real>(0.001));
         dynamicPtrCast<KelleySachsModel<Real>>(model_)->setEpsilon(eps);
       }
-      else if ( TRmodel_ == TRUSTREGION_MODEL_COLEMANLI ) {
+      else if (TRmodel_ == TRUSTREGION_MODEL_COLEMANLI) {
         dynamicPtrCast<ColemanLiModel<Real>>(model_)->setRadius(step_state->searchSize);
       }
     }
     // Minimize trust-region model over trust-region constraint
-    SPflag_ = 0; SPiter_ = 0;
-    trustRegion_->run(s,algo_state.snorm,SPflag_,SPiter_,step_state->searchSize,*model_);
+    SPflag_ = 0;
+    SPiter_ = 0;
+    trustRegion_->run(s, algo_state.snorm, SPflag_, SPiter_, step_state->searchSize, *model_);
   }
 
   /** \brief Update step, if successful.
@@ -556,15 +521,15 @@ public:
       @param[in]       bnd        are the bound constraints
       @param[in]       algo_state contains the current state of the algorithm
   */
-  void update( Vector<Real>          &x,
-               const Vector<Real>    &s,
-               Objective<Real>       &obj,
-               BoundConstraint<Real> &bnd,
-               AlgorithmState<Real>  &algo_state ) {
+  void update(Vector<Real> &x,
+              const Vector<Real> &s,
+              Objective<Real> &obj,
+              BoundConstraint<Real> &bnd,
+              AlgorithmState<Real> &algo_state) {
     // Get step state
     Ptr<StepState<Real>> state = Step<Real>::getState();
     // Store previous step for constraint computations
-    if ( bnd.isActivated() ) {
+    if (bnd.isActivated()) {
       xold_->set(x);
     }
     // Update trust-region information;
@@ -575,42 +540,40 @@ public:
     Real fold = algo_state.value;
     Real fnew(0);
     algo_state.iter++;
-    trustRegion_->update(x,fnew,state->searchSize,state->nfval,state->ngrad,TRflag_,
-                         s,algo_state.snorm,fold,*(state->gradientVec),algo_state.iter,
-                         obj,bnd,*model_);
+    trustRegion_->update(x, fnew, state->searchSize, state->nfval, state->ngrad, TRflag_, s, algo_state.snorm, fold,
+                         *(state->gradientVec), algo_state.iter, obj, bnd, *model_);
     algo_state.nfval += state->nfval;
     algo_state.ngrad += state->ngrad;
-    state->flag   = static_cast<int>(TRflag_);
+    state->flag = static_cast<int>(TRflag_);
     state->SPiter = SPiter_;
     state->SPflag = SPflag_;
     // If step is accepted ...
     // Compute new gradient and update secant storage
-    if ( TRflag_ == TRUSTREGION_FLAG_SUCCESS || 
-         TRflag_ == TRUSTREGION_FLAG_POSPREDNEG ) {  
+    if (TRflag_ == TRUSTREGION_FLAG_SUCCESS || TRflag_ == TRUSTREGION_FLAG_POSPREDNEG) {
       // Store previous gradient for secant update
-      if ( useSecantHessVec_ || useSecantPrecond_ ) {
+      if (useSecantHessVec_ || useSecantPrecond_) {
         gp_->set(*(state->gradientVec));
       }
       // Update objective function and approximate model
-      updateGradient(x,obj,bnd,algo_state);
+      updateGradient(x, obj, bnd, algo_state);
       // Update secant information
-      if ( useSecantHessVec_ || useSecantPrecond_ ) {
-        if ( bnd.isActivated() ) { // Compute new constrained step
+      if (useSecantHessVec_ || useSecantPrecond_) {
+        if (bnd.isActivated()) { // Compute new constrained step
           xnew_->set(x);
-          xnew_->axpy(-static_cast<Real>(1),*xold_);
-          secant_->updateStorage(x,*(state->gradientVec),*gp_,*xnew_,algo_state.snorm,algo_state.iter+1);
+          xnew_->axpy(-static_cast<Real>(1), *xold_);
+          secant_->updateStorage(x, *(state->gradientVec), *gp_, *xnew_, algo_state.snorm, algo_state.iter + 1);
         }
         else {
-          secant_->updateStorage(x,*(state->gradientVec),*gp_,s,algo_state.snorm,algo_state.iter+1);
+          secant_->updateStorage(x, *(state->gradientVec), *gp_, s, algo_state.snorm, algo_state.iter + 1);
         }
       }
       // Update algorithm state
       (algo_state.iterateVec)->set(x);
     }
     else {
-      if ( useInexact_[1] ) {
+      if (useInexact_[1]) {
         // Update objective function and approximate model
-        updateGradient(x,obj,bnd,algo_state);
+        updateGradient(x, obj, bnd, algo_state);
       }
     }
     // Update algorithm state
@@ -621,47 +584,43 @@ public:
 
       This function produces a string containing header information.
   */
-  std::string printHeader( void ) const  {
+  std::string printHeader(void) const {
     std::stringstream hist;
 
-    if(verbosity_>0) {
-      hist << std::string(114,'-') << "\n"; 
+    if (verbosity_ > 0) {
+      hist << std::string(114, '-') << "\n";
 
       hist << "Trust-Region status output definitions\n\n";
-       
-      hist << "  iter    - Number of iterates (steps taken) \n";        
-      hist << "  value   - Objective function value \n";        
+
+      hist << "  iter    - Number of iterates (steps taken) \n";
+      hist << "  value   - Objective function value \n";
       hist << "  gnorm   - Norm of the gradient\n";
-      hist << "  snorm   - Norm of the step (update to optimization vector)\n";  
+      hist << "  snorm   - Norm of the step (update to optimization vector)\n";
       hist << "  delta   - Trust-Region radius\n";
       hist << "  #fval   - Number of times the objective function was evaluated\n";
       hist << "  #grad   - Number of times the gradient was computed\n";
-      
-        
-      
+
       hist << "\n";
       hist << "  tr_flag - Trust-Region flag" << "\n";
-      for( int flag = TRUSTREGION_FLAG_SUCCESS; flag != TRUSTREGION_FLAG_UNDEFINED; ++flag ) {
-        hist << "    " << NumberToString(flag) << " - " 
-             << ETrustRegionFlagToString(static_cast<ETrustRegionFlag>(flag)) << "\n";
-          
-      } 
+      for (int flag = TRUSTREGION_FLAG_SUCCESS; flag != TRUSTREGION_FLAG_UNDEFINED; ++flag) {
+        hist << "    " << NumberToString(flag) << " - " << ETrustRegionFlagToString(static_cast<ETrustRegionFlag>(flag))
+             << "\n";
+      }
 
-      if( etr_ == TRUSTREGION_TRUNCATEDCG ) {
+      if (etr_ == TRUSTREGION_TRUNCATEDCG) {
         hist << "\n";
         hist << "  iterCG - Number of Truncated CG iterations\n\n";
         hist << "  flagGC - Trust-Region Truncated CG flag" << "\n";
-        for( int flag = CG_FLAG_SUCCESS; flag != CG_FLAG_UNDEFINED; ++flag ) {
-          hist << "    " << NumberToString(flag) << " - "
-               << ECGFlagToString(static_cast<ECGFlag>(flag)) << "\n"; 
-        }            
+        for (int flag = CG_FLAG_SUCCESS; flag != CG_FLAG_UNDEFINED; ++flag) {
+          hist << "    " << NumberToString(flag) << " - " << ECGFlagToString(static_cast<ECGFlag>(flag)) << "\n";
+        }
       }
 
-      hist << std::string(114,'-') << "\n"; 
+      hist << std::string(114, '-') << "\n";
     }
 
     hist << "  ";
-    hist << std::setw(6)  << std::left << "iter";
+    hist << std::setw(6) << std::left << "iter";
     hist << std::setw(15) << std::left << "value";
     hist << std::setw(15) << std::left << "gnorm";
     hist << std::setw(15) << std::left << "snorm";
@@ -669,7 +628,7 @@ public:
     hist << std::setw(10) << std::left << "#fval";
     hist << std::setw(10) << std::left << "#grad";
     hist << std::setw(10) << std::left << "tr_flag";
-    if ( etr_ == TRUSTREGION_TRUNCATEDCG || etr_ == TRUSTREGION_LINMORE ) {
+    if (etr_ == TRUSTREGION_TRUNCATEDCG || etr_ == TRUSTREGION_LINMORE) {
       hist << std::setw(10) << std::left << "iterCG";
       hist << std::setw(10) << std::left << "flagCG";
     }
@@ -681,14 +640,14 @@ public:
 
       This function produces a string containing the algorithmic step information.
   */
-  std::string printName( void ) const {
+  std::string printName(void) const {
     std::stringstream hist;
     hist << "\n" << ETrustRegionToString(etr_) << " Trust-Region Solver";
-    if ( useSecantPrecond_ || useSecantHessVec_ ) {
-      if ( useSecantPrecond_ && !useSecantHessVec_ ) {
+    if (useSecantPrecond_ || useSecantHessVec_) {
+      if (useSecantPrecond_ && !useSecantHessVec_) {
         hist << " with " << ESecantToString(esec_) << " Preconditioning\n";
       }
-      else if ( !useSecantPrecond_ && useSecantHessVec_ ) {
+      else if (!useSecantPrecond_ && useSecantHessVec_) {
         hist << " with " << ESecantToString(esec_) << " Hessian Approximation\n";
       }
       else {
@@ -698,7 +657,7 @@ public:
     else {
       hist << "\n";
     }
-    if ( bndActive_ ) {
+    if (bndActive_) {
       hist << "Trust-Region Model: " << ETrustRegionModelToString(TRmodel_) << "\n";
     }
     return hist.str();
@@ -711,37 +670,37 @@ public:
       @param[in]     algo_state    is the current state of the algorithm
       @param[in]     printHeader   if ste to true will print the header at each iteration
   */
-  std::string print( AlgorithmState<Real> & algo_state, bool print_header = false ) const  {
-    const Ptr<const StepState<Real>>& step_state = Step<Real>::getStepState();
+  std::string print(AlgorithmState<Real> &algo_state, bool print_header = false) const {
+    const Ptr<const StepState<Real>> &step_state = Step<Real>::getStepState();
 
     std::stringstream hist;
     hist << std::scientific << std::setprecision(6);
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << printName();
     }
-    if ( print_header ) {
+    if (print_header) {
       hist << printHeader();
     }
-    if ( algo_state.iter == 0 ) {
+    if (algo_state.iter == 0) {
       hist << "  ";
-      hist << std::setw(6)  << std::left << algo_state.iter;
+      hist << std::setw(6) << std::left << algo_state.iter;
       hist << std::setw(15) << std::left << algo_state.value;
       hist << std::setw(15) << std::left << algo_state.gnorm;
-      hist << std::setw(15) << std::left << " "; 
-      hist << std::setw(15) << std::left << step_state->searchSize; 
+      hist << std::setw(15) << std::left << " ";
+      hist << std::setw(15) << std::left << step_state->searchSize;
       hist << "\n";
     }
     else {
-      hist << "  "; 
-      hist << std::setw(6)  << std::left << algo_state.iter;  
-      hist << std::setw(15) << std::left << algo_state.value; 
-      hist << std::setw(15) << std::left << algo_state.gnorm; 
-      hist << std::setw(15) << std::left << algo_state.snorm; 
-      hist << std::setw(15) << std::left << step_state->searchSize; 
-      hist << std::setw(10) << std::left << algo_state.nfval;              
-      hist << std::setw(10) << std::left << algo_state.ngrad;              
-      hist << std::setw(10) << std::left << TRflag_;              
-      if ( etr_ == TRUSTREGION_TRUNCATEDCG || etr_ == TRUSTREGION_LINMORE ) {
+      hist << "  ";
+      hist << std::setw(6) << std::left << algo_state.iter;
+      hist << std::setw(15) << std::left << algo_state.value;
+      hist << std::setw(15) << std::left << algo_state.gnorm;
+      hist << std::setw(15) << std::left << algo_state.snorm;
+      hist << std::setw(15) << std::left << step_state->searchSize;
+      hist << std::setw(10) << std::left << algo_state.nfval;
+      hist << std::setw(10) << std::left << algo_state.ngrad;
+      hist << std::setw(10) << std::left << TRflag_;
+      if (etr_ == TRUSTREGION_TRUNCATEDCG || etr_ == TRUSTREGION_LINMORE) {
         hist << std::setw(10) << std::left << SPiter_;
         hist << std::setw(10) << std::left << SPflag_;
       }

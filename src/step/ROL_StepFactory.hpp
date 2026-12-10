@@ -28,28 +28,37 @@
 
 namespace ROL {
 
-  template<class Real>
-  class StepFactory {
-    public:
-    ~StepFactory(void){}
+template<class Real>
+class StepFactory {
+public:
+  ~StepFactory(void) {}
 
-    ROL::Ptr<Step<Real>> getStep(const std::string &type,
-                                 ROL::ParameterList &parlist) const {
-      EStep els = StringToEStep(type);
-      switch(els) {
-        case STEP_AUGMENTEDLAGRANGIAN: return ROL::makePtr<AugmentedLagrangianStep<Real>>(parlist);
-        case STEP_BUNDLE:              return ROL::makePtr<BundleStep<Real>>(parlist);
-        case STEP_COMPOSITESTEP:       return ROL::makePtr<CompositeStep<Real>>(parlist);
-        case STEP_LINESEARCH:          return ROL::makePtr<LineSearchStep<Real>>(parlist);
-        case STEP_MOREAUYOSIDAPENALTY: return ROL::makePtr<MoreauYosidaPenaltyStep<Real>>(parlist);
-        case STEP_PRIMALDUALACTIVESET: return ROL::makePtr<PrimalDualActiveSetStep<Real>>(parlist);
-        case STEP_TRUSTREGION:         return ROL::makePtr<TrustRegionStep<Real>>(parlist);
-        case STEP_INTERIORPOINT:       return ROL::makePtr<InteriorPointStep<Real>>(parlist); 
-        case STEP_FLETCHER:            return ROL::makePtr<FletcherStep<Real>>(parlist);
-        default:                       return ROL::nullPtr;
-      }
+  ROL::Ptr<Step<Real>> getStep(const std::string &type, ROL::ParameterList &parlist) const {
+    EStep els = StringToEStep(type);
+    switch (els) {
+    case STEP_AUGMENTEDLAGRANGIAN:
+      return ROL::makePtr<AugmentedLagrangianStep<Real>>(parlist);
+    case STEP_BUNDLE:
+      return ROL::makePtr<BundleStep<Real>>(parlist);
+    case STEP_COMPOSITESTEP:
+      return ROL::makePtr<CompositeStep<Real>>(parlist);
+    case STEP_LINESEARCH:
+      return ROL::makePtr<LineSearchStep<Real>>(parlist);
+    case STEP_MOREAUYOSIDAPENALTY:
+      return ROL::makePtr<MoreauYosidaPenaltyStep<Real>>(parlist);
+    case STEP_PRIMALDUALACTIVESET:
+      return ROL::makePtr<PrimalDualActiveSetStep<Real>>(parlist);
+    case STEP_TRUSTREGION:
+      return ROL::makePtr<TrustRegionStep<Real>>(parlist);
+    case STEP_INTERIORPOINT:
+      return ROL::makePtr<InteriorPointStep<Real>>(parlist);
+    case STEP_FLETCHER:
+      return ROL::makePtr<FletcherStep<Real>>(parlist);
+    default:
+      return ROL::nullPtr;
     }
-  };
+  }
+};
 
 }
 

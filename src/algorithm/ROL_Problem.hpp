@@ -40,14 +40,14 @@ private:
 
   ParameterList ppa_list_;
 
-  Ptr<Objective<Real>>            obj_;
-  Ptr<Objective<Real>>            nobj_;
-  Ptr<Vector<Real>>               xprim_;
-  Ptr<Vector<Real>>               xdual_;
-  Ptr<BoundConstraint<Real>>      bnd_;
-  Ptr<Constraint<Real>>           con_;
-  Ptr<Vector<Real>>               mul_;
-  Ptr<Vector<Real>>               res_;
+  Ptr<Objective<Real>> obj_;
+  Ptr<Objective<Real>> nobj_;
+  Ptr<Vector<Real>> xprim_;
+  Ptr<Vector<Real>> xdual_;
+  Ptr<BoundConstraint<Real>> bnd_;
+  Ptr<Constraint<Real>> con_;
+  Ptr<Vector<Real>> mul_;
+  Ptr<Vector<Real>> res_;
   Ptr<PolyhedralProjection<Real>> proj_;
 
   Ptr<Vector<Real>> xfeas_;
@@ -57,15 +57,15 @@ private:
 
 protected:
 
-  Ptr<Objective<Real>>                                 INPUT_obj_;
-  Ptr<Objective<Real>>                                 INPUT_nobj_;
-  Ptr<Vector<Real>>                                    INPUT_xprim_;
-  Ptr<Vector<Real>>                                    INPUT_xdual_;
-  Ptr<BoundConstraint<Real>>                           INPUT_bnd_;
-  std::unordered_map<std::string,ConstraintData<Real>> INPUT_con_;
-  std::unordered_map<std::string,ConstraintData<Real>> INPUT_linear_con_;
-  std::unordered_map<std::string,ConstraintData<Real>> INPUT_proj_;
-  std::unordered_map<std::string,std::vector<std::string>> groups_;
+  Ptr<Objective<Real>> INPUT_obj_;
+  Ptr<Objective<Real>> INPUT_nobj_;
+  Ptr<Vector<Real>> INPUT_xprim_;
+  Ptr<Vector<Real>> INPUT_xdual_;
+  Ptr<BoundConstraint<Real>> INPUT_bnd_;
+  std::unordered_map<std::string, ConstraintData<Real>> INPUT_con_;
+  std::unordered_map<std::string, ConstraintData<Real>> INPUT_linear_con_;
+  std::unordered_map<std::string, ConstraintData<Real>> INPUT_proj_;
+  std::unordered_map<std::string, std::vector<std::string>> groups_;
   std::unordered_set<std::string> grouped_constraint_names_;
   std::vector<std::string> ungrouped_equality_constraint_names_;
   std::vector<std::string> ungrouped_linear_equality_constraint_names_;
@@ -79,40 +79,24 @@ public:
       @param[in] x    primal optimization space vector
       @param[in] g    dual optimization space vector
   */
-  Problem( const Ptr<Objective<Real>> &obj,
-           const Ptr<Vector<Real>>    &x,
-           const Ptr<Vector<Real>>    &g = nullPtr);
+  Problem(const Ptr<Objective<Real>> &obj, const Ptr<Vector<Real>> &x, const Ptr<Vector<Real>> &g = nullPtr);
 
   /** \brief Copy constructor for OptimizationProblem
 
       @param[in] problem  objective function object
   */
-   Problem(const Problem &problem)
-     : isFinalized_(false),
-       hasBounds_(problem.hasBounds_),
-       hasEquality_(problem.hasEquality_),
-       hasInequality_(problem.hasInequality_),
-       hasLinearEquality_(problem.hasLinearEquality_),
-       hasLinearInequality_(problem.hasLinearInequality_),
-       hasProximableObjective_(problem.hasProximableObjective_),
-       cnt_econ_(problem.cnt_econ_),
-       cnt_icon_(problem.cnt_icon_),
-       cnt_linear_econ_(problem.cnt_linear_econ_),
-       cnt_linear_icon_(problem.cnt_linear_icon_),
-       ppa_list_(problem.ppa_list_),
-       INPUT_obj_(problem.INPUT_obj_),
-       INPUT_nobj_(problem.INPUT_nobj_),
-       INPUT_xprim_(problem.INPUT_xprim_),
-       INPUT_xdual_(problem.INPUT_xdual_),
-       INPUT_bnd_(problem.INPUT_bnd_),
-       INPUT_con_(problem.INPUT_con_),
-       INPUT_linear_con_(problem.INPUT_linear_con_),
-       INPUT_proj_(problem.INPUT_proj_),
-       groups_(problem.groups_),
-       grouped_constraint_names_(problem.grouped_constraint_names_),
-       ungrouped_equality_constraint_names_(problem.ungrouped_equality_constraint_names_),
-       ungrouped_linear_equality_constraint_names_(problem.ungrouped_linear_equality_constraint_names_)
-       {}
+  Problem(const Problem &problem)
+      : isFinalized_(false), hasBounds_(problem.hasBounds_), hasEquality_(problem.hasEquality_),
+        hasInequality_(problem.hasInequality_), hasLinearEquality_(problem.hasLinearEquality_),
+        hasLinearInequality_(problem.hasLinearInequality_), hasProximableObjective_(problem.hasProximableObjective_),
+        cnt_econ_(problem.cnt_econ_), cnt_icon_(problem.cnt_icon_), cnt_linear_econ_(problem.cnt_linear_econ_),
+        cnt_linear_icon_(problem.cnt_linear_icon_), ppa_list_(problem.ppa_list_), INPUT_obj_(problem.INPUT_obj_),
+        INPUT_nobj_(problem.INPUT_nobj_), INPUT_xprim_(problem.INPUT_xprim_), INPUT_xdual_(problem.INPUT_xdual_),
+        INPUT_bnd_(problem.INPUT_bnd_), INPUT_con_(problem.INPUT_con_), INPUT_linear_con_(problem.INPUT_linear_con_),
+        INPUT_proj_(problem.INPUT_proj_), groups_(problem.groups_),
+        grouped_constraint_names_(problem.grouped_constraint_names_),
+        ungrouped_equality_constraint_names_(problem.ungrouped_equality_constraint_names_),
+        ungrouped_linear_equality_constraint_names_(problem.ungrouped_linear_equality_constraint_names_) {}
 
   /***************************************************************************/
   /*** Set and remove methods for constraints ********************************/
@@ -136,11 +120,11 @@ public:
       @param[in] eres   primal constraint space vector
       @param[in] reset  whether or not to clear constraint container
   */
-  void addConstraint(std::string                  name,
+  void addConstraint(std::string name,
                      const Ptr<Constraint<Real>> &econ,
-                     const Ptr<Vector<Real>>     &emul,
-                     const Ptr<Vector<Real>>     &eres = nullPtr,
-                     bool                         reset = false);
+                     const Ptr<Vector<Real>> &emul,
+                     const Ptr<Vector<Real>> &eres = nullPtr,
+                     bool reset = false);
 
   /** \brief Add an inequality constraint.
 
@@ -151,12 +135,12 @@ public:
       @param[in] ires   primal constraint space vector
       @param[in] reset  whether or not to clear constraint container
   */
-  void addConstraint(std::string                       name,
-                     const Ptr<Constraint<Real>>      &icon,
-                     const Ptr<Vector<Real>>          &imul,
+  void addConstraint(std::string name,
+                     const Ptr<Constraint<Real>> &icon,
+                     const Ptr<Vector<Real>> &imul,
                      const Ptr<BoundConstraint<Real>> &ibnd,
-                     const Ptr<Vector<Real>>          &ires = nullPtr,
-                     bool                              reset = false);
+                     const Ptr<Vector<Real>> &ires = nullPtr,
+                     bool reset = false);
 
   /** \brief Add a projection constraint.
 
@@ -167,12 +151,12 @@ public:
       @param[in] pres   primal constraint space vector
       @param[in] reset  whether or not to clear constraint container
   */
-  void addConstraint(std::string                  name,
+  void addConstraint(std::string name,
                      const Ptr<Constraint<Real>> &pcon,
-                     const Ptr<Vector<Real>>     &pmul,
+                     const Ptr<Vector<Real>> &pmul,
                      const Ptr<Projection<Real>> &proj,
-                     const Ptr<Vector<Real>>     &pres = nullPtr,
-                     bool                         reset = false);
+                     const Ptr<Vector<Real>> &pres = nullPtr,
+                     bool reset = false);
 
   /** \brief Remove an existing constraint.
 
@@ -188,11 +172,11 @@ public:
       @param[in] linear_eres  primal constraint space vector
       @param[in] reset        whether or not to clear linear constraint container
   */
-  void addLinearConstraint(std::string                  name,
+  void addLinearConstraint(std::string name,
                            const Ptr<Constraint<Real>> &linear_econ,
-                           const Ptr<Vector<Real>>     &linear_emul,
-                           const Ptr<Vector<Real>>     &linear_eres = nullPtr,
-                           bool                         reset = false);
+                           const Ptr<Vector<Real>> &linear_emul,
+                           const Ptr<Vector<Real>> &linear_eres = nullPtr,
+                           bool reset = false);
 
   /** \brief Add a linear inequality constraint.
 
@@ -203,12 +187,12 @@ public:
       @param[in] linear_ires  primal constraint space vector
       @param[in] reset        whether or not to clear linear constraint container
   */
-  void addLinearConstraint(std::string                       name,
-                           const Ptr<Constraint<Real>>      &linear_icon,
-                           const Ptr<Vector<Real>>          &linear_imul,
+  void addLinearConstraint(std::string name,
+                           const Ptr<Constraint<Real>> &linear_icon,
+                           const Ptr<Vector<Real>> &linear_imul,
                            const Ptr<BoundConstraint<Real>> &linear_ibnd,
-                           const Ptr<Vector<Real>>          &linear_ires = nullPtr,
-                           bool                              reset = false);
+                           const Ptr<Vector<Real>> &linear_ires = nullPtr,
+                           bool reset = false);
 
   /** \brief Remove an existing linear constraint.
 
@@ -235,8 +219,7 @@ public:
       @param[in] group_name       group name
       @param[in] constraint_names constraint names
   */
-  void addConstraintGroup(const std::string              &group_name,
-                          const std::vector<std::string> &constraint_names);
+  void addConstraintGroup(const std::string &group_name, const std::vector<std::string> &constraint_names);
 
   /** \brief Remove a group of constraints.
    *
@@ -250,54 +233,54 @@ public:
 
   /** \brief Get the objective function.
   */
-  const Ptr<Objective<Real>>&            getObjective();
+  const Ptr<Objective<Real>> &getObjective();
 
   /** \brief Get proximable objective
   */
-  const Ptr<Objective<Real>>&            getProximableObjective();
+  const Ptr<Objective<Real>> &getProximableObjective();
 
   /** \brief Get the primal optimization space vector.
   */
-  const Ptr<Vector<Real>>&               getPrimalOptimizationVector();
+  const Ptr<Vector<Real>> &getPrimalOptimizationVector();
 
   /** \brief Get the dual optimization space vector.
   */
-  const Ptr<Vector<Real>>&               getDualOptimizationVector();
+  const Ptr<Vector<Real>> &getDualOptimizationVector();
 
   /** \brief Get the bound constraint.
   */
-  const Ptr<BoundConstraint<Real>>&      getBoundConstraint();
+  const Ptr<BoundConstraint<Real>> &getBoundConstraint();
 
   /** \brief Get the equality constraint.
   */
-  const Ptr<Constraint<Real>>&           getConstraint();
+  const Ptr<Constraint<Real>> &getConstraint();
 
   /** \brief Get the dual constraint space vector.
   */
-  const Ptr<Vector<Real>>&               getMultiplierVector();
+  const Ptr<Vector<Real>> &getMultiplierVector();
 
   /** \brief Get the primal constraint space vector.
   */
-  const Ptr<Vector<Real>>&               getResidualVector();
+  const Ptr<Vector<Real>> &getResidualVector();
 
   /** \brief Get the polyhedral projection object.  This is a null pointer if
              no linear constraints and/or bounds are present.
   */
-  const Ptr<PolyhedralProjection<Real>>& getPolyhedralProjection();
+  const Ptr<PolyhedralProjection<Real>> &getPolyhedralProjection();
 
   /** \brief Get the optimization problem type (U, B, E, G, or P).
   */
-  EProblem                              getProblemType();
+  EProblem getProblemType();
 
-  Ptr<ConstraintData<Real>>        getConstraintData(const std::string &constraint_name);
+  Ptr<ConstraintData<Real>> getConstraintData(const std::string &constraint_name);
 
-  const std::vector<std::string>&  getUngroupedEqualityConstraintNames();
+  const std::vector<std::string> &getUngroupedEqualityConstraintNames();
 
-  const std::vector<std::string>&  getUngroupedLinearEqualityConstraintNames();
+  const std::vector<std::string> &getUngroupedLinearEqualityConstraintNames();
 
-  const std::vector<std::string>   getGroupNames();
+  const std::vector<std::string> getGroupNames();
 
-  const Ptr<ConstraintData<Real>>  getGroupConstraintData(const std::string &group_name);
+  const Ptr<ConstraintData<Real>> getGroupConstraintData(const std::string &group_name);
 
   /***************************************************************************/
   /*** Consistency checks ****************************************************/
@@ -327,7 +310,10 @@ public:
       @param[in]     printToStream   determines whether to print to the supplied std::ostream
       @param[in,out] outStream       user supplied std::ostream
   */
-  void checkDerivatives(bool printToStream = false, std::ostream &outStream = std::cout, const Ptr<Vector<Real>> &x0 = nullPtr, Real scale = Real(1)) const;
+  void checkDerivatives(bool printToStream = false,
+                        std::ostream &outStream = std::cout,
+                        const Ptr<Vector<Real>> &x0 = nullPtr,
+                        Real scale = Real(1)) const;
 
   /** \brief Run vector, linearity and derivative checks for user-supplied
              vectors, objective function and constraints.
@@ -335,7 +321,10 @@ public:
       @param[in]     printToStream   determines whether to print to the supplied std::ostream
       @param[in,out] outStream       user supplied std::ostream
   */
-  void check(bool printToStream = false, std::ostream &outStream = std::cout, const Ptr<Vector<Real>> &x0 = nullPtr, Real scale = Real(1)) const;
+  void check(bool printToStream = false,
+             std::ostream &outStream = std::cout,
+             const Ptr<Vector<Real>> &x0 = nullPtr,
+             Real scale = Real(1)) const;
 
   /***************************************************************************/
   /*** Finalize and edit methods *********************************************/
@@ -369,7 +358,7 @@ public:
 
 }; // class Problem
 
-}  // namespace ROL
+} // namespace ROL
 
 #include "ROL_Problem_Def.hpp"
 

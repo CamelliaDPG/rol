@@ -15,7 +15,7 @@
 #include "ROL_OED_Noise.hpp"
 #include <string>
 
-template <class Real>
+template<class Real>
 class Helmholtz_Noise : public ROL::OED::Noise<Real> {
 public:
   Helmholtz_Noise() {}
@@ -28,18 +28,18 @@ public:
     for (int j = 0; j < d; ++j) {
       absx = std::abs(param[j]);
       linf = (linf > absx ? linf : absx);
-      l1  += absx;
+      l1 += absx;
     }
-    arg = std::max(l1/(two*(one-alpha)),linf);
-    val = one + four*std::exp(five*(arg - x0));
-//    Real val(s0), dot(0), loc(0), theta(0);
-//    for (int i = 0; i < 8; ++i) {
-//      dot = zero;
-//      for (int j = 0; j < d; ++j) {
-//        dot += std::pow(param[i],2);
-//      }
-//      val += ds*std::min(one,std::exp(twenty*(std::sqrt(dot)-x0)));
-//    }
+    arg = std::max(l1 / (two * (one - alpha)), linf);
+    val = one + four * std::exp(five * (arg - x0));
+    //    Real val(s0), dot(0), loc(0), theta(0);
+    //    for (int i = 0; i < 8; ++i) {
+    //      dot = zero;
+    //      for (int j = 0; j < d; ++j) {
+    //        dot += std::pow(param[i],2);
+    //      }
+    //      val += ds*std::min(one,std::exp(twenty*(std::sqrt(dot)-x0)));
+    //    }
     return val;
   }
 }; // class Helmholtz_Noise

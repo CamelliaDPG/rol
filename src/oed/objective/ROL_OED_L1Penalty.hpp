@@ -18,22 +18,22 @@ namespace ROL {
 namespace OED {
 
 template<typename Real>
-class L1Penalty : public Objective<Real>, public ProfiledClass<Real,std::string> {
+class L1Penalty : public Objective<Real>, public ProfiledClass<Real, std::string> {
 private:
 
-  std::vector<Real>& getData(Vector<Real> &x) const;
-  const std::vector<Real>& getConstData(const Vector<Real> &x) const;
+  std::vector<Real> &getData(Vector<Real> &x) const;
+  const std::vector<Real> &getConstData(const Vector<Real> &x) const;
   void sumAll(Real *input, Real *output, int size, const Vector<Real> &x) const;
 
-  using ProfiledClass<Real,std::string>::startTimer;
-  using ProfiledClass<Real,std::string>::stopTimer;
+  using ProfiledClass<Real, std::string>::startTimer;
+  using ProfiledClass<Real, std::string>::stopTimer;
 
 public:
   L1Penalty();
 
-  Real value( const Vector<Real> &x, Real &tol ) override;
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) override;
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) override;
+  Real value(const Vector<Real> &x, Real &tol) override;
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) override;
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override;
 
 }; // class L1Penalty
 

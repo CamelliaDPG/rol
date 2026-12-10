@@ -15,16 +15,14 @@
 
 int main(int argc, char *argv[]) {
 
-  std::string infile  = "parameters.xml";
+  std::string infile = "parameters.xml";
   std::string outfile = "tiered_parameters.xml";
 
   auto inlist = ROL::getParametersFromXmlFile(infile);
 
   ROL::ParameterList outlist;
 
-  ROL::tierParameterList(outlist,*inlist);
+  ROL::tierParameterList(outlist, *inlist);
 
-  ROL::writeParameterListToXmlFile(outlist,outfile);
-
-
+  ROL::writeParameterListToXmlFile(outlist, outfile);
 }

@@ -13,75 +13,63 @@
 namespace ROL {
 
 template<typename Real>
-BrentsProjection<Real>::BrentsProjection(const Vector<Real>               &xprim,
-                                           const Vector<Real>               &xdual,
-                                           const Ptr<BoundConstraint<Real>> &bnd,
-                                           const Ptr<Constraint<Real>>      &con,
-                                           const Vector<Real>               &mul,
-                                           const Vector<Real>               &res)
-  : PolyhedralProjection<Real>(xprim,xdual,bnd,con,mul,res),
-    DEFAULT_atol_      (std::sqrt(ROL_EPSILON<Real>()*std::sqrt(ROL_EPSILON<Real>()))),
-    DEFAULT_rtol_      (std::sqrt(ROL_EPSILON<Real>())),
-    DEFAULT_ltol_      (ROL_EPSILON<Real>()),
-    DEFAULT_maxit_     (5000),
-    DEFAULT_verbosity_ (0),
-    atol_      (DEFAULT_atol_),
-    rtol_      (DEFAULT_rtol_),
-    ltol_      (DEFAULT_ltol_),
-    maxit_     (DEFAULT_maxit_),
-    verbosity_ (DEFAULT_verbosity_) {
-  initialize(xprim,xdual,bnd,con,mul,res);
-}
-
-template<typename Real>
-BrentsProjection<Real>::BrentsProjection(const Vector<Real>               &xprim,
-                                           const Vector<Real>               &xdual,
-                                           const Ptr<BoundConstraint<Real>> &bnd,
-                                           const Ptr<Constraint<Real>>      &con,
-                                           const Vector<Real>               &mul,
-                                           const Vector<Real>               &res,
-                                           ParameterList                    &list)
-  : PolyhedralProjection<Real>(xprim,xdual,bnd,con,mul,res),
-    DEFAULT_atol_      (std::sqrt(ROL_EPSILON<Real>()*std::sqrt(ROL_EPSILON<Real>()))),
-    DEFAULT_rtol_      (std::sqrt(ROL_EPSILON<Real>())),
-    DEFAULT_ltol_      (ROL_EPSILON<Real>()),
-    DEFAULT_maxit_     (5000),
-    DEFAULT_verbosity_ (0),
-    atol_      (DEFAULT_atol_),
-    rtol_      (DEFAULT_rtol_),
-    ltol_      (DEFAULT_ltol_),
-    maxit_     (DEFAULT_maxit_),
-    verbosity_ (DEFAULT_verbosity_) {
-  atol_      = list.sublist("General").sublist("Polyhedral Projection").get("Absolute Tolerance",   DEFAULT_atol_);
-  rtol_      = list.sublist("General").sublist("Polyhedral Projection").get("Relative Tolerance",   DEFAULT_rtol_);
-  ltol_      = list.sublist("General").sublist("Polyhedral Projection").get("Multiplier Tolerance", DEFAULT_ltol_);
-  maxit_     = list.sublist("General").sublist("Polyhedral Projection").get("Iteration Limit",      DEFAULT_maxit_);
-  verbosity_ = list.sublist("General").get("Output Level", DEFAULT_verbosity_);
-  initialize(xprim,xdual,bnd,con,mul,res);
-}
-
-template<typename Real>
-void BrentsProjection<Real>::initialize(const Vector<Real>               &xprim,
-                                         const Vector<Real>               &xdual,
+BrentsProjection<Real>::BrentsProjection(const Vector<Real> &xprim,
+                                         const Vector<Real> &xdual,
                                          const Ptr<BoundConstraint<Real>> &bnd,
-                                         const Ptr<Constraint<Real>>      &con,
-                                         const Vector<Real>               &mul,
-                                         const Vector<Real>               &res) {
+                                         const Ptr<Constraint<Real>> &con,
+                                         const Vector<Real> &mul,
+                                         const Vector<Real> &res)
+    : PolyhedralProjection<Real>(xprim, xdual, bnd, con, mul, res),
+      DEFAULT_atol_(std::sqrt(ROL_EPSILON<Real>() * std::sqrt(ROL_EPSILON<Real>()))),
+      DEFAULT_rtol_(std::sqrt(ROL_EPSILON<Real>())), DEFAULT_ltol_(ROL_EPSILON<Real>()), DEFAULT_maxit_(5000),
+      DEFAULT_verbosity_(0), atol_(DEFAULT_atol_), rtol_(DEFAULT_rtol_), ltol_(DEFAULT_ltol_), maxit_(DEFAULT_maxit_),
+      verbosity_(DEFAULT_verbosity_) {
+  initialize(xprim, xdual, bnd, con, mul, res);
+}
+
+template<typename Real>
+BrentsProjection<Real>::BrentsProjection(const Vector<Real> &xprim,
+                                         const Vector<Real> &xdual,
+                                         const Ptr<BoundConstraint<Real>> &bnd,
+                                         const Ptr<Constraint<Real>> &con,
+                                         const Vector<Real> &mul,
+                                         const Vector<Real> &res,
+                                         ParameterList &list)
+    : PolyhedralProjection<Real>(xprim, xdual, bnd, con, mul, res),
+      DEFAULT_atol_(std::sqrt(ROL_EPSILON<Real>() * std::sqrt(ROL_EPSILON<Real>()))),
+      DEFAULT_rtol_(std::sqrt(ROL_EPSILON<Real>())), DEFAULT_ltol_(ROL_EPSILON<Real>()), DEFAULT_maxit_(5000),
+      DEFAULT_verbosity_(0), atol_(DEFAULT_atol_), rtol_(DEFAULT_rtol_), ltol_(DEFAULT_ltol_), maxit_(DEFAULT_maxit_),
+      verbosity_(DEFAULT_verbosity_) {
+  atol_ = list.sublist("General").sublist("Polyhedral Projection").get("Absolute Tolerance", DEFAULT_atol_);
+  rtol_ = list.sublist("General").sublist("Polyhedral Projection").get("Relative Tolerance", DEFAULT_rtol_);
+  ltol_ = list.sublist("General").sublist("Polyhedral Projection").get("Multiplier Tolerance", DEFAULT_ltol_);
+  maxit_ = list.sublist("General").sublist("Polyhedral Projection").get("Iteration Limit", DEFAULT_maxit_);
+  verbosity_ = list.sublist("General").get("Output Level", DEFAULT_verbosity_);
+  initialize(xprim, xdual, bnd, con, mul, res);
+}
+
+template<typename Real>
+void BrentsProjection<Real>::initialize(const Vector<Real> &xprim,
+                                        const Vector<Real> &xdual,
+                                        const Ptr<BoundConstraint<Real>> &bnd,
+                                        const Ptr<Constraint<Real>> &con,
+                                        const Vector<Real> &mul,
+                                        const Vector<Real> &res) {
   dim_ = mul.dimension();
-  ROL_TEST_FOR_EXCEPTION(dim_!=1,std::logic_error,
-    ">>> ROL::BrentsProjection : The range of the linear constraint must be one dimensional!");
-  xnew_  = xprim.clone();
-  Px_    = xprim.clone();
-  mul1_  = static_cast<Real>(0);
+  ROL_TEST_FOR_EXCEPTION(dim_ != 1, std::logic_error,
+                         ">>> ROL::BrentsProjection : The range of the linear constraint must be one dimensional!");
+  xnew_ = xprim.clone();
+  Px_ = xprim.clone();
+  mul1_ = static_cast<Real>(0);
   dlam1_ = static_cast<Real>(2);
   // con.value(x) = xprim_->dot(x) + b_
   Real tol(std::sqrt(ROL_EPSILON<Real>()));
   xprim_->zero();
-  con_->update(*xprim_,UpdateType::Temp);
-  con_->value(*res_,*xprim_,tol);
+  con_->update(*xprim_, UpdateType::Temp);
+  con_->value(*res_, *xprim_, tol);
   b_ = res_->dot(*res_->basis(0));
   mul_->setScalar(static_cast<Real>(1));
-  con_->applyAdjointJacobian(*xdual_,*mul_,xprim,tol);
+  con_->applyAdjointJacobian(*xdual_, *mul_, xprim, tol);
   xprim_->set(xdual_->dual());
   cdot_ = xprim_->dot(*xprim_);
   // Set tolerance
@@ -89,11 +77,14 @@ void BrentsProjection<Real>::initialize(const Vector<Real>               &xprim,
   //bnd_->project(*xnew_);
   //Real res0 = std::abs(residual(*xnew_));
   Real resl = ROL_INF<Real>(), resu = ROL_INF<Real>();
-  if (bnd_->isLowerActivated()) resl = residual(*bnd_->getLowerBound());
-  if (bnd_->isUpperActivated()) resu = residual(*bnd_->getUpperBound());
-  Real res0 = std::max(resl,resu);
-  if (res0 < atol_) res0 = static_cast<Real>(1);
-  ctol_ = std::min(atol_,rtol_*res0);
+  if (bnd_->isLowerActivated())
+    resl = residual(*bnd_->getLowerBound());
+  if (bnd_->isUpperActivated())
+    resu = residual(*bnd_->getUpperBound());
+  Real res0 = std::max(resl, resu);
+  if (res0 < atol_)
+    res0 = static_cast<Real>(1);
+  ctol_ = std::min(atol_, rtol_ * res0);
 }
 
 template<typename Real>
@@ -102,7 +93,7 @@ void BrentsProjection<Real>::project(Vector<Real> &x, std::ostream &stream) {
     bnd_->project(x);
   }
   else {
-    mul1_  = -residual(x)/cdot_;
+    mul1_ = -residual(x) / cdot_;
     //mul1_  = static_cast<Real>(0);
     dlam1_ = static_cast<Real>(2);
     //dlam1_ = static_cast<Real>(1)+std::abs(mul1_);
@@ -119,7 +110,7 @@ Real BrentsProjection<Real>::residual(const Vector<Real> &x) const {
 template<typename Real>
 void BrentsProjection<Real>::update_primal(Vector<Real> &y, const Vector<Real> &x, const Real lam) const {
   y.set(x);
-  y.axpy(lam,*xprim_);
+  y.axpy(lam, *xprim_);
   bnd_->project(y);
 }
 
@@ -130,7 +121,7 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
   Real rtol = ctol_;
   int cnt(0);
   // Compute initial residual
-  update_primal(*xnew_,x,lam);
+  update_primal(*xnew_, x, lam);
   res = residual(*xnew_);
   if (res == zero) {
     x.set(*xnew_);
@@ -144,40 +135,40 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
     stream << "  Bracketing Phase" << std::endl;
   }
   // Bracketing phase
-  if ( res < zero ) {
+  if (res < zero) {
     lamLower = lam;
     resLower = res;
-    lam     += dlam;
-    update_primal(*xnew_,x,lam);
-    res      = residual(*xnew_);
+    lam += dlam;
+    update_primal(*xnew_, x, lam);
+    res = residual(*xnew_);
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << "iter";
+      stream << std::setw(6) << std::left << "iter";
       stream << std::setw(15) << std::left << "lam";
       stream << std::setw(15) << std::left << "res";
       stream << std::setw(15) << std::left << "lower lam";
       stream << std::setw(15) << std::left << "lower res";
       stream << std::endl;
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
       stream << std::setw(15) << std::left << lamLower;
       stream << std::setw(15) << std::left << resLower;
       stream << std::endl;
     }
-    while ( res < zero && std::abs(res) > rtol && cnt < maxit_ ) {
-      s         = std::max(resLower/res-one,c1);
-      dlam     += dlam/s;
-      lamLower  = lam;
-      resLower  = res;
-      lam      += dlam;
-      update_primal(*xnew_,x,lam);
-      res       = residual(*xnew_);
+    while (res < zero && std::abs(res) > rtol && cnt < maxit_) {
+      s = std::max(resLower / res - one, c1);
+      dlam += dlam / s;
+      lamLower = lam;
+      resLower = res;
+      lam += dlam;
+      update_primal(*xnew_, x, lam);
+      res = residual(*xnew_);
       cnt++;
       if (verbosity_ > 2) {
         stream << "  ";
-        stream << std::setw(6)  << std::left << cnt;
+        stream << std::setw(6) << std::left << cnt;
         stream << std::setw(15) << std::left << lam;
         stream << std::setw(15) << std::left << res;
         stream << std::setw(15) << std::left << lamLower;
@@ -191,37 +182,37 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
   else {
     lamUpper = lam;
     resUpper = res;
-    lam     -= dlam;
-    update_primal(*xnew_,x,lam);
-    res      = residual(*xnew_);
+    lam -= dlam;
+    update_primal(*xnew_, x, lam);
+    res = residual(*xnew_);
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << "iter";
+      stream << std::setw(6) << std::left << "iter";
       stream << std::setw(15) << std::left << "lam";
       stream << std::setw(15) << std::left << "res";
       stream << std::setw(15) << std::left << "upper lam";
       stream << std::setw(15) << std::left << "upper res";
       stream << std::endl;
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
       stream << std::setw(15) << std::left << lamUpper;
       stream << std::setw(15) << std::left << resUpper;
       stream << std::endl;
     }
-    while ( res > zero && std::abs(res) > rtol && cnt < maxit_ ) {
-      s         = std::max(resUpper/res-one,c1);
-      dlam     += dlam/s;
-      lamUpper  = lam;
-      resUpper  = res;
-      lam      -= dlam;
-      update_primal(*xnew_,x,lam);
-      res       = residual(*xnew_);
+    while (res > zero && std::abs(res) > rtol && cnt < maxit_) {
+      s = std::max(resUpper / res - one, c1);
+      dlam += dlam / s;
+      lamUpper = lam;
+      resUpper = res;
+      lam -= dlam;
+      update_primal(*xnew_, x, lam);
+      res = residual(*xnew_);
       cnt++;
       if (verbosity_ > 2) {
         stream << "  ";
-        stream << std::setw(6)  << std::left << cnt;
+        stream << std::setw(6) << std::left << cnt;
         stream << std::setw(15) << std::left << lam;
         stream << std::setw(15) << std::left << res;
         stream << std::setw(15) << std::left << lamUpper;
@@ -241,12 +232,12 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
 
   // Secant phase
   //rtol = ctol_*std::max(one,std::min(std::abs(resLower),std::abs(resUpper)));
-  cnt  = 0;
+  cnt = 0;
   if (verbosity_ > 2) {
     stream << std::endl;
     stream << "  Brents' Phase" << std::endl;
     stream << "  ";
-    stream << std::setw(6)  << std::left << "iter";
+    stream << std::setw(6) << std::left << "iter";
     stream << std::setw(15) << std::left << "rtol";
     stream << std::setw(15) << std::left << "lam";
     stream << std::setw(15) << std::left << "res";
@@ -260,54 +251,71 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
   const Real eps(ROL_EPSILON<Real>()), tol0(rtol); // tol0(1e1*eps);
   Real d1(1), d2(1), tol(1);
   Real p(0), q(0), r(0), m(0);
-  lam = lamUpper; res = resUpper;
-  update_primal(*xnew_,x,lamUpper);
+  lam = lamUpper;
+  res = resUpper;
+  update_primal(*xnew_, x, lamUpper);
   for (cnt = 0; cnt < maxit_; cnt++) {
     if ((resUpper > zero && res > zero) || (resUpper <= zero && res <= zero)) {
-      lam = lamLower; res = resLower;
-      d1 = lamUpper-lamLower; d2 = d1;
+      lam = lamLower;
+      res = resLower;
+      d1 = lamUpper - lamLower;
+      d2 = d1;
     }
     if (std::abs(res) < std::abs(resUpper)) {
-      lamLower = lamUpper; lamUpper = lam; lam = lamLower;
-      resLower = resUpper; resUpper = res; res = resLower;
+      lamLower = lamUpper;
+      lamUpper = lam;
+      lam = lamLower;
+      resLower = resUpper;
+      resUpper = res;
+      res = resLower;
     }
-    tol = two*eps*std::abs(lamUpper) + half*tol0;
-    m = half*(lam - lamUpper);
-    if (std::abs(m) <= tol || std::abs(resUpper) <= rtol) break;
+    tol = two * eps * std::abs(lamUpper) + half * tol0;
+    m = half * (lam - lamUpper);
+    if (std::abs(m) <= tol || std::abs(resUpper) <= rtol)
+      break;
     if (std::abs(d2) < tol || std::abs(resLower) <= std::abs(resUpper)) {
-      d1 = m; d2 = d1;
+      d1 = m;
+      d2 = d1;
     }
     else {
-      s = resUpper/resLower;
+      s = resUpper / resLower;
       if (lamLower == lam) {
-        p = two*m*s;
-        q = one-s;
+        p = two * m * s;
+        q = one - s;
       }
       else {
-        q = resLower/res;
-        r = resUpper/res;
-        p = s*(two*m*q*(q-r)-(lamUpper-lamLower)*(r-one));
-        q = (q-one)*(r-one)*(s-one);
+        q = resLower / res;
+        r = resUpper / res;
+        p = s * (two * m * q * (q - r) - (lamUpper - lamLower) * (r - one));
+        q = (q - one) * (r - one) * (s - one);
       }
-      if (p > zero) q = -q;
-      else          p = -p;
-      if (two*p < three*m*q-std::abs(tol*q) && p < std::abs(half*d2*q)) {
-        d2 = d1; d1 = p/q;
+      if (p > zero)
+        q = -q;
+      else
+        p = -p;
+      if (two * p < three * m * q - std::abs(tol * q) && p < std::abs(half * d2 * q)) {
+        d2 = d1;
+        d1 = p / q;
       }
       else {
-        d1 = m; d2 = d1;
+        d1 = m;
+        d2 = d1;
       }
     }
-    lamLower = lamUpper; resLower = resUpper;
-    if (std::abs(d1) > tol) lamUpper += d1;
-    else if (m > zero)      lamUpper += tol;
-    else                    lamUpper -= tol;
-    update_primal(*xnew_,x,lamUpper);
+    lamLower = lamUpper;
+    resLower = resUpper;
+    if (std::abs(d1) > tol)
+      lamUpper += d1;
+    else if (m > zero)
+      lamUpper += tol;
+    else
+      lamUpper -= tol;
+    update_primal(*xnew_, x, lamUpper);
     resUpper = residual(*xnew_);
 
     if (verbosity_ > 2) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << rtol;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
@@ -321,7 +329,7 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
   if (verbosity_ > 2) {
     if (cnt < maxit_) {
       stream << "  ";
-      stream << std::setw(6)  << std::left << cnt;
+      stream << std::setw(6) << std::left << cnt;
       stream << std::setw(15) << std::left << rtol;
       stream << std::setw(15) << std::left << lam;
       stream << std::setw(15) << std::left << res;
@@ -336,7 +344,7 @@ void BrentsProjection<Real>::project_df(Vector<Real> &x, Real &lam, Real &dlam, 
   // Return projection
   res = resUpper;
   x.set(*xnew_);
-  if (std::abs(res) > rtol ) {
+  if (std::abs(res) > rtol) {
     //throw Exception::NotImplemented(">>> ROL::PolyhedralProjection::project : Projection failed!");
     stream << ">>> ROL::PolyhedralProjection::project : Projection may be inaccurate!  rnorm = ";
     stream << std::abs(res) << "  rtol = " << rtol << std::endl;

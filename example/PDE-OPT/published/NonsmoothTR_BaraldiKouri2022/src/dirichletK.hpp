@@ -24,11 +24,11 @@ template<class Real, class DeviceType>
 class Dirichlet {
 public:
   using scalar_view = Kokkos::DynRankView<Real, DeviceType>;
-  using basis_ptr   = Intrepid2::BasisPtr<DeviceType, Real, Real>;
-  using fe_type     = FE<Real,DeviceType>;
-  using fst         = Intrepid2::FunctionSpaceTools<DeviceType>;
-  using ct          = Intrepid2::CellTools<DeviceType>;
-  using rst         = Intrepid2::RealSpaceTools<DeviceType>;
+  using basis_ptr = Intrepid2::BasisPtr<DeviceType, Real, Real>;
+  using fe_type = FE<Real, DeviceType>;
+  using fst = Intrepid2::FunctionSpaceTools<DeviceType>;
+  using ct = Intrepid2::CellTools<DeviceType>;
+  using rst = Intrepid2::RealSpaceTools<DeviceType>;
 
 private:
   std::vector<int> sidesets_, types_;
@@ -38,24 +38,24 @@ private:
 
   std::vector<int> getConstrainedDimensions(int type, int dim) const {
     std::vector<int> conDim;
-    if ( type == 1 ) {
+    if (type == 1) {
       conDim.push_back(0);
     }
-    else if ( type == 2 ) {
+    else if (type == 2) {
       conDim.push_back(1);
     }
-    else if ( type == 3 && dim > 2 ) {
+    else if (type == 3 && dim > 2) {
       conDim.push_back(2);
     }
-    else if ( type == 4 && dim > 2 ) {
+    else if (type == 4 && dim > 2) {
       conDim.push_back(0);
       conDim.push_back(1);
     }
-    else if ( type == 5 && dim > 2 ) {
+    else if (type == 5 && dim > 2) {
       conDim.push_back(0);
       conDim.push_back(2);
     }
-    else if ( type == 6 && dim > 2 ) {
+    else if (type == 6 && dim > 2) {
       conDim.push_back(1);
       conDim.push_back(2);
     }
@@ -76,18 +76,17 @@ public:
   void setCellNodes(const std::vector<std::vector<scalar_view>> &bdryCellNodes,
                     const std::vector<std::vector<std::vector<int>>> &bdryCellLocIds,
                     const std::vector<std::vector<int>> fidx) {
-    bdryCellNodes_  = bdryCellNodes;
+    bdryCellNodes_ = bdryCellNodes;
     bdryCellLocIds_ = bdryCellLocIds;
-    fidx_           = fidx;
+    fidx_ = fidx;
   }
 
-  void applyResidual(std::vector<scalar_view> &R,
-                     const std::vector<scalar_view> &U) const {
+  void applyResidual(std::vector<scalar_view> &R, const std::vector<scalar_view> &U) const {
     const int d = R.size();
     const int numSideSets = sidesets_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        const std::vector<int> conDim = getConstrainedDimensions(types_[i],d);
+        const std::vector<int> conDim = getConstrainedDimensions(types_[i], d);
         const int numConDim = conDim.size();
         const int numLocalSideIds = bdryCellLocIds_[sidesets_[i]].size();
         for (int j = 0; j < numLocalSideIds; ++j) {
@@ -96,8 +95,8 @@ public:
           for (int k = 0; k < numCellsSide; ++k) {
             const int cidx = bdryCellLocIds_[sidesets_[i]][j][k];
             for (int l = 0; l < numBdryDofs; ++l) {
-              for (int m=0; m < numConDim; ++m) {
-                (R[conDim[m]])(cidx,fidx_[j][l]) = (U[conDim[m]])(cidx,fidx_[j][l]);
+              for (int m = 0; m < numConDim; ++m) {
+                (R[conDim[m]])(cidx, fidx_[j][l]) = (U[conDim[m]])(cidx, fidx_[j][l]);
               }
             }
           }
@@ -112,7 +111,7 @@ public:
     const int numSideSets = sidesets_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        const std::vector<int> conDim = getConstrainedDimensions(types_[i],d);
+        const std::vector<int> conDim = getConstrainedDimensions(types_[i], d);
         const int numConDim = conDim.size();
         const int numLocalSideIds = bdryCellLocIds_[sidesets_[i]].size();
         for (int j = 0; j < numLocalSideIds; ++j) {
@@ -121,12 +120,12 @@ public:
           for (int k = 0; k < numCellsSide; ++k) {
             const int cidx = bdryCellLocIds_[sidesets_[i]][j][k];
             for (int l = 0; l < numBdryDofs; ++l) {
-              for (int m=0; m < f; ++m) {
-                for (int n=0; n < numConDim; ++n) {
-                  for (int p=0; p < d; ++p) {
-                    (J[conDim[n]][p])(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+              for (int m = 0; m < f; ++m) {
+                for (int n = 0; n < numConDim; ++n) {
+                  for (int p = 0; p < d; ++p) {
+                    (J[conDim[n]][p])(cidx, fidx_[j][l], m) = static_cast<Real>(0);
                   }
-                  (J[conDim[n]][conDim[n]])(cidx,fidx_[j][l],fidx_[j][l]) = static_cast<Real>(1);
+                  (J[conDim[n]][conDim[n]])(cidx, fidx_[j][l], fidx_[j][l]) = static_cast<Real>(1);
                 }
               }
             }
@@ -142,7 +141,7 @@ public:
     const int numSideSets = sidesets_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        const std::vector<int> conDim = getConstrainedDimensions(types_[i],d);
+        const std::vector<int> conDim = getConstrainedDimensions(types_[i], d);
         const int numConDim = conDim.size();
         const int numLocalSideIds = bdryCellLocIds_[sidesets_[i]].size();
         for (int j = 0; j < numLocalSideIds; ++j) {
@@ -151,9 +150,9 @@ public:
           for (int k = 0; k < numCellsSide; ++k) {
             const int cidx = bdryCellLocIds_[sidesets_[i]][j][k];
             for (int l = 0; l < numBdryDofs; ++l) {
-              for (int m=0; m < f; ++m) {
-                for (int n=0; n < numConDim; ++n) {
-                  (J[conDim[n]][0])(cidx,fidx_[j][l],m) = static_cast<Real>(0);
+              for (int m = 0; m < f; ++m) {
+                for (int n = 0; n < numConDim; ++n) {
+                  (J[conDim[n]][0])(cidx, fidx_[j][l], m) = static_cast<Real>(0);
                 }
               }
             }
@@ -168,7 +167,7 @@ public:
     const int numSideSets = sidesets_.size();
     if (numSideSets > 0) {
       for (int i = 0; i < numSideSets; ++i) {
-        const std::vector<int> conDim = getConstrainedDimensions(types_[i],d);
+        const std::vector<int> conDim = getConstrainedDimensions(types_[i], d);
         const int numConDim = conDim.size();
         const int numLocalSideIds = bdryCellLocIds_[sidesets_[i]].size();
         for (int j = 0; j < numLocalSideIds; ++j) {
@@ -177,8 +176,8 @@ public:
           for (int k = 0; k < numCellsSide; ++k) {
             const int cidx = bdryCellLocIds_[sidesets_[i]][j][k];
             for (int l = 0; l < numBdryDofs; ++l) {
-              for (int m=0; m < numConDim; ++m) {
-                (L[conDim[m]])(cidx,fidx_[j][l]) = static_cast<Real>(0);
+              for (int m = 0; m < numConDim; ++m) {
+                (L[conDim[m]])(cidx, fidx_[j][l]) = static_cast<Real>(0);
               }
             }
           }

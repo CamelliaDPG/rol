@@ -26,10 +26,9 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class MoreauYosidaObjective : public Objective<Real> {
 private:
   const Ptr<Objective<Real>> obj_;
@@ -48,8 +47,8 @@ private:
   Ptr<Vector<Real>> lam_;
   Ptr<Vector<Real>> tmp_;
 
-  Ptr<ScalarController<Real,int>> fval_;
-  Ptr<VectorController<Real,int>> gradient_;
+  Ptr<ScalarController<Real, int>> fval_;
+  Ptr<VectorController<Real, int>> gradient_;
 
   Real mu_;
   bool isPenEvaluated_;
@@ -59,38 +58,40 @@ private:
   bool updatePenalty_;
 
   void computePenalty(const Vector<Real> &x) {
-    if ( bnd_->isActivated() ) {
+    if (bnd_->isActivated()) {
       Real one = 1.0;
-      if ( !isPenEvaluated_ ) {
+      if (!isPenEvaluated_) {
         xlam_->set(x);
-        xlam_->axpy(one/mu_,*lam_);
+        xlam_->axpy(one / mu_, *lam_);
 
-        if ( bnd_->isFeasible(*xlam_) ) {
-          l1_->zero(); dl1_->zero();
-          u1_->zero(); du1_->zero();
+        if (bnd_->isFeasible(*xlam_)) {
+          l1_->zero();
+          dl1_->zero();
+          u1_->zero();
+          du1_->zero();
         }
         else {
           // Compute lower penalty component
           l1_->set(*l_);
-          bnd_->pruneLowerInactive(*l1_,*xlam_);
+          bnd_->pruneLowerInactive(*l1_, *xlam_);
           tmp_->set(*xlam_);
-          bnd_->pruneLowerInactive(*tmp_,*xlam_);
-          l1_->axpy(-one,*tmp_);
+          bnd_->pruneLowerInactive(*tmp_, *xlam_);
+          l1_->axpy(-one, *tmp_);
 
           // Compute upper penalty component
           u1_->set(*xlam_);
-          bnd_->pruneUpperInactive(*u1_,*xlam_);
+          bnd_->pruneUpperInactive(*u1_, *xlam_);
           tmp_->set(*u_);
-          bnd_->pruneUpperInactive(*tmp_,*xlam_);
-          u1_->axpy(-one,*tmp_);
+          bnd_->pruneUpperInactive(*tmp_, *xlam_);
+          u1_->axpy(-one, *tmp_);
 
           // Compute derivative of lower penalty component
           dl1_->set(l1_->dual());
-          bnd_->pruneLowerInactive(*dl1_,*xlam_);
+          bnd_->pruneLowerInactive(*dl1_, *xlam_);
 
           // Compute derivative of upper penalty component
           du1_->set(u1_->dual());
-          bnd_->pruneUpperInactive(*du1_,*xlam_);
+          bnd_->pruneUpperInactive(*du1_, *xlam_);
         }
 
         isPenEvaluated_ = true;
@@ -98,23 +99,22 @@ private:
     }
   }
 
-  void initialize(const Vector<Real> &x,
-                  const Vector<Real> &g) {
-    fval_     = makePtr<ScalarController<Real,int>>();
-    gradient_ = makePtr<VectorController<Real,int>>();
+  void initialize(const Vector<Real> &x, const Vector<Real> &g) {
+    fval_ = makePtr<ScalarController<Real, int>>();
+    gradient_ = makePtr<VectorController<Real, int>>();
 
-    l_    = x.clone();
-    l1_   = x.clone();
-    dl1_  = g.clone();
-    u_    = x.clone();
-    u1_   = x.clone();
-    du1_  = g.clone();
+    l_ = x.clone();
+    l1_ = x.clone();
+    dl1_ = g.clone();
+    u_ = x.clone();
+    u1_ = x.clone();
+    du1_ = g.clone();
     xlam_ = x.clone();
-    v_    = x.clone();
-    dv_   = g.clone();
-    dv2_  = g.clone();
-    lam_  = x.clone();
-    tmp_  = x.clone();
+    v_ = x.clone();
+    dv_ = g.clone();
+    dv2_ = g.clone();
+    lam_ = x.clone();
+    tmp_ = x.clone();
 
     l_->set(*bnd_->getLowerBound());
     u_->set(*bnd_->getUpperBound());
@@ -127,58 +127,56 @@ private:
 
 public:
   MoreauYosidaObjective(const Ptr<Objective<Real>> &obj,
-                      const Ptr<BoundConstraint<Real>> &bnd, 
-                      const Vector<Real> &x,
-                      const Vector<Real> &g,
-                      const Real mu = 1e1,
-                      const bool updateMultiplier = true,
-                      const bool updatePenalty = true)
-    : obj_(obj), bnd_(bnd), mu_(mu),
-      isPenEvaluated_(false), nfval_(0), ngrad_(0),
-      updateMultiplier_(updateMultiplier), updatePenalty_(updatePenalty) {
-    initialize(x,g);
+                        const Ptr<BoundConstraint<Real>> &bnd,
+                        const Vector<Real> &x,
+                        const Vector<Real> &g,
+                        const Real mu = 1e1,
+                        const bool updateMultiplier = true,
+                        const bool updatePenalty = true)
+      : obj_(obj), bnd_(bnd), mu_(mu), isPenEvaluated_(false), nfval_(0), ngrad_(0),
+        updateMultiplier_(updateMultiplier), updatePenalty_(updatePenalty) {
+    initialize(x, g);
   }
 
   MoreauYosidaObjective(const Ptr<Objective<Real>> &obj,
-                      const Ptr<BoundConstraint<Real>> &bnd, 
-                      const Vector<Real> &x,
-                      const Vector<Real> &g,
-                      const Vector<Real> &lam,
-                      const Real mu = 1e1,
-                      const bool updateMultiplier = true,
-                      const bool updatePenalty = true)
-    : MoreauYosidaObjective(obj,bnd,x,g,mu,updateMultiplier,updatePenalty) {
+                        const Ptr<BoundConstraint<Real>> &bnd,
+                        const Vector<Real> &x,
+                        const Vector<Real> &g,
+                        const Vector<Real> &lam,
+                        const Real mu = 1e1,
+                        const bool updateMultiplier = true,
+                        const bool updatePenalty = true)
+      : MoreauYosidaObjective(obj, bnd, x, g, mu, updateMultiplier, updatePenalty) {
     lam_->set(lam);
   }
 
   MoreauYosidaObjective(const Ptr<Objective<Real>> &obj,
-                      const Ptr<BoundConstraint<Real>> &bnd,
-                      const Vector<Real> &x,
-                      const Vector<Real> &g,
-                      ParameterList &parlist)
-    : obj_(obj), bnd_(bnd),
-      isPenEvaluated_(false), nfval_(0), ngrad_(0) {
-    initialize(x,g);
+                        const Ptr<BoundConstraint<Real>> &bnd,
+                        const Vector<Real> &x,
+                        const Vector<Real> &g,
+                        ParameterList &parlist)
+      : obj_(obj), bnd_(bnd), isPenEvaluated_(false), nfval_(0), ngrad_(0) {
+    initialize(x, g);
     ParameterList &list = parlist.sublist("Step").sublist("Moreau-Yosida Penalty");
-    updateMultiplier_ = list.get("Update Multiplier",true);
-    updatePenalty_    = list.get("Update Penalty",true);
-    mu_               = list.get("Initial Penalty Parameter",1e1);
+    updateMultiplier_ = list.get("Update Multiplier", true);
+    updatePenalty_ = list.get("Update Penalty", true);
+    mu_ = list.get("Initial Penalty Parameter", 1e1);
   }
 
   MoreauYosidaObjective(const Ptr<Objective<Real>> &obj,
-                      const Ptr<BoundConstraint<Real>> &bnd,
-                      const Vector<Real> &x,
-                      const Vector<Real> &g,
-                      const Vector<Real> &lam,
-                      ParameterList &parlist)
-    : MoreauYosidaObjective(obj,bnd,x,g,parlist) {
+                        const Ptr<BoundConstraint<Real>> &bnd,
+                        const Vector<Real> &x,
+                        const Vector<Real> &g,
+                        const Vector<Real> &lam,
+                        ParameterList &parlist)
+      : MoreauYosidaObjective(obj, bnd, x, g, parlist) {
     lam_->set(lam);
   }
 
   void updateMultiplier(const Vector<Real> &x) {
     computePenalty(x);
     lam_->set(*u1_);
-    lam_->axpy(static_cast<Real>(-1),*l1_);
+    lam_->axpy(static_cast<Real>(-1), *l1_);
     lam_->scale(mu_);
     isPenEvaluated_ = false;
   }
@@ -188,8 +186,8 @@ public:
   }
 
   void updateMultipliers(Real mu, const Vector<Real> &x) {
-    if ( bnd_->isActivated() ) {
-      if ( updateMultiplier_ ) {
+    if (bnd_->isActivated()) {
+      if (updateMultiplier_) {
         updateMultiplier(x);
         //const Real one(1);
         //computePenalty(x);
@@ -197,19 +195,21 @@ public:
         //lam_->axpy(-one,*l1_);
         //lam_->scale(mu_);
       }
-      if ( updatePenalty_ ) {
+      if (updatePenalty_) {
         updatePenalty(mu);
         //mu_ = mu;
       }
     }
-    nfval_ = 0; ngrad_ = 0;
+    nfval_ = 0;
+    ngrad_ = 0;
     //isPenEvaluated_ = false;
   }
 
   void reset(const Real mu) {
     lam_->zero();
     mu_ = mu;
-    nfval_ = 0; ngrad_ = 0;
+    nfval_ = 0;
+    ngrad_ = 0;
     isPenEvaluated_ = false;
   }
 
@@ -220,18 +220,18 @@ public:
 
       tmp_->set(x);
       tmp_->axpy(static_cast<Real>(-1), *l_);
-      Real lower = mu_*std::abs(tmp_->dot(*l1_));
+      Real lower = mu_ * std::abs(tmp_->dot(*l1_));
 
       tmp_->set(x);
       tmp_->axpy(static_cast<Real>(-1), *u_);
-      Real upper = mu_*std::abs(tmp_->dot(*u1_));
+      Real upper = mu_ * std::abs(tmp_->dot(*u1_));
 
       tmp_->set(x);
       bnd_->project(*tmp_);
       tmp_->axpy(static_cast<Real>(-1), x);
       Real xnorm = tmp_->norm();
 
-      val = std::max(xnorm,std::max(lower,upper));
+      val = std::max(xnorm, std::max(lower, upper));
     }
     return val;
   }
@@ -239,30 +239,28 @@ public:
   Real getObjectiveValue(const Vector<Real> &x, Real &tol) {
     int key(0);
     Real val(0);
-    bool isComputed = fval_->get(val,key);
+    bool isComputed = fval_->get(val, key);
     if (!isComputed) {
-      val = obj_->value(x,tol); nfval_++;
-      fval_->set(val,key);
+      val = obj_->value(x, tol);
+      nfval_++;
+      fval_->set(val, key);
     }
     return val;
   }
 
   void getObjectiveGradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
     int key(0);
-    bool isComputed = gradient_->get(g,key);
+    bool isComputed = gradient_->get(g, key);
     if (!isComputed) {
-      obj_->gradient(g,x,tol); ngrad_++;
-      gradient_->set(g,key);
+      obj_->gradient(g, x, tol);
+      ngrad_++;
+      gradient_->set(g, key);
     }
   }
 
-  int getNumberFunctionEvaluations(void) {
-    return nfval_;
-  }
+  int getNumberFunctionEvaluations(void) { return nfval_; }
 
-  int getNumberGradientEvaluations(void) {
-    return ngrad_;
-  }
+  int getNumberGradientEvaluations(void) { return ngrad_; }
 
   /** \brief Update Moreau-Yosida penalty function. 
 
@@ -271,12 +269,12 @@ public:
       @param[in]          flag   is true if the iterate has changed.
       @param[in]          iter   is the outer algorithm iterations count.
   */
-  void update( const Vector<Real> &x, UpdateType type, int iter = -1 ) {
-    obj_->update(x,type,iter);
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) {
+    obj_->update(x, type, iter);
     fval_->objectiveUpdate(type);
     gradient_->objectiveUpdate(type);
     // Need to do something smart here
-    isPenEvaluated_  = false;
+    isPenEvaluated_ = false;
   }
 
   /** \brief Compute value.
@@ -285,14 +283,14 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact Moreau-Yosida penalty computation.
   */
-  Real value( const Vector<Real> &x, Real &tol ) {
+  Real value(const Vector<Real> &x, Real &tol) {
     // Compute objective function value
-    Real fval = getObjectiveValue(x,tol);
+    Real fval = getObjectiveValue(x, tol);
     // Add value of the Moreau-Yosida penalty
-    if ( bnd_->isActivated() ) {
+    if (bnd_->isActivated()) {
       const Real half(0.5);
       computePenalty(x);
-      fval += half*mu_*(l1_->dot(*l1_) + u1_->dot(*u1_));
+      fval += half * mu_ * (l1_->dot(*l1_) + u1_->dot(*u1_));
     }
     return fval;
   }
@@ -304,14 +302,14 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact Moreau-Yosida penalty computation.
   */
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
     // Compute gradient of objective function
-    getObjectiveGradient(g,x,tol);
+    getObjectiveGradient(g, x, tol);
     // Add gradient of the Moreau-Yosida penalty
-    if ( bnd_->isActivated() ) {
+    if (bnd_->isActivated()) {
       computePenalty(x);
-      g.axpy(-mu_,*dl1_);
-      g.axpy(mu_,*du1_);
+      g.axpy(-mu_, *dl1_);
+      g.axpy(mu_, *du1_);
     }
   }
 
@@ -323,35 +321,35 @@ public:
       @param[in]          x   is the current iterate.
       @param[in]          tol is a tolerance for inexact Moreau-Yosida penalty computation.
   */
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     // Apply objective Hessian to a vector
-    obj_->hessVec(hv,v,x,tol);
+    obj_->hessVec(hv, v, x, tol);
     // Add Hessian of the Moreau-Yosida penalty
-    if ( bnd_->isActivated() ) {
+    if (bnd_->isActivated()) {
       const Real one(1);
       computePenalty(x);
 
       v_->set(v);
-      bnd_->pruneLowerActive(*v_,*xlam_);
+      bnd_->pruneLowerActive(*v_, *xlam_);
       v_->scale(-one);
       v_->plus(v);
       dv_->set(v_->dual());
       dv2_->set(*dv_);
-      bnd_->pruneLowerActive(*dv_,*xlam_);
+      bnd_->pruneLowerActive(*dv_, *xlam_);
       dv_->scale(-one);
       dv_->plus(*dv2_);
-      hv.axpy(mu_,*dv_);
+      hv.axpy(mu_, *dv_);
 
       v_->set(v);
-      bnd_->pruneUpperActive(*v_,*xlam_);
+      bnd_->pruneUpperActive(*v_, *xlam_);
       v_->scale(-one);
       v_->plus(v);
       dv_->set(v_->dual());
       dv2_->set(*dv_);
-      bnd_->pruneUpperActive(*dv_,*xlam_);
+      bnd_->pruneUpperActive(*dv_, *xlam_);
       dv_->scale(-one);
       dv_->plus(*dv2_);
-      hv.axpy(mu_,*dv_);
+      hv.axpy(mu_, *dv_);
     }
   }
 }; // class MoreauYosidaObjective

@@ -20,53 +20,39 @@ template<typename Real>
 class L1PenaltyConstraint : public Constraint<Real> {
 public:
 
-  L1PenaltyConstraint( const Ptr<Constraint<Real>>& con ) 
-  : con_(con) {}
+  L1PenaltyConstraint(const Ptr<Constraint<Real>> &con) : con_(con) {}
 
-  void update( const Vector<Real>& x, 
-                     UpdateType    type, 
-                     int           iter = -1 ) override {
+  void update(const Vector<Real> &x, UpdateType type, int iter = -1) override {
     auto [xp] = pv_cast(x);
-    con_->update(xp[X],type,iter);
+    con_->update(xp[X], type, iter);
   }
 
-  void value(       Vector<Real>& c,
-              const Vector<Real>& x,
-                    Real&         tol ) override {
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) override {
     auto [xp] = pv_cast(x);
-    con_->value(c,xp[X],tol);
+    con_->value(c, xp[X], tol);
     c.plus(xp[S]);
-    c.axpy(-1.0,xp[R]);
+    c.axpy(-1.0, xp[R]);
   }
 
-  void applyJacobian(       Vector<Real>& jv,
-                      const Vector<Real>& v,
-                      const Vector<Real>& x,
-                            Real&         tol ) override {
-    auto [vp,xp] = pv_cast(v,x);
-    con_->applyJacobian(jv,vp[X],xp[X],tol);
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override {
+    auto [vp, xp] = pv_cast(v, x);
+    con_->applyJacobian(jv, vp[X], xp[X], tol);
     jv.plus(vp[S]);
-    jv.axpy(-1.0,vp[R]);
+    jv.axpy(-1.0, vp[R]);
   }
 
-  void applyAdjointJacobian(       Vector<Real>& ajv,
-                             const Vector<Real>& v,
-                             const Vector<Real>& x,
-                                   Real&         tol ) override {
-    auto [ajvp,xp] = pv_cast(ajv,x);  
-    con_->applyAdjointJacobian(ajvp[X],v,xp[X],tol);
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override {
+    auto [ajvp, xp] = pv_cast(ajv, x);
+    con_->applyAdjointJacobian(ajvp[X], v, xp[X], tol);
     ajvp[R].set(v);
     ajvp[R].scale(-1);
     ajvp[S].set(v);
   }
 
-  void applyAdjointHessian(      Vector<Real>& ahuv,
-                           const Vector<Real>& u,
-                           const Vector<Real>& v,
-                           const Vector<Real>& x,
-                                 Real&         tol ) override {
-    auto [ahuvp,vp,xp] = pv_cast(ahuv,v,x);
-    con_->applyAdjointHessian(ahuvp[X],u,vp[X],xp[X],tol);
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) override {
+    auto [ahuvp, vp, xp] = pv_cast(ahuv, v, x);
+    con_->applyAdjointHessian(ahuvp[X], u, vp[X], xp[X], tol);
     ahuvp[R].zero();
     ahuvp[S].zero();
   }
@@ -77,11 +63,8 @@ public:
 private:
 
   Ptr<Constraint<Real>> con_;
-
 };
-
 
 } // namespace ROL
 
 #endif //L1_PENALTY_CONSTRAINT_HPP
-

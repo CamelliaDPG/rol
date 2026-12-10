@@ -29,15 +29,15 @@ template<typename Real>
 class ReduceLinearConstraint {
 private:
   const Ptr<Constraint<Real>> lcon_;
-  const Ptr<Vector<Real>>     x_;
-  const Ptr<VectorController<Real>>  storage_;
+  const Ptr<Vector<Real>> x_;
+  const Ptr<VectorController<Real>> storage_;
   const Ptr<NullSpaceOperator<Real>> nsop_;
 
 public:
   virtual ~ReduceLinearConstraint(void) {}
 
-  ReduceLinearConstraint(const Ptr<Constraint<Real>>   &lcon,
-                         const Ptr<Vector<Real>>       &x,
+  ReduceLinearConstraint(const Ptr<Constraint<Real>> &lcon,
+                         const Ptr<Vector<Real>> &x,
                          const Ptr<const Vector<Real>> &c);
 
   Ptr<Objective<Real>> transform(const Ptr<Objective<Real>> &obj) const;

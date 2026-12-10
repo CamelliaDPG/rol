@@ -15,9 +15,7 @@ using Index = minitensor::Index;
 //
 //
 template<typename MSFN, typename S, Index M>
-MiniTensor_Objective<MSFN, S, M>::
-MiniTensor_Objective(MSFN & msfn) : minisolver_fn_(msfn)
-{
+MiniTensor_Objective<MSFN, S, M>::MiniTensor_Objective(MSFN &msfn) : minisolver_fn_(msfn) {
   return;
 }
 
@@ -25,9 +23,7 @@ MiniTensor_Objective(MSFN & msfn) : minisolver_fn_(msfn)
 //
 //
 template<typename MSFN, typename S, Index M>
-MiniTensor_Objective<MSFN, S, M>::
-~MiniTensor_Objective()
-{
+MiniTensor_Objective<MSFN, S, M>::~MiniTensor_Objective() {
   return;
 }
 
@@ -35,12 +31,8 @@ MiniTensor_Objective<MSFN, S, M>::
 //
 //
 template<typename MSFN, typename S, Index M>
-S
-MiniTensor_Objective<MSFN, S, M>::
-value(Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, M> const
-  xval = MTfromROL<S, M>(x);
+S MiniTensor_Objective<MSFN, S, M>::value(Vector<S> const &x, S &) {
+  minitensor::Vector<S, M> const xval = MTfromROL<S, M>(x);
 
   return minisolver_fn_.value(xval);
 }
@@ -49,15 +41,10 @@ value(Vector<S> const & x, S &)
 //
 //
 template<typename MSFN, typename S, Index M>
-void
-MiniTensor_Objective<MSFN, S, M>::
-gradient(Vector<S> & g, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, M> const
-  xval = MTfromROL<S, M>(x);
+void MiniTensor_Objective<MSFN, S, M>::gradient(Vector<S> &g, Vector<S> const &x, S &) {
+  minitensor::Vector<S, M> const xval = MTfromROL<S, M>(x);
 
-  minitensor::Vector<S, M> const
-  gval = minisolver_fn_.gradient(xval);
+  minitensor::Vector<S, M> const gval = minisolver_fn_.gradient(xval);
 
   MTtoROL<S, M>(gval, g);
 }
@@ -66,21 +53,14 @@ gradient(Vector<S> & g, Vector<S> const & x, S &)
 //
 //
 template<typename MSFN, typename S, Index M>
-void
-MiniTensor_Objective<MSFN, S, M>::
-hessVec(Vector<S> & hv, Vector<S> const & v, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, M> const
-  xval = MTfromROL<S, M>(x);
+void MiniTensor_Objective<MSFN, S, M>::hessVec(Vector<S> &hv, Vector<S> const &v, Vector<S> const &x, S &) {
+  minitensor::Vector<S, M> const xval = MTfromROL<S, M>(x);
 
-  minitensor::Vector<S, M> const
-  vval = MTfromROL<S, M>(v);
+  minitensor::Vector<S, M> const vval = MTfromROL<S, M>(v);
 
-  minitensor::Tensor<S, M> const
-  H = minisolver_fn_.hessian(xval);
+  minitensor::Tensor<S, M> const H = minisolver_fn_.hessian(xval);
 
-  minitensor::Vector<S, M> const
-  hvval = H * vval;
+  minitensor::Vector<S, M> const hvval = H * vval;
 
   MTtoROL<S, M>(hvval, hv);
 }
@@ -89,21 +69,14 @@ hessVec(Vector<S> & hv, Vector<S> const & v, Vector<S> const & x, S &)
 //
 //
 template<typename MSFN, typename S, Index M>
-void
-MiniTensor_Objective<MSFN, S, M>::
-invHessVec(Vector<S> & hv, Vector<S> const & v, Vector<S> const & x, S &)
-{
-  minitensor::Vector<S, M> const
-  xval = MTfromROL<S, M>(x);
+void MiniTensor_Objective<MSFN, S, M>::invHessVec(Vector<S> &hv, Vector<S> const &v, Vector<S> const &x, S &) {
+  minitensor::Vector<S, M> const xval = MTfromROL<S, M>(x);
 
-  minitensor::Vector<S, M> const
-  vval = MTfromROL<S, M>(v);
+  minitensor::Vector<S, M> const vval = MTfromROL<S, M>(v);
 
-  minitensor::Tensor<S, M> const
-  H = minisolver_fn_.hessian(xval);
+  minitensor::Tensor<S, M> const H = minisolver_fn_.hessian(xval);
 
-  minitensor::Vector<S, M> const
-  hvval = minitensor::solve(H, vval);
+  minitensor::Vector<S, M> const hvval = minitensor::solve(H, vval);
 
   MTtoROL<S, M>(hvval, hv);
 }

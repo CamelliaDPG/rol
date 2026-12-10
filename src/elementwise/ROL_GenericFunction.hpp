@@ -21,15 +21,13 @@ constexpr std::size_t MAX_ARITY = 16;
 
 // Function traits to deduce arity
 template<typename T>
-struct function_traits : public function_traits<decltype(&T::operator())> {}; 
+struct function_traits : public function_traits<decltype(&T::operator())> {};
 
 template<typename ClassType, typename ReturnType, typename... Args>
-struct function_traits<ReturnType(ClassType::*)(Args...) const> {
+struct function_traits<ReturnType (ClassType::*)(Args...) const> {
   static constexpr std::size_t arity = sizeof...(Args);
   using result_type = ReturnType;
 };
-
-
 
 /**
  * @brief A template class representing a function that can be applied to Vectors.
@@ -48,18 +46,18 @@ protected:
    * This class is part of the Visitor pattern implementation, allowing for
    * double dispatch without virtual function calls for each vector element.
    */
-  struct Visitor { 
-    virtual void visit( const GenericFunction& ) = 0; 
+  struct Visitor {
+    virtual void visit(const GenericFunction &) = 0;
   };
 
-  explicit GenericFunction( std::size_t arity ) : arity_{arity} {}
+  explicit GenericFunction(std::size_t arity) : arity_{arity} {}
 
 public:
 
-  GenericFunction( const GenericFunction& ) = delete;
-  GenericFunction& = operator ( const GenericFunction& ) = delete;
-  GenericFunction( GenericFunction&& ) = default;
-  GenericFunction& = operator ( GenericFunction&& ) = default;
+  GenericFunction(const GenericFunction &) = delete;
+  GenericFunction & = operator(const GenericFunction &) = delete;
+  GenericFunction(GenericFunction &&) = default;
+  GenericFunction & = operator(GenericFunction &&) = default;
 
   /** @brief Virtual destructor for proper cleanup of derived classes. */
   virtual ~GenericFunction() noexcept = default;
@@ -70,14 +68,14 @@ public:
    * @param x The input values.
    * @return The result of applying the function to x.
    */
-  [[nodiscard]] virtual Real operator()( const std::vector<Real>& x ) const = 0;
+  [[nodiscard]] virtual Real operator()(const std::vector<Real> &x) const = 0;
 
   /**
    * @brief Accept a visitor, part of the Visitor pattern implementation.
    * 
    * @param visitor The visitor to accept.
    */
-  virtual void accept( Visitor&& visitor ) const = 0;
+  virtual void accept(Visitor &&visitor) const = 0;
 
   /**
    * @brief Apply the function to a vector.
@@ -127,9 +125,9 @@ public:
    *   };
    * @endcode
    */
-  template<class VecT, class EvalT> 
-  void apply_vectorized( VecT& vec, EvalT&& eval ) const {
-    accept(VectorVisitor(vec,std::forward<EvalT>(eval)));
+  template<class VecT, class EvalT>
+  void apply_vectorized(VecT &vec, EvalT &&eval) const {
+    accept(VectorVisitor(vec, std::forward<EvalT>(eval)));
   }
 
   /**
@@ -140,7 +138,7 @@ public:
    * @tparam Func The type of the callable to wrap.
    * @tparam Base The base class to inherit from, defaults to GenericFunction.
    */
-  template<class Func, class Base=GenericFunction>
+  template<class Func, class Base = GenericFunction>
   class Lambda : public Base {
   public:
 
@@ -151,10 +149,9 @@ public:
      * 
      * @param f The callable to wrap.
      */
-    explicit Lambda( Func&& f ) 
-    : Base(arity), f_{std::forward<Func>(f)} {
-      static_assert( arity > 0, "Callable must take at least one argument" );
-      static_assert( arity <= MAX_ARITY, "Callable must not take more than MAX_ARITY arguments" );
+    explicit Lambda(Func &&f) : Base(arity), f_{std::forward<Func>(f)} {
+      static_assert(arity > 0, "Callable must take at least one argument");
+      static_assert(arity <= MAX_ARITY, "Callable must not take more than MAX_ARITY arguments");
     }
 
     /**
@@ -163,10 +160,11 @@ public:
      * @param x The input value.
      * @return The result of applying the wrapped function to x.
      */
-    Real operator()( const std::vector<Real>& x ) const override {
-      if( x.size() != this->arity ) {
+    Real operator()(const std::vector<Real> &x) const override {
+      if (x.size() != this->arity) {
         std::stringstream msg;
-        msg << "Received vector of " << x.size() << " arguments, but the wrapped callable's arity is " << this->arity << ".";       
+        msg << "Received vector of " << x.size() << " arguments, but the wrapped callable's arity is " << this->arity
+            << ".";
         throw std::invalid_argument(msg.str());
       }
       return call_impl(x, std::make_index_sequence<arity>{});
@@ -178,8 +176,8 @@ public:
      * @brief Expands the elements of a vector into the arguments of a function 
      * @param x The vector of arguments to pass to the callable
      */
-    template<std::size_t...I>
-    Real call_impl( const std::vector<Real>& x, std::index_sequence<I...> ) const {
+    template<std::size_t... I>
+    Real call_impl(const std::vector<Real> &x, std::index_sequence<I...>) const {
       return f_(x[I]...);
     }
 
@@ -188,7 +186,7 @@ public:
      * 
      * @param visitor The visitor to accept.
      */
-    void accept( Visitor&& visitor ) const override { visitor.visit(*this); }
+    void accept(Visitor &&visitor) const override { visitor.visit(*this); }
 
     Func f_; ///< The wrapped callable.
   }; // class Wrapper
@@ -199,8 +197,8 @@ public:
    * This allows the compiler to deduce the template arguments for Wrapper
    * when constructing it from a callable.
    */
-  template<class Func> 
-  Lambda( Func&& ) -> Lambda<std::decay_t<Func>>;
+  template<class Func>
+  Lambda(Func &&) -> Lambda<std::decay_t<Func>>;
 
 private:
   /**
@@ -211,7 +209,7 @@ private:
    * 
    * @tparam Derived The derived visitor class.
    */
-  template<class Derived> 
+  template<class Derived>
   struct DerivedVisitor : public Visitor {
     /**
      * @brief Visit a GenericFunction object.
@@ -220,9 +218,7 @@ private:
      * 
      * @param uf The GenericFunction to visit.
      */
-    void visit( const GenericFunction& gf ) override {
-      static_cast<Derived*>(this)->visitImpl(gf);
-    }
+    void visit(const GenericFunction &gf) override { static_cast<Derived *>(this)->visitImpl(gf); }
   }; // struct DerivedVisitor
 
   /**
@@ -242,9 +238,9 @@ private:
      * @param vec The vector to apply the function to.
      * @param eval The evaluator function.
      */
-    VectorVisitor( const std::vector<const VecT*>& vecs, EvalT&& eval ) 
-    : vecs_{vecs}, eval_{std::forward<EvalT>(eval)} {}
-  
+    VectorVisitor(const std::vector<const VecT *> &vecs, EvalT &&eval)
+        : vecs_{vecs}, eval_{std::forward<EvalT>(eval)} {}
+
     /**
      * @brief Apply the function to the vector.
      * 
@@ -252,12 +248,10 @@ private:
      * 
      * @param uf The GenericFunction to apply.
      */
-    void visitImpl( const GenericFunction& gf ) {
-      eval_(vecs_, gf);
-    }
+    void visitImpl(const GenericFunction &gf) { eval_(vecs_, gf); }
 
   private:
-    const std::vector<const VecT*>& vec_;  ///< Reference to the pointers to vectors.
+    const std::vector<const VecT *> &vec_; ///< Reference to the pointers to vectors.
     EvalT eval_; ///< The evaluator function.
   }; // class VectorVisitor
 

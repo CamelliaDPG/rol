@@ -23,7 +23,8 @@ namespace ROL {
 template<class Real>
 class GenericUnaryFunction {
 private:
-  template<class> class DerivedVisitor; ///< Forward declaration
+  template<class>
+  class DerivedVisitor; ///< Forward declaration
 
 protected:
   /**
@@ -32,8 +33,8 @@ protected:
    * This class is part of the Visitor pattern implementation, allowing for
    * double dispatch without virtual function calls for each vector element.
    */
-  struct Visitor { 
-    virtual void visit( const GenericUnaryFunction& ) = 0; 
+  struct Visitor {
+    virtual void visit(const GenericUnaryFunction &) = 0;
   };
 
 public:
@@ -46,14 +47,14 @@ public:
    * @param x The input value.
    * @return The result of applying the function to x.
    */
-  [[nodiscard]] virtual Real operator()( Real x ) const = 0;
+  [[nodiscard]] virtual Real operator()(Real x) const = 0;
 
   /**
    * @brief Accept a visitor, part of the Visitor pattern implementation.
    * 
    * @param visitor The visitor to accept.
    */
-  virtual void accept( Visitor&& visitor ) const = 0;
+  virtual void accept(Visitor &&visitor) const = 0;
 
   /**
    * @brief Apply the unary function to a vector.
@@ -90,9 +91,9 @@ public:
    *   };
    * @endcode
    */
-  template<class VecT, class EvalT> 
-  void apply_vectorized( VecT& vec, EvalT&& eval ) const {
-    accept(VectorVisitor(vec,std::forward<EvalT>(eval)));
+  template<class VecT, class EvalT>
+  void apply_vectorized(VecT &vec, EvalT &&eval) const {
+    accept(VectorVisitor(vec, std::forward<EvalT>(eval)));
   }
 
   /**
@@ -103,8 +104,8 @@ public:
    * @tparam Func The type of the callable to wrap.
    * @tparam Base The base class to inherit from, defaults to GenericUnaryFunction.
    */
-  template<class Func, class Base=GenericUnaryFunction>
-  class Wrapper: public Base {
+  template<class Func, class Base = GenericUnaryFunction>
+  class Wrapper : public Base {
   public:
 
     /**
@@ -112,9 +113,8 @@ public:
      * 
      * @param f The callable to wrap.
      */
-    Wrapper( Func&& f ) : f_{std::forward<Func>(f)} {
-      static_assert( std::is_invocable_r_v<Real,std::decay_t<Func>,Real>,
-                     "Callable must take and return Real" );
+    Wrapper(Func &&f) : f_{std::forward<Func>(f)} {
+      static_assert(std::is_invocable_r_v<Real, std::decay_t<Func>, Real>, "Callable must take and return Real");
     }
 
     /**
@@ -123,7 +123,7 @@ public:
      * @param x The input value.
      * @return The result of applying the wrapped function to x.
      */
-    inline Real operator()( Real x ) const override { return f_(x); }
+    inline Real operator()(Real x) const override { return f_(x); }
 
   private:
     /**
@@ -131,7 +131,7 @@ public:
      * 
      * @param visitor The visitor to accept.
      */
-    void accept( Visitor&& visitor ) const override { visitor.visit(*this); }
+    void accept(Visitor &&visitor) const override { visitor.visit(*this); }
 
     Func f_; ///< The wrapped callable.
   }; // class Wrapper
@@ -142,8 +142,8 @@ public:
    * This allows the compiler to deduce the template arguments for Wrapper
    * when constructing it from a callable.
    */
-  template<class Func> 
-  Wrapper( Func&& ) -> Wrapper<std::decay_t<Func>>;
+  template<class Func>
+  Wrapper(Func &&) -> Wrapper<std::decay_t<Func>>;
 
 private:
   /**
@@ -154,7 +154,7 @@ private:
    * 
    * @tparam Derived The derived visitor class.
    */
-  template<class Derived> 
+  template<class Derived>
   struct DerivedVisitor : public Visitor {
     /**
      * @brief Visit a GenericUnaryFunction object.
@@ -163,9 +163,7 @@ private:
      * 
      * @param uf The GenericUnaryFunction to visit.
      */
-    void visit( const GenericUnaryFunction& uf ) override {
-      static_cast<Derived*>(this)->visitImpl(uf);
-    }
+    void visit(const GenericUnaryFunction &uf) override { static_cast<Derived *>(this)->visitImpl(uf); }
   }; // struct DerivedVisitor
 
   /**
@@ -185,9 +183,8 @@ private:
      * @param vec The vector to apply the function to.
      * @param eval The evaluator function.
      */
-    VectorVisitor( VecT& vec, EvalT&& eval ) 
-    : vec_{vec}, eval_{std::forward<EvalT>(eval)} {}
-  
+    VectorVisitor(VecT &vec, EvalT &&eval) : vec_{vec}, eval_{std::forward<EvalT>(eval)} {}
+
     /**
      * @brief Apply the unary function to the vector.
      * 
@@ -195,12 +192,10 @@ private:
      * 
      * @param uf The GenericUnaryFunction to apply.
      */
-    void visitImpl( const GenericUnaryFunction& uf ) {
-      eval_(vec_, uf);
-    }
+    void visitImpl(const GenericUnaryFunction &uf) { eval_(vec_, uf); }
 
   private:
-    VecT& vec_;  ///< Reference to the vector.
+    VecT &vec_; ///< Reference to the vector.
     EvalT eval_; ///< The evaluator function.
   }; // class VectorVisitor
 }; // class GenericUnaryFunction

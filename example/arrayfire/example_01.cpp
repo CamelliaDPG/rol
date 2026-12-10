@@ -24,14 +24,14 @@
 #include <iostream>
 
 typedef double RealT;
-typedef float  ElementT;
+typedef float ElementT;
 
 int main(int argc, char *argv[]) {
 
   ROL::GlobalMPISession mpiSession(&argc, &argv);
 
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
   if (iprint > 0)
@@ -39,7 +39,7 @@ int main(int argc, char *argv[]) {
   else
     outStream = ROL::makePtrFRomRef(bhs);
 
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
 
@@ -57,15 +57,12 @@ int main(int argc, char *argv[]) {
       filename = "input-float.xml";
     }
     *outStream << std::endl << "Using input file: " << filename << std::endl << std::endl;
-    auto parlist = ROL::makePtr<ROL::ParameterList>()
-    Teuchos::updateParametersFromXmlFile( filename, parlist.ptr() );
+    auto parlist = ROL::makePtr<ROL::ParameterList>() Teuchos::updateParametersFromXmlFile(filename, parlist.ptr());
 
     // Define algorithm.
-    ROL::Ptr<ROL::Step<RealT>>
-      step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
-    ROL::Ptr<ROL::StatusTest<RealT>>
-      status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
-    ROL::Algorithm<RealT> algo(step,status,false);
+    ROL::Ptr<ROL::Step<RealT>> step = ROL::makePtr<ROL::LineSearchStep<RealT>>(*parlist);
+    ROL::Ptr<ROL::StatusTest<RealT>> status = ROL::makePtr<ROL::StatusTest<RealT>>(*parlist);
+    ROL::Algorithm<RealT> algo(step, status, false);
 
     // Iteration Vector
     /***** Display ArrayFire info. *****/
@@ -83,22 +80,21 @@ int main(int argc, char *argv[]) {
     ElementT zero(0);
     ElementT op2(1.2);
     ElementT one(1);
-    ROL::Ptr<af::array> x_ptr = ROL::makePtr<af::array>(dim,afType);
-    *x_ptr = af::constant(zero,x_ptr->dims(),afType);
+    ROL::Ptr<af::array> x_ptr = ROL::makePtr<af::array>(dim, afType);
+    *x_ptr = af::constant(zero, x_ptr->dims(), afType);
     // Set Initial Guess
-    for (dim_t i=0; i<dim/2; i++) {
-      (*x_ptr)(2*i)   = -op2;
-      (*x_ptr)(2*i+1) =  one;
+    for (dim_t i = 0; i < dim / 2; i++) {
+      (*x_ptr)(2 * i) = -op2;
+      (*x_ptr)(2 * i + 1) = one;
     }
     //af_print(*x_ptr);
-    ROL::ArrayFireVector<RealT,ElementT> x(x_ptr);
+    ROL::ArrayFireVector<RealT, ElementT> x(x_ptr);
 
     // Run Algorithm
     algo.run(x, obj, true, *outStream);
     //af_print(*x_ptr);
-
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try
@@ -109,6 +105,4 @@ int main(int argc, char *argv[]) {
     std::cout << "End Result: TEST PASSED\n";
 
   return 0;
-
 }
-

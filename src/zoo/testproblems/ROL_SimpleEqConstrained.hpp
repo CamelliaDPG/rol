@@ -24,326 +24,350 @@
 namespace ROL {
 namespace ZOO {
 
-  /** \brief Objective function:
+/** \brief Objective function:
              f(x) = exp(x1*x2*x3*x4*x5) - 0.5*(x1^3+x2^3+1)^2
    */
-  template< class Real, class XPrim=StdVector<Real>, class XDual=StdVector<Real> >
-  class Objective_SimpleEqConstrained : public Objective<Real> {
+template<class Real, class XPrim = StdVector<Real>, class XDual = StdVector<Real>>
+class Objective_SimpleEqConstrained : public Objective<Real> {
 
   typedef std::vector<Real> vector;
-  typedef Vector<Real>      V;
+  typedef Vector<Real> V;
 
   typedef typename vector::size_type uint;
-   
 
-  private:
+private:
 
-    template<class VectorType>
-    ROL::Ptr<const vector> getVector( const V& x ) {
-      
-      return dynamic_cast<const VectorType&>(x).getVector();
-    }
+  template<class VectorType>
+  ROL::Ptr<const vector> getVector(const V &x) {
 
-    template<class VectorType>
-    ROL::Ptr<vector> getVector( V& x ) {
-      
-      return dynamic_cast<VectorType&>(x).getVector();
-    }
+    return dynamic_cast<const VectorType &>(x).getVector();
+  }
 
-  public:
-    Objective_SimpleEqConstrained() {}
+  template<class VectorType>
+  ROL::Ptr<vector> getVector(V &x) {
 
-    Real value( const Vector<Real> &x, Real &tol ) {
- 
-     
-     ROL::Ptr<const vector> xp = getVector<XPrim>(x); 
+    return dynamic_cast<VectorType &>(x).getVector();
+  }
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective value): "
-                                                                   "Primal vector x must be of length 5.");
+public:
+  Objective_SimpleEqConstrained() {}
 
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+  Real value(const Vector<Real> &x, Real &tol) {
 
-      Real arg = x1*x2*x3*x4*x5;
-      Real val = -0.5*pow(pow(x1,3)+pow(x2,3)+1.0,2);
-      if (std::abs(arg) < 1e5) val += exp(x1*x2*x3*x4*x5);
-      else if (arg > 1e5) val += 1e10; 
-      //Real val = exp(x1*x2*x3*x4*x5) - 0.5 * pow( (pow(x1,3)+pow(x2,3)+1.0), 2);
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
 
-      return val;
-    }
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective value): "
+                           "Primal vector x must be of length 5.");
 
-    void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<vector> gp = getVector<XDual>(g); 
+    Real arg = x1 * x2 * x3 * x4 * x5;
+    Real val = -0.5 * pow(pow(x1, 3) + pow(x2, 3) + 1.0, 2);
+    if (std::abs(arg) < 1e5)
+      val += exp(x1 * x2 * x3 * x4 * x5);
+    else if (arg > 1e5)
+      val += 1e10;
+    //Real val = exp(x1*x2*x3*x4*x5) - 0.5 * pow( (pow(x1,3)+pow(x2,3)+1.0), 2);
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective gradient): "
-                                                                   " Primal vector x must be of length 5."); 
+    return val;
+  }
 
-      n = gp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective gradient): "
-                                                                   "Gradient vector g must be of length 5."); 
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
 
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<vector> gp = getVector<XDual>(g);
 
-      Real expxi = exp(x1*x2*x3*x4*x5);
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective gradient): "
+                           " Primal vector x must be of length 5.");
 
-      (*gp)[0] = x2*x3*x4*x5 * expxi - 3*pow(x1,2) * (pow(x1,3) + pow(x2,3) + 1);
-      (*gp)[1] = x1*x3*x4*x5 * expxi - 3*pow(x2,2) * (pow(x1,3) + pow(x2,3) + 1);
-      (*gp)[2] = x1*x2*x4*x5 * expxi;
-      (*gp)[3] = x1*x2*x3*x5 * expxi;
-      (*gp)[4] = x1*x2*x3*x4 * expxi;
-    }
+    n = gp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective gradient): "
+                           "Gradient vector g must be of length 5.");
 
-    void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<const vector> vp = getVector<XPrim>(v);
-      ROL::Ptr<vector> hvp = getVector<XDual>(hv);
+    Real expxi = exp(x1 * x2 * x3 * x4 * x5);
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
-                                                                   "Primal vector x must be of length 5."); 
+    (*gp)[0] = x2 * x3 * x4 * x5 * expxi - 3 * pow(x1, 2) * (pow(x1, 3) + pow(x2, 3) + 1);
+    (*gp)[1] = x1 * x3 * x4 * x5 * expxi - 3 * pow(x2, 2) * (pow(x1, 3) + pow(x2, 3) + 1);
+    (*gp)[2] = x1 * x2 * x4 * x5 * expxi;
+    (*gp)[3] = x1 * x2 * x3 * x5 * expxi;
+    (*gp)[4] = x1 * x2 * x3 * x4 * expxi;
+  }
 
-      n = vp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
-                                                                   "Input vector v must be of length 5."); 
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-      n = hvp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
-                                                                   "Output vector hv must be of length 5."); 
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<const vector> vp = getVector<XPrim>(v);
+    ROL::Ptr<vector> hvp = getVector<XDual>(hv);
 
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
+                           "Primal vector x must be of length 5.");
 
-      Real v1 = (*vp)[0];
-      Real v2 = (*vp)[1];
-      Real v3 = (*vp)[2];
-      Real v4 = (*vp)[3];
-      Real v5 = (*vp)[4];
+    n = vp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
+                           "Input vector v must be of length 5.");
 
-      Real expxi = exp(x1*x2*x3*x4*x5);
+    n = hvp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, objective hessVec): "
+                           "Output vector hv must be of length 5.");
 
-      (*hvp)[0] = ( pow(x2,2)*pow(x3,2)*pow(x4,2)*pow(x5,2)*expxi-9.0*pow(x1,4)-6.0*(pow(x1,3)+pow(x2,3)+1.0)*x1 ) * v1  +
-                  ( x3*x4*x5*expxi+x2*pow(x3,2)*pow(x4,2)*pow(x5,2)*x1*expxi-9.0*pow(x2,2)*pow(x1,2) ) * v2 +
-                  ( x2*x4*x5*expxi+pow(x2,2)*x3*pow(x4,2)*pow(x5,2)*x1*expxi ) * v3 +
-                  ( x2*x3*x5*expxi+pow(x2,2)*pow(x3,2)*x4*pow(x5,2)*x1*expxi ) * v4 +
-                  ( x2*x3*x4*expxi+pow(x2,2)*pow(x3,2)*pow(x4,2)*x5*x1*expxi ) * v5;
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      (*hvp)[1] = ( x3*x4*x5*expxi+x2*pow(x3,2)*pow(x4,2)*pow(x5,2)*x1*expxi-9.0*pow(x2,2)*pow(x1,2) ) * v1  +
-                  ( pow(x1,2)*pow(x3,2)*pow(x4,2)*pow(x5,2)*expxi-9.0*pow(x2,4)-6.0*(pow(x1,3)+pow(x2,3)+1.0)*x2 ) * v2  +
-                  ( x1*x4*x5*expxi+pow(x1,2)*x3*pow(x4,2)*pow(x5,2)*x2*expxi ) * v3  +
-                  ( x1*x3*x5*expxi+pow(x1,2)*pow(x3,2)*x4*pow(x5,2)*x2*expxi ) * v4  +
-                  ( x1*x3*x4*expxi+pow(x1,2)*pow(x3,2)*pow(x4,2)*x5*x2*expxi ) * v5;
+    Real v1 = (*vp)[0];
+    Real v2 = (*vp)[1];
+    Real v3 = (*vp)[2];
+    Real v4 = (*vp)[3];
+    Real v5 = (*vp)[4];
 
-      (*hvp)[2] = ( x2*x4*x5*expxi+pow(x2,2)*x3*pow(x4,2)*pow(x5,2)*x1*expxi ) * v1  +
-                  ( x1*x4*x5*expxi+pow(x1,2)*x3*pow(x4,2)*pow(x5,2)*x2*expxi ) * v2  +
-                  ( pow(x1,2)*pow(x2,2)*pow(x4,2)*pow(x5,2)*expxi ) * v3  +
-                  ( x1*x2*x5*expxi+pow(x1,2)*pow(x2,2)*x4*pow(x5,2)*x3*expxi ) * v4  +
-                  ( x1*x2*x4*expxi+pow(x1,2)*pow(x2,2)*pow(x4,2)*x5*x3*expxi ) * v5;
+    Real expxi = exp(x1 * x2 * x3 * x4 * x5);
 
-      (*hvp)[3] = ( x2*x3*x5*expxi+pow(x2,2)*pow(x3,2)*x4*pow(x5,2)*x1*expxi ) * v1  +
-                  ( x1*x3*x5*expxi+pow(x1,2)*pow(x3,2)*x4*pow(x5,2)*x2*expxi ) * v2  +
-                  ( x1*x2*x5*expxi+pow(x1,2)*pow(x2,2)*x4*pow(x5,2)*x3*expxi ) * v3  +
-                  ( pow(x1,2)*pow(x2,2)*pow(x3,2)*pow(x5,2)*expxi ) * v4  +
-                  ( x1*x2*x3*expxi+pow(x1,2)*pow(x2,2)*pow(x3,2)*x5*x4*expxi ) * v5;
+    (*hvp)[0] = (pow(x2, 2) * pow(x3, 2) * pow(x4, 2) * pow(x5, 2) * expxi - 9.0 * pow(x1, 4) -
+                 6.0 * (pow(x1, 3) + pow(x2, 3) + 1.0) * x1) *
+                    v1 +
+                (x3 * x4 * x5 * expxi + x2 * pow(x3, 2) * pow(x4, 2) * pow(x5, 2) * x1 * expxi -
+                 9.0 * pow(x2, 2) * pow(x1, 2)) *
+                    v2 +
+                (x2 * x4 * x5 * expxi + pow(x2, 2) * x3 * pow(x4, 2) * pow(x5, 2) * x1 * expxi) * v3 +
+                (x2 * x3 * x5 * expxi + pow(x2, 2) * pow(x3, 2) * x4 * pow(x5, 2) * x1 * expxi) * v4 +
+                (x2 * x3 * x4 * expxi + pow(x2, 2) * pow(x3, 2) * pow(x4, 2) * x5 * x1 * expxi) * v5;
 
-      (*hvp)[4] = ( x2*x3*x4*expxi+pow(x2,2)*pow(x3,2)*pow(x4,2)*x5*x1*expxi ) * v1  +
-                  ( x1*x3*x4*expxi+pow(x1,2)*pow(x3,2)*pow(x4,2)*x5*x2*expxi ) * v2  +
-                  ( x1*x2*x4*expxi+pow(x1,2)*pow(x2,2)*pow(x4,2)*x5*x3*expxi ) * v3  +
-                  ( x1*x2*x3*expxi+pow(x1,2)*pow(x2,2)*pow(x3,2)*x5*x4*expxi ) * v4  +
-                  ( pow(x1,2)*pow(x2,2)*pow(x3,2)*pow(x4,2)*expxi ) * v5;
-    }
+    (*hvp)[1] = (x3 * x4 * x5 * expxi + x2 * pow(x3, 2) * pow(x4, 2) * pow(x5, 2) * x1 * expxi -
+                 9.0 * pow(x2, 2) * pow(x1, 2)) *
+                    v1 +
+                (pow(x1, 2) * pow(x3, 2) * pow(x4, 2) * pow(x5, 2) * expxi - 9.0 * pow(x2, 4) -
+                 6.0 * (pow(x1, 3) + pow(x2, 3) + 1.0) * x2) *
+                    v2 +
+                (x1 * x4 * x5 * expxi + pow(x1, 2) * x3 * pow(x4, 2) * pow(x5, 2) * x2 * expxi) * v3 +
+                (x1 * x3 * x5 * expxi + pow(x1, 2) * pow(x3, 2) * x4 * pow(x5, 2) * x2 * expxi) * v4 +
+                (x1 * x3 * x4 * expxi + pow(x1, 2) * pow(x3, 2) * pow(x4, 2) * x5 * x2 * expxi) * v5;
 
-  };
+    (*hvp)[2] = (x2 * x4 * x5 * expxi + pow(x2, 2) * x3 * pow(x4, 2) * pow(x5, 2) * x1 * expxi) * v1 +
+                (x1 * x4 * x5 * expxi + pow(x1, 2) * x3 * pow(x4, 2) * pow(x5, 2) * x2 * expxi) * v2 +
+                (pow(x1, 2) * pow(x2, 2) * pow(x4, 2) * pow(x5, 2) * expxi) * v3 +
+                (x1 * x2 * x5 * expxi + pow(x1, 2) * pow(x2, 2) * x4 * pow(x5, 2) * x3 * expxi) * v4 +
+                (x1 * x2 * x4 * expxi + pow(x1, 2) * pow(x2, 2) * pow(x4, 2) * x5 * x3 * expxi) * v5;
 
+    (*hvp)[3] = (x2 * x3 * x5 * expxi + pow(x2, 2) * pow(x3, 2) * x4 * pow(x5, 2) * x1 * expxi) * v1 +
+                (x1 * x3 * x5 * expxi + pow(x1, 2) * pow(x3, 2) * x4 * pow(x5, 2) * x2 * expxi) * v2 +
+                (x1 * x2 * x5 * expxi + pow(x1, 2) * pow(x2, 2) * x4 * pow(x5, 2) * x3 * expxi) * v3 +
+                (pow(x1, 2) * pow(x2, 2) * pow(x3, 2) * pow(x5, 2) * expxi) * v4 +
+                (x1 * x2 * x3 * expxi + pow(x1, 2) * pow(x2, 2) * pow(x3, 2) * x5 * x4 * expxi) * v5;
 
-  /** \brief Equality constraints c_i(x) = 0, where:
+    (*hvp)[4] = (x2 * x3 * x4 * expxi + pow(x2, 2) * pow(x3, 2) * pow(x4, 2) * x5 * x1 * expxi) * v1 +
+                (x1 * x3 * x4 * expxi + pow(x1, 2) * pow(x3, 2) * pow(x4, 2) * x5 * x2 * expxi) * v2 +
+                (x1 * x2 * x4 * expxi + pow(x1, 2) * pow(x2, 2) * pow(x4, 2) * x5 * x3 * expxi) * v3 +
+                (x1 * x2 * x3 * expxi + pow(x1, 2) * pow(x2, 2) * pow(x3, 2) * x5 * x4 * expxi) * v4 +
+                (pow(x1, 2) * pow(x2, 2) * pow(x3, 2) * pow(x4, 2) * expxi) * v5;
+  }
+};
+
+/** \brief Equality constraints c_i(x) = 0, where:
              c1(x) = x1^2+x2^2+x3^2+x4^2+x5^2 - 10
              c2(x) = x2*x3-5*x4*x5
              c3(x) = x1^3 + x2^3 + 1
    */
-  template<class Real, class XPrim=StdVector<Real>, class XDual=StdVector<Real>, class CPrim=StdVector<Real>, class CDual=StdVector<Real> >
-  class EqualityConstraint_SimpleEqConstrained : public Constraint<Real> {
+template<class Real,
+         class XPrim = StdVector<Real>,
+         class XDual = StdVector<Real>,
+         class CPrim = StdVector<Real>,
+         class CDual = StdVector<Real>>
+class EqualityConstraint_SimpleEqConstrained : public Constraint<Real> {
 
-    typedef std::vector<Real> vector;
-    typedef Vector<Real>      V;
+  typedef std::vector<Real> vector;
+  typedef Vector<Real> V;
 
-    typedef typename vector::size_type uint;
+  typedef typename vector::size_type uint;
 
-  private:
-    template<class VectorType>
-    ROL::Ptr<const vector> getVector( const V& x ) {
-      
-      return dynamic_cast<const VectorType&>(x).getVector();
-    }
+private:
+  template<class VectorType>
+  ROL::Ptr<const vector> getVector(const V &x) {
 
-    template<class VectorType> 
-    ROL::Ptr<vector> getVector( V& x ) {
-      
-      return dynamic_cast<VectorType&>(x).getVector(); 
-    }
+    return dynamic_cast<const VectorType &>(x).getVector();
+  }
 
-  public:
-    EqualityConstraint_SimpleEqConstrained() {}
+  template<class VectorType>
+  ROL::Ptr<vector> getVector(V &x) {
 
-    void value( Vector<Real> &c, const Vector<Real> &x, Real &tol ) {
+    return dynamic_cast<VectorType &>(x).getVector();
+  }
 
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<vector> cp = getVector<CPrim>(c);
+public:
+  EqualityConstraint_SimpleEqConstrained() {}
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint value): "
-                                                                   "Primal vector x must be of length 5.");
+  void value(Vector<Real> &c, const Vector<Real> &x, Real &tol) {
 
-      uint m = cp->size();
-      ROL_TEST_FOR_EXCEPTION( (m != 3), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint value): "
-                                                                   "Constraint vector c must be of length 3.");
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<vector> cp = getVector<CPrim>(c);
 
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint value): "
+                           "Primal vector x must be of length 5.");
 
-      (*cp)[0] = x1*x1+x2*x2+x3*x3+x4*x4+x5*x5 - 10.0;
-      (*cp)[1] = x2*x3 - 5.0*x4*x5;
-      (*cp)[2] = x1*x1*x1 + x2*x2*x2 + 1.0;
-    }
-  
-    void applyJacobian( Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+    uint m = cp->size();
+    ROL_TEST_FOR_EXCEPTION((m != 3), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint value): "
+                           "Constraint vector c must be of length 3.");
 
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<const vector> vp = getVector<XPrim>(v);
-      ROL::Ptr<vector> jvp = getVector<CPrim>(jv);
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
-                                                                   "Primal vector x must be of length 5.");
+    (*cp)[0] = x1 * x1 + x2 * x2 + x3 * x3 + x4 * x4 + x5 * x5 - 10.0;
+    (*cp)[1] = x2 * x3 - 5.0 * x4 * x5;
+    (*cp)[2] = x1 * x1 * x1 + x2 * x2 * x2 + 1.0;
+  }
 
-      uint d = vp->size();
-      ROL_TEST_FOR_EXCEPTION( (d != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
-                                                                   "Input vector v must be of length 5.");
-      d = jvp->size();
-      ROL_TEST_FOR_EXCEPTION( (d != 3), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
-                                                                   "Output vector jv must be of length 3.");
-      
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+  void applyJacobian(Vector<Real> &jv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-      Real v1 = (*vp)[0];
-      Real v2 = (*vp)[1];
-      Real v3 = (*vp)[2];
-      Real v4 = (*vp)[3];
-      Real v5 = (*vp)[4];
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<const vector> vp = getVector<XPrim>(v);
+    ROL::Ptr<vector> jvp = getVector<CPrim>(jv);
 
-      (*jvp)[0] = 2.0*(x1*v1+x2*v2+x3*v3+x4*v4+x5*v5);
-      (*jvp)[1] = x3*v2+x2*v3-5.0*x5*v4-5.0*x4*v5;
-      (*jvp)[2] = 3.0*x1*x1*v1+3.0*x2*x2*v2;
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
+                           "Primal vector x must be of length 5.");
 
-    } //applyJacobian
+    uint d = vp->size();
+    ROL_TEST_FOR_EXCEPTION((d != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
+                           "Input vector v must be of length 5.");
+    d = jvp->size();
+    ROL_TEST_FOR_EXCEPTION((d != 3), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyJacobian): "
+                           "Output vector jv must be of length 3.");
 
-    void applyAdjointJacobian( Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<const vector> vp = getVector<CDual>(v);
-      ROL::Ptr<vector> ajvp = getVector<XDual>(ajv);
+    Real v1 = (*vp)[0];
+    Real v2 = (*vp)[1];
+    Real v3 = (*vp)[2];
+    Real v4 = (*vp)[3];
+    Real v5 = (*vp)[4];
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
-                                                                   "Primal vector x must be of length 5.");
+    (*jvp)[0] = 2.0 * (x1 * v1 + x2 * v2 + x3 * v3 + x4 * v4 + x5 * v5);
+    (*jvp)[1] = x3 * v2 + x2 * v3 - 5.0 * x5 * v4 - 5.0 * x4 * v5;
+    (*jvp)[2] = 3.0 * x1 * x1 * v1 + 3.0 * x2 * x2 * v2;
 
-      uint d = vp->size();
-      ROL_TEST_FOR_EXCEPTION( (d != 3), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
-                                                                   "Input vector v must be of length 3.");
+  } //applyJacobian
 
-      d = ajvp->size();
-      ROL_TEST_FOR_EXCEPTION( (d != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
-                                                                   "Output vector ajv must be of length 5.");
-      
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
-      Real x3 = (*xp)[2];
-      Real x4 = (*xp)[3];
-      Real x5 = (*xp)[4];
+  void applyAdjointJacobian(Vector<Real> &ajv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-      Real v1 = (*vp)[0];
-      Real v2 = (*vp)[1];
-      Real v3 = (*vp)[2];
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<const vector> vp = getVector<CDual>(v);
+    ROL::Ptr<vector> ajvp = getVector<XDual>(ajv);
 
-      (*ajvp)[0] = 2.0*x1*v1+3.0*x1*x1*v3;
-      (*ajvp)[1] = 2.0*x2*v1+x3*v2+3.0*x2*x2*v3;
-      (*ajvp)[2] = 2.0*x3*v1+x2*v2;
-      (*ajvp)[3] = 2.0*x4*v1-5.0*x5*v2;
-      (*ajvp)[4] = 2.0*x5*v1-5.0*x4*v2;
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
+                           "Primal vector x must be of length 5.");
 
-    } //applyAdjointJacobian
+    uint d = vp->size();
+    ROL_TEST_FOR_EXCEPTION((d != 3), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
+                           "Input vector v must be of length 3.");
 
-    void applyAdjointHessian( Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-      
-      ROL::Ptr<const vector> xp = getVector<XPrim>(x);
-      ROL::Ptr<const vector> up = getVector<CDual>(u);
-      ROL::Ptr<const vector> vp = getVector<XPrim>(v);
-      ROL::Ptr<vector> ahuvp = getVector<XDual>(ahuv);
+    d = ajvp->size();
+    ROL_TEST_FOR_EXCEPTION((d != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointJacobian): "
+                           "Output vector ajv must be of length 5.");
 
-      uint n = xp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
-                                                                   "Primal vector x must be of length 5.");
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+    Real x3 = (*xp)[2];
+    Real x4 = (*xp)[3];
+    Real x5 = (*xp)[4];
 
-      n = vp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
-                                                                   "Direction vector v must be of length 5.");
+    Real v1 = (*vp)[0];
+    Real v2 = (*vp)[1];
+    Real v3 = (*vp)[2];
 
-      n = ahuvp->size();
-      ROL_TEST_FOR_EXCEPTION( (n != 5), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
-                                                                   "Output vector ahuv must be of length 5.");
-      uint d = up->size();
-      ROL_TEST_FOR_EXCEPTION( (d != 3), std::invalid_argument, ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
-                                                                   "Dual constraint vector u must be of length 3.");
-      
-      Real x1 = (*xp)[0];
-      Real x2 = (*xp)[1];
+    (*ajvp)[0] = 2.0 * x1 * v1 + 3.0 * x1 * x1 * v3;
+    (*ajvp)[1] = 2.0 * x2 * v1 + x3 * v2 + 3.0 * x2 * x2 * v3;
+    (*ajvp)[2] = 2.0 * x3 * v1 + x2 * v2;
+    (*ajvp)[3] = 2.0 * x4 * v1 - 5.0 * x5 * v2;
+    (*ajvp)[4] = 2.0 * x5 * v1 - 5.0 * x4 * v2;
 
-      Real v1 = (*vp)[0];
-      Real v2 = (*vp)[1];
-      Real v3 = (*vp)[2];
-      Real v4 = (*vp)[3];
-      Real v5 = (*vp)[4];
+  } //applyAdjointJacobian
 
-      Real u1 = (*up)[0];
-      Real u2 = (*up)[1];
-      Real u3 = (*up)[2];
+  void applyAdjointHessian(
+      Vector<Real> &ahuv, const Vector<Real> &u, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-      (*ahuvp)[0] = 2.0*u1*v1 +             6.0*u3*x1*v1;
-      (*ahuvp)[1] = 2.0*u1*v2 +     u2*v3 + 6.0*u3*x2*v2;
-      (*ahuvp)[2] = 2.0*u1*v3 +     u2*v2;
-      (*ahuvp)[3] = 2.0*u1*v4 - 5.0*u2*v5;
-      (*ahuvp)[4] = 2.0*u1*v5 - 5.0*u2*v4;
+    ROL::Ptr<const vector> xp = getVector<XPrim>(x);
+    ROL::Ptr<const vector> up = getVector<CDual>(u);
+    ROL::Ptr<const vector> vp = getVector<XPrim>(v);
+    ROL::Ptr<vector> ahuvp = getVector<XDual>(ahuv);
 
-    } //applyAdjointHessian
+    uint n = xp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
+                           "Primal vector x must be of length 5.");
 
-    /*std::vector<Real> solveAugmentedSystem(Vector<Real> &v1, Vector<Real> &v2, const Vector<Real> &b1, const Vector<Real> &b2, const Vector<Real> &x, Real &tol) {
+    n = vp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
+                           "Direction vector v must be of length 5.");
+
+    n = ahuvp->size();
+    ROL_TEST_FOR_EXCEPTION((n != 5), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
+                           "Output vector ahuv must be of length 5.");
+    uint d = up->size();
+    ROL_TEST_FOR_EXCEPTION((d != 3), std::invalid_argument,
+                           ">>> ERROR (ROL_SimpleEqConstrained, constraint applyAdjointHessian): "
+                           "Dual constraint vector u must be of length 3.");
+
+    Real x1 = (*xp)[0];
+    Real x2 = (*xp)[1];
+
+    Real v1 = (*vp)[0];
+    Real v2 = (*vp)[1];
+    Real v3 = (*vp)[2];
+    Real v4 = (*vp)[3];
+    Real v5 = (*vp)[4];
+
+    Real u1 = (*up)[0];
+    Real u2 = (*up)[1];
+    Real u3 = (*up)[2];
+
+    (*ahuvp)[0] = 2.0 * u1 * v1 + 6.0 * u3 * x1 * v1;
+    (*ahuvp)[1] = 2.0 * u1 * v2 + u2 * v3 + 6.0 * u3 * x2 * v2;
+    (*ahuvp)[2] = 2.0 * u1 * v3 + u2 * v2;
+    (*ahuvp)[3] = 2.0 * u1 * v4 - 5.0 * u2 * v5;
+    (*ahuvp)[4] = 2.0 * u1 * v5 - 5.0 * u2 * v4;
+
+  } //applyAdjointHessian
+
+  /*std::vector<Real> solveAugmentedSystem(Vector<Real> &v1, Vector<Real> &v2, const Vector<Real> &b1, const Vector<Real> &b2, const Vector<Real> &x, Real &tol) {
       ROL::Ptr<std::vector<Real> > v1p =
         ROL::constPtrCast<std::vector<Real> >((dynamic_cast<XPrim&>(v1)).getVector());    
       ROL::Ptr<std::vector<Real> > v2p =
@@ -400,56 +424,59 @@ namespace ZOO {
       return std::vector<Real>(0);
         
     }*/ //solveAugmentedSystem
+};
 
-  };
+template<class Real,
+         class XPrim = StdVector<Real>,
+         class XDual = StdVector<Real>,
+         class CPrim = StdVector<Real>,
+         class CDual = StdVector<Real>>
+class getSimpleEqConstrained : public TestProblem<Real> {
+  typedef std::vector<Real> vector;
+  typedef typename vector::size_type uint;
 
+public:
+  getSimpleEqConstrained(void) {}
 
-  template<class Real, class XPrim=StdVector<Real>, class XDual=StdVector<Real>, class CPrim=StdVector<Real>, class CDual=StdVector<Real> >
-  class getSimpleEqConstrained : public TestProblem<Real> {
-    typedef std::vector<Real> vector;
-    typedef typename vector::size_type uint;
-  public:
-    getSimpleEqConstrained(void) {}
+  Ptr<Objective<Real>> getObjective(void) const {
+    // Instantiate objective function.
+    return ROL::makePtr<Objective_SimpleEqConstrained<Real, XPrim, XDual>>();
+  }
 
-    Ptr<Objective<Real>> getObjective(void) const {
-      // Instantiate objective function.
-      return ROL::makePtr<Objective_SimpleEqConstrained<Real,XPrim,XDual>>();
-    }
+  Ptr<Vector<Real>> getInitialGuess(void) const {
+    uint n = 5;
+    // Get initial guess.
+    Ptr<vector> x0p = makePtr<vector>(n, 0);
+    (*x0p)[0] = -1.8;
+    (*x0p)[1] = 1.7;
+    (*x0p)[2] = 1.9;
+    (*x0p)[3] = -0.8;
+    (*x0p)[4] = -0.8;
+    return makePtr<XPrim>(x0p);
+  }
 
-    Ptr<Vector<Real>> getInitialGuess(void) const { 
-      uint n = 5;
-      // Get initial guess.
-      Ptr<vector> x0p = makePtr<vector>(n,0);
-      (*x0p)[0] = -1.8;
-      (*x0p)[1] = 1.7;
-      (*x0p)[2] = 1.9;
-      (*x0p)[3] = -0.8;
-      (*x0p)[4] = -0.8;
-      return makePtr<XPrim>(x0p);
-    }
+  Ptr<Vector<Real>> getSolution(const int i = 0) const {
+    uint n = 5;
+    // Get solution.
+    Ptr<vector> solp = makePtr<vector>(n, 0);
+    (*solp)[0] = -1.717143570394391e+00;
+    (*solp)[1] = 1.595709690183565e+00;
+    (*solp)[2] = 1.827245752927178e+00;
+    (*solp)[3] = -7.636430781841294e-01;
+    (*solp)[4] = -7.636430781841294e-01;
+    return makePtr<XPrim>(solp);
+  }
 
-    Ptr<Vector<Real>> getSolution(const int i = 0) const { 
-      uint n = 5;
-      // Get solution.
-      Ptr<vector> solp = makePtr<vector>(n,0);
-      (*solp)[0] = -1.717143570394391e+00;
-      (*solp)[1] =  1.595709690183565e+00;
-      (*solp)[2] =  1.827245752927178e+00;
-      (*solp)[3] = -7.636430781841294e-01;
-      (*solp)[4] = -7.636430781841294e-01;
-      return makePtr<XPrim>(solp);
-    }
+  Ptr<Constraint<Real>> getEqualityConstraint(void) const {
+    // Instantiate constraints.
+    return ROL::makePtr<EqualityConstraint_SimpleEqConstrained<Real, XPrim, XDual, CPrim, CDual>>();
+  }
 
-    Ptr<Constraint<Real>> getEqualityConstraint(void) const {
-      // Instantiate constraints.
-      return ROL::makePtr<EqualityConstraint_SimpleEqConstrained<Real,XPrim,XDual,CPrim,CDual>>();
-    }
-
-    Ptr<Vector<Real>> getEqualityMultiplier(void) const {
-      Ptr<vector> lp = makePtr<vector>(3,0);
-      return makePtr<CDual>(lp);
-    }
-  };
+  Ptr<Vector<Real>> getEqualityMultiplier(void) const {
+    Ptr<vector> lp = makePtr<vector>(3, 0);
+    return makePtr<CDual>(lp);
+  }
+};
 
 } // End ZOO Namespace
 } // End ROL Namespace

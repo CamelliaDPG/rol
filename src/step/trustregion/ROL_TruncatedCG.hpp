@@ -17,18 +17,18 @@
 #include "ROL_TrustRegion.hpp"
 #include "ROL_Types.hpp"
 
-namespace ROL { 
+namespace ROL {
 
 template<class Real>
 class TruncatedCG : public TrustRegion<Real> {
 private:
-  ROL::Ptr<Vector<Real> > primalVector_;
+  ROL::Ptr<Vector<Real>> primalVector_;
 
-  ROL::Ptr<Vector<Real> > s_;
-  ROL::Ptr<Vector<Real> > g_;
-  ROL::Ptr<Vector<Real> > v_;
-  ROL::Ptr<Vector<Real> > p_;
-  ROL::Ptr<Vector<Real> > Hp_;
+  ROL::Ptr<Vector<Real>> s_;
+  ROL::Ptr<Vector<Real>> g_;
+  ROL::Ptr<Vector<Real>> v_;
+  ROL::Ptr<Vector<Real>> p_;
+  ROL::Ptr<Vector<Real>> Hp_;
 
   int maxit_;
   Real tol1_;
@@ -39,16 +39,16 @@ private:
 public:
 
   // Constructor
-  TruncatedCG( ROL::ParameterList &parlist ) : TrustRegion<Real>(parlist), pRed_(0) {
+  TruncatedCG(ROL::ParameterList &parlist) : TrustRegion<Real>(parlist), pRed_(0) {
     // Unravel Parameter List
     Real em4(1e-4), em2(1e-2);
-    maxit_ = parlist.sublist("General").sublist("Krylov").get("Iteration Limit",20);
-    tol1_  = parlist.sublist("General").sublist("Krylov").get("Absolute Tolerance",em4);
-    tol2_  = parlist.sublist("General").sublist("Krylov").get("Relative Tolerance",em2);
+    maxit_ = parlist.sublist("General").sublist("Krylov").get("Iteration Limit", 20);
+    tol1_ = parlist.sublist("General").sublist("Krylov").get("Absolute Tolerance", em4);
+    tol2_ = parlist.sublist("General").sublist("Krylov").get("Relative Tolerance", em2);
   }
 
-  void initialize( const Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g) {
-    TrustRegion<Real>::initialize(x,s,g);
+  void initialize(const Vector<Real> &x, const Vector<Real> &s, const Vector<Real> &g) {
+    TrustRegion<Real>::initialize(x, s, g);
 
     primalVector_ = x.clone();
 
@@ -59,88 +59,90 @@ public:
     Hp_ = g.clone();
   }
 
-  void run( Vector<Real>           &s,
-            Real                   &snorm,
-            int                    &iflag,
-            int                    &iter,
-            const Real              del,
-            TrustRegionModel<Real> &model ) {
+  void run(Vector<Real> &s, Real &snorm, int &iflag, int &iter, const Real del, TrustRegionModel<Real> &model) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
     const Real zero(0), one(1), two(2), half(0.5);
     // Initialize step
-    s.zero(); s_->zero();
+    s.zero();
+    s_->zero();
     snorm = zero;
     Real snorm2(0), s1norm2(0);
     // Compute (projected) gradient
-    model.dualTransform(*g_,*model.getGradient());
+    model.dualTransform(*g_, *model.getGradient());
     Real gnorm = g_->norm(), normg = gnorm;
-    const Real gtol = std::min(tol1_,tol2_*gnorm);
+    const Real gtol = std::min(tol1_, tol2_ * gnorm);
     // Preconditioned (projected) gradient vector
-    model.precond(*v_,*g_,s,tol);
+    model.precond(*v_, *g_, s, tol);
     // Initialize basis vector
-    p_->set(*v_); p_->scale(-one);
+    p_->set(*v_);
+    p_->scale(-one);
     Real pnorm2 = g_->apply(*v_);
-    if ( pnorm2 <= zero ) {
+    if (pnorm2 <= zero) {
       iflag = 4;
-      iter  = 0;
+      iter = 0;
       return;
     }
     // Initialize scalar storage
-    iter = 0; iflag = 0;
+    iter = 0;
+    iflag = 0;
     Real kappa(0), beta(0), sigma(0), alpha(0), tmp(0), sMp(0);
     Real gv = g_->apply(*v_);
     pRed_ = zero;
     // Iterate CG
     for (iter = 0; iter < maxit_; iter++) {
       // Apply Hessian to direction p
-      model.hessVec(*Hp_,*p_,s,tol);
+      model.hessVec(*Hp_, *p_, s, tol);
       // Check positivity of Hessian
       kappa = Hp_->apply(*p_);
       if (kappa <= zero) {
-        sigma = (-sMp+sqrt(sMp*sMp+pnorm2*(del*del-snorm2)))/pnorm2;
-        s.axpy(sigma,*p_);
+        sigma = (-sMp + sqrt(sMp * sMp + pnorm2 * (del * del - snorm2))) / pnorm2;
+        s.axpy(sigma, *p_);
         iflag = 2;
         break;
       }
       // Update step
-      alpha = gv/kappa;
+      alpha = gv / kappa;
       s_->set(s);
-      s_->axpy(alpha,*p_);
-      s1norm2 = snorm2 + two*alpha*sMp + alpha*alpha*pnorm2;
+      s_->axpy(alpha, *p_);
+      s1norm2 = snorm2 + two * alpha * sMp + alpha * alpha * pnorm2;
       // Check if step exceeds trust region radius
-      if (s1norm2 >= del*del) {
-        sigma = (-sMp+sqrt(sMp*sMp+pnorm2*(del*del-snorm2)))/pnorm2;
-        s.axpy(sigma,*p_);
+      if (s1norm2 >= del * del) {
+        sigma = (-sMp + sqrt(sMp * sMp + pnorm2 * (del * del - snorm2))) / pnorm2;
+        s.axpy(sigma, *p_);
         iflag = 3;
         break;
       }
       // Update model predicted reduction
-      pRed_ += half*alpha*gv;
+      pRed_ += half * alpha * gv;
       // Set step to temporary step and store norm
       s.set(*s_);
       snorm2 = s1norm2;
       // Check for convergence
-      g_->axpy(alpha,*Hp_);
+      g_->axpy(alpha, *Hp_);
       normg = g_->norm();
-      if (normg < gtol) break;
+      if (normg < gtol)
+        break;
       // Preconditioned updated (projected) gradient vector
-      model.precond(*v_,*g_,s,tol);
-      tmp   = gv;
-      gv    = g_->apply(*v_);
-      beta  = gv/tmp;
+      model.precond(*v_, *g_, s, tol);
+      tmp = gv;
+      gv = g_->apply(*v_);
+      beta = gv / tmp;
       // Update basis vector
       p_->scale(beta);
-      p_->axpy(-one,*v_);
-      sMp    = beta*(sMp+alpha*pnorm2);
-      pnorm2 = gv + beta*beta*pnorm2;
+      p_->axpy(-one, *v_);
+      sMp = beta * (sMp + alpha * pnorm2);
+      pnorm2 = gv + beta * beta * pnorm2;
     }
     // Update model predicted reduction
-    if (iflag > 0)      pRed_ += sigma*(gv-half*sigma*kappa);
+    if (iflag > 0)
+      pRed_ += sigma * (gv - half * sigma * kappa);
     // Check iteration count
-    if (iter == maxit_) iflag = 1;
-    if (iflag != 1)     iter++;
+    if (iter == maxit_)
+      iflag = 1;
+    if (iflag != 1)
+      iter++;
     // Update norm of step and update model predicted reduction
-    model.primalTransform(*s_,s);
+    model.primalTransform(*s_, s);
     s.set(*s_);
     snorm = s.norm();
     TrustRegion<Real>::setPredictedReduction(pRed_);

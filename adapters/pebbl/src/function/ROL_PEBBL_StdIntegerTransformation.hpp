@@ -22,28 +22,23 @@
     ---
 */
 
-
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class StdIntegerTransformation : public IntegerTransformation<Real> {
 private:
-  Ptr<std::vector<Real>> getData(Vector<Real> &x) const {
-    return dynamic_cast<StdVector<Real>&>(x).getVector();
-  }
+  Ptr<std::vector<Real>> getData(Vector<Real> &x) const { return dynamic_cast<StdVector<Real> &>(x).getVector(); }
 
- using IntegerTransformation<Real>::map_; 
+  using IntegerTransformation<Real>::map_;
 
 public:
-  StdIntegerTransformation(void)
-    : IntegerTransformation<Real>() {}
+  StdIntegerTransformation(void) : IntegerTransformation<Real>() {}
 
-  StdIntegerTransformation(const StdIntegerTransformation &T)
-    : IntegerTransformation<Real>(T) {}
+  StdIntegerTransformation(const StdIntegerTransformation &T) : IntegerTransformation<Real>(T) {}
 
   void fixValues(Vector<Real> &c, bool zero = false) const {
-    for (auto it=map_.begin(); it!=map_.end(); ++it) {
+    for (auto it = map_.begin(); it != map_.end(); ++it) {
       (*getData(c))[it->first] = (zero ? static_cast<Real>(0) : it->second);
     }
   }

@@ -25,49 +25,49 @@ namespace ROL {
 template<class Real>
 class ColemanLiModel : public TrustRegionModel<Real> {
 private:
-  Ptr<Vector<Real>> prim_, dual_, hv_;          // Auxiliary storage
-  Ptr<Vector<Real>> step_;                      // Step storage
-  Ptr<Vector<Real>> cauchyStep_, cauchyScal_;   // Cauchy point vectors
+  Ptr<Vector<Real>> prim_, dual_, hv_; // Auxiliary storage
+  Ptr<Vector<Real>> step_; // Step storage
+  Ptr<Vector<Real>> cauchyStep_, cauchyScal_; // Cauchy point vectors
   Ptr<Vector<Real>> reflectStep_, reflectScal_; // Reflective step vectors
-  Ptr<Vector<Real>> Dmat_;                      // sqrt(abs(v))
-  Ptr<Vector<Real>> Cmat_;                      // diag(g) * dv/dx
-  Ptr<Vector<Real>> lx_, ux_;                   // Temporary vectors for bound computation
+  Ptr<Vector<Real>> Dmat_; // sqrt(abs(v))
+  Ptr<Vector<Real>> Cmat_; // diag(g) * dv/dx
+  Ptr<Vector<Real>> lx_, ux_; // Temporary vectors for bound computation
 
-  Real TRradius_;                               // Trust-region radius
-  const Real stepBackMax_, stepBackScale_;      // Primal transform parameters
-  const bool singleReflect_;                    // Use single reflection
-  Real sCs_, pred_;                             // Actual/predicted reduction
+  Real TRradius_; // Trust-region radius
+  const Real stepBackMax_, stepBackScale_; // Primal transform parameters
+  const bool singleReflect_; // Use single reflection
+  Real sCs_, pred_; // Actual/predicted reduction
 
-  Elementwise::Multiply<Real> mult_;            // Elementwise multiply
-  Elementwise::Divide<Real>   div_;             // Elementwise division
+  Elementwise::Multiply<Real> mult_; // Elementwise multiply
+  Elementwise::Divide<Real> div_; // Elementwise division
 
   // Apply diagonal D matrix
-  void applyD( Vector<Real> &Dv, const Vector<Real> &v ) {
+  void applyD(Vector<Real> &Dv, const Vector<Real> &v) {
     Dv.set(v);
-    Dv.applyBinary(div_,*Dmat_);
+    Dv.applyBinary(div_, *Dmat_);
   }
 
   // Apply inverse of diagonal D matrix
-  void applyInverseD( Vector<Real> &Dv, const Vector<Real> &v ) {
+  void applyInverseD(Vector<Real> &Dv, const Vector<Real> &v) {
     Dv.set(v);
-    Dv.applyBinary(mult_,*Dmat_);
+    Dv.applyBinary(mult_, *Dmat_);
   }
 
   // Apply diagonal C matrix
-  void applyC( Vector<Real> &Cv, const Vector<Real> &v ) {
+  void applyC(Vector<Real> &Cv, const Vector<Real> &v) {
     Cv.set(v);
     Cv.applyBinary(mult_, *Cmat_);
   }
 
   void constructC(void) {
     const Ptr<const Vector<Real>> gc = TrustRegionModel<Real>::getGradient();
-    const Ptr<const Vector<Real>> l  = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
-    const Ptr<const Vector<Real>> u  = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
+    const Ptr<const Vector<Real>> l = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
+    const Ptr<const Vector<Real>> u = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
 
     // Set Cmat_ to be the sign of the gradient
     Cmat_->set(gc->dual());
     Cmat_->applyUnary(Elementwise::Sign<Real>());
-    // If g < 0 and u = INF then set Cmat_ to zero 
+    // If g < 0 and u = INF then set Cmat_ to zero
     class NegGradInfU : public Elementwise::BinaryFunction<Real> {
     public:
       NegGradInfU(void) {}
@@ -98,37 +98,38 @@ private:
   void constructInverseD(void) {
     const Ptr<const Vector<Real>> xc = TrustRegionModel<Real>::getIterate();
     const Ptr<const Vector<Real>> gc = TrustRegionModel<Real>::getGradient();
-    const Ptr<const Vector<Real>> l  = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
-    const Ptr<const Vector<Real>> u  = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
+    const Ptr<const Vector<Real>> l = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
+    const Ptr<const Vector<Real>> u = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
     const Real zero(0), one(1), INF(ROL_INF<Real>()), NINF(ROL_NINF<Real>());
-    const int LESS_THAN    = 0;
-    const int EQUAL_TO     = 1;
+    const int LESS_THAN = 0;
+    const int EQUAL_TO = 1;
     const int GREATER_THAN = 2;
-    
+
     Dmat_->zero();
     // CASE (i)
     // Mask for negative gradient (m1 is 1 if g is negative and 0 otherwise)
-    reflectStep_->applyBinary(Elementwise::ValueSet<Real>(zero, LESS_THAN),gc->dual());
+    reflectStep_->applyBinary(Elementwise::ValueSet<Real>(zero, LESS_THAN), gc->dual());
     // Mask for finite upper bounds (m2 is 1 if u is finite and 0 otherwise)
-    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(INF, LESS_THAN),*u);
+    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(INF, LESS_THAN), *u);
     // Mask for g_i < 0 and u_i < inf
-    reflectScal_->applyBinary(mult_,*reflectStep_);
+    reflectScal_->applyBinary(mult_, *reflectStep_);
     // prim_i = { u_i-x_i if g_i < 0 and u_i < inf
     //          { 0       otherwise
-    prim_->set(*u); prim_->axpy(-one,*xc);
-    prim_->applyBinary(mult_,*reflectScal_);
+    prim_->set(*u);
+    prim_->axpy(-one, *xc);
+    prim_->applyBinary(mult_, *reflectScal_);
     // Add to D
     Dmat_->plus(*prim_);
 
     // CASE (iii)
     // Mask for infinite upper bounds
-    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(INF, EQUAL_TO),*u);
+    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(INF, EQUAL_TO), *u);
     // Mask for g_i < 0 and u_i = inf
-    reflectScal_->applyBinary(mult_,*reflectStep_);
+    reflectScal_->applyBinary(mult_, *reflectStep_);
     // prim_i = { -1 if g_i < 0 and u_i = inf
     //          { 0  otherwise
-    prim_->applyUnary(Elementwise::Fill<Real>(-one)); 
-    prim_->applyBinary(mult_,*reflectScal_);
+    prim_->applyUnary(Elementwise::Fill<Real>(-one));
+    prim_->applyBinary(mult_, *reflectScal_);
     // Add to D
     Dmat_->plus(*prim_);
 
@@ -137,32 +138,33 @@ private:
     reflectStep_->scale(-one);
     reflectStep_->applyUnary(Elementwise::Shift<Real>(one));
     // Mask for finite lower bounds
-    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(NINF, GREATER_THAN),*l);
+    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(NINF, GREATER_THAN), *l);
     // Zero out elements of Jacobian with l_i=-inf
-    reflectScal_->applyBinary(mult_,*reflectStep_);
+    reflectScal_->applyBinary(mult_, *reflectStep_);
     // prim_i = { x_i-l_i if g_i >= 0 and l_i > -inf
     //          { 0       otherwise
-    prim_->set(*xc); prim_->axpy(-one,*l);
-    prim_->applyBinary(mult_,*reflectScal_);
+    prim_->set(*xc);
+    prim_->axpy(-one, *l);
+    prim_->applyBinary(mult_, *reflectScal_);
     // Add to D
     Dmat_->plus(*prim_);
 
     // CASE (iv)
     // Mask for infinite lower bounds
-    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(NINF, EQUAL_TO),*l);
+    reflectScal_->applyBinary(Elementwise::ValueSet<Real>(NINF, EQUAL_TO), *l);
     // Mask for g_i>=0 and l_i=-inf
-    reflectScal_->applyBinary(mult_,*reflectStep_);
+    reflectScal_->applyBinary(mult_, *reflectStep_);
     // prim_i = { 1 if g_i >= 0 and l_i = -inf
     //          { 0 otherwise
     prim_->applyUnary(Elementwise::Fill<Real>(one));
-    prim_->applyBinary(mult_,*reflectScal_);
+    prim_->applyBinary(mult_, *reflectScal_);
     // Add to D
     Dmat_->plus(*prim_);
-  
+
     // d_i = { u_i-x_i if g_i <  0, u_i<inf
     //       { -1      if g_i <  0, u_i=inf
     //       { x_i-l_i if g_i >= 0, l_i>-inf
-    //       { 1       if g_i >= 0, l_i=-inf 
+    //       { 1       if g_i >= 0, l_i=-inf
     Dmat_->applyUnary(Elementwise::AbsoluteValue<Real>());
     Dmat_->applyUnary(Elementwise::SquareRoot<Real>());
   }
@@ -171,51 +173,55 @@ private:
   void initialize(const Vector<Real> &x, const Vector<Real> &g) {
     prim_ = x.clone();
     dual_ = g.clone();
-    hv_   = g.clone();
+    hv_ = g.clone();
     step_ = x.clone();
     Dmat_ = x.clone();
     Cmat_ = x.clone();
-    lx_   = x.clone();
-    ux_   = x.clone();
+    lx_ = x.clone();
+    ux_ = x.clone();
 
-    cauchyStep_  = x.clone();
-    cauchyScal_  = x.clone();
+    cauchyStep_ = x.clone();
+    cauchyScal_ = x.clone();
     reflectStep_ = x.clone();
     reflectScal_ = x.clone();
   }
 
- public:
+public:
 
-  ColemanLiModel( Objective<Real> &obj, BoundConstraint<Real> &bnd,
-                  const Vector<Real> &x, const Vector<Real> &g,
-                  const Real stepBackMax = 0.9999, const Real stepBackScale = 1.0,
-                  const bool singleReflect = true,
-                  const Ptr<Secant<Real>> &secant = nullPtr,
-                  const bool useSecantPrecond = false, const bool useSecantHessVec = false)
-    : TrustRegionModel<Real>::TrustRegionModel(obj,bnd,x,g,secant,useSecantPrecond,useSecantHessVec),
-      TRradius_(1), stepBackMax_(stepBackMax), stepBackScale_(stepBackScale),
-      singleReflect_(singleReflect), sCs_(0), pred_(0) {
-    initialize(x,g);
+  ColemanLiModel(Objective<Real> &obj,
+                 BoundConstraint<Real> &bnd,
+                 const Vector<Real> &x,
+                 const Vector<Real> &g,
+                 const Real stepBackMax = 0.9999,
+                 const Real stepBackScale = 1.0,
+                 const bool singleReflect = true,
+                 const Ptr<Secant<Real>> &secant = nullPtr,
+                 const bool useSecantPrecond = false,
+                 const bool useSecantHessVec = false)
+      : TrustRegionModel<Real>::TrustRegionModel(obj, bnd, x, g, secant, useSecantPrecond, useSecantHessVec),
+        TRradius_(1), stepBackMax_(stepBackMax), stepBackScale_(stepBackScale), singleReflect_(singleReflect), sCs_(0),
+        pred_(0) {
+    initialize(x, g);
   }
 
   using TrustRegionModel<Real>::update;
-  void update(Objective<Real> &obj, BoundConstraint<Real> &bnd,
-              const Vector<Real> &x, const Vector<Real> &g,
+  void update(Objective<Real> &obj,
+              BoundConstraint<Real> &bnd,
+              const Vector<Real> &x,
+              const Vector<Real> &g,
               const Ptr<Secant<Real>> &secant = nullPtr) {
-    TrustRegionModel<Real>::update(obj,bnd,x,g,secant);
+    TrustRegionModel<Real>::update(obj, bnd, x, g, secant);
     constructC();
     constructInverseD();
   }
 
-  void setRadius(const Real del) {
-    TRradius_ = del;
-  }
- 
+  void setRadius(const Real del) { TRradius_ = del; }
+
   /***************************************************************************/
   /*********  BEGIN OBJECTIVE FUNCTION DEFINITIONS  **************************/
   /***************************************************************************/
   // Note that s is the \f$\hat{s}\f$ and \f$\psi\f$ is the $\hat\psi$ from the paper
-  Real value( const Vector<Real> &s, Real &tol ) {
+  Real value(const Vector<Real> &s, Real &tol) {
     const Ptr<const Vector<Real>> gc = TrustRegionModel<Real>::getGradient();
     // Apply Hessian to s
     hessVec(*hv_, s, s, tol);
@@ -224,35 +230,33 @@ private:
     applyInverseD(*prim_, gc->dual());
     // Add scaled gradient to Hessian in direction s
     hv_->plus(prim_->dual());
-    return hv_->dot(s.dual());    
+    return hv_->dot(s.dual());
   }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &s, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &s, Real &tol) {
     const Ptr<const Vector<Real>> gc = TrustRegionModel<Real>::getGradient();
     hessVec(g, s, s, tol);
     applyInverseD(*prim_, gc->dual());
-    g.plus(prim_->dual());    
+    g.plus(prim_->dual());
   }
 
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol ) {
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &s, Real &tol) {
     const Ptr<const Vector<Real>> gc = TrustRegionModel<Real>::getGradient();
     // Build B = inv(D) * Hessian * inv(D)
     applyInverseD(*prim_, v);
-    TrustRegionModel<Real>::applyHessian(*dual_,*prim_,tol);
+    TrustRegionModel<Real>::applyHessian(*dual_, *prim_, tol);
     applyInverseD(hv, *dual_);
     // Build C = diag(g) J
     applyC(*prim_, v);
-    hv.plus(prim_->dual()); 
+    hv.plus(prim_->dual());
   }
   /***************************************************************************/
   /*********  END OBJECTIVE FUNCTION DEFINITIONS  ****************************/
   /***************************************************************************/
-  
-  void dualTransform( Vector<Real> &tv, const Vector<Real> &v ) {
-    applyInverseD(tv, v);
-  }
 
-  void primalTransform( Vector<Real> &tiv, const Vector<Real> &v ) { 
+  void dualTransform(Vector<Real> &tv, const Vector<Real> &v) { applyInverseD(tv, v); }
+
+  void primalTransform(Vector<Real> &tiv, const Vector<Real> &v) {
     Real tol = std::sqrt(ROL_EPSILON<Real>());
 
     /**************************************************************************/
@@ -274,7 +278,7 @@ private:
     /**************************************************************************/
     /*      COMPUTE REFLECTIVE STEP: STORED IN reflectStep_ AND reflectScal_  */
     /**************************************************************************/
-    if ( singleReflect_ ) {
+    if (singleReflect_) {
       computeReflectiveStep(*reflectStep_, v, tiv);
     }
     else {
@@ -320,13 +324,13 @@ private:
     /*      ENSURE CHOSEN STEP IS STRICTLY FEASIBLE                           */
     /**************************************************************************/
     // Computed predicted reduction based on input step
-    if ( !isStrictlyFeasibleStep(tiv) ) {
+    if (!isStrictlyFeasibleStep(tiv)) {
       Real snorm = step_->norm();
-      Real theta = std::max( stepBackMax_, static_cast<Real>(1) - stepBackScale_ * snorm);
+      Real theta = std::max(stepBackMax_, static_cast<Real>(1) - stepBackScale_ * snorm);
       tiv.scale(theta);
       step_->scale(theta);
       // Compute predicted reduction
-      pred_ = -value(*step_,tol);
+      pred_ = -value(*step_, tol);
     }
     else { // Theta is one
       // Compute predicted reduction
@@ -338,20 +342,16 @@ private:
     sCs_ = static_cast<Real>(-0.5) * prim_->dot(*step_);
   }
 
-  void updatePredictedReduction(Real &pred, const Vector<Real> &s) {
-    pred = pred_;
-  }
+  void updatePredictedReduction(Real &pred, const Vector<Real> &s) { pred = pred_; }
 
-  void updateActualReduction(Real &ared, const Vector<Real> &s) {
-    ared += sCs_;
-  }
+  void updateActualReduction(Real &ared, const Vector<Real> &s) { ared += sCs_; }
 
 private:
 
-  void getScalarBounds( Real &lowerBound, Real &upperBound, const Vector<Real> &p ) {
+  void getScalarBounds(Real &lowerBound, Real &upperBound, const Vector<Real> &p) {
     const Ptr<const Vector<Real>> xc = TrustRegionModel<Real>::getIterate();
-    const Ptr<const Vector<Real>> l  = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
-    const Ptr<const Vector<Real>> u  = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
+    const Ptr<const Vector<Real>> l = TrustRegionModel<Real>::getBoundConstraint()->getLowerBound();
+    const Ptr<const Vector<Real>> u = TrustRegionModel<Real>::getBoundConstraint()->getUpperBound();
     const Real one(1);
     Real pnorm = p.norm();
 
@@ -359,47 +359,49 @@ private:
     class PruneNegative : public Elementwise::BinaryFunction<Real> {
     private:
       const Real val_;
+
     public:
-      PruneNegative( const Real val ) : val_(val) {}
-      Real apply(const Real &x, const Real &y) const {
-        return (y < static_cast<Real>(0)) ? x/y : val_;
-      }
+      PruneNegative(const Real val) : val_(val) {}
+      Real apply(const Real &x, const Real &y) const { return (y < static_cast<Real>(0)) ? x / y : val_; }
     };
     class PrunePositive : public Elementwise::BinaryFunction<Real> {
     private:
       const Real val_;
+
     public:
-      PrunePositive( const Real val ) : val_(val) {}
-      Real apply(const Real &x, const Real &y) const {
-        return (y > static_cast<Real>(0)) ? x/y : val_;
-      }
+      PrunePositive(const Real val) : val_(val) {}
+      Real apply(const Real &x, const Real &y) const { return (y > static_cast<Real>(0)) ? x / y : val_; }
     };
 
     // Max of (l-x)/p if p > 0
-    prim_->set(*l); prim_->axpy(-one,*xc);
-    prim_->applyBinary(PrunePositive(ROL_NINF<Real>()),p);
+    prim_->set(*l);
+    prim_->axpy(-one, *xc);
+    prim_->applyBinary(PrunePositive(ROL_NINF<Real>()), p);
     Real lowerBound1 = prim_->reduce(Elementwise::ReductionMax<Real>());
     // Max of (u-x)/p if p < 0
-    prim_->set(*u); prim_->axpy(-one,*xc);
-    prim_->applyBinary(PruneNegative(ROL_NINF<Real>()),p);
+    prim_->set(*u);
+    prim_->axpy(-one, *xc);
+    prim_->applyBinary(PruneNegative(ROL_NINF<Real>()), p);
     Real lowerBound2 = prim_->reduce(Elementwise::ReductionMax<Real>());
     // Lower bound
     Real lowerBound3 = std::max(lowerBound1, lowerBound2);
 
     // Min of (u-x)/p if p > 0
-    prim_->set(*u); prim_->axpy(-one,*xc);
-    prim_->applyBinary(PrunePositive(ROL_INF<Real>()),p);
+    prim_->set(*u);
+    prim_->axpy(-one, *xc);
+    prim_->applyBinary(PrunePositive(ROL_INF<Real>()), p);
     Real upperBound1 = prim_->reduce(Elementwise::ReductionMin<Real>());
     // Max of (l-x)/p if p < 0
-    prim_->set(*l); prim_->axpy(-one,*xc);
-    prim_->applyBinary(PruneNegative(ROL_INF<Real>()),p);
+    prim_->set(*l);
+    prim_->axpy(-one, *xc);
+    prim_->applyBinary(PruneNegative(ROL_INF<Real>()), p);
     Real upperBound2 = prim_->reduce(Elementwise::ReductionMin<Real>());
     // Upper bound
     Real upperBound3 = std::min(upperBound1, upperBound2);
 
     // Adjust for trust-region constraint
-    lowerBound = std::max(lowerBound3, -TRradius_/pnorm);
-    upperBound = std::min(upperBound3,  TRradius_/pnorm);
+    lowerBound = std::max(lowerBound3, -TRradius_ / pnorm);
+    upperBound = std::min(upperBound3, TRradius_ / pnorm);
   }
 
   Real minimize1D(Real &tau, const Real lowerBound, const Real upperBound, const Vector<Real> &p) {
@@ -415,9 +417,9 @@ private:
     // Minimize one dimensional quadratic over bounds
     Real lval = (c2 * lowerBound + c1) * lowerBound;
     Real rval = (c2 * upperBound + c1) * upperBound;
-    tau  = (lval < rval) ? lowerBound : upperBound;
+    tau = (lval < rval) ? lowerBound : upperBound;
     if (c2 > static_cast<Real>(0)) {
-      Real uncMin = static_cast<Real>(-0.5) * c1/c2;
+      Real uncMin = static_cast<Real>(-0.5) * c1 / c2;
       tau = (uncMin > lowerBound && uncMin < upperBound) ? uncMin : tau;
     }
 
@@ -455,23 +457,21 @@ private:
 
     class LowerBound : public Elementwise::BinaryFunction<Real> {
     public:
-      Real apply( const Real &x, const Real &y ) const {
-        return (x == y) ? static_cast<Real>(-1) : static_cast<Real>(1);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x == y) ? static_cast<Real>(-1) : static_cast<Real>(1); }
     };
-    prim_->set(*xc); prim_->axpy(alpha,Dv);
-    prim_->applyBinary(LowerBound(),*TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
-    Rv.applyBinary(mult_,*prim_);
+    prim_->set(*xc);
+    prim_->axpy(alpha, Dv);
+    prim_->applyBinary(LowerBound(), *TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
+    Rv.applyBinary(mult_, *prim_);
 
     class UpperBound : public Elementwise::BinaryFunction<Real> {
     public:
-      Real apply( const Real &x, const Real &y ) const {
-        return (x == y) ? static_cast<Real>(-1) : static_cast<Real>(1);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x == y) ? static_cast<Real>(-1) : static_cast<Real>(1); }
     };
-    prim_->set(*xc); prim_->axpy(alpha,Dv);
-    prim_->applyBinary(UpperBound(),*TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
-    Rv.applyBinary(mult_,*prim_);
+    prim_->set(*xc);
+    prim_->axpy(alpha, Dv);
+    prim_->applyBinary(UpperBound(), *TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
+    Rv.applyBinary(mult_, *prim_);
   }
 
   void computeFullReflectiveStep(Vector<Real> &Rv, const Vector<Real> &v, const Vector<Real> &Dv) {
@@ -480,26 +480,24 @@ private:
 
     class LowerBound : public Elementwise::BinaryFunction<Real> {
     public:
-      Real apply( const Real &x, const Real &y ) const {
-        return (x < y) ? static_cast<Real>(-1) : static_cast<Real>(1);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x < y) ? static_cast<Real>(-1) : static_cast<Real>(1); }
     };
-    prim_->set(*xc); prim_->plus(Dv);
-    prim_->applyBinary(LowerBound(),*TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
-    Rv.applyBinary(mult_,*prim_);
+    prim_->set(*xc);
+    prim_->plus(Dv);
+    prim_->applyBinary(LowerBound(), *TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
+    Rv.applyBinary(mult_, *prim_);
 
     class UpperBound : public Elementwise::BinaryFunction<Real> {
     public:
-      Real apply( const Real &x, const Real &y ) const {
-        return (x > y) ? static_cast<Real>(-1) : static_cast<Real>(1);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x > y) ? static_cast<Real>(-1) : static_cast<Real>(1); }
     };
-    prim_->set(*xc); prim_->plus(Dv);
-    prim_->applyBinary(UpperBound(),*TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
-    Rv.applyBinary(mult_,*prim_);
+    prim_->set(*xc);
+    prim_->plus(Dv);
+    prim_->applyBinary(UpperBound(), *TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
+    Rv.applyBinary(mult_, *prim_);
   }
 
-  Real computeAlpha( const Vector<Real> &d ) {
+  Real computeAlpha(const Vector<Real> &d) {
     const Ptr<const Vector<Real>> xc = TrustRegionModel<Real>::getIterate();
     const Real one(1);
 
@@ -507,11 +505,12 @@ private:
     class SafeDivide : public Elementwise::BinaryFunction<Real> {
     private:
       const Real val_;
+
     public:
-      SafeDivide( const Real val ) : val_(val) {}
+      SafeDivide(const Real val) : val_(val) {}
       Real apply(const Real &x, const Real &y) const {
         const Real zero(0);
-        return (y == zero) ? val_ : x/y;
+        return (y == zero) ? val_ : x / y;
       }
     };
 
@@ -526,35 +525,33 @@ private:
     ux_->applyBinary(SafeDivide(ROL_INF<Real>()), d);
 
     // max{ (l - x) / d, (u - x) / d }
-    lx_->applyBinary(Elementwise::Max<Real>(),*ux_);
+    lx_->applyBinary(Elementwise::Max<Real>(), *ux_);
 
     // min{ max{ (l - x) / d, (u - x) / d } }
     return lx_->reduce(Elementwise::ReductionMin<Real>());
   }
 
-  bool isStrictlyFeasibleStep( const Vector<Real> &d ) const {
+  bool isStrictlyFeasibleStep(const Vector<Real> &d) const {
     const Ptr<const Vector<Real>> xc = TrustRegionModel<Real>::getIterate();
 
     class Greater : public Elementwise::BinaryFunction<Real> {
     public:
       Greater() {}
-      Real apply(const Real &x, const Real &y) const {
-        return (x > y) ? static_cast<Real>(1) : static_cast<Real>(0);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x > y) ? static_cast<Real>(1) : static_cast<Real>(0); }
     };
-    prim_->set(*xc); prim_->plus(d);
-    prim_->applyBinary(Greater(),*TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
+    prim_->set(*xc);
+    prim_->plus(d);
+    prim_->applyBinary(Greater(), *TrustRegionModel<Real>::getBoundConstraint()->getLowerBound());
     Real lowerFeasible = prim_->reduce(Elementwise::ReductionMin<Real>());
 
     class Lesser : public Elementwise::BinaryFunction<Real> {
     public:
       Lesser() {}
-      Real apply(const Real &x, const Real &y) const {
-        return (x < y) ? static_cast<Real>(1) : static_cast<Real>(0);
-      }
+      Real apply(const Real &x, const Real &y) const { return (x < y) ? static_cast<Real>(1) : static_cast<Real>(0); }
     };
-    prim_->set(*xc); prim_->plus(d);
-    prim_->applyBinary(Lesser(),*TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
+    prim_->set(*xc);
+    prim_->plus(d);
+    prim_->applyBinary(Lesser(), *TrustRegionModel<Real>::getBoundConstraint()->getUpperBound());
     Real upperFeasible = prim_->reduce(Elementwise::ReductionMin<Real>());
 
     return (upperFeasible * lowerFeasible > 0);

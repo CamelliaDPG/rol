@@ -7,7 +7,6 @@
 // *****************************************************************************
 // @HEADER
 
-
 #ifndef ROL_OED_HET_OBJECTIVE_BASE_HPP
 #define ROL_OED_HET_OBJECTIVE_BASE_HPP
 
@@ -48,18 +47,18 @@ class ObjectiveBase : public BaseObjective<Real> {
 private:
   Ptr<BilinearConstraint<Real>> con_;
   Ptr<QuadraticObjective<Real>> obj_;
-  bool storage_;             
+  bool storage_;
   bool doUpdate_;
 
-  Ptr<VectorController<Real,Key>> stateStore_;
-  Ptr<VectorController<Real,Key>> adjointStore_;
+  Ptr<VectorController<Real, Key>> stateStore_;
+  Ptr<VectorController<Real, Key>> adjointStore_;
 
   // Vector storage
   Ptr<Vector<Real>> state_, state_sens_, dualstate_, dualstate1_;
   Ptr<Vector<Real>> adjoint_, adjoint_sens_, res_;
-  
+
   UpdateType updateType_;
-  int  updateIter_;
+  int updateIter_;
 
 protected:
   void setConstraint(const Ptr<BilinearConstraint<Real>> &con);
@@ -73,40 +72,33 @@ protected:
   const Ptr<Vector<Real>> getAdjoint() const;
   const Ptr<Vector<Real>> getStateSens() const;
   const Ptr<Vector<Real>> getAdjointSens() const;
-  void solve_state_equation(const Key &param,
-                            const Vector<Real> &z,
-                                  Real &tol);
-  void solve_adjoint_equation(const Key &param,
-                              const Vector<Real> &z,
-                                    Real &tol);
-  void solve_state_sensitivity(const Vector<Real> &v,
-                               const Vector<Real> &z,
-                                     Real &tol);
+  void solve_state_equation(const Key &param, const Vector<Real> &z, Real &tol);
+  void solve_adjoint_equation(const Key &param, const Vector<Real> &z, Real &tol);
+  void solve_state_sensitivity(const Vector<Real> &v, const Vector<Real> &z, Real &tol);
   void solve_adjoint_sensitivity(const Vector<Real> &v, const Vector<Real> &z, Real &tol);
 
 public:
   ObjectiveBase();
-// STORAGE MAKING DERIVATIVE CHECKS FAIL!!!
-  virtual void update( const Vector<Real> &z,
-               UpdateType type,
-               int iter = -1 ) override;
+  // STORAGE MAKING DERIVATIVE CHECKS FAIL!!!
+  virtual void update(const Vector<Real> &z, UpdateType type, int iter = -1) override;
 
-  void setParameter( const std::vector<Real> &param ) override;
+  void setParameter(const std::vector<Real> &param) override;
 
-  virtual void summarize(std::ostream &stream,
-                   const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
-    if (obj_!=nullPtr) {
-      obj_->summarize(stream,bman);
-      stream << std::string(80,'-') << std::endl;
+  virtual void summarize(std::ostream &stream, const Ptr<BatchManager<Real>> &bman = nullPtr) const override {
+    if (obj_ != nullPtr) {
+      obj_->summarize(stream, bman);
+      stream << std::string(80, '-') << std::endl;
     }
-    if (con_!=nullPtr) {
-      stream << std::string(80,'-') << std::endl;
-      con_->summarize(stream,bman);
+    if (con_ != nullPtr) {
+      stream << std::string(80, '-') << std::endl;
+      con_->summarize(stream, bman);
     }
   }
   virtual void reset() override {
-    if (obj_!=nullPtr) obj_->reset();
-    if (con_!=nullPtr) con_->reset();
+    if (obj_ != nullPtr)
+      obj_->reset();
+    if (con_ != nullPtr)
+      con_->reset();
   }
 };
 

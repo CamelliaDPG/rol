@@ -16,31 +16,31 @@
 namespace ROL {
 
 template<class Real>
-inline void RegretMeasureInfo(ROL::ParameterList &parlist, std::string &name,
-                            int &nStatistic, std::vector<Real> &lower,
-                            std::vector<Real> &upper, bool &isBoundActivated,
-                            const bool printToStream = false,
-                            std::ostream &outStream = std::cout) {
+inline void RegretMeasureInfo(ROL::ParameterList &parlist,
+                              std::string &name,
+                              int &nStatistic,
+                              std::vector<Real> &lower,
+                              std::vector<Real> &upper,
+                              bool &isBoundActivated,
+                              const bool printToStream = false,
+                              std::ostream &outStream = std::cout) {
   name = parlist.sublist("SOL").sublist("Regret Measure").get<std::string>("Name");
-  lower.clear(); upper.clear();
-  nStatistic = 0; isBoundActivated = false;
-  if ( name == "Mean Absolute Loss"                           ||
-       name == "Moreau-Yosida Mean Absolute Loss"             ||
-       name == "Generalized Moreau-Yosida Mean Absolute Loss" ||
-       name == "Exponential"                                  ||
-       name == "Mean L2"                                      ||
-       name == "Truncated Mean"                               ||
-       name == "Log Quantile"                                 ||
-       name == "Smoothed Worst Case" ) {
+  lower.clear();
+  upper.clear();
+  nStatistic = 0;
+  isBoundActivated = false;
+  if (name == "Mean Absolute Loss" || name == "Moreau-Yosida Mean Absolute Loss" ||
+      name == "Generalized Moreau-Yosida Mean Absolute Loss" || name == "Exponential" || name == "Mean L2" ||
+      name == "Truncated Mean" || name == "Log Quantile" || name == "Smoothed Worst Case") {
     nStatistic = 0;
   }
   else {
-    ROL_TEST_FOR_EXCEPTION(true,std::invalid_argument,
-      ">>> (ROL::RegretMeasureInfo): Invalid probability " << name << "!");
+    ROL_TEST_FOR_EXCEPTION(true, std::invalid_argument,
+                           ">>> (ROL::RegretMeasureInfo): Invalid probability " << name << "!");
   }
 
   // Print Information
-  if ( printToStream ) {
+  if (printToStream) {
     ROL::nullstream oldFormatState;
     oldFormatState.copyfmt(outStream);
 
@@ -55,17 +55,17 @@ inline void RegretMeasureInfo(ROL::ParameterList &parlist, std::string &name,
     outStream << "    " << nStatistic << std::endl;
     outStream << "  ARE BOUNDS ACTIVATED" << std::endl;
     outStream << "    " << (isBoundActivated ? "TRUE" : "FALSE") << std::endl;
-    if ( isBoundActivated ) {
+    if (isBoundActivated) {
       outStream << "  STATISTIC LOWER BOUNDS" << std::endl;
-      for (int i = 0; i < nStatistic-1; ++i) {
+      for (int i = 0; i < nStatistic - 1; ++i) {
         outStream << "    " << lower[i] << std::endl;
       }
-      outStream << "    " << lower[nStatistic-1] << std::endl;
+      outStream << "    " << lower[nStatistic - 1] << std::endl;
       outStream << "  STATISTIC UPPER BOUNDS" << std::endl;
-      for (int i = 0; i < nStatistic-1; ++i) {
+      for (int i = 0; i < nStatistic - 1; ++i) {
         outStream << "    " << upper[i] << std::endl;
       }
-      outStream << "    " << upper[nStatistic-1] << std::endl;
+      outStream << "    " << upper[nStatistic - 1] << std::endl;
     }
     outStream << std::setfill('-') << std::setw(80) << "-" << std::endl;
     outStream << std::endl;

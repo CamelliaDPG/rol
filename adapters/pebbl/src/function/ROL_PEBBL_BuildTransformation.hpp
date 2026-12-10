@@ -24,27 +24,25 @@
 namespace ROL {
 namespace PEBBL {
 
-template <class Real>
+template<class Real>
 class BuildTransformation {
 private:
   const Ptr<IntegerTransformation<Real>> trans_;
-  const Ptr<const Vector<Real>>          x_;
-  const Ptr<VectorController<Real>>      storage_;
+  const Ptr<const Vector<Real>> x_;
+  const Ptr<VectorController<Real>> storage_;
 
 public:
   virtual ~BuildTransformation(void) {}
 
-  BuildTransformation(const Ptr<IntegerTransformation<Real>> &trans,
-                      const Ptr<const Vector<Real>>          &x)
-    : trans_(trans), x_(x),
-      storage_(makePtr<VectorController<Real>>()) {}
+  BuildTransformation(const Ptr<IntegerTransformation<Real>> &trans, const Ptr<const Vector<Real>> &x)
+      : trans_(trans), x_(x), storage_(makePtr<VectorController<Real>>()) {}
 
   Ptr<Objective<Real>> transform(const Ptr<Objective<Real>> &obj) const {
-    return makePtr<AffineTransformObjective<Real>>(obj,trans_,*x_,storage_);
+    return makePtr<AffineTransformObjective<Real>>(obj, trans_, *x_, storage_);
   }
 
   Ptr<Constraint<Real>> transform(const Ptr<Constraint<Real>> &con) const {
-    return makePtr<AffineTransformConstraint<Real>>(con,trans_,*x_,storage_);
+    return makePtr<AffineTransformConstraint<Real>>(con, trans_, *x_, storage_);
   }
 
 }; // class BuildTransformation

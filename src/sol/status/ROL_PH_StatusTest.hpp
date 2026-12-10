@@ -16,10 +16,9 @@
     \brief Provides an interface to check status of the progressive hedging algorithm.
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class PH_StatusTest : public StatusTest<Real> {
 private:
 
@@ -31,23 +30,24 @@ private:
 
 public:
 
-  PH_StatusTest( ROL::ParameterList &parlist, const Vector<Real> &x ) {
-    mu_      = parlist.sublist("SOL").sublist("Progressive Hedging").get("Fixed Tolerance", 1e-4);
+  PH_StatusTest(ROL::ParameterList &parlist, const Vector<Real> &x) {
+    mu_ = parlist.sublist("SOL").sublist("Progressive Hedging").get("Fixed Tolerance", 1e-4);
     epsilon_ = parlist.sublist("SOL").sublist("Progressive Hedging").get("Dynamic Tolerance", 0.1);
-    x_       = x.clone();
+    x_ = x.clone();
   }
 
   void setData(const int iter, const Ptr<const Vector<Real>> &xbar) {
     const Real one(1);
-    tol_   = mu_*std::pow(one-epsilon_,iter+1);
-    xbar_  = xbar;
+    tol_ = mu_ * std::pow(one - epsilon_, iter + 1);
+    xbar_ = xbar;
   }
 
-  bool check( AlgorithmState<Real> &state ) {
+  bool check(AlgorithmState<Real> &state) {
     const Real one(1);
-    x_->set(*state.iterateVec); x_->axpy(-one,*xbar_);
+    x_->set(*state.iterateVec);
+    x_->axpy(-one, *xbar_);
     Real xnorm = x_->norm();
-    if ( state.gnorm <= tol_*std::min(one,xnorm) ) {
+    if (state.gnorm <= tol_ * std::min(one, xnorm)) {
       state.statusFlag = EXITSTATUS_USERDEFINED;
       return false;
     }

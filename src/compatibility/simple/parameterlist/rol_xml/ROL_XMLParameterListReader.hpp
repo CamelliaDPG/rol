@@ -17,15 +17,13 @@
 #include "Teuchos_ParameterList.hpp"
 #include "ROL_XMLObject.hpp"
 
-
 namespace ROL {
-
 
 /** \brief Writes an XML object to a parameter list.
  *
  * \ingroup XML
  */
-class TEUCHOSPARAMETERLIST_LIB_DLL_EXPORT XMLParameterListReader{
+class TEUCHOSPARAMETERLIST_LIB_DLL_EXPORT XMLParameterListReader {
 
 public:
 
@@ -33,13 +31,13 @@ public:
   //@{
 
   /** \brief . */
-  static const std::string& getParameterListTagName(){
+  static const std::string &getParameterListTagName() {
     static const std::string parameterListTagName = "ParameterList";
     return parameterListTagName;
   }
 
   /** \brief . */
-  static const std::string& getNameAttributeName(){
+  static const std::string &getNameAttributeName() {
     static const std::string nameAttributeName = "name";
     return nameAttributeName;
   }
@@ -53,7 +51,7 @@ public:
   //@}
 
   /** Write the given XML object to a parameter list */
-  ParameterList toParameterList(const XMLObject& xml) const;
+  ParameterList toParameterList(const XMLObject &xml) const;
 
   /** \brief Set policy regarding duplicated sublists
     *
@@ -82,13 +80,9 @@ private:
 
   /** \brief Write the given XML object to a parameter list 
    */
-  void convertParameterList(const XMLObject& xml,
-    RCP<ParameterList> parentList) const;
+  void convertParameterList(const XMLObject &xml, RCP<ParameterList> parentList) const;
 };
 
-
-
 } // namespace ROL
-
 
 #endif

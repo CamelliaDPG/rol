@@ -39,15 +39,14 @@ using DeviceT = Kokkos::HostSpace;
 
 int main(int argc, char *argv[]) {
   // This little trick lets us print to std::cout only if a (dummy) command-line argument is provided.
-  int iprint     = argc - 1;
+  int iprint = argc - 1;
   ROL::Ptr<std::ostream> outStream;
   ROL::nullstream bhs; // outputs nothing
 
   /*** Initialize communicator. ***/
-  ROL::GlobalMPISession mpiSession (&argc, &argv, &bhs);
-  Kokkos::ScopeGuard kokkosScope (argc, argv);
-  ROL::Ptr<const Teuchos::Comm<int>> comm
-    = Tpetra::getDefaultComm();
+  ROL::GlobalMPISession mpiSession(&argc, &argv, &bhs);
+  Kokkos::ScopeGuard kokkosScope(argc, argv);
+  ROL::Ptr<const Teuchos::Comm<int>> comm = Tpetra::getDefaultComm();
   const int myRank = comm->getRank();
   if ((iprint > 0) && (myRank == 0)) {
     outStream = ROL::makePtrFromRef(std::cout);
@@ -55,7 +54,7 @@ int main(int argc, char *argv[]) {
   else {
     outStream = ROL::makePtrFromRef(bhs);
   }
-  int errorFlag  = 0;
+  int errorFlag = 0;
 
   // *** Example body.
   try {
@@ -66,117 +65,125 @@ int main(int argc, char *argv[]) {
     auto parlist = ROL::getParametersFromXmlFile(filename);
 
     // Retrieve parameters.
-    const RealT volFraction  = parlist->sublist("Problem").get("Volume Fraction", 0.4);
-    const RealT initDens     = parlist->sublist("Problem").get("Initial Density",volFraction);
-    const bool useFilter     = parlist->sublist("Problem").get("Use Filter", true);
-    const bool normalizeObj  = parlist->sublist("Problem").get("Normalize Compliance", true);
-    const bool volEq         = parlist->sublist("Problem").get("Use Volume Equality Constraint",true);
+    const RealT volFraction = parlist->sublist("Problem").get("Volume Fraction", 0.4);
+    const RealT initDens = parlist->sublist("Problem").get("Initial Density", volFraction);
+    const bool useFilter = parlist->sublist("Problem").get("Use Filter", true);
+    const bool normalizeObj = parlist->sublist("Problem").get("Normalize Compliance", true);
+    const bool volEq = parlist->sublist("Problem").get("Use Volume Equality Constraint", true);
 
     /*** Initialize main data structure. ***/
-    auto meshMgr = ROL::makePtr<MeshManager_Poisson_TopOpt<RealT,DeviceT>>(*parlist);
+    auto meshMgr = ROL::makePtr<MeshManager_Poisson_TopOpt<RealT, DeviceT>>(*parlist);
 
     // Initialize PDE describe Poisson's equation
-    auto pde = ROL::makePtr<PDE_Poisson_TopOpt<RealT,DeviceT>>(*parlist);
+    auto pde = ROL::makePtr<PDE_Poisson_TopOpt<RealT, DeviceT>>(*parlist);
 
     // Initialize the filter PDE.
-    ROL::Ptr<PDE<RealT,DeviceT>> pdeFilter = pde;
+    ROL::Ptr<PDE<RealT, DeviceT>> pdeFilter = pde;
 
     // Initialize "filtered" of "unfiltered" constraint.
     ROL::Ptr<ROL::Objective<RealT>> robj;
-    ROL::Ptr<Assembler<RealT,DeviceT>> assembler, assemblerFilter;
+    ROL::Ptr<Assembler<RealT, DeviceT>> assembler, assemblerFilter;
     if (useFilter) {
-      pdeFilter = ROL::makePtr<PDE_Filter<RealT,DeviceT>>(*parlist);
+      pdeFilter = ROL::makePtr<PDE_Filter<RealT, DeviceT>>(*parlist);
       pde->setDensityFields(pdeFilter->getFields());
-      robj = ROL::makePtr<TopOptFilteredComplianceObjective<RealT,DeviceT>>(
-             pde,pdeFilter,meshMgr,comm,*parlist,*outStream);
-      assembler = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj)->getAssembler();
-      assemblerFilter = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj)->getFilterAssembler();
+      robj = ROL::makePtr<TopOptFilteredComplianceObjective<RealT, DeviceT>>(pde, pdeFilter, meshMgr, comm, *parlist,
+                                                                             *outStream);
+      assembler = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj)->getAssembler();
+      assemblerFilter =
+          ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj)->getFilterAssembler();
     }
     else {
-      robj = ROL::makePtr<TopOptComplianceObjective<RealT,DeviceT>>(
-             pde,meshMgr,comm,*parlist,*outStream);
-      assembler = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj)->getAssembler();
+      robj = ROL::makePtr<TopOptComplianceObjective<RealT, DeviceT>>(pde, meshMgr, comm, *parlist, *outStream);
+      assembler = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj)->getAssembler();
       assemblerFilter = assembler;
     }
 
     // Create vectors
-    auto u_ptr = assembler->createStateVector();         u_ptr->putScalar(0.0);
-    auto p_ptr = assembler->createStateVector();         p_ptr->putScalar(0.0);
-    auto r_ptr = assembler->createResidualVector();      r_ptr->putScalar(0.0);
-    auto z_ptr = assemblerFilter->createControlVector(); z_ptr->putScalar(1.0);
-    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(u_ptr,pde,assembler,*parlist);
-    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT,DeviceT>>(p_ptr,pde,assembler,*parlist);
-    auto rp = ROL::makePtr<PDE_DualSimVector<RealT,DeviceT>>(r_ptr,pde,assembler,*parlist);
-    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT,DeviceT>>(z_ptr,pdeFilter,assemblerFilter,*parlist);
+    auto u_ptr = assembler->createStateVector();
+    u_ptr->putScalar(0.0);
+    auto p_ptr = assembler->createStateVector();
+    p_ptr->putScalar(0.0);
+    auto r_ptr = assembler->createResidualVector();
+    r_ptr->putScalar(0.0);
+    auto z_ptr = assemblerFilter->createControlVector();
+    z_ptr->putScalar(1.0);
+    auto up = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(u_ptr, pde, assembler, *parlist);
+    auto pp = ROL::makePtr<PDE_PrimalSimVector<RealT, DeviceT>>(p_ptr, pde, assembler, *parlist);
+    auto rp = ROL::makePtr<PDE_DualSimVector<RealT, DeviceT>>(r_ptr, pde, assembler, *parlist);
+    auto zp = ROL::makePtr<PDE_PrimalOptVector<RealT, DeviceT>>(z_ptr, pdeFilter, assemblerFilter, *parlist);
 
     // Build volume objective function.
-    ROL::Ptr<QoI<RealT,DeviceT>> qoi_vol;
+    ROL::Ptr<QoI<RealT, DeviceT>> qoi_vol;
     if (useFilter)
-      qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(
-                  ROL::dynamicPtrCast<PDE_Filter<RealT,DeviceT>>(pdeFilter)->getDensityFE(),
-                  volFraction);
+      qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(
+          ROL::dynamicPtrCast<PDE_Filter<RealT, DeviceT>>(pdeFilter)->getDensityFE(), volFraction);
     else
-      qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT,DeviceT>>(pde->getDensityFE(), volFraction);
-    auto con_vol = ROL::makePtr<TopOptVolumeConstraint<RealT,DeviceT>>(qoi_vol,assemblerFilter,zp);
+      qoi_vol = ROL::makePtr<QoI_Volume_TopoOpt<RealT, DeviceT>>(pde->getDensityFE(), volFraction);
+    auto con_vol = ROL::makePtr<TopOptVolumeConstraint<RealT, DeviceT>>(qoi_vol, assemblerFilter, zp);
     auto imul = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-    auto ilp  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-    auto iup  = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
-    zp->zero(); con_vol->value(*ilp,*zp,tol);
-    ROL::Ptr<ROL::BoundConstraint<RealT>> ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp,iup);
+    auto ilp = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+    auto iup = ROL::makePtr<ROL::SingletonVector<RealT>>(0);
+    zp->zero();
+    con_vol->value(*ilp, *zp, tol);
+    ROL::Ptr<ROL::BoundConstraint<RealT>> ibnd = ROL::makePtr<ROL::Bounds<RealT>>(ilp, iup);
 
     // Define bound constraint
-    auto zlo = assemblerFilter->createControlVector(); zlo->putScalar(0.0);
-    auto zhi = assemblerFilter->createControlVector(); zhi->putScalar(1.0);
-    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(zlo,zhi);
+    auto zlo = assemblerFilter->createControlVector();
+    zlo->putScalar(0.0);
+    auto zhi = assemblerFilter->createControlVector();
+    zhi->putScalar(1.0);
+    auto bnd = ROL::makePtr<ROL::TpetraBoundConstraint<RealT>>(zlo, zhi);
 
     // Normalize compliance objective function
     zp->setScalar(initDens);
     RealT cs(1);
     if (normalizeObj) {
       if (useFilter)
-        cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj)->normalize(*zp,tol);
+        cs = ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj)->normalize(*zp, tol);
       else
-        cs = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT,DeviceT>>(robj)->normalize(*zp,tol);
+        cs = ROL::dynamicPtrCast<TopOptComplianceObjective<RealT, DeviceT>>(robj)->normalize(*zp, tol);
     }
     *outStream << std::endl;
-    *outStream << "Problem Data"          << std::endl;
-    *outStream << "  SIMP Power:        "
-               << parlist->sublist("Problem").get("SIMP Power",3.0) << std::endl;
+    *outStream << "Problem Data" << std::endl;
+    *outStream << "  SIMP Power:        " << parlist->sublist("Problem").get("SIMP Power", 3.0) << std::endl;
     *outStream << "  Use Filter:        " << useFilter << std::endl;
     *outStream << "  Volume Fraction:   " << volFraction << std::endl;
-    *outStream << "  Initial Density:   " << initDens    << std::endl;
-    *outStream << "  Use Equality:      " << volEq       << std::endl;
-    *outStream << "  Compliance Scale:  " << cs          << std::endl;
+    *outStream << "  Initial Density:   " << initDens << std::endl;
+    *outStream << "  Use Equality:      " << volEq << std::endl;
+    *outStream << "  Compliance Scale:  " << cs << std::endl;
     *outStream << std::endl;
 
     // Initialize optimization problem.
-    auto opt = ROL::makePtr<ROL::Problem<RealT>>(robj,zp);
+    auto opt = ROL::makePtr<ROL::Problem<RealT>>(robj, zp);
     opt->addBoundConstraint(bnd);
-    if (volEq) opt->addLinearConstraint("Volume",con_vol,imul);
-    else       opt->addLinearConstraint("Volume",con_vol,imul,ibnd);
+    if (volEq)
+      opt->addLinearConstraint("Volume", con_vol, imul);
+    else
+      opt->addLinearConstraint("Volume", con_vol, imul, ibnd);
     opt->setProjectionAlgorithm(*parlist);
-    opt->finalize(false,true,*outStream);
+    opt->finalize(false, true, *outStream);
 
     // Run derivative checks
-    bool checkDeriv = parlist->sublist("Problem").get("Check derivatives",false);
-    if ( checkDeriv ) opt->check(true,*outStream);
+    bool checkDeriv = parlist->sublist("Problem").get("Check derivatives", false);
+    if (checkDeriv)
+      opt->check(true, *outStream);
 
     // Solve optimization problem
-    ROL::Solver<RealT> solver(opt,*parlist);
+    ROL::Solver<RealT> solver(opt, *parlist);
     Teuchos::Time algoTimer("Algorithm Time", true);
     solver.solve(*outStream);
     algoTimer.stop();
     *outStream << "Total optimization time = " << algoTimer.totalElapsedTime() << " seconds.\n";
 
     // Output.
-    ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj)->summarize(*outStream);
-    ROL::staticPtrCast<TopOptVolumeConstraint<RealT,DeviceT>>(con_vol)->summarize(*outStream);
-    ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT,DeviceT>>(robj)->printToFile(*zp,*outStream);
+    ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj)->summarize(*outStream);
+    ROL::staticPtrCast<TopOptVolumeConstraint<RealT, DeviceT>>(con_vol)->summarize(*outStream);
+    ROL::dynamicPtrCast<TopOptFilteredComplianceObjective<RealT, DeviceT>>(robj)->printToFile(*zp, *outStream);
 
     // Get a summary from the time monitor.
     Teuchos::TimeMonitor::summarize();
   }
-  catch (std::logic_error& err) {
+  catch (std::logic_error &err) {
     *outStream << err.what() << "\n";
     errorFlag = -1000;
   }; // end try

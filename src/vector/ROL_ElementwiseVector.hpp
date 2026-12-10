@@ -26,59 +26,41 @@
 
 namespace ROL {
 
-template< class Real>
+template<class Real>
 class ElementwiseVector : public Vector<Real> {
 
-public: 
+public:
 
   virtual ~ElementwiseVector() {}
 
-  void plus( const Vector<Real> &x ) {
-    this->applyBinary(Elementwise::Plus<Real>(),x);
-  }
+  void plus(const Vector<Real> &x) { this->applyBinary(Elementwise::Plus<Real>(), x); }
 
-  void scale( const Real alpha ) {
-    this->applyUnary(Elementwise::Scale<Real>(alpha));
-  }
+  void scale(const Real alpha) { this->applyUnary(Elementwise::Scale<Real>(alpha)); }
 
-  virtual Real dot( const Vector<Real> &x ) const {
-    ROL::Ptr<Vector<Real> > y = this->clone();
+  virtual Real dot(const Vector<Real> &x) const {
+    ROL::Ptr<Vector<Real>> y = this->clone();
     y->set(*this);
-    y->applyBinary(Elementwise::Multiply<Real>(),x);
-    return y->reduce(Elementwise::ReductionSum<Real>());    
+    y->applyBinary(Elementwise::Multiply<Real>(), x);
+    return y->reduce(Elementwise::ReductionSum<Real>());
   }
 
-  virtual Real norm() const {
-      return std::sqrt(this->dot(*this));
-  }
+  virtual Real norm() const { return std::sqrt(this->dot(*this)); }
 
-  void axpy( const Real alpha, const Vector<Real> &x ) {
-    this->applyBinary(Elementwise::Axpy<Real>(alpha),x);
-  }
+  void axpy(const Real alpha, const Vector<Real> &x) { this->applyBinary(Elementwise::Axpy<Real>(alpha), x); }
 
-  void zero() {
-    this->applyUnary(Elementwise::Fill<Real>(Real(0)));
-  }
+  void zero() { this->applyUnary(Elementwise::Fill<Real>(Real(0))); }
 
-  void set( const Vector<Real> &x ) {
-    this->applyBinary(Elementwise::Set<Real>(),x);
-  }
+  void set(const Vector<Real> &x) { this->applyBinary(Elementwise::Set<Real>(), x); }
 
   // MUST overload these three functions
-  virtual void applyUnary( const Elementwise::UnaryFunction<Real> &uf ) = 0;
+  virtual void applyUnary(const Elementwise::UnaryFunction<Real> &uf) = 0;
 
-  virtual void applyBinary( const Elementwise::BinaryFunction<Real> &bf,
-                            const Vector<Real> &x ) = 0;
+  virtual void applyBinary(const Elementwise::BinaryFunction<Real> &bf, const Vector<Real> &x) = 0;
 
-  virtual Real reduce( const Elementwise::ReductionOp<Real> &r ) const = 0;
+  virtual Real reduce(const Elementwise::ReductionOp<Real> &r) const = 0;
 
 }; // class ElementwiseVector
 
-
 } // namespace ROL
 
-
-
-
 #endif // ROL_ELEMENTWISE_VECTOR_H
-

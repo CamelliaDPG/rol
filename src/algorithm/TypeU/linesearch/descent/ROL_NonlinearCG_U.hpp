@@ -43,26 +43,30 @@ public:
       @param[in]     parlist    is a parameter list containing algorithmic specifications
       @param[in]     nlcg       is a user-defined NonlinearCG object
   */
-  NonlinearCG_U( ParameterList &parlist,
-                 const Ptr<NonlinearCG<Real>> &nlcg = nullPtr)
-    : nlcg_(nlcg), enlcg_(NONLINEARCG_USERDEFINED) {
+  NonlinearCG_U(ParameterList &parlist, const Ptr<NonlinearCG<Real>> &nlcg = nullPtr)
+      : nlcg_(nlcg), enlcg_(NONLINEARCG_USERDEFINED) {
     // Initialize secant object
-    ParameterList& Llist = parlist.sublist("Step").sublist("Line Search");
-    if ( nlcg == nullPtr ) {
-      ncgName_ = Llist.sublist("Descent Method").get("Nonlinear CG Type","Oren-Luenberger");
-      enlcg_
-        = StringToENonlinearCG(ncgName_);
+    ParameterList &Llist = parlist.sublist("Step").sublist("Line Search");
+    if (nlcg == nullPtr) {
+      ncgName_ = Llist.sublist("Descent Method").get("Nonlinear CG Type", "Oren-Luenberger");
+      enlcg_ = StringToENonlinearCG(ncgName_);
       nlcg_ = ROL::makePtr<NonlinearCG<Real>>(enlcg_);
     }
     else {
-      ncgName_ = Llist.sublist("Descent Method").get("User Defined Nonlinear CG Name",
-                                                     "Unspecified User Define Nonlinear CG Method");
+      ncgName_ = Llist.sublist("Descent Method")
+                     .get("User Defined Nonlinear CG Name", "Unspecified User Define Nonlinear CG Method");
     }
   }
 
-  void compute( Vector<Real> &s, Real &snorm, Real &sdotg, int &iter, int &flag,
-          const Vector<Real> &x, const Vector<Real> &g, Objective<Real> &obj) override {
-    nlcg_->run(s,g,x,obj);
+  void compute(Vector<Real> &s,
+               Real &snorm,
+               Real &sdotg,
+               int &iter,
+               int &flag,
+               const Vector<Real> &x,
+               const Vector<Real> &g,
+               Objective<Real> &obj) override {
+    nlcg_->run(s, g, x, obj);
     //sdotg = -s.dot(g.dual());
     sdotg = -s.apply(g);
     if (sdotg >= static_cast<Real>(0)) {
@@ -72,8 +76,8 @@ public:
     }
     s.scale(static_cast<Real>(-1));
     snorm = s.norm();
-    iter  = 0;
-    flag  = 0;
+    iter = 0;
+    flag = 0;
   }
 
   std::string printName(void) const override {

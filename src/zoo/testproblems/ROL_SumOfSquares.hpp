@@ -12,7 +12,7 @@
     \author Created by D. Ridzal and D. Kouri.
  */
 
-#ifndef USE_HESSVEC 
+#ifndef USE_HESSVEC
 #define USE_HESSVEC 1
 #endif
 
@@ -30,23 +30,21 @@ namespace ZOO {
 template<class Real>
 class Objective_SumOfSquares : public Objective<Real> {
 public:
-  Real value( const Vector<Real> &x, Real &tol ) {
-    return x.dot(x);
-  }
+  Real value(const Vector<Real> &x, Real &tol) { return x.dot(x); }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
     g.set(x);
     g.scale(2.0);
   }
 
 #if USE_HESSVEC
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     hv.set(v);
     hv.scale(2.0);
   }
 #endif
 
-  void invHessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  void invHessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
     hv.set(v);
     hv.scale(0.5);
   }
@@ -66,7 +64,7 @@ public:
     // Problem dimension
     int n = 100;
     // Get Initial Guess
-    ROL::Ptr<std::vector<Real> > x0p = ROL::makePtr<std::vector<Real>>(n,1.0);
+    ROL::Ptr<std::vector<Real>> x0p = ROL::makePtr<std::vector<Real>>(n, 1.0);
     return ROL::makePtr<StdVector<Real>>(x0p);
   }
 
@@ -74,7 +72,7 @@ public:
     // Problem dimension
     int n = 100;
     // Get Solution
-    ROL::Ptr<std::vector<Real> > xp = ROL::makePtr<std::vector<Real>>(n,0.0);
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
     return ROL::makePtr<StdVector<Real>>(xp);
   }
 };

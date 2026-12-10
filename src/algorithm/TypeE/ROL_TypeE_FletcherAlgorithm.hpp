@@ -47,28 +47,28 @@ public:
 
   FletcherAlgorithm(ParameterList &list, const Ptr<Secant<Real>> &secant = nullPtr);
 
-  void initialize( Vector<Real>             &x,
-                   const Vector<Real>       &g,
-                   const Vector<Real>       &l,
-                   const Vector<Real>       &c,
-                   FletcherObjectiveE<Real> &fobj,
-                   Constraint<Real>         &con,
-                   std::ostream             &outStream);
+  void initialize(Vector<Real> &x,
+                  const Vector<Real> &g,
+                  const Vector<Real> &l,
+                  const Vector<Real> &c,
+                  FletcherObjectiveE<Real> &fobj,
+                  Constraint<Real> &con,
+                  std::ostream &outStream);
 
   using TypeE::Algorithm<Real>::run;
-  virtual void run( Vector<Real>       &x,
-                    const Vector<Real> &g, 
-                    Objective<Real>    &obj,
-                    Constraint<Real>   &econ,
-                    Vector<Real>       &emul,
-                    const Vector<Real> &eres,
-                    std::ostream       &outStream = std::cout) override;
+  virtual void run(Vector<Real> &x,
+                   const Vector<Real> &g,
+                   Objective<Real> &obj,
+                   Constraint<Real> &econ,
+                   Vector<Real> &emul,
+                   const Vector<Real> &eres,
+                   std::ostream &outStream = std::cout) override;
 
-  virtual void writeHeader( std::ostream& os ) const override;
+  virtual void writeHeader(std::ostream &os) const override;
 
-  virtual void writeName( std::ostream& os ) const override;
+  virtual void writeName(std::ostream &os) const override;
 
-  virtual void writeOutput( std::ostream& os, const bool print_header = false ) const override;
+  virtual void writeOutput(std::ostream &os, const bool print_header = false) const override;
 
 }; // class ROL::TypeE::FletcherAlgorithm
 

@@ -42,7 +42,7 @@
     \author Created by G. von Winckel
 **/
 
-#ifndef USE_HESSVEC 
+#ifndef USE_HESSVEC
 #define USE_HESSVEC 1
 #endif
 
@@ -52,7 +52,6 @@
 #include "ROL_TestProblem.hpp"
 #include "ROL_StdVector.hpp"
 
-
 namespace ROL {
 namespace ZOO {
 
@@ -61,73 +60,70 @@ namespace ZOO {
 template<class Real>
 class Objective_Zakharov : public Objective<Real> {
 private:
-    ROL::Ptr<Vector<Real> > k_;  
+  ROL::Ptr<Vector<Real>> k_;
 
 public:
-  
+
   // Create using a ROL::Vector containing 1,2,3,...,n
-  Objective_Zakharov(const ROL::Ptr<Vector<Real> > k) : k_(k) {}
+  Objective_Zakharov(const ROL::Ptr<Vector<Real>> k) : k_(k) {}
 
-  Real value( const Vector<Real> &x, Real &tol ) {
+  Real value(const Vector<Real> &x, Real &tol) {
 
-      Real xdotx = x.dot(x); 
-      Real kdotx = x.dot(*k_); 
+    Real xdotx = x.dot(x);
+    Real kdotx = x.dot(*k_);
 
-      Real val = xdotx + pow(kdotx,2)/4.0 + pow(kdotx,4)/16.0;
+    Real val = xdotx + pow(kdotx, 2) / 4.0 + pow(kdotx, 4) / 16.0;
 
-      return val;
+    return val;
   }
 
-  void gradient( Vector<Real> &g, const Vector<Real> &x, Real &tol ) {
+  void gradient(Vector<Real> &g, const Vector<Real> &x, Real &tol) {
 
-      Real kdotx = x.dot(*k_);
-      Real coeff = 0.25*(2.0*kdotx+pow(kdotx,3.0));
+    Real kdotx = x.dot(*k_);
+    Real coeff = 0.25 * (2.0 * kdotx + pow(kdotx, 3.0));
 
-      g.set(x);
-      g.scale(2.0);
-      g.axpy(coeff,*k_);
+    g.set(x);
+    g.scale(2.0);
+    g.axpy(coeff, *k_);
   }
 
-  Real dirDeriv( const Vector<Real> &x, const Vector<Real> &d, Real &tol ) {
+  Real dirDeriv(const Vector<Real> &x, const Vector<Real> &d, Real &tol) {
 
-      Real kdotd = d.dot(*k_);
-      Real kdotx = x.dot(*k_);
-      Real xdotd = x.dot(d);
-      
-      Real coeff = 0.25*(2.0*kdotx+pow(kdotx,3.0));
+    Real kdotd = d.dot(*k_);
+    Real kdotx = x.dot(*k_);
+    Real xdotd = x.dot(d);
 
-      Real deriv = 2*xdotd + coeff*kdotd;
+    Real coeff = 0.25 * (2.0 * kdotx + pow(kdotx, 3.0));
 
-      return deriv;
+    Real deriv = 2 * xdotd + coeff * kdotd;
 
+    return deriv;
   }
 
 #if USE_HESSVEC
-  void hessVec( Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
+  void hessVec(Vector<Real> &hv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
 
-      Real kdotx = x.dot(*k_);
-      Real kdotv = v.dot(*k_);
-      Real coeff = 0.25*(2.0+3.0*pow(kdotx,2.0))*kdotv;
+    Real kdotx = x.dot(*k_);
+    Real kdotv = v.dot(*k_);
+    Real coeff = 0.25 * (2.0 + 3.0 * pow(kdotx, 2.0)) * kdotv;
 
-      hv.set(v);
-      hv.scale(2.0);
-      hv.axpy(coeff,*k_);
+    hv.set(v);
+    hv.scale(2.0);
+    hv.axpy(coeff, *k_);
   }
 #endif
-  void invHessVec( Vector<Real> &ihv, const Vector<Real> &v, const Vector<Real> &x, Real &tol ) {
-  
-      Real kdotv = v.dot(*k_);
-      Real kdotx = x.dot(*k_);
-      Real kdotk = (*k_).dot(*k_);
-      Real coeff = -kdotv/(2.0*kdotk+16.0/(2.0+3.0*pow(kdotx,2.0)));
-      
-      ihv.set(v);
-      ihv.scale(0.5);
-      ihv.axpy(coeff,*k_); 
+  void invHessVec(Vector<Real> &ihv, const Vector<Real> &v, const Vector<Real> &x, Real &tol) {
+
+    Real kdotv = v.dot(*k_);
+    Real kdotx = x.dot(*k_);
+    Real kdotk = (*k_).dot(*k_);
+    Real coeff = -kdotv / (2.0 * kdotk + 16.0 / (2.0 + 3.0 * pow(kdotx, 2.0)));
+
+    ihv.set(v);
+    ihv.scale(0.5);
+    ihv.axpy(coeff, *k_);
   }
 };
-
-
 
 template<class Real>
 class getZakharov : public TestProblem<Real> {
@@ -138,11 +134,11 @@ public:
     // Problem dimension
     int n = 10;
     // Instantiate Objective Function
-    ROL::Ptr<std::vector<Real> > k_ptr = ROL::makePtr<std::vector<Real>>(n,0.0);
-    for ( int i = 0; i < n; i++ ) {
-      (*k_ptr)[i] = i+1.0;
+    ROL::Ptr<std::vector<Real>> k_ptr = ROL::makePtr<std::vector<Real>>(n, 0.0);
+    for (int i = 0; i < n; i++) {
+      (*k_ptr)[i] = i + 1.0;
     }
-    ROL::Ptr<Vector<Real> > k = ROL::makePtr<StdVector<Real>>(k_ptr);
+    ROL::Ptr<Vector<Real>> k = ROL::makePtr<StdVector<Real>>(k_ptr);
     return ROL::makePtr<Objective_Zakharov<Real>>(k);
   }
 
@@ -150,7 +146,7 @@ public:
     // Problem dimension
     int n = 10;
     // Get Initial Guess
-    ROL::Ptr<std::vector<Real> > x0p = ROL::makePtr<std::vector<Real>>(n,3.0);
+    ROL::Ptr<std::vector<Real>> x0p = ROL::makePtr<std::vector<Real>>(n, 3.0);
     return ROL::makePtr<StdVector<Real>>(x0p);
   }
 
@@ -158,13 +154,12 @@ public:
     // Problem dimension
     int n = 10;
     // Get Solution
-    ROL::Ptr<std::vector<Real> > xp = ROL::makePtr<std::vector<Real>>(n,0.0);
+    ROL::Ptr<std::vector<Real>> xp = ROL::makePtr<std::vector<Real>>(n, 0.0);
     return ROL::makePtr<StdVector<Real>>(xp);
   }
 };
 
-
-}// End ZOO Namespace
-}// End ROL Namespace
+} // End ZOO Namespace
+} // End ROL Namespace
 
 #endif

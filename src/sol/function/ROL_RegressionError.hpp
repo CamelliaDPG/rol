@@ -20,10 +20,9 @@
     ---
 */
 
-
 namespace ROL {
 
-template <class Real>
+template<class Real>
 class RegressionError : public StdObjective<Real> {
 private:
   void checkSize(const std::vector<Real> &x) {
@@ -36,26 +35,28 @@ private:
 public:
   RegressionError(void) {}
 
-  Real value( const std::vector<Real> &x, Real &tol ) {
+  Real value(const std::vector<Real> &x, Real &tol) {
     checkSize(x);
     const std::vector<Real> data = Objective<Real>::getParameter();
     const unsigned dim = x.size();
     Real val = data[0] - x[0];
-    for (unsigned i = 1; i < dim; ++i) val -= data[i] * x[i];
+    for (unsigned i = 1; i < dim; ++i)
+      val -= data[i] * x[i];
     return val;
   }
 
-  void gradient( std::vector<Real> &g, const std::vector<Real> &x, Real &tol ) {
+  void gradient(std::vector<Real> &g, const std::vector<Real> &x, Real &tol) {
     checkSize(g);
     const std::vector<Real> data = Objective<Real>::getParameter();
     const unsigned dim = g.size();
     g[0] = static_cast<Real>(-1);
-    for (unsigned i = 1; i < dim; ++i) g[i] = -data[i];
+    for (unsigned i = 1; i < dim; ++i)
+      g[i] = -data[i];
   }
 
-  void hessVec( std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol ) {
+  void hessVec(std::vector<Real> &hv, const std::vector<Real> &v, const std::vector<Real> &x, Real &tol) {
     checkSize(hv);
-    hv.assign(hv.size(),static_cast<Real>(0));
+    hv.assign(hv.size(), static_cast<Real>(0));
   }
 }; // class RegressionError
 
